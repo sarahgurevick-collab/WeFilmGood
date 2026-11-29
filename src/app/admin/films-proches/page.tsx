@@ -423,7 +423,9 @@ export default async function FilmsProchesPage({
                     <strong>{x.titre}</strong>
                     <span style={{ color: "var(--dim)" }}>
                       {" "}
-                      {[x.annee, x.realisateur].filter(Boolean).join(" · ")}
+                      {[x.annee, x.realisateur, x.source === "tmdb-serie" ? "série" : null]
+                        .filter(Boolean)
+                        .join(" · ")}
                       {" "}— par son titre
                     </span>
                     {" · "}
@@ -462,6 +464,7 @@ export default async function FilmsProchesPage({
                               f.annee,
                               f.realisateur,
                               paysEnFrancais(f.pays),
+                              f.source === "tmdb-serie" ? "série" : null,
                               f.genre,
                             ]
                               .filter(Boolean)
@@ -527,7 +530,9 @@ export default async function FilmsProchesPage({
                             )}
                             {f.lien && (
                               <a href={f.lien} target="_blank" rel="noreferrer">
-                                Voir la page du film
+                                {f.source === "tmdb-serie"
+                                  ? "Voir la page de la série"
+                                  : "Voir la page du film"}
                                 {f.partenaire ? ` (${f.partenaire})` : ""}
                               </a>
                             )}
