@@ -62,6 +62,7 @@ const ORIGINES = [
   { cle: "france", libelle: "Films français" },
   { cle: "etranger", libelle: "Films étrangers" },
   { cle: "realisatrices", libelle: "Réalisatrices Équitables" },
+  { cle: "series", libelle: "Séries" },
 ];
 
 type FilmTrouve = {
