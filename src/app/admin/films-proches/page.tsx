@@ -217,7 +217,8 @@ export default async function FilmsProchesPage({
         {cites && <input type="hidden" name="cites" value="1" />}
       </form>
 
-      {(crushs ?? []).length > 0 && (
+      {/* sous une fiche de lecture, les CinéCrush n'ont rien à faire (29/11, Sarah) */}
+      {!integre && (crushs ?? []).length > 0 && (
         <p className={formStyles.hint}>
           Les derniers CinéCrush :{" "}
           {(crushs ?? []).map((c, i) => {
