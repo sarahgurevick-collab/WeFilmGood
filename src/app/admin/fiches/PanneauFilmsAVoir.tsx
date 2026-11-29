@@ -25,10 +25,7 @@ export default async function PanneauFilmsAVoir({ projectId, retour }: { project
   // Les films cités par les lecteurs : un par film de la base, hors ceux déjà choisis.
   const ids = (cites ?? []).map((c) => c.tmdb_id);
   const { data: fc } = ids.length
-    ? await supabase
-        .from("films_cnc")
-        .select("id, titre, titre_affiche, annee_sortie, annee_agrement, realisateur, tmdb_id")
-        .in("tmdb_id", ids)
+    ? await supabase.rpc("films_par_tmdb", { p_ids: ids })
     : { data: [] };
   const dejaChoisis = new Set(films.map((f) => f.film_id));
   const citesFilms = new Map<number, { id: number; titre: string; annee: number | null; realisateur: string | null; extrait: string | null }>();
