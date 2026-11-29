@@ -22,6 +22,9 @@ import { ajouterFilmAVoir } from "../fiches/films-a-voir-actions";
  * mots rares pèsent plus que les mots courants ; 100 % = tous les mots
  * cherchés retrouvés à l'identique.
  * En vert : le titre d'un film que Sarah a l'autorisation de diffuser.
+ * Dans l'autre sens (29/11) : un film se cherche par son titre, et un film
+ * choisi (« Ses projets proches ») devient la recherche à son tour : ses
+ * mots-clés donnent les projets WFG qui lui ressemblent.
  */
 
 type Film = {
@@ -58,7 +61,17 @@ const ORIGINES = [
   { cle: "", libelle: "Tous les films" },
   { cle: "france", libelle: "Films français" },
   { cle: "etranger", libelle: "Films étrangers" },
+  { cle: "realisatrices", libelle: "Réalisatrices Équitables" },
 ];
+
+type FilmTrouve = {
+  film_id: number;
+  titre: string;
+  annee: number | null;
+  realisateur: string | null;
+  source: string;
+  mots: string[] | null;
+};
 
 // « US, GB » → « États-Unis, Royaume-Uni »
 const nomsPays = new Intl.DisplayNames(["fr"], { type: "region" });
@@ -89,6 +102,7 @@ export default async function FilmsProchesPage({
 }: {
   searchParams: Promise<{
     projet?: string;
+    film?: string;
     q?: string;
     themes?: string;
     origine?: string;
@@ -101,10 +115,11 @@ export default async function FilmsProchesPage({
   const { data: estAdmin } = await supabase.rpc("is_admin");
   if (estAdmin !== true) redirect("/");
 
-  const { projet: p, q: qq, themes: th, origine: o, primes: pr, cites: ci, integre: ig } = await searchParams;
+  const { projet: p, film: fi, q: qq, themes: th, origine: o, primes: pr, cites: ci, integre: ig } = await searchParams;
   // Affichée sous une fiche à valider (23/11) : sans barre ni titre, pour ne pas la quitter.
   const integre = ig === "1";
   const projetId = /^[0-9a-f-]{36}$/i.test(p ?? "") ? p! : "";
+  const filmId = /^\d{1,9}$/.test(fi ?? "") ? Number(fi) : 0;
   const q = (qq ?? th ?? "").trim();
   const origine = ORIGINES.some((x) => x.cle === o) ? (o ?? "") : "";
   const primes = pr === "1";
@@ -114,9 +129,10 @@ export default async function FilmsProchesPage({
     .map((x) => x.trim())
     .filter((x) => x.length >= 2);
 
-  const lien = (r: { projet?: string; q?: string; origine?: string; primes?: boolean; cites?: boolean }) => {
+  const lien = (r: { projet?: string; film?: number; q?: string; origine?: string; primes?: boolean; cites?: boolean }) => {
     const u = new URLSearchParams();
     if (r.projet) u.set("projet", r.projet);
+    if (r.film) u.set("film", String(r.film));
     if (r.q) u.set("q", r.q);
     const og = r.origine ?? origine;
     if (og) u.set("origine", og);
@@ -158,17 +174,27 @@ export default async function FilmsProchesPage({
       .sort((a, b) => a.localeCompare(b, "fr"));
   }
 
-  const cherche = !!projet || mots.length > 0;
+  // Un film choisi : ses mots-clés deviennent la recherche.
+  let film: FilmTrouve | null = null;
+  if (filmId && !projet) {
+    const { data } = await supabase.rpc("films_chercher", { p_id: filmId });
+    film = ((data ?? []) as FilmTrouve[])[0] ?? null;
+  }
+  const motsFilm = film?.mots ?? [];
+  const motsCherches = film ? motsFilm : mots;
+
+  const cherche = !!projet || !!film || mots.length > 0;
   let films: Film[] = [];
   let projets: Projet[] = [];
   let parTitre: { id: string; title: string; ancien_titre: string | null }[] =
     [];
+  let filmsParTitre: FilmTrouve[] = [];
   if (cherche) {
     const motif = `%${q.replace(/[%_,()]/g, " ")}%`;
-    const [f, pp, t] = await Promise.all([
+    const [f, pp, t, ft] = await Promise.all([
       supabase.rpc("films_proches", {
         p_project: projet?.id ?? null,
-        p_mots: projet ? null : mots,
+        p_mots: projet ? null : motsCherches,
         p_limite: 60,
         p_origine: origine || null,
         p_primes: primes,
@@ -176,11 +202,11 @@ export default async function FilmsProchesPage({
       }),
       supabase.rpc("projets_proches", {
         p_project: projet?.id ?? null,
-        p_mots: projet ? null : mots,
+        p_mots: projet ? null : motsCherches,
         p_limite: 60,
       }),
       // comme dans les Galaxies : ce qui est tapé peut aussi être un titre
-      !projet && q.length >= 3
+      !projet && !film && q.length >= 3
         ? supabase
             .from("projects")
             .select("id, title, ancien_titre")
@@ -188,10 +214,15 @@ export default async function FilmsProchesPage({
             .order("title")
             .limit(8)
         : Promise.resolve({ data: [] }),
+      // ce qui est tapé peut aussi être le titre d'un film de la base
+      !projet && !film && q.length >= 2
+        ? supabase.rpc("films_chercher", { p_texte: q, p_limite: 8 })
+        : Promise.resolve({ data: [] }),
     ]);
     films = (f.data ?? []) as Film[];
     projets = (pp.data ?? []) as Projet[];
     parTitre = (t.data ?? []) as typeof parTitre;
+    filmsParTitre = (ft.data ?? []) as FilmTrouve[];
   }
 
   const pertinence = (n: number | null) => (
@@ -206,7 +237,7 @@ export default async function FilmsProchesPage({
       >
         <input
           name="q"
-          defaultValue={projet ? "" : q}
+          defaultValue={projet || film ? "" : q}
           placeholder="Chercher un projet, un thème, un mot-clé…"
           aria-label="Chercher un projet, un thème, un mot-clé"
           autoFocus={!cherche}
@@ -248,6 +279,22 @@ export default async function FilmsProchesPage({
             {motsProjet.length
               ? `Ses mots-clés : ${motsProjet.join(", ")}`
               : "Ce projet n'a pas encore de mots-clés : cherchez par thèmes."}
+          </p>
+        </section>
+      )}
+
+      {film && (
+        <section style={{ margin: "16px 0" }}>
+          <h2 style={{ marginBottom: 4 }}>
+            {film.titre}{" "}
+            <Link href={lien({})} style={{ fontSize: 14, fontWeight: 400 }}>
+              Retirer
+            </Link>
+          </h2>
+          <p className={formStyles.hint}>
+            {[film.annee, film.realisateur].filter(Boolean).join(" · ")}
+            {motsFilm.length > 0 && <br />}
+            {motsFilm.length > 0 && `Ses mots-clés : ${motsFilm.join(", ")}`}
           </p>
         </section>
       )}
@@ -331,7 +378,8 @@ export default async function FilmsProchesPage({
                   key={x.cle}
                   href={lien({
                     projet: projetId,
-                    q: projet ? "" : q,
+                    film: film?.film_id,
+                    q: projet || film ? "" : q,
                     origine: x.cle,
                   })}
                   className={
@@ -347,7 +395,8 @@ export default async function FilmsProchesPage({
               <Link
                 href={lien({
                   projet: projetId,
-                  q: projet ? "" : q,
+                  film: film?.film_id,
+                  q: projet || film ? "" : q,
                   primes: !primes,
                 })}
                 className={primes ? adminStyles.anneeActive : adminStyles.annee}
@@ -358,7 +407,8 @@ export default async function FilmsProchesPage({
               <Link
                 href={lien({
                   projet: projetId,
-                  q: projet ? "" : q,
+                  film: film?.film_id,
+                  q: projet || film ? "" : q,
                   cites: !cites,
                 })}
                 className={cites ? adminStyles.anneeActive : adminStyles.annee}
@@ -366,7 +416,27 @@ export default async function FilmsProchesPage({
                 Films cités
               </Link>
             </nav>
-            {films.length === 0 && <p>Aucun film ne partage ces thèmes.</p>}
+            {filmsParTitre.length > 0 && (
+              <ul style={{ paddingLeft: 18, marginBottom: 12 }}>
+                {filmsParTitre.map((x) => (
+                  <li key={x.film_id}>
+                    <strong>{x.titre}</strong>
+                    <span style={{ color: "var(--dim)" }}>
+                      {" "}
+                      {[x.annee, x.realisateur].filter(Boolean).join(" · ")}
+                      {" "}— par son titre
+                    </span>
+                    {" · "}
+                    <Link href={lien({ film: x.film_id })} style={{ fontSize: 13 }}>
+                      Ses projets proches
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {films.length === 0 && filmsParTitre.length === 0 && (
+              <p>Aucun film ne partage ces thèmes.</p>
+            )}
             {films.length > 0 && (
               <table className={adminStyles.table}>
                 <tbody>
@@ -423,6 +493,14 @@ export default async function FilmsProchesPage({
                                 </span>
                               ))}
                             </span>
+                          )}
+                          {film?.film_id !== f.film_id && (
+                            <Link
+                              href={lien({ film: f.film_id })}
+                              style={{ display: "block", fontSize: 13 }}
+                            >
+                              Ses projets proches
+                            </Link>
                           )}
                           {/* un projet est choisi : on peut conseiller ce film à son auteur */}
                           {projet && (
