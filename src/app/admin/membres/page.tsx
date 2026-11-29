@@ -295,8 +295,9 @@ export default async function MembresPage({
   // Les profils à valider (27/09, l'ancienne page « Profils à valider »
   // rejoint celle-ci) : producteurs et talents inscrits sur WFG 2, hors
   // lecteurs. Les comptes repris de WFG 1 ne sont pas des inscriptions.
+  // Seulement ceux en attente (29/11 : les validés y restaient pour toujours).
   const aValider = (m: Membre) =>
-    m.validation_status !== "non_requise" && !m.est_lecteur && m.role_wfg1 === null;
+    m.validation_status === "en_attente" && !m.est_lecteur && m.role_wfg1 === null;
   for (const m of tous) {
     const libelle = metierDeCle(m.category ?? m.role_wfg1);
     if (libelle && libelle !== "Lecteur") metiersPresents.set(libelle, (metiersPresents.get(libelle) ?? 0) + 1);
