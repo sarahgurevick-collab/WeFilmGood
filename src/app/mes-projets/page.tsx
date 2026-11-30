@@ -93,11 +93,19 @@ export default async function MesProjetsPage({
   // L'analyse du projet courant (10/11, Sarah : « y a-t-il un moyen de
   // mettre le bouton de la fiche de lecture ici ? ») : « Lire l'analyse »
   // à côté du sélecteur dès qu'elle est là, sinon l'état de la lecture.
-  const [analyses, { data: etatBrut }, { data: aNoterBrut }] = await Promise.all([
+  const [analyses, { data: etatBrut }, { data: aNoterBrut }, { data: dateArchive }] = await Promise.all([
     chargerFiches(supabase, courant.id),
     supabase.rpc("etat_de_lecture", { p_project_id: courant.id }),
     supabase.rpc("fiches_a_noter"),
+    // La date de la lecture faite autrefois par la Maison (30/11, Sarah :
+    // « Projet lu et analysé en … », sans le mot « archive » : le projet
+    // n'est pas déclassé, il peut toujours être tourné). Migration 0353.
+    supabase.rpc("date_lecture_archive", { p_project_id: courant.id }),
   ]);
+  const luEn =
+    typeof dateArchive === "string"
+      ? new Date(dateArchive).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "Europe/Paris" })
+      : null;
   // Le rappel de notation (24/11, Sarah) : la grosse bande rouge du haut de
   // page est retirée ; un petit rappel à côté du bouton suffit, la note
   // étant recommandée mais pas obligatoire. Il n'apparaît qu'une fois
@@ -192,9 +200,26 @@ export default async function MesProjetsPage({
                     + genre et format
                   </Link>
                 )}
-                {" · "}
-                {STATUT_LISIBLE[p.status] ?? p.status}
+                {/* Plus de « Brouillon » (30/11, Sarah : « Je ne pense pas
+                    qu'il faille mettre brouillon ») ; les autres états restent. */}
+                {p.status !== "brouillon" && (
+                  <>
+                    {" · "}
+                    {STATUT_LISIBLE[p.status] ?? p.status}
+                  </>
+                )}
               </p>
+              {luEn && <p className={profilStyles.afficheLigne}>Projet lu et analysé en {luEn}</p>}
+              {/* Sans photo d'illustration, la fiche n'est pas dans la
+                  Galaxie : dit derrière un « ? » (30/11, Sarah, texte exact). */}
+              {!image && (
+                <Explication repliee style={{ marginTop: 4 }}>
+                  <p className={profilStyles.afficheLigne}>
+                    La fiche projet est incomplète et ne peut pas être visible dans la Galaxie de projet car il
+                    manque la photo d&apos;illustration.
+                  </p>
+                </Explication>
+              )}
               {p.tagline ? (
                 <p className={styles.tagline}>{p.tagline}</p>
               ) : (
