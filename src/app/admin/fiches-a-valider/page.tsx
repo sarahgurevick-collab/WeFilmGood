@@ -94,9 +94,22 @@ export default async function FichesAValiderPage() {
           .select("legacy_user_id, full_name")
           .in("legacy_user_id", idsLecteursWfg1)
       : { data: null };
-  const nomLecteurWfg1 = new Map(
+  // Le nom se cherche d'abord dans les comptes de WFG 2 (legacy_user_id),
+  // puis dans les anciens comptes : une lectrice entrée après la copie des
+  // anciens comptes n'est que dans profiles (Maeva Gay, 30/11).
+  const { data: lecteursWfg2 } =
+    admin && idsLecteursWfg1.length
+      ? await admin
+          .from("profiles")
+          .select("legacy_user_id, full_name")
+          .in("legacy_user_id", idsLecteursWfg1)
+      : { data: null };
+  const nomLecteurWfg1 = new Map<number, string>(
     (lecteursWfg1 ?? []).map((l) => [l.legacy_user_id, l.full_name]),
   );
+  for (const l of lecteursWfg2 ?? []) {
+    if (l.legacy_user_id != null && l.full_name) nomLecteurWfg1.set(l.legacy_user_id, l.full_name);
+  }
 
   // Les factures des lecteurs à payer (27/09) : déplacées ici depuis
   // l'ancienne page Lecteurs — on valide une fiche, puis on paie.
