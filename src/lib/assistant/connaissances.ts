@@ -108,7 +108,7 @@ Messagerie (« Mes messages »)
 - « Mes messages » regroupe les échanges en conversations (messages reçus et envoyés, une ligne par correspondant et par projet) et on peut y répondre.
 - Pour lire et répondre, il faut une adhésion active. Sans adhésion, on voit qu'un message attend, à propos de quel projet, mais pas qui l'a écrit : « Un membre vous a écrit. Votre adhésion doit être active pour lire ce message. »
 - Adhésion au mois : si un prélèvement mensuel est refusé, HelloAsso écrit au membre avec un lien pour régulariser par carte. Sans régularisation dans les 7 jours, l'adhésion s'arrête : le membre perd ses droits d'adhérent (il voit qu'un message l'attend mais ne peut plus le lire), ses projets restent visibles. Dès que le paiement est régularisé, l'adhésion repart.
-- On ne peut pas écrire à un lecteur.
+- Il n'est jamais possible de contacter un lecteur : ni par la messagerie, ni par email, ni par l'équipe WeFilmGood. L'auteur ne connaît que son prénom.
 
 Adhésion (page « Adhésion », dans le Menu)
 - La page montre une animation, puis le tableau « Récapitulatif du pricing », à deux colonnes : « Sans adhésion » et « Adhésion annuelle » (7 €/mois ou 75 €/an, -10 %). Dans l'animation, le rouge est ce que l'adhésion à 7 €/mois inclut, le bleu ce qui se paie en plus ; chaque rond s'ouvre sur une explication, et les mêmes explications s'ouvrent depuis le tableau en cliquant sur le nom d'une ligne.
