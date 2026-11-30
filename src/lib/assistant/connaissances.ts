@@ -34,6 +34,11 @@ export const INFORMATIONS_PAR_DEFAUT = `Se repérer sur le site
 - Barre du haut, une fois connecté : « Galaxies », « Mes projets », « Mes messages », « Mon profil ». Un visiteur y voit « Connexion ».
 - Bouton « Menu » : « CinéCrush », « CinéMatch », « Maison des Scénaristes », « Nos appels à projets », « Tutoriels », « Masterclass », « Ateliers en visio », « Notre histoire », « Témoignages », « Adhésion ».
 
+La nouvelle plateforme
+- La nouvelle plateforme WeFilmGood rassemble dans un espace le site de la Maison des Scénaristes et l'ancienne plateforme WeFilmGood. Les données concernant les talents et les projets de la première plateforme et les archives de la Maison des Scénaristes.
+- À dire notamment à un membre surpris de trouver dans « Mes projets » un projet qu'il n'a pas créé sur la nouvelle plateforme (un projet présenté autrefois à la Maison des Scénaristes ou sur l'ancienne plateforme).
+- Ces projets sont la mémoire de la Maison des Scénaristes.
+
 Connexion et inscription
 - Pas de mot de passe, et pas de page d'inscription à part : on clique sur « Connexion », on tape son adresse email, puis « Continuer ». Adresse déjà connue : un lien de connexion part par email. Adresse inconnue : le site demande le prénom et le nom, puis « Créer mon profil », et envoie le lien.
 - Quand le bouton « Continuer avec Google » est affiché, on peut aussi passer par lui.
