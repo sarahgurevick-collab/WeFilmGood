@@ -63,6 +63,14 @@ export default async function FicheAnciennePage({
         .maybeSingle()
     : { data: null };
 
+  // Un lecteur jamais repris sur WFG 2 (30/11, « Lecteur WFG 1 n° 9595 ») :
+  // son nom est lu dans l'ancienne base (migration 0354).
+  const { data: nomWfg1 } =
+    fiche.reader_legacy_id && !lecteur?.full_name
+      ? await admin.rpc("nom_compte_wfg1", { p_user_id: fiche.reader_legacy_id })
+      : { data: null };
+  const nomDuLecteur: string | null = lecteur?.full_name ?? (typeof nomWfg1 === "string" ? nomWfg1 : null);
+
   const aRelire = fiche.statut === 1;
 
   // Les corrections enregistrées sans valider (bouton « Enregistrer ») passent avant tout.
@@ -89,7 +97,7 @@ export default async function FicheAnciennePage({
     fiche.reader_legacy_id &&
     !lecteurs.some((l) => l.legacy_user_id === fiche.reader_legacy_id)
   ) {
-    lecteurs.unshift({ full_name: lecteur?.full_name ?? `Lecteur WFG 1 n° ${fiche.reader_legacy_id}`, legacy_user_id: fiche.reader_legacy_id });
+    lecteurs.unshift({ full_name: nomDuLecteur ?? `Lecteur WFG 1 n° ${fiche.reader_legacy_id}`, legacy_user_id: fiche.reader_legacy_id });
   }
 
   return (
@@ -100,7 +108,7 @@ export default async function FicheAnciennePage({
       theme="clair"
     >
       <p className={formStyles.hint}>
-        Rendue par {lecteur?.full_name ?? "—"} le{" "}
+        Rendue par {nomDuLecteur ?? "—"} le{" "}
         {fiche.read_at
           ? new Date(fiche.read_at).toLocaleDateString("fr-FR")
           : "—"}{" "}
