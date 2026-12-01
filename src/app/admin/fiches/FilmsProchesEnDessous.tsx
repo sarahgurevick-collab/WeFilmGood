@@ -20,7 +20,7 @@ export default function FilmsProchesEnDessous({ projectId }: { projectId: string
       </button>
       {ouvert && (
         <iframe
-          src={`/admin/films-proches?projet=${projectId}&integre=1`}
+          src={`/admin/films-proches?projet=${projectId}&pour=${projectId}&integre=1`}
           title="Films proches"
           style={{ display: "block", width: "100%", height: "85vh", marginTop: 12, border: "1px solid #888", borderRadius: 8 }}
         />

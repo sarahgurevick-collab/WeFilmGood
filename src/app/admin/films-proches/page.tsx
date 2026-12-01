@@ -110,16 +110,20 @@ export default async function FilmsProchesPage({
     primes?: string;
     cites?: string;
     integre?: string;
+    pour?: string;
   }>;
 }) {
   const supabase = await createClient();
   const { data: estAdmin } = await supabase.rpc("is_admin");
   if (estAdmin !== true) redirect("/");
 
-  const { projet: p, film: fi, q: qq, themes: th, origine: o, primes: pr, cites: ci, integre: ig } = await searchParams;
+  const { projet: p, film: fi, q: qq, themes: th, origine: o, primes: pr, cites: ci, integre: ig, pour: po } = await searchParams;
   // Affichée sous une fiche à valider (23/11) : sans barre ni titre, pour ne pas la quitter.
   const integre = ig === "1";
   const projetId = /^[0-9a-f-]{36}$/i.test(p ?? "") ? p! : "";
+  // Ouverte depuis une fiche (01/12, Sarah) : le projet de la fiche reste celui
+  // à qui l'on ajoute des films, même quand on cherche ensuite par ses propres mots.
+  const pourId = /^[0-9a-f-]{36}$/i.test(po ?? "") ? po! : "";
   const filmId = /^\d{1,9}$/.test(fi ?? "") ? Number(fi) : 0;
   const q = (qq ?? th ?? "").trim();
   const origine = ORIGINES.some((x) => x.cle === o) ? (o ?? "") : "";
@@ -139,8 +143,8 @@ export default async function FilmsProchesPage({
     if (og) u.set("origine", og);
     if (r.primes ?? primes) u.set("primes", "1");
     if (r.cites ?? cites) u.set("cites", "1");
-    const t = u.toString();
     if (integre) u.set("integre", "1");
+    if (pourId) u.set("pour", pourId);
     const t2 = u.toString();
     return `/admin/films-proches${t2 ? `?${t2}` : ""}`;
   };
@@ -183,6 +187,32 @@ export default async function FilmsProchesPage({
   }
   const motsFilm = film?.mots ?? [];
   const motsCherches = film ? motsFilm : mots;
+
+  // Le projet à qui l'on conseille les films : celui de la fiche, sinon celui choisi.
+  let cible: { id: string; title: string } | null = projet;
+  if (pourId && pourId !== projet?.id) {
+    const { data } = await supabase.from("projects").select("id, title").eq("id", pourId).maybeSingle();
+    cible = data ?? projet;
+  }
+  const { data: dejaAVoir } = cible
+    ? await supabase.from("projet_films_a_voir").select("film_id").eq("project_id", cible.id)
+    : { data: [] };
+  const dejaAjoutes = new Set((dejaAVoir ?? []).map((x) => Number(x.film_id)));
+  const boutonAjout = (filmId: number) =>
+    !cible ? null : dejaAjoutes.has(filmId) ? (
+      <span style={{ display: "block", fontSize: 13, color: "var(--dim)" }}>
+        Dans les films à voir de {cible.title}
+      </span>
+    ) : (
+      <form action={ajouterFilmAVoir} style={{ marginTop: 4 }}>
+        <input type="hidden" name="project_id" value={cible.id} />
+        <input type="hidden" name="film_id" value={filmId} />
+        <input type="hidden" name="retour" value="/admin/films-proches" />
+        <button type="submit" style={{ fontSize: 13, cursor: "pointer" }}>
+          Ajouter aux films à voir de {cible.title}
+        </button>
+      </form>
+    );
 
   const cherche = !!projet || !!film || mots.length > 0;
   let films: Film[] = [];
@@ -244,6 +274,7 @@ export default async function FilmsProchesPage({
           autoFocus={!cherche}
         />
         {integre && <input type="hidden" name="integre" value="1" />}
+        {pourId && <input type="hidden" name="pour" value={pourId} />}
         {origine && <input type="hidden" name="origine" value={origine} />}
         {primes && <input type="hidden" name="primes" value="1" />}
         {cites && <input type="hidden" name="cites" value="1" />}
@@ -433,6 +464,7 @@ export default async function FilmsProchesPage({
                     <Link href={lien({ film: x.film_id })} style={{ fontSize: 13 }}>
                       Ses projets proches
                     </Link>
+                    {boutonAjout(x.film_id)}
                   </li>
                 ))}
               </ul>
@@ -507,16 +539,7 @@ export default async function FilmsProchesPage({
                             </Link>
                           )}
                           {/* un projet est choisi : on peut conseiller ce film à son auteur */}
-                          {projet && (
-                            <form action={ajouterFilmAVoir} style={{ marginTop: 4 }}>
-                              <input type="hidden" name="project_id" value={projet.id} />
-                              <input type="hidden" name="film_id" value={f.film_id} />
-                              <input type="hidden" name="retour" value={lien({ projet: projet.id })} />
-                              <button type="submit" style={{ fontSize: 13, cursor: "pointer" }}>
-                                Ajouter aux films à voir de {projet.title}
-                              </button>
-                            </form>
-                          )}
+                          {boutonAjout(f.film_id)}
                           <details style={{ marginTop: 4 }}>
                             <summary
                               style={{ cursor: "pointer", fontSize: 13 }}

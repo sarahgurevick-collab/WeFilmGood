@@ -18,7 +18,8 @@ async function admin() {
  */
 const retourSur = (f: FormData) => {
   const r = String(f.get("retour") ?? "");
-  return r.startsWith("/") && !r.startsWith("//") ? r : "/admin/fiches";
+  // le chemin seul : la page se rafraîchit sur place, quels que soient ses réglages
+  return r.startsWith("/") && !r.startsWith("//") ? r.split("?")[0] : "/admin/fiches";
 };
 
 /** Ajoute un film aux « Films à voir » d'un projet (déjà présent : rien ne change). */
