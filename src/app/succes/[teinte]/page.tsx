@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BarreNav from "@/components/BarreNav";
 import EnTeteAnime from "@/components/EnTeteAnime";
 import { createClient } from "@/lib/supabase/server";
 import placeholders from "@/styles/placeholders.module.css";
@@ -33,7 +34,7 @@ export default async function FicheExemple({
 
   return (
     <div className={styles.page}>
-      <EnTeteAnime connecte={!!user} />
+      {user ? <BarreNav connecte /> : <EnTeteAnime connecte={false} />}
 
       <Link
         href={`/succes/${precedent}`}
