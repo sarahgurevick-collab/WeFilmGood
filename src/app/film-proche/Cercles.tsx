@@ -20,7 +20,6 @@ export type FilmProche = {
   annee?: number | null;
   realisateur?: string | null;
   serie?: boolean;
-  resume?: string | null;
   commentaire?: string | null;
 };
 
@@ -126,12 +125,6 @@ export default function Cercles({
                 <p className={styles.mots}>
                   {TEXTES.motsEnCommun} : {film.mots_communs.join(", ")}
                 </p>
-              )}
-              {film.resume && (
-                <details className={styles.resume}>
-                  <summary>{TEXTES.resume}</summary>
-                  <p>{film.resume}</p>
-                </details>
               )}
             </div>
           </>

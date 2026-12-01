@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import { createClient } from "@/lib/supabase/server";
-import { hrefBloc } from "@/app/projet/blocs";
 import Cercles, { type FilmProche } from "./Cercles";
 import SelecteurProjet from "./SelecteurProjet";
 import { TEXTES } from "./textes";
@@ -65,9 +63,6 @@ export default async function FilmProchePage({
         ) : (
           <p className={styles.projetSeul}>{courant.titre}</p>
         )}
-        <Link href={`${hrefBloc(courant.id, "fiche")}#mots-cles-auteur-libelle`} className={styles.lienMots}>
-          {TEXTES.choisirMots}
-        </Link>
       </div>
 
       {reponse.films.length === 0 ? (

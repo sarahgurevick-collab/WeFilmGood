@@ -32,12 +32,6 @@
   font-weight: 700;
 }
 
-.lienMots {
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .vide {
   max-width: 560px;
   line-height: 1.6;
@@ -264,20 +258,6 @@
   margin: 0 0 10px;
   font-size: 14px;
   line-height: 1.55;
-}
-
-.resume {
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.resume summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.resume p {
-  margin: 8px 0 0;
 }
 
 @media (max-width: 520px) {
