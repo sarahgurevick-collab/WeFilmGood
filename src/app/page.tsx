@@ -165,7 +165,7 @@ export default async function Home() {
         {/* Le bouton « Success stories » est retiré (15/11, Sarah : « il n'est
             pas prêt ») ; à sa place, un titre. */}
         <h2 className={styles.storiesTitre}>
-          Wall of fame
+          Wall of Fame
         </h2>
         {/* Essai du 04/11 (Sarah) : la galerie qui défile, films tournés en affiche,
             projets signés en 16/9. Avant : le carrousel « glass » (CarrouselVerre,
