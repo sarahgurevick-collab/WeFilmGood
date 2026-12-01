@@ -11,6 +11,11 @@ async function admin() {
   return supabase;
 }
 
+/**
+ * La page est rafraîchie sur place, sans la recharger (01/12, Sarah) : un
+ * rechargement effaçait la fiche en cours de correction au-dessus du panneau
+ * (texte, note) qui n'avait pas encore été enregistrée.
+ */
 const retourSur = (f: FormData) => {
   const r = String(f.get("retour") ?? "");
   return r.startsWith("/") && !r.startsWith("//") ? r : "/admin/fiches";
@@ -28,14 +33,14 @@ export async function ajouterFilmAVoir(formData: FormData) {
       .upsert({ project_id, film_id, commentaire }, { onConflict: "project_id,film_id", ignoreDuplicates: true });
     revalidatePath(`/projet/${project_id}/fiches`);
   }
-  redirect(retourSur(formData));
+  revalidatePath(retourSur(formData));
 }
 
 export async function retirerFilmAVoir(formData: FormData) {
   const supabase = await admin();
   await supabase.from("projet_films_a_voir").delete().eq("id", String(formData.get("id") ?? ""));
   revalidatePath("/projet", "layout");
-  redirect(retourSur(formData));
+  revalidatePath(retourSur(formData));
 }
 
 export async function commenterFilmAVoir(formData: FormData) {
@@ -45,5 +50,5 @@ export async function commenterFilmAVoir(formData: FormData) {
     .update({ commentaire: String(formData.get("commentaire") ?? "").trim() || null })
     .eq("id", String(formData.get("id") ?? ""));
   revalidatePath("/projet", "layout");
-  redirect(retourSur(formData));
+  revalidatePath(retourSur(formData));
 }
