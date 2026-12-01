@@ -469,6 +469,12 @@
   .cadreScene {
     flex: none;
   }
+
+  /* Les deux lignes du titre ne se coupent pas : sur un écran étroit,
+     les lettres rapetissent pour que « Explore l'univers » tienne. */
+  .titre {
+    font-size: min(40px, 7vw);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
