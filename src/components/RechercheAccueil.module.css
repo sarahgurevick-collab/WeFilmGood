@@ -96,10 +96,14 @@
   color: #a8a39e;
 }
 
+/* Le bouton, centré sous le champ et arrondi comme lui (01/12, Sarah). */
 .sombre .appel {
+  margin-top: 22px;
+  text-align: center;
   color: #ededed;
 }
 
 .sombre .bouton {
   color: #ededed;
+  border-radius: 999px;
 }

@@ -97,7 +97,7 @@ export default function RechercheAccueil({
       {/* Toujours visible sous le champ ; les nombres s'affichent au-dessus. */}
       <p className={styles.appel}>
         <Link href="/connexion" className={`${formStyles.submit} ${styles.bouton}`}>
-          Crée ton profil professionnel
+          Crée ton profil
         </Link>
       </p>
     </div>

@@ -118,20 +118,20 @@
   border-radius: 50%;
   pointer-events: none;
   box-shadow:
-    0 0 26px 6px rgba(242, 194, 48, 0.55),
-    0 0 80px 22px rgba(242, 194, 48, 0.28);
+    0 0 34px 10px rgba(242, 194, 48, 0.8),
+    0 0 110px 36px rgba(242, 194, 48, 0.45);
   animation: respire 3.6s ease-in-out infinite;
 }
 
 @keyframes respire {
   0%,
   100% {
-    opacity: 0.3;
+    opacity: 0.4;
     transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.05);
+    transform: scale(1.07);
   }
 }
 
