@@ -67,10 +67,13 @@ export default async function Home() {
     });
   });
 
+  // « Film proche » dans le Menu (01/12) : seulement pour qui a un projet.
+  const { data: filmsNouveaux } = auth?.user ? await supabase.rpc("mes_films_proches_nouveaux") : { data: null };
+
   return (
     <>
       <HashSession />
-      <EnTeteAnime connecte={!!auth?.user} />
+      <EnTeteAnime connecte={!!auth?.user} filmProche={typeof filmsNouveaux === "number" ? filmsNouveaux : null} />
       {/* L'ancien en-tête (mur de pitchs, « 10 ans » et compteurs) est
           remplacé par la galaxie. Le décompte reviendra ailleurs, place
           à décider avec Sarah. */}

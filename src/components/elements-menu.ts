@@ -18,3 +18,12 @@ export const ELEMENTS_MENU: { label: string; href: string; special?: boolean }[]
   { label: "Témoignages", href: "/temoignages" },
   { label: "Tutoriels", href: "/tutoriels" },
 ];
+
+/** « Film proche » (01/12/2026) : seulement pour qui a un projet, juste après les deux éléments vivants. Libellé provisoire. */
+export const FILM_PROCHE: { label: string; href: string; special?: boolean } = { label: "Film proche", href: "/film-proche" };
+/** Lu par les lecteurs d'écran à côté de la pastille. */
+export const FILM_PROCHE_NOUVEAU = "nouveau film proche";
+
+export function elementsDuMenu(avecFilmProche: boolean) {
+  return avecFilmProche ? [...ELEMENTS_MENU.slice(0, 2), FILM_PROCHE, ...ELEMENTS_MENU.slice(2)] : ELEMENTS_MENU;
+}

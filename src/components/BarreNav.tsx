@@ -24,6 +24,9 @@ export default async function BarreNav({
   let messagesNonLus = 0;
   // Les projets dont le match vient de changer, pas encore vu (23/11).
   let matchsNouveaux = 0;
+  // « Film proche » dans le Menu (01/12) : null sans projet, sinon le nombre
+  // de projets où un film nouveau est arrivé depuis la dernière visite.
+  let filmProche: number | null = null;
   let estAdmin = false;
   let estLecteur = false;
   // « Mes favoris » (12/11, Sarah) : pour les adhérents, et pour qui a déjà
@@ -63,6 +66,8 @@ export default async function BarreNav({
     messagesNonLus = typeof data === "number" ? data : 0;
     const { data: matchs } = await supabase.rpc("mes_matchs_nouveaux");
     matchsNouveaux = typeof matchs === "number" ? matchs : 0;
+    const { data: films } = await supabase.rpc("mes_films_proches_nouveaux");
+    filmProche = typeof films === "number" ? films : null;
     estAdmin = admin === true;
     // Un lecteur n'a pas accès à la plateforme : sa barre n'a que ses deux pages.
     estLecteur = !!roleLecteur && !estAdmin;
@@ -137,7 +142,7 @@ export default async function BarreNav({
           </Link>
         ))}
         {/* Le Menu, au bout des onglets (24/11). Un lecteur n'a que ses deux pages. */}
-        {!estLecteur && <MenuBarre />}
+        {!estLecteur && <MenuBarre filmProche={filmProche} />}
       </div>
 
       {soleils && !estLecteur && (

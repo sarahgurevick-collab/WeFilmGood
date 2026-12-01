@@ -45,11 +45,19 @@ export default async function PageShell({
     estConnecte = Boolean(user);
   }
 
+  // « Film proche » dans le Menu de la bande blanche (01/12) : même règle que la barre noire.
+  let filmProche: number | null = null;
+  if (enTeteAnime && estConnecte) {
+    const supabase = await createClient();
+    const { data: films } = await supabase.rpc("mes_films_proches_nouveaux");
+    filmProche = typeof films === "number" ? films : null;
+  }
+
   return (
     <div className={`${styles.page} ${theme === "clair" ? "clair" : ""} ${incarne ? styles.incarnee : ""}`}>
       {incarne && <BandeauIncarnation />}
       {enTeteAnime ? (
-        <EnTeteAnime connecte={estConnecte} />
+        <EnTeteAnime connecte={estConnecte} filmProche={filmProche} />
       ) : (
         <BarreNav actif={nav} connecte={estConnecte} />
       )}

@@ -6,11 +6,28 @@ import { ENGAGEMENTS, ROUGE_WFG } from "@/lib/engagements";
 import { useEngagement } from "@/lib/useEngagement";
 import styles from "./EnTeteAnime.module.css";
 import { EMPLACEMENT_ENTETE } from "./useEmplacementEntete";
-import { ELEMENTS_MENU } from "./elements-menu";
+import { FILM_PROCHE, elementsDuMenu } from "./elements-menu";
 
 const ETATS = ENGAGEMENTS;
 
 const DELAI_APRES_SCROLL_MS = 500;
+
+/** La pastille de « Film proche » (01/12) : un film nouveau est arrivé sur la page d'un projet. */
+const PASTILLE = {
+  display: "inline-block",
+  minWidth: 20,
+  height: 20,
+  marginLeft: 8,
+  padding: "0 6px",
+  borderRadius: 999,
+  background: ROUGE_WFG,
+  color: "#fff",
+  fontSize: 12,
+  fontWeight: 800,
+  lineHeight: "20px",
+  textAlign: "center",
+  verticalAlign: "middle",
+} as const;
 
 /**
  * Bande blanche de l'accueil. Le logo est le fichier original de la
@@ -20,7 +37,7 @@ const DELAI_APRES_SCROLL_MS = 500;
  * La bande se masque pendant le défilement pour ne pas gêner la lecture
  * des vignettes, et revient dès que ça s'arrête.
  */
-export default function EnTeteAnime({ connecte }: { connecte: boolean }) {
+export default function EnTeteAnime({ connecte, filmProche = null }: { connecte: boolean; filmProche?: number | null }) {
   // Couleur : l'horloge commune (var(--engagement)), celle des boutons.
   // La mention (« for Planet »…) est relue sur cette même horloge.
   const lien = useRef<HTMLAnchorElement>(null);
@@ -96,11 +113,12 @@ export default function EnTeteAnime({ connecte }: { connecte: boolean }) {
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
             <span className={styles.etiquette}>Menu</span>
+            {(filmProche ?? 0) > 0 && <span style={PASTILLE}>{filmProche}</span>}
           </button>
 
           {menuOuvert && (
             <ul className={styles.menuDeroule}>
-              {ELEMENTS_MENU.map((el) => (
+              {elementsDuMenu(filmProche !== null).map((el) => (
                 <li key={el.href}>
                   <Link href={el.href} onClick={() => setMenuOuvert(false)}>
                     {"special" in el && el.special ? (
@@ -111,6 +129,7 @@ export default function EnTeteAnime({ connecte }: { connecte: boolean }) {
                     ) : (
                       el.label
                     )}
+                    {el.href === FILM_PROCHE.href && (filmProche ?? 0) > 0 && <span style={PASTILLE}>{filmProche}</span>}
                   </Link>
                 </li>
               ))}
