@@ -1,9 +1,7 @@
 /* Le bouton de l'accueil : l'inverse du bouton du site (form.module.css),
    plein au repos, vide au survol (essai du 01/12/2026). */
 .bouton {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
+  display: inline-block;
   background: var(--engagement, #da2c25);
   border: 1px solid var(--engagement, #da2c25);
   border-radius: 10px;
@@ -12,7 +10,7 @@
   font-size: 15.5px;
   font-weight: 700;
   line-height: 1.2;
-  padding: 8px 8px 8px 24px;
+  padding: 15px 32px;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -29,22 +27,4 @@
   /* L'accueil est sur fond noir, quel que soit le thème. */
   color: #ededed;
   box-shadow: none;
-}
-
-/* La flèche dans son rond blanc : elle se tourne vers la souris. */
-.rond {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  background: #ffffff;
-  color: var(--engagement, #da2c25);
-}
-
-.rond svg {
-  width: 17px;
-  height: 17px;
-  transition: transform 0.12s ease-out;
 }
