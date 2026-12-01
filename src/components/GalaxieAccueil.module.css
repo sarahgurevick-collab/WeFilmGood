@@ -63,6 +63,13 @@
   white-space: nowrap;
 }
 
+/* Le bouton du site (form.module.css), posé sur un lien, sur fond noir. */
+.boutonProfil {
+  display: inline-block;
+  text-decoration: none;
+  color: #ededed;
+}
+
 /* ---------- la scène ---------- */
 
 .cadreScene {

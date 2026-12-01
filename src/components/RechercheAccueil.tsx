@@ -1,7 +1,6 @@
 "use client";
 
 import OrbeAttente from "./OrbeAttente";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { compterRecherche, type DecompteRecherche } from "@/app/galaxies/actions";
 import formStyles from "./form.module.css";
@@ -19,10 +18,13 @@ import styles from "./RechercheAccueil.module.css";
 export default function RechercheAccueil({
   placeholder = "Trouvez des projets, des talents, des personnages",
   sombre = false,
+  centre = false,
 }: {
   placeholder?: string;
   /** Sur le fond noir de l'en-tête « galaxie ». */
   sombre?: boolean;
+  /** Au milieu de la page, les nombres centrés sous le champ. */
+  centre?: boolean;
 } = {}) {
   const [requete, setRequete] = useState("");
   const [decompte, setDecompte] = useState<DecompteRecherche | null>(null);
@@ -51,7 +53,7 @@ export default function RechercheAccueil({
     : 0;
 
   return (
-    <div className={`${styles.zone} ${sombre ? styles.sombre : ""}`}>
+    <div className={`${styles.zone} ${sombre ? styles.sombre : ""} ${centre ? styles.centre : ""}`}>
       <span className={formStyles.recherche}>
         <input
           type="search"
@@ -93,13 +95,6 @@ export default function RechercheAccueil({
           )}
         </div>
       )}
-
-      {/* Toujours visible sous le champ ; les nombres s'affichent au-dessus. */}
-      <p className={styles.appel}>
-        <Link href="/connexion" className={`${formStyles.submit} ${styles.bouton}`}>
-          Crée ton profil
-        </Link>
-      </p>
     </div>
   );
 }

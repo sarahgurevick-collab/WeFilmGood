@@ -53,17 +53,6 @@
   color: var(--dim);
 }
 
-.appel {
-  margin: 18px 0 0;
-  font-size: 14px;
-}
-
-/* Le bouton du site (form.module.css), posé sur un lien. */
-.bouton {
-  display: inline-block;
-  text-decoration: none;
-}
-
 /* Sur le fond noir de l'en-tête « galaxie ». */
 .sombre {
   margin: 0;
@@ -96,14 +85,12 @@
   color: #a8a39e;
 }
 
-/* Le bouton, centré sous le champ et arrondi comme lui (01/12, Sarah). */
-.sombre .appel {
-  margin-top: 22px;
-  text-align: center;
-  color: #ededed;
+/* Au milieu de la page (sous les projets réalisés) : champ et nombres centrés. */
+.centre {
+  width: 100%;
+  margin: 0 auto;
 }
 
-.sombre .bouton {
-  color: #ededed;
-  border-radius: 999px;
+.centre .compteurs {
+  justify-content: center;
 }

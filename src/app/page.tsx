@@ -6,6 +6,7 @@ import CielEtoile from "@/components/CielEtoile";
 import EnTeteAnime from "@/components/EnTeteAnime";
 import FeuArtificeAuPassage from "@/components/FeuArtificeAuPassage";
 import GalaxieAccueil from "@/components/GalaxieAccueil";
+import RechercheAccueil from "@/components/RechercheAccueil";
 import HashSession from "@/components/HashSession";
 import NuageAccueil from "@/components/NuageAccueil";
 import SpherePhotos, { type PhotoSphereItem } from "@/components/SpherePhotos";
@@ -169,6 +170,13 @@ export default async function Home() {
             projets signés en 16/9. Avant : le carrousel « glass » (CarrouselVerre,
             étiquette accueil-avant-galerie), et encore avant CarrouselSucces. */}
         <GalerieSucces films={DIAPOS_SUCCES} />
+        {/* La recherche (des nombres seulement), descendue de l'en-tête
+            (01/12, Sarah) : après les projets réalisés, l'envie de chercher. */}
+        <RechercheAccueil
+          sombre
+          centre
+          placeholder="Recherche un projet, un comédien, un personnage"
+        />
       </section>
 
       {/* La sphère des témoignages devant le ciel étoilé, en bas de page. */}

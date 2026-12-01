@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import type { NoeudOrbite, ProjetOrbite } from "@/lib/orbite";
-import RechercheAccueil from "./RechercheAccueil";
+import formStyles from "./form.module.css";
 import styles from "./GalaxieAccueil.module.css";
 
 /**
@@ -116,10 +116,11 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
           <br />
           propulsée par la Maison des Scénaristes
         </p>
-        <RechercheAccueil
-          sombre
-          placeholder="Recherche un projet, un comédien, un personnage"
-        />
+        {/* Le champ de recherche est descendu sous les projets réalisés
+            (01/12, Sarah) ; le bouton reste ici. */}
+        <Link href="/connexion" className={`${formStyles.submit} ${styles.boutonProfil}`}>
+          Crée ton profil
+        </Link>
       </div>
 
       {projet && (
