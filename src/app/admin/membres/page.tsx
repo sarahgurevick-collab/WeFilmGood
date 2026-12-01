@@ -86,7 +86,7 @@ const METIERS: Record<string, string> = {
   distributeur: "Distributeur",
   institutional: "Institutionnel",
   cinefan: "Cinéphile",
-  cinephile: "StoryLighter",
+  cinephile: "CinéFan",
   admin: "Administration",
 };
 

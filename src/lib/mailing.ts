@@ -22,7 +22,7 @@ export const CATEGORIES_MAILING: { cle: string; libelle: string }[] = [
   { cle: "auteur", libelle: "Auteurs" },
   { cle: "producteur", libelle: "Producteurs" },
   { cle: "talent", libelle: "Autres talents" },
-  { cle: "cinephile", libelle: "StoryLighters" },
+  { cle: "cinephile", libelle: "CinéFans" },
 ];
 
 export type Mailing = {
