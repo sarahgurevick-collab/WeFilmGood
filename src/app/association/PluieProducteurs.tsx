@@ -27,7 +27,7 @@ type Producteur = { nom: string; lien?: string };
    le tas occupe environ 1,27 fois la surface des étiquettes. La zone est
    taillée un peu au-dessus pour qu'aucun nom ne dépasse en haut. */
 const PAS = 1000 / 120;
-const REMPLISSAGE = 1.36;
+const REMPLISSAGE = 1.42;
 const ECART = 30; // ms entre deux noms
 const alea = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -38,7 +38,7 @@ export default function PluieProducteurs({
   classeListe,
 }: {
   producteurs: Producteur[];
-  classeListe: string;
+  classeListe?: string;
 }) {
   const zoneRef = useRef<HTMLDivElement>(null);
   const elRefs = useRef<(HTMLElement | null)[]>([]);
@@ -64,7 +64,7 @@ export default function PluieProducteurs({
       if (!w) return;
       let aire = 0;
       for (const el of elRefs.current) if (el) aire += el.offsetWidth * el.offsetHeight;
-      const h = Math.ceil((aire / w) * REMPLISSAGE) + 28;
+      const h = Math.ceil((aire / w) * REMPLISSAGE) + 30;
       setTaille((t) => (Math.abs(t.w - w) > 8 || !t.h ? { w, h } : t));
     };
     mesurer();
@@ -269,7 +269,7 @@ export default function PluieProducteurs({
 
   if (reduit) {
     return (
-      <ul className={classeListe}>
+      <ul className={classeListe ?? styles.liste}>
         {producteurs.map((p) => (
           <li key={p.nom}>
             {p.lien ? (

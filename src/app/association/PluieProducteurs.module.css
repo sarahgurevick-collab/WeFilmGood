@@ -24,6 +24,10 @@
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
+  /* L'accueil met ses titres en capitales espacées : pas les noms. */
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
   user-select: none;
   -webkit-user-drag: none;
   visibility: hidden;
@@ -48,4 +52,26 @@ a.nom:hover {
     border-radius: 8px;
     font-size: 12px;
   }
+}
+
+/* La liste simple, pour qui a réduit les animations (quand la page n'apporte
+   pas sa propre présentation). */
+.liste {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  columns: 4 220px;
+  column-gap: 32px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.liste a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.liste a:hover {
+  color: var(--rouge-wfg);
+  text-decoration: underline;
 }

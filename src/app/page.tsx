@@ -1,3 +1,5 @@
+import PluieProducteurs from "./association/PluieProducteurs";
+import { PRODUCTEURS } from "@/data/association";
 import Link from "next/link";
 import BarreNav from "@/components/BarreNav";
 import AnneauChiffres from "@/components/AnneauChiffres";
@@ -200,6 +202,17 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      {/* Les producteurs qui font confiance à la Maison, en pluie, tout en bas
+          (01/12, Sarah) : la surprise après les témoignages. La liste est celle
+          de la page de l'association. Retour : étiquette
+          accueil-avant-pluie-producteurs. */}
+      <section className={styles.stories}>
+        <h2 className={styles.storiesTitre}>Ils nous font confiance</h2>
+        <div className={styles.pluieProducteurs}>
+          <PluieProducteurs producteurs={PRODUCTEURS} />
+        </div>
+      </section>
 
       {/* La barre au pouce, sur téléphone : pour les membres seulement. Un
           visiteur n'a que l'accueil, et le bouton de connexion en haut. */}

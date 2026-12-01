@@ -358,3 +358,10 @@
   padding-top: 15px;
   padding-bottom: 15px;
 }
+
+/* La pluie des producteurs, en bas de l'accueil (01/12). */
+.pluieProducteurs {
+  width: 100%;
+  max-width: 1100px;
+  text-align: left;
+}
