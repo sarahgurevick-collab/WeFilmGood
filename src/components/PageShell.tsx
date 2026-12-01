@@ -28,7 +28,7 @@ export default async function PageShell({
   /** Onglet à marquer comme actif dans la barre de navigation. */
   nav?: "pitchotheque" | "deposer" | "favoris" | "messages" | "profil" | "lectures" | "admin";
   connecte?: boolean;
-  /** true pour les pages du menu déroulant : bande blanche animée au lieu de la barre noire. */
+  /** true pour les pages du menu déroulant : bande blanche animée pour les visiteurs ; un membre connecté garde la barre noire. */
   enTeteAnime?: boolean;
   children: ReactNode;
 }) {
@@ -45,19 +45,16 @@ export default async function PageShell({
     estConnecte = Boolean(user);
   }
 
-  // « Film proche » dans le Menu de la bande blanche (01/12) : même règle que la barre noire.
-  let filmProche: number | null = null;
-  if (enTeteAnime && estConnecte) {
-    const supabase = await createClient();
-    const { data: films } = await supabase.rpc("mes_films_proches_nouveaux");
-    filmProche = typeof films === "number" ? films : null;
-  }
+  // La bande blanche est celle des visiteurs (01/12, Sarah : « cette barre
+  // blanche n'a plus lieu d'être une fois qu'on est connecté, il y a un
+  // autre menu »). Un membre connecté garde partout la barre de la plateforme.
+  const bandeBlanche = enTeteAnime && !estConnecte;
 
   return (
     <div className={`${styles.page} ${theme === "clair" ? "clair" : ""} ${incarne ? styles.incarnee : ""}`}>
       {incarne && <BandeauIncarnation />}
-      {enTeteAnime ? (
-        <EnTeteAnime connecte={estConnecte} filmProche={filmProche} />
+      {bandeBlanche ? (
+        <EnTeteAnime connecte={false} />
       ) : (
         <BarreNav actif={nav} connecte={estConnecte} />
       )}
