@@ -1,6 +1,6 @@
 /**
- * Les textes de l'onglet « Témoignages » (01/12/2026) : PROVISOIRES, à
- * faire valider par Sarah.
+ * Les textes de l'onglet « Témoignages » (01/12/2026) : validés par
+ * Sarah le 01/12.
  */
 export const TEXTES = {
   titre: "Témoignages",
