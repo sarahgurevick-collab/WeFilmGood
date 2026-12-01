@@ -34,6 +34,15 @@
   font-weight: 900;
   line-height: 1.03;
   letter-spacing: -0.02em;
+  /* Deux lignes centrées l'une sur l'autre (01/12, Sarah) : le titre garde
+     sa place à gauche, il ne s'étire pas sur toute la colonne. */
+  align-self: flex-start;
+  text-align: center;
+}
+
+.ligne {
+  display: block;
+  white-space: nowrap;
 }
 
 .rouge {

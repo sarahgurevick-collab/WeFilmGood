@@ -104,8 +104,11 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
     <section className={styles.galaxie}>
       <div className={styles.texte}>
         <h1 className={styles.titre}>
-          Explorez l’Univers <span className={styles.rouge}>We</span>Film
-          <span className={styles.rouge}>Good</span>
+          <span className={styles.ligne}>Explore l’univers</span>
+          <span className={styles.ligne}>
+            <span className={styles.rouge}>We</span>Film
+            <span className={styles.rouge}>Good</span>
+          </span>
         </h1>
         <p className={styles.sousTitre}>
           La plateforme de rencontres{" "}
