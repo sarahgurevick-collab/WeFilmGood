@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import formStyles from "@/components/form.module.css";
 import NuageDisque from "@/components/NuageDisque";
 import { createClient } from "@/lib/supabase/client";
@@ -100,7 +100,7 @@ export default function MotsClesAuteur({
     return depart;
   });
   const [theme, setTheme] = useState<CleNuage>("styles");
-  // Trois mots par thème dévoilent le match (0315) : tant qu'ils n'y sont pas, le bouton des thèmes bat.
+  // Trois mots par thème dévoilent le match (0315) : tant qu'ils n'y sont pas, le premier thème incomplet bat.
   const SEUIL_MATCH = match?.seuil ?? 3;
   const [combien, setCombien] = useState(DEFAUT);
   // Le nuage est fermé au départ (23/11, Sarah : l'auteur ne faisait que piocher
@@ -184,9 +184,10 @@ export default function MotsClesAuteur({
 
   const proposees = suggestions.filter((s) => !dejaChoisi(s.label));
   const langue = useLangueDuGlobe();
-  const leTheme = THEMES.find((t) => t.cle === theme)!;
-  const titre = langue === "en" ? leTheme.titreEn : leTheme.titre;
   const en = langue === "en";
+  const sansMouvement = useReducedMotion();
+  // Le halo : sur le premier thème qui n'a pas encore ses trois mots.
+  const aRemplir = THEMES.find(({ cle }) => choisis[cle].length < SEUIL_MATCH)?.cle;
   const montre = (mot: string) => (en && anglais.get(mot)) || mot;
   const rang = THEMES.findIndex((t) => t.cle === theme) + 1;
   const themeSuivant = () => setTheme(THEMES[(THEMES.findIndex((t) => t.cle === theme) + 1) % THEMES.length].cle);
@@ -223,44 +224,36 @@ export default function MotsClesAuteur({
         nouvelOnglet
       />
 
-      {/* Le bouton des thèmes dans le champ lui-même, comme le Finder : un clic passe au suivant. */}
       <div className={styles.zoneSaisie}>
+        {/* Les trois thèmes toujours visibles (essai du 01/12/2026, Sarah : « les
+            utilisateurs ne comprennent toujours pas qu'il y a 3 boutons ») : empilés
+            à l'arrivée, ils s'écartent une fois en éventail (modèle « Images Badge »),
+            puis restent côte à côte. Un clic choisit le thème ; le chiffre = ses mots. */}
+        <div className={styles.themes} role="tablist">
+          {THEMES.map(({ cle, titre: fr, titreEn }, i) => (
+            <motion.button
+              key={cle}
+              type="button"
+              role="tab"
+              aria-selected={cle === theme}
+              className={`${styles.mode} notranslate`}
+              translate="no"
+              data-theme={cle}
+              data-actif={cle === theme}
+              data-halo={cle === aRemplir}
+              style={{ zIndex: THEMES.length - i }}
+              initial={sansMouvement ? false : { x: `${-100 * i}%`, rotate: i * 4 }}
+              whileInView={{ x: "0%", rotate: 0 }}
+              viewport={{ once: true, amount: 0.8 }}
+              transition={{ delay: 0.35 + 0.12 * i, type: "spring", damping: 15, stiffness: 150 }}
+              onClick={() => setTheme(cle)}
+            >
+              {en ? titreEn : fr}
+              <span className={styles.modeCompte}>{choisis[cle].length}</span>
+            </motion.button>
+          ))}
+        </div>
         <span className={styles.champModes}>
-          <motion.button
-            type="button"
-            layout
-            transition={{ layout: { type: "spring", damping: 22, stiffness: 260 } }}
-            className={`${styles.mode} notranslate`}
-            translate="no"
-            data-theme={theme}
-            data-halo={THEMES.some(({ cle }) => choisis[cle].length < SEUIL_MATCH)}
-            onClick={themeSuivant}
-            aria-label={langue === "en" ? `${titre}. Click to change` : `${titre}. Cliquer pour changer`}
-          >
-            {/* « 1/3 » : on voit qu'il y a trois thèmes (23/11/2026, Sarah). */}
-            <span className={styles.modeRang}>
-              {rang}/{THEMES.length}
-            </span>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={theme} className={styles.modeMot}>
-                {titre.split("").map((lettre, i) => (
-                  <motion.span
-                    key={`${theme}-${i}`}
-                    className={styles.modeLettre}
-                    initial={{ opacity: 0, rotateX: 80, y: 8, filter: "blur(3px)" }}
-                    animate={{ opacity: 1, rotateX: 0, y: 0, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, rotateX: -80, y: -8, filter: "blur(3px)" }}
-                    transition={{ delay: 0.015 * i, type: "spring", damping: 16, stiffness: 240, mass: 1.2 }}
-                  >
-                    {lettre}
-                  </motion.span>
-                ))}
-              </motion.span>
-            </AnimatePresence>
-            <svg className={styles.modeFleches} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M7 9l5-5 5 5M7 15l5 5 5-5" />
-            </svg>
-          </motion.button>
           {/* Les mots choisis des trois thèmes, à la suite (23/11, Sarah) : ceux du thème 1
               restent quand on passe au 2 — sinon on croit qu'ils ne sont pas enregistrés.
               Écrits, sans bulle rouge (réservée à l'intitulé), une couleur par thème. */}

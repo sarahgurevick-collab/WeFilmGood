@@ -15,27 +15,67 @@
   border-color: var(--fg);
 }
 
+/* Les trois thèmes côte à côte, au-dessus de la barre (essai du 01/12/2026) :
+   toujours visibles, celui en cours en rouge plein, les deux autres en contour. */
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 .mode {
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: var(--rouge-wfg);
-  color: #fff;
-  border: none;
+  gap: 8px;
+  --ton: var(--rouge-wfg);
+  background: var(--bg);
+  color: var(--ton);
+  border: 1.5px solid var(--ton);
   border-radius: 999px;
-  padding: 8px 12px 8px 16px;
+  padding: 7px 8px 7px 16px;
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Le halo de « Mes messages » et du Finder : le bouton bat tant que les trois
-   thèmes n'ont pas chacun leurs trois mots (23/11, Sarah). */
+/* Une couleur par thème, les tons du Finder. */
+.mode[data-theme="sujets"] {
+  --ton: #e25a54;
+}
+
+.mode[data-theme="univers"] {
+  --ton: #eb8b87;
+}
+
+.mode[data-actif="true"] {
+  background: var(--ton);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.mode[data-theme="univers"][data-actif="true"] {
+  color: #4a0b08;
+}
+
+/* Le nombre de mots du thème, dans un petit rond. */
+.modeCompte {
+  min-width: 24px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Le halo de « Mes messages » et du Finder, sur le premier thème qui n'a pas
+   encore ses trois mots (23/11, Sarah ; par thème depuis le 01/12). */
 .mode[data-halo="true"] {
   animation: haloTheme 1.6s ease-in-out infinite;
 }
@@ -43,10 +83,10 @@
 @keyframes haloTheme {
   0%,
   100% {
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 0 transparent;
+    box-shadow: 0 0 0 0 transparent;
   }
   50% {
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 5px color-mix(in srgb, var(--rouge-wfg, #da2c25) 45%, transparent);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--rouge-wfg, #da2c25) 45%, transparent);
   }
 }
 
@@ -56,36 +96,8 @@
   }
 }
 
-/* Une couleur par thème, les tons du Finder. */
-.mode[data-theme="sujets"] {
-  background: #e25a54;
-}
-
-.mode[data-theme="univers"] {
-  background: #eb8b87;
-  color: #4a0b08;
-}
-
 .mode:active {
   transform: scale(0.95);
-}
-
-.modeMot {
-  display: inline-flex;
-  perspective: 400px;
-  white-space: nowrap;
-}
-
-.modeLettre {
-  display: inline-block;
-  white-space: pre;
-  will-change: transform;
-}
-
-.modeFleches {
-  width: 13px;
-  height: 13px;
-  opacity: 0.8;
 }
 
 /* Le champ dans la gélule : sans le cadre des autres champs du formulaire. */
@@ -229,15 +241,7 @@
   outline: none;
 }
 
-/* « 1/3 » dans le bouton des thèmes, et « Suivant » à côté du compteur (23/11/2026). */
-.modeRang {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.8;
-  padding-right: 8px;
-  margin-right: 2px;
-  border-right: 1px solid rgba(255, 255, 255, 0.45);
-}
-
+/* « Suivant » à côté du compteur du nuage (23/11/2026). */
 .suivant {
   margin-left: 12px;
   border: none;
