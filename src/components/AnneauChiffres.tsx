@@ -16,6 +16,8 @@ export type Part = {
   n: number;
   /** Le métier de cette part, pour retrouver sa couleur sur le globe. */
   slug?: string;
+  /** Un métier moins représenté : sa ligne est plus petite, et il ne colore pas le globe. */
+  petit?: boolean;
   /** Ce chiffre s'affiche sous le globe des pays. */
   globe?: boolean;
 };
@@ -24,7 +26,12 @@ export type PaysTalents = { code: string; nom: string; n: number; metiers?: Reco
 // Les couleurs du logo (13/11, Sarah : « les couleurs sont tristes ») : le
 // rouge, le bleu, le vert et le jaune des engagements (globals.css), puis le
 // rose des champs remplis, plus soutenu ici pour se voir sur le blanc.
-const COULEURS = ["#da2c25", "#3b8ef5", "#35b05e", "#f2c230", "#f4c0be"];
+// Les autres métiers (01/12) suivent, dans des teintes voisines.
+const COULEURS = [
+  "#da2c25", "#3b8ef5", "#35b05e", "#f2c230", "#f4c0be",
+  "#8e5bd0", "#f08a3c", "#2bb3b1", "#e0559a", "#7a8f3a",
+  "#5a6fd8", "#b5793f", "#48a9e6", "#c94f4f", "#8d99a6",
+];
 const RAYON = 80;
 const TOUR = 2 * Math.PI * RAYON;
 const ECART = 3;
@@ -106,7 +113,7 @@ export default function AnneauChiffres({
   const familles = useMemo(
     () =>
       parts.flatMap((p, i) =>
-        p.slug ? [{ slug: p.slug, label: p.label, couleur: COULEURS[i % COULEURS.length] }] : [],
+        p.slug && !p.petit ? [{ slug: p.slug, label: p.label, couleur: COULEURS[i % COULEURS.length] }] : [],
       ),
     [parts],
   );
@@ -174,7 +181,7 @@ export default function AnneauChiffres({
             {parts.map((p, i) => (
               <li
                 key={p.label}
-                className={survol === i ? styles.actif : ""}
+                className={`${survol === i ? styles.actif : ""} ${p.petit ? styles.petit : ""}`}
                 onMouseEnter={() => setSurvol(i)}
                 onMouseLeave={() => setSurvol(null)}
               >

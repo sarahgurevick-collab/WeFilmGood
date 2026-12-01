@@ -87,6 +87,23 @@
   background: var(--surface-actif, #f2f2f0);
 }
 
+/* Les autres métiers : la même ligne, en plus petit. */
+.legende li.petit,
+.avecGlobe .legende li.petit {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.legende li.petit i {
+  width: 8px;
+  height: 8px;
+  margin: 0 2px;
+}
+
+.legende li.petit strong {
+  font-weight: 700;
+}
+
 .legende i {
   flex: 0 0 auto;
   width: 12px;

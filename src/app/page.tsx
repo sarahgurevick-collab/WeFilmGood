@@ -127,6 +127,26 @@ export default async function Home() {
               { label: "Producteurs", slug: "producteur", n: chiffres.metiers.producteur ?? 0 },
               { label: "Comédiens", slug: "comedien", n: chiffres.metiers.comedien ?? 0 },
               { label: "Compositeurs", slug: "compositeur", n: chiffres.metiers.compositeur ?? 0 },
+              // Les autres métiers, en plus petit (01/12, Sarah : « j'ai peur
+              // qu'ils ne s'inscrivent pas s'ils ne voient pas qu'ils ont
+              // leur place »). Ce sont les métiers proposés dans le profil.
+              ...(
+                [
+                  ["Romanciers", "romancier"],
+                  ["Monteurs", "monteur"],
+                  ["Directeurs photo", "directeur_photo"],
+                  ["Auteurs de théâtre", "auteur_theatre"],
+                  ["Auteurs de BD", "auteur_bd"],
+                  ["Sound designers", "sound_designer"],
+                  ["Animateurs 2D/3D", "animateur_2d_3d"],
+                  ["Chefs décorateurs", "chef_decorateur"],
+                  ["Distributeurs", "distributeur"],
+                  ["Créateurs SFX/IA", "sfx_digitaux"],
+                ] as const
+              )
+                .map(([label, slug]) => ({ label, slug, n: chiffres.metiers[slug] ?? 0, petit: true }))
+                .filter((p) => p.n > 0)
+                .sort((a, b) => b.n - a.n),
             ]}
             pays={Object.entries(chiffres.pays_detail ?? {})
               .map(([code, n]) => ({
