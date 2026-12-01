@@ -192,7 +192,7 @@ export default async function Home() {
               {!auth?.user && chiffres && (
                 <p className={styles.bandeInscription}>
                   <Link href="/connexion" className={formStyles.submit}>
-                    Créez votre profil et rejoignez les {chiffres.talents.toLocaleString("fr-FR")} talents
+                    Rejoins les {chiffres.talents.toLocaleString("fr-FR")} talents
                   </Link>
                 </p>
               )}
