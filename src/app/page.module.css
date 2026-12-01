@@ -352,12 +352,6 @@
   text-align: center;
 }
 
-/* Les boutons de l'accueil sont un peu plus gros que le bouton ordinaire (01/12, Sarah). */
-.bandeInscription a {
-  font-size: 15.5px;
-  padding-top: 15px;
-  padding-bottom: 15px;
-}
 
 /* La pluie des producteurs, en bas de l'accueil (01/12). */
 .pluieProducteurs {

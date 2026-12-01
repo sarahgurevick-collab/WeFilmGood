@@ -1,7 +1,7 @@
 import PluieProducteurs from "./association/PluieProducteurs";
 import { PRODUCTEURS } from "@/data/association";
-import Link from "next/link";
 import BarreNav from "@/components/BarreNav";
+import BoutonInverse from "@/components/BoutonInverse";
 import AnneauChiffres from "@/components/AnneauChiffres";
 import GalerieSucces from "@/components/GalerieSucces";
 import CielEtoile from "@/components/CielEtoile";
@@ -18,7 +18,6 @@ import { chiffresAccueil } from "@/lib/chiffres-accueil";
 import { chargerProjetOrbite } from "@/lib/orbite";
 import { nomDuPays } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
-import formStyles from "@/components/form.module.css";
 import styles from "./page.module.css";
 import { photoNette } from "@/lib/photo";
 
@@ -193,9 +192,9 @@ export default async function Home() {
                   les visiteurs : le nombre est celui de l'anneau des chiffres. */}
               {!auth?.user && chiffres && (
                 <p className={styles.bandeInscription}>
-                  <Link href="/connexion" className={formStyles.submit}>
+                  <BoutonInverse href="/connexion">
                     Rejoins les {chiffres.talents.toLocaleString("fr-FR")} talents
-                  </Link>
+                  </BoutonInverse>
                 </p>
               )}
             </div>

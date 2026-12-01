@@ -1,5 +1,4 @@
-import Link from "next/link";
-import formStyles from "./form.module.css";
+import BoutonInverse from "./BoutonInverse";
 import styles from "./NuageAccueil.module.css";
 
 /**
@@ -10,15 +9,13 @@ import styles from "./NuageAccueil.module.css";
  * adhérents. Sarah les a retirés le 13/11, les chiffres de l'accueil
  * (AnneauChiffres) étant arrivés juste au-dessus ; seul le lien reste.
  * Avant : étiquette git accueil-avant-retrait-nuage.
- * Le lien est un bouton du site depuis le 01/12 (Sarah).
+ * Le lien est un bouton depuis le 01/12 (Sarah), plein rouge (BoutonInverse).
  */
 export default function NuageAccueil() {
   return (
     <div className={styles.bloc}>
       <p className={styles.mention}>
-        <Link href="/adhesion" className={`${formStyles.submit} ${styles.bouton}`}>
-          Découvre l&apos;adhésion
-        </Link>
+        <BoutonInverse href="/adhesion">Découvre l&apos;adhésion</BoutonInverse>
       </p>
     </div>
   );

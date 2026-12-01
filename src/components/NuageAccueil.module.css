@@ -40,13 +40,3 @@
   line-height: 1.6;
 }
 
-/* Le bouton du site (form.module.css), posé sur un lien. */
-.mention .bouton {
-  display: inline-block;
-  text-decoration: none;
-  white-space: nowrap;
-  /* Un peu plus gros que le bouton ordinaire, comme les autres de l'accueil (01/12, Sarah). */
-  font-size: 15.5px;
-  padding-top: 15px;
-  padding-bottom: 15px;
-}

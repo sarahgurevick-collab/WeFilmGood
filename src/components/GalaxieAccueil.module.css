@@ -65,17 +65,9 @@
   white-space: nowrap;
 }
 
-/* Le bouton du site (form.module.css), posé sur un lien, sur fond noir. */
+/* Le bouton de l'accueil (BoutonInverse), centré dans la colonne du titre (01/12, Sarah). */
 .texte .boutonProfil {
-  display: inline-block;
-  text-decoration: none;
-  color: #ededed;
-  /* Centré dans la colonne du titre (01/12, Sarah). */
   align-self: center;
-  /* Un peu plus gros que le bouton ordinaire, comme les autres de l'accueil. */
-  font-size: 15.5px;
-  padding-top: 15px;
-  padding-bottom: 15px;
 }
 
 /* ---------- la scène ---------- */
