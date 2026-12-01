@@ -20,7 +20,7 @@ export const ELEMENTS_MENU: { label: string; href: string; special?: boolean }[]
 ];
 
 /** « Film proche » (01/12/2026) : seulement pour qui a un projet, juste après les deux éléments vivants. Libellé provisoire. */
-export const FILM_PROCHE: { label: string; href: string; special?: boolean } = { label: "Film proche", href: "/film-proche" };
+export const FILM_PROCHE: { label: string; href: string; special?: boolean } = { label: "Sur la même planète", href: "/film-proche" };
 /** Lu par les lecteurs d'écran à côté de la pastille. */
 export const FILM_PROCHE_NOUVEAU = "nouveau film proche";
 

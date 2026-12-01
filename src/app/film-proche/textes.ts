@@ -1,11 +1,12 @@
 /**
  * Tous les textes de la page « Film proche », au même endroit : ils sont
- * PROVISOIRES (01/12/2026), à faire valider par Sarah. Seul « Nous vous
+ * PROVISOIRES (01/12/2026), à faire valider par Sarah, sauf le titre
+ * « Sur la même planète », choisi par elle le 01/12. « Nous vous
  * conseillons ce film » reprend un libellé qu'elle a déjà choisi (01/12).
  */
 export const TEXTES = {
   /** Le nom de la page, dans le Menu aussi. */
-  titre: "Film proche",
+  titre: "Sur la même planète",
   tresProche: "Très proche",
   moinsProche: "Moins proche",
   motsEnCommun: "Mots en commun",
