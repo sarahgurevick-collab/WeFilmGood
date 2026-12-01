@@ -2,6 +2,7 @@ import Link from "next/link";
 import Compteur from "@/components/Compteur";
 import FeuArtificeAuPassage from "@/components/FeuArtificeAuPassage";
 import AscenseurMaison from "./AscenseurMaison";
+import PluieProducteurs from "./PluieProducteurs";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import {
@@ -157,19 +158,7 @@ export default async function AssociationPage() {
 
         <section id="etage-producteurs" className={styles.bloc}>
           <h2 className={styles.titre}>Les Producteurs qui nous font confiance</h2>
-          <ul className={styles.producteurs}>
-            {PRODUCTEURS.map((p) => (
-              <li key={p.nom}>
-                {p.lien ? (
-                  <a href={p.lien} target="_blank" rel="noopener noreferrer nofollow">
-                    {p.nom}
-                  </a>
-                ) : (
-                  p.nom
-                )}
-              </li>
-            ))}
-          </ul>
+          <PluieProducteurs producteurs={PRODUCTEURS} classeListe={styles.producteurs} />
         </section>
 
         <section id="etage-contact" className={styles.bloc}>

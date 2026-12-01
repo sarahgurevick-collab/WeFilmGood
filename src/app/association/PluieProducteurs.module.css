@@ -1,0 +1,51 @@
+/* Les producteurs en pluie (01/12/2026) : la zone où les noms tombent et
+   s'entassent. Sa hauteur est posée par le composant. */
+
+.zone {
+  position: relative;
+  width: 100%;
+  min-height: 320px;
+  overflow: hidden;
+}
+
+.nom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  visibility: hidden;
+  will-change: transform;
+}
+
+a.nom:hover {
+  border-color: var(--rouge-wfg);
+  color: var(--rouge-wfg);
+  z-index: 1;
+}
+
+.tenue {
+  cursor: grabbing;
+  z-index: 2;
+}
+
+@media (max-width: 720px) {
+  .nom {
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+}
