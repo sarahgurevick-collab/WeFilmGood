@@ -178,9 +178,7 @@ export default async function FicheAnciennePage({
         <PanneauFilmsAVoir projectId={fiche.project.id} retour={`/admin/fiches/ancienne/${fiche.legacy_review_id}`} />
       )}
 
-      <p className={formStyles.linkRow} style={{ marginTop: 32 }}>
-        <Link href="/admin/fiches-a-valider">Retour aux fiches à valider</Link>
-      </p>
+      {/* plus de « Retour aux fiches à valider » : Sarah ne s'en sert pas et risquait de se tromper (01/12) */}
     </PageShell>
   );
 }
