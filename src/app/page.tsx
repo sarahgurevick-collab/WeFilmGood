@@ -67,13 +67,13 @@ export default async function Home() {
     });
   });
 
+  // « Film proche » dans le Menu (01/12) : seulement pour qui a un projet.
+  const { data: filmsNouveaux } = auth?.user ? await supabase.rpc("mes_films_proches_nouveaux") : { data: null };
+
   return (
     <>
       <HashSession />
-      {/* La bande blanche est celle des visiteurs (01/12, Sarah) : un
-          membre connecté garde la barre de la plateforme, ici aussi — en
-          haut sur ordinateur, au pouce sur téléphone. */}
-      {auth?.user ? <BarreNav connecte /> : <EnTeteAnime connecte={false} />}
+      <EnTeteAnime connecte={!!auth?.user} filmProche={typeof filmsNouveaux === "number" ? filmsNouveaux : null} />
       {/* L'ancien en-tête (mur de pitchs, « 10 ans » et compteurs) est
           remplacé par la galaxie. Le décompte reviendra ailleurs, place
           à décider avec Sarah. */}
@@ -190,6 +190,14 @@ export default async function Home() {
             </div>
           </div>
         </section>
+      )}
+
+      {/* La barre au pouce, sur téléphone : pour les membres seulement. Un
+          visiteur n'a que l'accueil, et le bouton de connexion en haut. */}
+      {auth?.user && (
+        <div className={styles.barreNavMobileSeule}>
+          <BarreNav connecte />
+        </div>
       )}
 
       {/* Les quatre engagements en défilement (rouge, vert, jaune, bleu)
