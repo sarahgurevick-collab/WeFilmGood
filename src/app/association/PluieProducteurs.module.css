@@ -1,17 +1,22 @@
-/* Les producteurs en pluie (01/12/2026) : la zone où les noms tombent et
-   s'entassent. Sa hauteur est posée par le composant. */
+/* Les producteurs en pluie (01/12/2026) : les noms sont rangés en lignes,
+   dans l'ordre ; le composant les fait tomber jusqu'à leur place. */
 
 .zone {
-  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  min-height: 320px;
+  padding: 10px 0;
+  /* Les noms arrivent d'au-dessus : on ne les voit qu'une fois dans la zone. */
   overflow: hidden;
 }
 
+.attente .nom {
+  visibility: hidden;
+}
+
 .nom {
-  position: absolute;
-  left: 0;
-  top: 0;
   display: flex;
   align-items: center;
   height: 30px;
@@ -28,50 +33,23 @@
   text-transform: none;
   letter-spacing: normal;
   font-weight: 400;
-  user-select: none;
-  -webkit-user-drag: none;
-  visibility: hidden;
   will-change: transform;
 }
 
 a.nom:hover {
   border-color: var(--rouge-wfg);
   color: var(--rouge-wfg);
-  z-index: 1;
-}
-
-.tenue {
-  cursor: grabbing;
-  z-index: 2;
 }
 
 @media (max-width: 720px) {
+  .zone {
+    gap: 6px;
+  }
+
   .nom {
     height: 24px;
     padding: 0 9px;
     border-radius: 8px;
     font-size: 12px;
   }
-}
-
-/* La liste simple, pour qui a réduit les animations (quand la page n'apporte
-   pas sa propre présentation). */
-.liste {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  columns: 4 220px;
-  column-gap: 32px;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.liste a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.liste a:hover {
-  color: var(--rouge-wfg);
-  text-decoration: underline;
 }
