@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import formStyles from "@/components/form.module.css";
 import NuageDisque from "@/components/NuageDisque";
 import { createClient } from "@/lib/supabase/client";
@@ -99,8 +99,13 @@ export default function MotsClesAuteur({
     }
     return depart;
   });
-  const [theme, setTheme] = useState<CleNuage>("styles");
-  // Trois mots par thème dévoilent le match (0315) : tant qu'ils n'y sont pas, le premier thème incomplet bat.
+  // La roulette des thèmes (essai du 01/12/2026) ne tourne que dans un sens : on
+  // compte les crans, le thème est le cran modulo trois.
+  const [cran, setCran] = useState(0);
+  const theme = THEMES[cran % THEMES.length].cle;
+  const setTheme = (cle: CleNuage) =>
+    setCran((c) => c + ((THEMES.findIndex((t) => t.cle === cle) - (c % THEMES.length) + THEMES.length) % THEMES.length));
+  // Trois mots par thème dévoilent le match (0315) : la roulette passe alors au thème suivant.
   const SEUIL_MATCH = match?.seuil ?? 3;
   const [combien, setCombien] = useState(DEFAUT);
   // Le nuage est fermé au départ (23/11, Sarah : l'auteur ne faisait que piocher
@@ -186,8 +191,15 @@ export default function MotsClesAuteur({
   const langue = useLangueDuGlobe();
   const en = langue === "en";
   const sansMouvement = useReducedMotion();
-  // Le halo : sur le premier thème qui n'a pas encore ses trois mots.
-  const aRemplir = THEMES.find(({ cle }) => choisis[cle].length < SEUIL_MATCH)?.cle;
+  // À l'arrivée à l'écran, la roulette fait un tour complet, une fois : on voit
+  // passer les trois thèmes et on revient à celui du départ.
+  const roulette = useRef<HTMLButtonElement>(null);
+  const enVue = useInView(roulette, { once: true, amount: 1 });
+  useEffect(() => {
+    if (!enVue || sansMouvement) return;
+    const tours = THEMES.map((_, i) => setTimeout(() => setCran((c) => c + 1), 500 + 650 * i));
+    return () => tours.forEach(clearTimeout);
+  }, [enVue, sansMouvement]);
   const montre = (mot: string) => (en && anglais.get(mot)) || mot;
   const rang = THEMES.findIndex((t) => t.cle === theme) + 1;
   const themeSuivant = () => setTheme(THEMES[(THEMES.findIndex((t) => t.cle === theme) + 1) % THEMES.length].cle);
@@ -225,35 +237,43 @@ export default function MotsClesAuteur({
       />
 
       <div className={styles.zoneSaisie}>
-        {/* Les trois thèmes toujours visibles (essai du 01/12/2026, Sarah : « les
-            utilisateurs ne comprennent toujours pas qu'il y a 3 boutons ») : empilés
-            à l'arrivée, ils s'écartent une fois en éventail (modèle « Images Badge »),
-            puis restent côte à côte. Un clic choisit le thème ; le chiffre = ses mots. */}
-        <div className={styles.themes} role="tablist">
-          {THEMES.map(({ cle, titre: fr, titreEn }, i) => (
-            <motion.button
-              key={cle}
-              type="button"
-              role="tab"
-              aria-selected={cle === theme}
-              className={`${styles.mode} notranslate`}
-              translate="no"
-              data-theme={cle}
-              data-actif={cle === theme}
-              data-halo={cle === aRemplir}
-              style={{ zIndex: THEMES.length - i }}
-              initial={sansMouvement ? false : { x: `${-100 * i}%`, rotate: i * 4 }}
-              whileInView={{ x: "0%", rotate: 0 }}
-              viewport={{ once: true, amount: 0.8 }}
-              transition={{ delay: 0.35 + 0.12 * i, type: "spring", damping: 15, stiffness: 150 }}
-              onClick={() => setTheme(cle)}
-            >
-              {en ? titreEn : fr}
-              <span className={styles.modeCompte}>{choisis[cle].length}</span>
-            </motion.button>
-          ))}
-        </div>
         <span className={styles.champModes}>
+          {/* La roulette des thèmes (essai du 01/12/2026, Sarah : « sans le côté
+              bouton », modèle des liens qui roulent de « Hero section with animated
+              navbar ») : les trois titres écrits l'un sous l'autre, celui en cours au
+              milieu, les voisins à demi visibles ; un clic fait tourner d'un cran. */}
+          <button
+            ref={roulette}
+            type="button"
+            className={`${styles.roulette} notranslate`}
+            translate="no"
+            onClick={themeSuivant}
+            aria-label={`${en ? THEMES[cran % 3].titreEn : THEMES[cran % 3].titre}. ${en ? "Click to change" : "Cliquer pour changer"}`}
+          >
+            {/* Les trois titres, invisibles : ils donnent sa largeur à la roulette. */}
+            {THEMES.map(({ cle, titre: fr, titreEn }) => (
+              <span key={cle} className={styles.rouletteGabarit} aria-hidden="true">
+                {en ? titreEn : fr}
+              </span>
+            ))}
+            {[-2, -1, 0, 1, 2].map((ecart) => {
+              const position = cran + ecart;
+              const t = THEMES[((position % THEMES.length) + THEMES.length) % THEMES.length];
+              return (
+                <motion.span
+                  key={position}
+                  className={styles.rouletteMot}
+                  data-theme={t.cle}
+                  aria-hidden="true"
+                  initial={{ y: `${(ecart + 1) * 100}%`, opacity: 0 }}
+                  animate={{ y: `${ecart * 100}%`, opacity: ecart === 0 ? 1 : 0.4, scale: ecart === 0 ? 1 : 0.92 }}
+                  transition={{ type: "spring", damping: 17, stiffness: 190 }}
+                >
+                  {en ? t.titreEn : t.titre}
+                </motion.span>
+              );
+            })}
+          </button>
           {/* Les mots choisis des trois thèmes, à la suite (23/11, Sarah) : ceux du thème 1
               restent quand on passe au 2 — sinon on croit qu'ils ne sont pas enregistrés.
               Écrits, sans bulle rouge (réservée à l'intitulé), une couleur par thème. */}

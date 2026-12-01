@@ -15,89 +15,53 @@
   border-color: var(--fg);
 }
 
-/* Les trois thèmes côte à côte, au-dessus de la barre (essai du 01/12/2026) :
-   toujours visibles, celui en cours en rouge plein, les deux autres en contour. */
-.themes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.mode {
+/* La roulette des thèmes, à gauche de la barre (essai du 01/12/2026) : pas de
+   bouton, les trois titres écrits l'un sous l'autre ; celui en cours au milieu,
+   ses voisins à demi visibles au-dessus et en dessous, estompés. */
+.roulette {
   position: relative;
   flex: none;
-  display: inline-flex;
+  display: grid;
   align-items: center;
-  gap: 8px;
-  --ton: var(--rouge-wfg);
-  background: var(--bg);
-  color: var(--ton);
-  border: 1.5px solid var(--ton);
-  border-radius: 999px;
-  padding: 7px 8px 7px 16px;
+  height: 50px;
+  margin: -5px 0;
+  padding: 0 10px 0 14px;
+  border: none;
+  background: none;
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
   white-space: nowrap;
+  text-align: left;
   cursor: pointer;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 66%, transparent 100%);
+}
+
+.rouletteGabarit {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.rouletteMot {
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  height: 24px;
+  transform-origin: left center;
+  color: var(--rouge-wfg);
+  will-change: transform;
 }
 
 /* Une couleur par thème, les tons du Finder. */
-.mode[data-theme="sujets"] {
-  --ton: #e25a54;
+.rouletteMot[data-theme="sujets"] {
+  color: #e25a54;
 }
 
-.mode[data-theme="univers"] {
-  --ton: #eb8b87;
-}
-
-.mode[data-actif="true"] {
-  background: var(--ton);
-  color: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-}
-
-.mode[data-theme="univers"][data-actif="true"] {
-  color: #4a0b08;
-}
-
-/* Le nombre de mots du thème, dans un petit rond. */
-.modeCompte {
-  min-width: 24px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, currentColor 18%, transparent);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-/* Le halo de « Mes messages » et du Finder, sur le premier thème qui n'a pas
-   encore ses trois mots (23/11, Sarah ; par thème depuis le 01/12). */
-.mode[data-halo="true"] {
-  animation: haloTheme 1.6s ease-in-out infinite;
-}
-
-@keyframes haloTheme {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-  50% {
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--rouge-wfg, #da2c25) 45%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mode[data-halo="true"] {
-    animation: none;
-  }
-}
-
-.mode:active {
-  transform: scale(0.95);
+.rouletteMot[data-theme="univers"] {
+  color: #eb8b87;
 }
 
 /* Le champ dans la gélule : sans le cadre des autres champs du formulaire. */
