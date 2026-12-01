@@ -108,7 +108,8 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
           <span className={styles.rouge}>Good</span>
         </h1>
         <p className={styles.sousTitre}>
-          La plateforme de rencontres Auteurs-Producteurs-Talents
+          La plateforme de rencontres{" "}
+          <span className={styles.insecable}>Auteurs-Producteurs-Talents</span>
           <br />
           propulsée par la Maison des Scénaristes
         </p>

@@ -49,6 +49,11 @@
   text-transform: none;
 }
 
+/* « Auteurs-Producteurs-Talents » ne se coupe jamais en fin de ligne. */
+.insecable {
+  white-space: nowrap;
+}
+
 /* ---------- la scène ---------- */
 
 .cadreScene {
@@ -103,6 +108,31 @@
     0 0 0 3px var(--jaune),
     0 22px 50px rgba(0, 0, 0, 0.6);
   z-index: 1;
+}
+
+/* Le halo du CinéCrush : une lueur jaune qui respire autour du rond. */
+.centre::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    0 0 26px 6px rgba(242, 194, 48, 0.55),
+    0 0 80px 22px rgba(242, 194, 48, 0.28);
+  animation: respire 3.6s ease-in-out infinite;
+}
+
+@keyframes respire {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
 }
 
 .centreGenre {
@@ -434,7 +464,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .anneau,
-  .droit {
+  .droit,
+  .centre::before {
     animation: none !important;
   }
 }

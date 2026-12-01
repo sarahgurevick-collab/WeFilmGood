@@ -58,11 +58,10 @@
   font-size: 14px;
 }
 
-.lien {
-  color: #e2231a;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* Le bouton du site (form.module.css), posé sur un lien. */
+.bouton {
+  display: inline-block;
+  text-decoration: none;
 }
 
 /* Sur le fond noir de l'en-tête « galaxie ». */
@@ -101,6 +100,6 @@
   color: #ededed;
 }
 
-.sombre .lien {
-  color: #ff6b63;
+.sombre .bouton {
+  color: #ededed;
 }
