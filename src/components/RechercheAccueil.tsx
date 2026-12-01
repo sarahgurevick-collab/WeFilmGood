@@ -90,9 +90,8 @@ export default function RechercheAccueil({
                 </li>
               </ul>
               <p className={styles.appel}>
-                Pour les consulter,{" "}
                 <Link href="/connexion" className={styles.lien}>
-                  créez votre profil professionnel
+                  Je crée mon profil professionnel
                 </Link>
               </p>
             </>

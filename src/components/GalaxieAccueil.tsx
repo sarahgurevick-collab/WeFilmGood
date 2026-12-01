@@ -114,7 +114,7 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
         </p>
         <RechercheAccueil
           sombre
-          placeholder="Rechercher un personnage, un comédien ou un projet…"
+          placeholder="Recherche un projet, un comédien, un personnage"
         />
       </div>
 

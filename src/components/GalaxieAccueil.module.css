@@ -45,6 +45,8 @@
   font-size: clamp(18px, 1.6vw, 22px);
   line-height: 1.5;
   color: #bdb7b0;
+  /* Le site est en capitales par défaut : cette phrase reste en minuscules. */
+  text-transform: none;
 }
 
 /* ---------- la scène ---------- */
