@@ -155,12 +155,38 @@
   }
 }
 
+/* « CinéCrush de la semaine » : en grand, sur deux lignes, avec la même
+   lueur jaune qui respire que le tour du rond (01/12, Sarah). */
 .centreGenre {
-  font-size: max(9px, 1.7cqw);
+  font-size: max(11px, 2.4cqw);
   font-weight: 900;
-  letter-spacing: 0.1em;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--jaune);
+  text-shadow:
+    0 0 0.7cqw rgba(242, 194, 48, 0.9),
+    0 0 2.2cqw rgba(242, 194, 48, 0.6);
+  animation: respireTexte 3.6s ease-in-out infinite;
+}
+
+.centreGenre span {
+  display: block;
+  white-space: nowrap;
+}
+
+@keyframes respireTexte {
+  0%,
+  100% {
+    text-shadow:
+      0 0 0.4cqw rgba(242, 194, 48, 0.45),
+      0 0 1.2cqw rgba(242, 194, 48, 0.2);
+  }
+  50% {
+    text-shadow:
+      0 0 0.8cqw rgba(242, 194, 48, 1),
+      0 0 2.6cqw rgba(242, 194, 48, 0.75);
+  }
 }
 
 .centreTitre {
@@ -491,6 +517,7 @@
 @media (prefers-reduced-motion: reduce) {
   .anneau,
   .droit,
+  .centreGenre,
   .centre::before {
     animation: none !important;
   }

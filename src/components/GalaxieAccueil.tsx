@@ -133,7 +133,14 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
 
             <Link href={projet.cinecrush ? "/cinecrush" : `/projet/${projet.id}`} className={styles.centre}>
               <span className={styles.centreGenre}>
-                {projet.cinecrush ? "CinéCrush de la semaine" : "Projet"}
+                {projet.cinecrush ? (
+                  <>
+                    <span>CinéCrush</span>
+                    <span>de la semaine</span>
+                  </>
+                ) : (
+                  "Projet"
+                )}
               </span>
               <span className={styles.centreTitre}>{projet.titre}</span>
             </Link>
