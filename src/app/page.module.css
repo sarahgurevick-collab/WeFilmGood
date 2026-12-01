@@ -159,13 +159,6 @@
   line-height: 1.3;
 }
 
-.bandeSousTitre {
-  font-size: 14px;
-  color: var(--dim);
-  text-transform: none;
-  letter-spacing: normal;
-}
-
 /* ---------- les 10 ans : titre, feu d'artifice, sphère des témoignages ---------- */
 
 .dixAns {

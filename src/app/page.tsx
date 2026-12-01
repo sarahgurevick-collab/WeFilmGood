@@ -79,39 +79,18 @@ export default async function Home() {
           à décider avec Sarah. */}
       <GalaxieAccueil projet={projetOrbite} />
 
-      {/* L'ordre de l'accueil (24/11, Sarah) : le titre des 10 ans et son feu
-          d'artifice, les projets réalisés, la bande blanche « Rejoignez… »,
-          puis les témoignages de nouveau sur fond noir. Avant : la sphère
-          était juste sous le titre (étiquette accueil-avant-ordre-10-ans). */}
-      <section className={`${styles.dixAns} ${styles.dixAnsSeul}`}>
-        <FeuArtificeAuPassage className={styles.dixAnsCadre}>
-          <h2 className={styles.dixAnsTitre}>
-            We<span className={styles.rouge}>Film</span>Good a 10 ans !
-          </h2>
-        </FeuArtificeAuPassage>
-      </section>
-
-      {/* Les success stories sous le titre des 10 ans (24/11, Sarah). */}
-      <section className={styles.stories}>
-        {/* Le bouton « Success stories » est retiré (15/11, Sarah : « il n'est
-            pas prêt ») ; à sa place, un titre. */}
-        <h2 className={styles.storiesTitre}>
-          Projets qui ont trouvé une production et ont été réalisés
-        </h2>
-        {/* Essai du 04/11 (Sarah) : la galerie qui défile, films tournés en affiche,
-            projets signés en 16/9. Avant : le carrousel « glass » (CarrouselVerre,
-            étiquette accueil-avant-galerie), et encore avant CarrouselSucces. */}
-        <GalerieSucces films={DIAPOS_SUCCES} />
-      </section>
-
+      {/* L'ordre de l'accueil (01/12, Sarah) : la bande blanche « Créons
+          ensemble… » et ses chiffres juste sous la galaxie, puis le titre
+          des 10 ans et son feu d'artifice, les projets réalisés, et les
+          témoignages. Avant (24/11) : la bande blanche venait après les
+          projets réalisés (étiquette accueil-avant-bande-en-deuxieme). */}
       <section className={`${styles.bande} clair`}>
+        {/* Le titre « Rejoignez WeFilmGood… » est retiré (01/12, Sarah) : la
+            phrase est passée sous le titre de la galaxie. Reste celle-ci,
+            en grand. */}
         <h2 className={styles.bandeTitre}>
-          Rejoignez <span className={styles.rouge}>We</span>Film<span className={styles.rouge}>Good</span> la
-          plateforme de la Maison des Scénaristes
-        </h2>
-        <p className={styles.bandeSousTitre}>
           Créons ensemble les Films et les Séries de demain !
-        </p>
+        </h2>
 
         {/* Les chiffres de l'accueil de WFG 1 (13/11, Sarah) : l'anneau des
             talents par métier, les autres chiffres en nombres autour. Les
@@ -169,6 +148,27 @@ export default async function Home() {
         <div className={styles.bandeFinder}>
           <NuageAccueil />
         </div>
+      </section>
+
+      <section className={`${styles.dixAns} ${styles.dixAnsSeul}`}>
+        <FeuArtificeAuPassage className={styles.dixAnsCadre}>
+          <h2 className={styles.dixAnsTitre}>
+            We<span className={styles.rouge}>Film</span>Good a 10 ans !
+          </h2>
+        </FeuArtificeAuPassage>
+      </section>
+
+      {/* Les success stories sous le titre des 10 ans (24/11, Sarah). */}
+      <section className={styles.stories}>
+        {/* Le bouton « Success stories » est retiré (15/11, Sarah : « il n'est
+            pas prêt ») ; à sa place, un titre. */}
+        <h2 className={styles.storiesTitre}>
+          Projets qui ont trouvé une production et ont été réalisés
+        </h2>
+        {/* Essai du 04/11 (Sarah) : la galerie qui défile, films tournés en affiche,
+            projets signés en 16/9. Avant : le carrousel « glass » (CarrouselVerre,
+            étiquette accueil-avant-galerie), et encore avant CarrouselSucces. */}
+        <GalerieSucces films={DIAPOS_SUCCES} />
       </section>
 
       {/* La sphère des témoignages devant le ciel étoilé, en bas de page. */}
