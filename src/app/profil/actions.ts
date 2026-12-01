@@ -266,30 +266,6 @@ export async function saveGouts(formData: FormData) {
   redirect("/profil?enregistre=1");
 }
 
-/**
- * Le témoignage a été retiré du parcours de complétion du profil (les
- * nouveaux membres ne connaissent pas encore assez la plateforme pour
- * en parler) : plus aucune page n'appelle cette action aujourd'hui.
- * On la garde, ainsi que les colonnes testimonial* et /temoignages,
- * pour une réintégration à décider plus tard.
- */
-export async function saveTestimonial(formData: FormData) {
-  const { supabase, user } = await requireUser();
-
-  await supabase
-    .from("profiles")
-    .update({
-      testimonial: texte(formData, "testimonial"),
-      testimonial_is_public: formData.get("testimonial_is_public") === "1",
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", user.id);
-
-  revalidatePath("/profil");
-  revalidatePath("/temoignages");
-  redirect("/profil?enregistre=1");
-}
-
 export async function quitterLaPlateforme(formData: FormData) {
   const { supabase, user } = await requireUser();
 

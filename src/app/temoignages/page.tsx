@@ -1,59 +1,59 @@
+import { redirect } from "next/navigation";
 import formStyles from "@/components/form.module.css";
-import CielEtoile from "@/components/CielEtoile";
 import PageShell from "@/components/PageShell";
-import SpherePhotos, { type PhotoSphereItem } from "@/components/SpherePhotos";
 import { createClient } from "@/lib/supabase/server";
-import { photoNette } from "@/lib/photo";
+import { proposerTemoignage } from "./actions";
+import { TEXTES } from "./textes";
 
-type Temoignage = {
-  id: string;
-  avatar_url: string | null;
-  testimonial: string | null;
-};
-
-export default async function TemoignagesPage() {
+/**
+ * L'onglet « Témoignages » du Menu (01/12/2026, Sarah) : il ne montre plus
+ * la sphère — elle est sur l'accueil — mais sert à rédiger son témoignage.
+ * Rien n'est publié avant la validation de Sarah (/admin/temoignages). Un
+ * membre n'a qu'un témoignage : s'il en a déjà un, il peut le remplacer.
+ * Avant : la sphère des témoignages (étiquette temoignages-avant-redaction).
+ */
+export default async function TemoignagesPage({ searchParams }: { searchParams: Promise<{ envoye?: string }> }) {
+  const sp = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  if (!user) redirect("/connexion?next=/temoignages");
 
-  // Vue publique (migration 0023) : uniquement les profils qui ont coché
-  // testimonial_is_public, visible sans être connecté (comme sur la v1).
-  // Tous les témoignages (14/10, Sarah, après un essai « producteurs
-  // seulement » le même jour : avec la sphère refaite, les 171 passent).
-  const { data } = await supabase
-    .from("temoignages_publics")
-    .select("id, avatar_url, testimonial");
-
-  const temoignages: Temoignage[] = data ?? [];
-
-  const photos: PhotoSphereItem[] = temoignages.map((t) => ({
-    id: t.id,
-    src: photoNette(t.avatar_url),
-    // Témoignages anonymes (04/11, Sarah) : la photo reste, le nom ne quitte plus le serveur.
-    alt: "Membre WeFilmGood",
-    description: t.testimonial ?? undefined,
-  }));
+  const [{ data: profil }, { data: propose }] = await Promise.all([
+    supabase.from("profiles").select("testimonial, testimonial_is_public").eq("id", user.id).maybeSingle(),
+    supabase.from("temoignages_proposes").select("texte, statut").eq("profile_id", user.id).maybeSingle(),
+  ]);
+  const enLigne = profil?.testimonial_is_public && profil.testimonial?.trim() ? profil.testimonial.trim() : null;
+  const enAttente = propose?.statut === "a_valider" ? propose.texte : null;
+  const dejaUn = !!enLigne || !!enAttente;
 
   return (
-    <PageShell
-      eyebrow="WeFilmGood"
-      title="Témoignages"
-      // Essai sur fond noir (14/10, Sarah) ; avant : theme="clair".
-      enTeteAnime
-      connecte={!!user}
-    >
-      {photos.length === 0 ? (
-        <p className={formStyles.hint}>Contenu à venir.</p>
-      ) : (
-        // Le ciel (étoiles, comète) derrière la sphère (14/10, Sarah).
-        <div style={{ position: "relative" }}>
-          <CielEtoile />
-          <div style={{ position: "relative", zIndex: 1 }}>
-            <SpherePhotos photos={photos} />
-          </div>
-        </div>
-      )}
+    <PageShell eyebrow="WeFilmGood" title={TEXTES.titre} enTeteAnime connecte>
+      <div style={{ maxWidth: 640 }}>
+        {sp.envoye === "1" && <p className={formStyles.accroche}>{TEXTES.envoye}</p>}
+
+        {enLigne && (
+          <section style={{ marginBottom: 28 }}>
+            <p className={formStyles.hint} style={{ fontWeight: 700 }}>
+              {TEXTES.enLigne}
+            </p>
+            <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{enLigne}</p>
+          </section>
+        )}
+
+        <form action={proposerTemoignage} className={formStyles.form}>
+          <label className={formStyles.field}>
+            <span>{enLigne ? TEXTES.champRemplacer : TEXTES.champ}</span>
+            <textarea name="texte" rows={8} maxLength={2000} required defaultValue={enAttente ?? ""} />
+          </label>
+          {enAttente && <p className={formStyles.hint}>{TEXTES.enAttente}</p>}
+          <p className={formStyles.hint}>{enLigne ? TEXTES.aideRemplacer : TEXTES.aide}</p>
+          <button type="submit" className={formStyles.submit}>
+            {dejaUn ? TEXTES.remplacer : TEXTES.envoyer}
+          </button>
+        </form>
+      </div>
     </PageShell>
   );
 }
