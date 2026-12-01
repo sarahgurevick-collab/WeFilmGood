@@ -117,22 +117,6 @@
   line-height: 1.05;
 }
 
-.centreLogline {
-  font-size: 1.85cqw;
-  line-height: 1.4;
-  color: #bdb7b0;
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-@container (max-width: 520px) {
-  .centreLogline {
-    display: none;
-  }
-}
-
 /* Les anneaux tournent ; chaque rond tourne en sens inverse pour rester droit. */
 .anneau {
   position: absolute;
