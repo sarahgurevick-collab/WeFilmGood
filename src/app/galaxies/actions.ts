@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { AUCUN, parametresRpc, type Filtres } from "./filtres";
+import { compterAvec, type DecompteRecherche as Decompte } from "./compter";
 import { enTexte, variantesDeSens, vecteur, vecteurs } from "@/lib/vecteurs";
 import { equipesDesCartes, lectureRestreinte, type EquipeCarte } from "./equipe-carte";
 import { SELECTION_PERSONNAGES, cheminsPortraits, personnagesDeLaCarte, type PersonnageBrut, type PersonnagesCarte } from "./personnages-carte";
@@ -256,11 +257,7 @@ export async function motsClesProches(requete: string, limite = 80): Promise<Mot
   return mots;
 }
 
-export type DecompteRecherche = {
-  projets: number;
-  talents: number;
-  personnages: number;
-};
+export type DecompteRecherche = Decompte;
 
 /**
  * Le décompte affiché sur la page d'accueil : des nombres, jamais de
@@ -269,33 +266,8 @@ export type DecompteRecherche = {
  * logline ne s'adresse qu'à des professionnels.
  */
 export async function compterRecherche(requete: string): Promise<DecompteRecherche> {
-  const q = requete.trim();
-  const vide = { projets: 0, talents: 0, personnages: 0 };
-  if (!q) return vide;
-
-  // Les mêmes nombres que dans les Galaxies (13/11, Sarah) : la base passe
-  // par les mêmes recherches (migration 0264), et le sens complète les
-  // projets comme dans rechercherProjets. Les trois nombres sont demandés
-  // en même temps, pour ne pas attendre trois fois.
-  const supabase = await createClient();
-  const vs = await vecteurs(variantesDeSens(q)).catch(() => [] as number[][]);
-  const p_vecteurs = vs.length ? vs.map(enTexte) : null;
-  const parties = ["projets", "talents", "personnages"] as const;
-  const lignes = await Promise.all(
-    parties.map(async (p_partie) => {
-      const { data } = await supabase.rpc("compter_recherche", {
-        q,
-        p_vecteurs: p_partie === "projets" ? p_vecteurs : null,
-        p_partie,
-      });
-      return ((data ?? [])[0] as DecompteRecherche | undefined) ?? vide;
-    }),
-  );
-  return {
-    projets: Number(lignes[0].projets),
-    talents: Number(lignes[1].talents),
-    personnages: Number(lignes[2].personnages),
-  };
+  // Le calcul est dans compter.ts, partagé avec les exemples de l'accueil.
+  return compterAvec(await createClient(), requete);
 }
 
 export type MotNuage = { label: string; poids: number };

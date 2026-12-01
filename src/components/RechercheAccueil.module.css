@@ -16,8 +16,10 @@
   outline-offset: 1px;
 }
 
+/* La hauteur des nombres est réservée, même vide. */
 .reponse {
   margin-top: 20px;
+  min-height: 52px;
 }
 
 .attente {
