@@ -40,17 +40,27 @@ export default function MenuBarre({ filmProche = null }: { filmProche?: number |
 
   return (
     <div className={styles.menu} ref={ref}>
-      <button type="button" className={`${styles.onglet} ${styles.menuBouton}`} aria-expanded={ouvert} onClick={() => setOuvert((o) => !o)}>
-        Menu
+      {/* Les trois traits de la bande blanche de l'accueil (01/12, Sarah),
+          à la place du mot « Menu » et de son chevron. */}
+      <button
+        type="button"
+        className={`${styles.onglet} ${styles.menuBouton}`}
+        aria-label="Menu"
+        title="Menu"
+        aria-expanded={ouvert}
+        onClick={() => setOuvert((o) => !o)}
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
         {(filmProche ?? 0) > 0 && (
           <span className={styles.pastille}>
             {filmProche}
             <span className={styles.lecteurEcran}> {FILM_PROCHE_NOUVEAU}</span>
           </span>
         )}
-        <svg className={styles.menuChevron} data-ouvert={ouvert} viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M6 9l6 6 6-6" />
-        </svg>
       </button>
       {ouvert && (
         <ul className={styles.menuListe}>

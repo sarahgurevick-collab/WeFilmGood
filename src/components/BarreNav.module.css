@@ -243,14 +243,6 @@
   cursor: pointer;
 }
 
-.menuChevron {
-  transition: transform 0.2s ease;
-}
-
-.menuChevron[data-ouvert="true"] {
-  transform: rotate(180deg);
-}
-
 .menuListe {
   position: absolute;
   z-index: 50;
