@@ -68,13 +68,14 @@ export default async function Home() {
     });
   });
 
-  // « Film proche » dans le Menu (01/12) : seulement pour qui a un projet.
-  const { data: filmsNouveaux } = auth?.user ? await supabase.rpc("mes_films_proches_nouveaux") : { data: null };
+  // « Sur la même planète » n'est pas dans le Menu de l'accueil (01/12,
+  // Sarah : « comme une surprise ») : on le découvre une fois dans la
+  // plateforme, dans le Menu de la barre noire (MenuBarre).
 
   return (
     <>
       <HashSession />
-      <EnTeteAnime connecte={!!auth?.user} filmProche={typeof filmsNouveaux === "number" ? filmsNouveaux : null} />
+      <EnTeteAnime connecte={!!auth?.user} />
       {/* L'ancien en-tête (mur de pitchs, « 10 ans » et compteurs) est
           remplacé par la galaxie. Le décompte reviendra ailleurs, place
           à décider avec Sarah. */}
