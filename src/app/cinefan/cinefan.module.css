@@ -1,0 +1,321 @@
+/* CinéFan (essai du 01/12/2026) : deux arcs, un portrait par avis, trois
+   chiffres au centre, le projet de la semaine et l'avis choisi dessous. */
+
+.intro {
+  max-width: 62ch;
+  margin: 0 0 24px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--fg);
+}
+
+.exemple {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 6px 12px;
+  border: 1px dashed var(--bordure-forte);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.bloc {
+  margin: 8px 0 48px;
+  padding: clamp(28px, 5vw, 56px) clamp(14px, 4vw, 48px) clamp(28px, 4vw, 44px);
+  border: 1px solid var(--bordure);
+  border-radius: 24px;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(226, 35, 26, 0.13), transparent 62%), var(--surface);
+  text-align: center;
+  overflow: hidden;
+}
+
+.arc {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* Deux de large pour un de haut : le centre des arcs est en bas, au milieu. */
+.scene {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  margin: 0 clamp(18px, 4vw, 30px);
+}
+
+.traits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.traits path {
+  fill: none;
+  stroke: var(--bordure-forte);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tracer 1.4s var(--ease, ease-out) forwards;
+}
+
+.traits path + path {
+  animation-delay: 0.2s;
+}
+
+@keyframes tracer {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Un portrait, ou une place encore libre, posé sur un arc. */
+.rond {
+  --taille: clamp(38px, 7.2vw, 60px);
+  position: absolute;
+  width: var(--taille);
+  height: var(--taille);
+  margin: 0 0 calc(var(--taille) / -2) calc(var(--taille) / -2);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #3a3a3a;
+  color: #fff;
+  font: inherit;
+  font-size: calc(var(--taille) * 0.4);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--bordure-forte);
+  opacity: 0;
+  transform: scale(0.4);
+  animation: arriver 0.6s var(--ease, ease-out) forwards;
+  animation-delay: calc(0.5s + var(--i, 0) * 0.09s);
+  transition:
+    scale 0.35s var(--ease, ease-out),
+    box-shadow 0.35s;
+}
+
+@keyframes arriver {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.rond img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rond.lettre {
+  background: #da2c25;
+}
+
+.rond:hover,
+.rond:focus-visible {
+  scale: 1.12;
+  outline: none;
+}
+
+.rond.actif {
+  scale: 1.28;
+  z-index: 2;
+  box-shadow:
+    0 0 0 2px var(--rouge-wfg, #da2c25),
+    0 0 26px rgba(226, 35, 26, 0.55);
+}
+
+.rond.libre {
+  --taille: clamp(26px, 4.6vw, 38px);
+  border: 1px dashed var(--bordure-forte);
+  background: var(--surface);
+  box-shadow: none;
+  cursor: default;
+}
+
+.pastille {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, 50%);
+  padding: 6px 14px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 999px;
+  background: var(--surface-actif);
+  color: var(--fg);
+  font-size: clamp(12px, 1.8vw, 14px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pastillePlus {
+  padding: 4px 10px;
+  color: var(--dim);
+}
+
+/* Les trois chiffres, au creux de l'arc intérieur. */
+.chiffres {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  gap: clamp(14px, 4vw, 40px);
+  margin: 0;
+}
+
+.chiffres div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.chiffres dd {
+  margin: 0;
+  font-size: clamp(20px, 4.6vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.chiffres dt {
+  order: 2;
+  margin-top: 4px;
+  font-size: clamp(10px, 1.6vw, 13px);
+  color: var(--dim);
+}
+
+.projet {
+  margin-top: clamp(20px, 3vw, 32px);
+}
+
+.semaine {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rouge-wfg, #da2c25);
+}
+
+.titre {
+  margin: 0 0 6px;
+  font-size: clamp(26px, 4.4vw, 44px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.titre a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.titre a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.tagline {
+  max-width: 52ch;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+.chrono {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+/* L'avis du portrait choisi. */
+.avis {
+  max-width: 58ch;
+  min-height: 150px;
+  margin: clamp(18px, 3vw, 28px) auto 0;
+  padding: 22px 24px;
+  border: 1px solid var(--bordure);
+  border-radius: 18px;
+  background: var(--bg);
+  text-align: left;
+  animation: paraitre 0.45s var(--ease, ease-out);
+}
+
+@keyframes paraitre {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.avis blockquote {
+  max-height: 11.5em;
+  margin: 0 0 14px;
+  overflow-y: auto;
+  font-size: 17px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.avis blockquote::before {
+  content: "« ";
+  color: var(--rouge-wfg, #da2c25);
+  font-weight: 800;
+}
+
+.avis blockquote::after {
+  content: " »";
+  color: var(--rouge-wfg, #da2c25);
+  font-weight: 800;
+}
+
+.avis figcaption {
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.avis figcaption strong {
+  color: var(--fg);
+}
+
+.sansAvis {
+  margin: 24px 0 0;
+  font-size: 15px;
+  color: var(--dim);
+}
+
+.bouton {
+  display: inline-block;
+  margin-top: 26px;
+  padding: 13px 26px;
+  border-radius: 12px;
+  background: var(--rouge-wfg, #da2c25);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter 0.2s;
+}
+
+.bouton:hover {
+  filter: brightness(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traits path,
+  .rond,
+  .avis {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+}
