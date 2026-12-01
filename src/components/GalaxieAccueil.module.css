@@ -72,6 +72,10 @@
   color: #ededed;
   /* Centré dans la colonne du titre (01/12, Sarah). */
   align-self: center;
+  /* Un peu plus gros que le bouton ordinaire, comme les autres de l'accueil. */
+  font-size: 15.5px;
+  padding-top: 15px;
+  padding-bottom: 15px;
 }
 
 /* ---------- la scène ---------- */
