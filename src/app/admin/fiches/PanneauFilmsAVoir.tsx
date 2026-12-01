@@ -44,7 +44,7 @@ export default async function PanneauFilmsAVoir({ projectId, retour }: { project
     <section style={{ marginTop: 32 }}>
       <h2>Films à voir</h2>
       <p className={formStyles.hint}>
-        Réservé à l&apos;administration. L&apos;auteur voit « Films à voir » sous ses fiches seulement
+        Réservé à l&apos;administration. L&apos;auteur voit « Nous vous conseillons ces films » sous ses fiches seulement
         si vous y avez mis un film.
       </p>
 
