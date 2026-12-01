@@ -162,7 +162,7 @@ export async function inviterIntervenants(formData: FormData) {
          la salle, avec votre micro et votre caméra. Pas besoin de compte ni de logiciel,
          un navigateur récent suffit (Chrome ou Firefox de préférence).
          La salle ouvre 30 minutes avant le début.</p>`,
-        `${SITE}/ateliers/${atelier.salle}?cle=${i.cle}`,
+        `${SITE}/scenariolab/${atelier.salle}?cle=${i.cle}`,
         "Rejoindre l'atelier",
         "Ce lien vous est personnel : merci de ne pas le transférer.",
       ),
@@ -234,7 +234,7 @@ export async function envoyerRediffusion(formData: FormData) {
   };
 
   for (const i of intervenants ?? []) {
-    await envoyer(i.email.toLowerCase(), i.nom, `${SITE}/ateliers/${atelier.salle}?cle=${i.cle}`);
+    await envoyer(i.email.toLowerCase(), i.nom, `${SITE}/scenariolab/${atelier.salle}?cle=${i.cle}`);
   }
   if (admin) {
     for (const p of presences ?? []) {
@@ -243,7 +243,7 @@ export async function envoyerRediffusion(formData: FormData) {
         admin.from("profiles").select("first_name").eq("id", p.profile_id).maybeSingle(),
       ]);
       const email = u.user?.email?.toLowerCase();
-      if (email) await envoyer(email, profil?.first_name ?? null, `${SITE}/ateliers/${atelier.salle}`);
+      if (email) await envoyer(email, profil?.first_name ?? null, `${SITE}/scenariolab/${atelier.salle}`);
     }
   }
 

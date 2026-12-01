@@ -7,7 +7,7 @@ import {
   poserQuestion,
   questionsRegie,
   type Question,
-} from "@/app/ateliers/[salle]/actions";
+} from "@/app/scenariolab/[salle]/actions";
 import styles from "./QuestionsAtelier.module.css";
 
 const RAFRAICHISSEMENT_MS = 5000;

@@ -13,7 +13,7 @@ export default async function AteliersPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/connexion?next=/ateliers");
+  if (!user) redirect("/connexion?next=/scenariolab");
 
   const { data } = await supabase
     .from("ateliers")
@@ -41,7 +41,7 @@ export default async function AteliersPage() {
         <ul className={styles.liste}>
           {aVenir.map((a) => (
             <li key={a.id}>
-              <Link href={`/ateliers/${a.salle}`} className={styles.carte}>
+              <Link href={`/scenariolab/${a.salle}`} className={styles.carte}>
                 <span className={styles.date}>{dateAtelier(a.debut)}</span>
                 <strong>{a.titre}</strong>
                 {a.description && <span className={styles.description}>{a.description}</span>}
@@ -58,7 +58,7 @@ export default async function AteliersPage() {
           <ul className={styles.liste}>
             {rediffusions.map((a) => (
               <li key={a.id}>
-                <Link href={`/ateliers/${a.salle}`} className={styles.carte}>
+                <Link href={`/scenariolab/${a.salle}`} className={styles.carte}>
                   <span className={styles.date}>{dateAtelier(a.debut)}</span>
                   <strong>{a.titre}</strong>
                 </Link>

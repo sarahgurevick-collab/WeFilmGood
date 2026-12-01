@@ -30,7 +30,7 @@ export async function GET(
     .select("salle")
     .eq("salle", salle)
     .maybeSingle();
-  if (atelier) redirect(`/ateliers/${salle}`);
+  if (atelier) redirect(`/scenariolab/${salle}`);
 
   const [{ data: profil }, { data: isAdmin }] = await Promise.all([
     supabase

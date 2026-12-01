@@ -88,13 +88,13 @@ export default async function AtelierAdminPage({
       )}
 
       <p style={{ margin: "24px 0" }}>
-        <Link href={`/ateliers/${atelier.salle}`} className={formStyles.submit}>
+        <Link href={`/scenariolab/${atelier.salle}`} className={formStyles.submit}>
           Ouvrir la régie
         </Link>
       </p>
       <p className={formStyles.hint}>
         Lien à donner au public (membres connectés) :{" "}
-        <code>https://app.wefilmgood.com/ateliers/{atelier.salle}</code>
+        <code>https://app.wefilmgood.com/scenariolab/{atelier.salle}</code>
         <br />
         {presents ?? 0} membre(s) venu(s) · {questions ?? 0} question(s) posée(s)
       </p>
@@ -197,7 +197,7 @@ export default async function AtelierAdminPage({
         <>
           <p className={formStyles.hint} style={{ marginTop: 16 }}>
             Rediffusion choisie. Vérifiez-la sur{" "}
-            <Link href={`/ateliers/${atelier.salle}`}>la page de l&apos;atelier</Link> avant de
+            <Link href={`/scenariolab/${atelier.salle}`}>la page de l&apos;atelier</Link> avant de
             l&apos;envoyer.
             {atelier.rediffusion_envoyee_le &&
               ` Déjà envoyée le ${new Date(atelier.rediffusion_envoyee_le).toLocaleDateString("fr-FR")}.`}

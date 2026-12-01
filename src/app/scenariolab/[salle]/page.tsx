@@ -54,7 +54,7 @@ export default async function AtelierPage({
   } = await supabase.auth.getUser();
 
   if (!intervenant) {
-    if (!user) redirect(`/connexion?next=/ateliers/${salle}`);
+    if (!user) redirect(`/connexion?next=/scenariolab/${salle}`);
     const { data } = await supabase
       .from("ateliers")
       .select(CHAMPS_ATELIER)
@@ -102,7 +102,7 @@ export default async function AtelierPage({
       })
     : null;
 
-  const lienVideo = `/ateliers/${salle}/video${intervenant && cle ? `?cle=${cle}` : ""}`;
+  const lienVideo = `/scenariolab/${salle}/video${intervenant && cle ? `?cle=${cle}` : ""}`;
 
   return (
     <PageShell
