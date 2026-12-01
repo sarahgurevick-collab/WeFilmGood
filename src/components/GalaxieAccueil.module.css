@@ -56,6 +56,8 @@
   color: #bdb7b0;
   /* Le site est en capitales par défaut : cette phrase reste en minuscules. */
   text-transform: none;
+  /* Centrée sous le titre, comme le bouton (01/12, Sarah). */
+  text-align: center;
 }
 
 /* « Auteurs-Producteurs-Talents » ne se coupe jamais en fin de ligne. */
