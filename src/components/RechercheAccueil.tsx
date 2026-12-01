@@ -89,15 +89,17 @@ export default function RechercheAccueil({
                   </span>
                 </li>
               </ul>
-              <p className={styles.appel}>
-                <Link href="/connexion" className={styles.lien}>
-                  Je crée mon profil professionnel
-                </Link>
-              </p>
             </>
           )}
         </div>
       )}
+
+      {/* Toujours visible sous le champ ; les nombres s'affichent au-dessus. */}
+      <p className={styles.appel}>
+        <Link href="/connexion" className={styles.lien}>
+          Je crée mon profil professionnel
+        </Link>
+      </p>
     </div>
   );
 }
