@@ -7,7 +7,9 @@ import formStyles from "@/components/form.module.css";
 import styles from "@/app/galaxies/projets.module.css";
 import gravityStyles from "@/app/projet/[id]/gravity.module.css";
 import { basculerFavori } from "@/app/projet/[id]/gravity-actions";
-import { GRAVITY } from "@/lib/gravity-textes";
+import { debutPhraseAdherent } from "@/lib/adhesion-en-cours";
+import { GRAVITY, soleilsRestants } from "@/lib/gravity-textes";
+import recap from "./recap.module.css";
 import { createClient } from "@/lib/supabase/server";
 import { clientProfils } from "@/lib/supabase/admin";
 
@@ -86,6 +88,20 @@ export default async function FavorisPage() {
   const urlDe = new Map((signes ?? []).map((s) => [s.path, s.signedUrl]));
   const dateOuverture = new Map((ouvertures ?? []).map((o) => [o.project_id, o.ouvert_le]));
 
+  // Le récapitulatif en haut de la page (02/12/2026, Sarah : « on aurait un
+  // récapitulatif quand on clique sur le soleil », la page était vide pour
+  // qui n'a encore rien ouvert). Mêmes comptes que le soleil de la barre,
+  // mêmes mots que ceux déjà en ligne. Il remplace la ligne « Adhésion »
+  // du Menu pour un adhérent : le lien vers l'adhésion est ici.
+  const { data: adherent } = await supabase.rpc("a_une_adhesion_active", { p_profile_id: user.id });
+  const [{ data: jour }, { data: pack }, phrase] = await Promise.all([
+    adherent === true ? supabase.rpc("gravity_du_jour_disponible") : Promise.resolve({ data: false }),
+    supabase.rpc("soleils_pack_restants"),
+    adherent === true ? debutPhraseAdherent(supabase, user.id) : Promise.resolve(null),
+  ]);
+  const restePack = typeof pack === "number" ? pack : 0;
+  const avecRecap = adherent === true || restePack > 0;
+
   const carte = (id: string, deCote: boolean) => {
     const p = parId.get(id);
     if (!p) return null;
@@ -137,6 +153,24 @@ export default async function FavorisPage() {
 
   return (
     <PageShell title={GRAVITY.favoris.titre} connecte nav="favoris">
+      {avecRecap && (
+        <section className={recap.bloc}>
+          <p className={recap.compte}>
+            <span className={recap.soleil} aria-hidden="true">☀</span>
+            {(jour === true ? 1 : 0) + restePack}
+          </p>
+          <div className={recap.lignes}>
+            {phrase && <p className={recap.fort}>{phrase}.</p>}
+            {adherent === true && <p>{jour === true ? "Soleil du jour disponible" : "Soleil du jour utilisé"}</p>}
+            {restePack > 0 && <p>{soleilsRestants(restePack)}</p>}
+            <p className={recap.liens}>
+              <Link href="/adhesion#pack-soleils">Pack Soleils</Link>
+              <Link href="/profil/compte">Mes factures</Link>
+              <Link href="/adhesion">Adhésion</Link>
+            </p>
+          </div>
+        </section>
+      )}
       <h2>{GRAVITY.favoris.ouverts}</h2>
       {idsOuverts.length === 0 ? (
         <p className={formStyles.hint}>{GRAVITY.favoris.aucunOuvert}</p>

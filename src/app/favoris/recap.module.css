@@ -1,0 +1,63 @@
+/* Le récapitulatif des soleils et de l'adhésion, en haut de « Mes favoris » (02/12/2026). */
+.bloc {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 4vw, 32px);
+  margin: 0 0 36px;
+  padding: 22px clamp(18px, 4vw, 30px);
+  border: 1px solid var(--bordure);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.compte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: clamp(34px, 6vw, 52px);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.soleil {
+  color: #f5b301;
+}
+
+.lignes p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+.lignes .fort {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.lignes .liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 12px 0 0;
+}
+
+.liens a {
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.liens a:hover {
+  color: var(--rouge-wfg, #da2c25);
+}
+
+@media (max-width: 520px) {
+  .bloc {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

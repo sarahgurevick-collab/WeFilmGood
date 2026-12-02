@@ -22,7 +22,10 @@ export default function MenuBarre({
   filmProche = null,
   membre = null,
   profilActif = false,
+  adherent = false,
 }: {
+  /** Adhérent : pas de ligne « Adhésion », son soleil y mène. */
+  adherent?: boolean;
   filmProche?: number | null;
   /** Le membre connecté (02/12/2026, Sarah) : le bouton montre alors son
       portrait à côté des trois traits, et la liste commence par son profil.
@@ -91,7 +94,7 @@ export default function MenuBarre({
                 </Link>
               </li>
             ))}
-          {elementsDeLaBarre(filmProche !== null, membre !== null).map((el) => (
+          {elementsDeLaBarre(filmProche !== null, membre !== null, adherent).map((el) => (
             <li key={el.href}>
               <Link href={el.href} onClick={() => setOuvert(false)}>
                 {el.special ? (

@@ -42,7 +42,10 @@ export const MENU_DU_MEMBRE: { label: string; href: string }[] = [
 ];
 const HORS_BARRE_MEMBRE = ["/association", "/presse", "/tutoriels", "/temoignages"];
 
-export function elementsDeLaBarre(avecFilmProche: boolean, membre: boolean) {
+/** Un adhérent n'a plus la ligne « Adhésion » (02/12, Sarah) : le soleil de
+    sa barre ouvre un récapitulatif (/favoris) qui y mène. */
+export function elementsDeLaBarre(avecFilmProche: boolean, membre: boolean, adherent = false) {
   const tous = elementsDuMenu(avecFilmProche);
-  return membre ? tous.filter((el) => !HORS_BARRE_MEMBRE.includes(el.href)) : tous;
+  if (!membre) return tous;
+  return tous.filter((el) => !HORS_BARRE_MEMBRE.includes(el.href) && !(adherent && el.href === "/adhesion"));
 }

@@ -30,6 +30,7 @@ export default async function BarreNav({
   let filmProche: number | null = null;
   let estAdmin = false;
   let estLecteur = false;
+  let estAdherent = false;
   // « Mes favoris » (12/11, Sarah) : pour les adhérents, et pour qui a déjà
   // ouvert un projet (il doit pouvoir le retrouver même sans adhésion).
   let aDesFavoris = false;
@@ -62,6 +63,7 @@ export default async function BarreNav({
         .eq("profile_id", user?.id ?? "00000000-0000-0000-0000-000000000000"),
     ]);
     aDesFavoris = adherent === true || (ouverts ?? 0) > 0;
+    estAdherent = adherent === true;
     const [{ data: jour }, { data: pack }] = await Promise.all([
       adherent === true ? supabase.rpc("gravity_du_jour_disponible") : Promise.resolve({ data: false }),
       supabase.rpc("soleils_pack_restants"),
@@ -174,7 +176,7 @@ export default async function BarreNav({
           </Link>
         ))}
         {/* Le Menu, au bout des onglets (24/11). Un lecteur n'a que ses deux pages. */}
-        {!estLecteur && <MenuBarre filmProche={filmProche} membre={connecte ? portrait : null} profilActif={actif === "profil"} />}
+        {!estLecteur && <MenuBarre filmProche={filmProche} membre={connecte ? portrait : null} profilActif={actif === "profil"} adherent={estAdherent} />}
       </div>
 
       {soleils && !estLecteur && (

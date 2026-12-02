@@ -11,7 +11,8 @@ import { PRIX_LECTURE_ADHERENT_CENTIMES, PRIX_LECTURE_CENTIMES } from "@/lib/lec
  * rien quand la personne n'a pas d'adhésion en cours, ou qu'on n'a pas le
  * droit de la lire (seuls le titulaire et l'administration la voient).
  */
-export async function phraseAdherent(supabase: SupabaseClient, profileId: string): Promise<string | null> {
+/** « Vous êtes adhérent·e annuel·le jusqu’au … » : le début de la phrase, seul. null sans adhésion en cours. */
+export async function debutPhraseAdherent(supabase: SupabaseClient, profileId: string): Promise<string | null> {
   const { data } = await supabase
     .from("memberships")
     .select("started_at, expires_at")
@@ -37,8 +38,14 @@ export async function phraseAdherent(supabase: SupabaseClient, profileId: string
         year: "numeric",
       })}`
     : "";
+  return `Vous êtes adhérent·e${annuelle ? " annuel·le" : ""}${jusquAu}`;
+}
+
+export async function phraseAdherent(supabase: SupabaseClient, profileId: string): Promise<string | null> {
+  const debut = await debutPhraseAdherent(supabase, profileId);
+  if (!debut) return null;
   const prix = (centimes: number) => `${centimes / 100} €`;
-  return `Vous êtes adhérent·e${annuelle ? " annuel·le" : ""}${jusquAu} : la lecture de votre scénario est à ${prix(
+  return `${debut} : la lecture de votre scénario est à ${prix(
     PRIX_LECTURE_ADHERENT_CENTIMES
   )} au lieu de ${prix(PRIX_LECTURE_CENTIMES)}.`;
 }
