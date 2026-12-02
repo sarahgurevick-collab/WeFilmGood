@@ -4,6 +4,7 @@ import LogoAnime from "./LogoAnime";
 import styles from "./BarreNav.module.css";
 import { EMPLACEMENT_ENTETE } from "./useEmplacementEntete";
 import MenuBarre from "./MenuBarre";
+import { avatarsDe } from "@/app/mes-messages/avatars";
 
 /**
  * Barre d'onglets fixée en bas sur téléphone, au pouce. Les producteurs
@@ -38,6 +39,8 @@ export default async function BarreNav({
   let soleils: { jour: boolean; pack: number } | null = null;
   // « Bienvenue Prénom » à côté du logo (02/12, Sarah, comme sur WFG 1).
   let prenom: string | null = null;
+  // Son portrait, sur le bouton qui réunit son profil et le Menu (02/12).
+  let portrait: { photo: string | null; lettre: string } | null = null;
   if (connecte) {
     const supabase = await createClient();
     const {
@@ -76,7 +79,13 @@ export default async function BarreNav({
       .select("first_name, full_name")
       .eq("id", user?.id ?? "00000000-0000-0000-0000-000000000000")
       .maybeSingle<{ first_name: string | null; full_name: string | null }>();
+    if (user) {
+      const avatar = (await avatarsDe(supabase, [user.id])).get(user.id);
+      portrait = { photo: avatar?.src ?? null, lettre: avatar?.lettre || "?" };
+    }
     prenom = moi?.first_name?.trim() || moi?.full_name?.trim().split(/\s+/)[0] || null;
+    // Sans métier choisi, l'initiale du prénom plutôt qu'un point d'interrogation.
+    if (portrait && portrait.lettre === "?" && prenom) portrait.lettre = prenom.charAt(0).toUpperCase();
     // Un lecteur n'a pas accès à la plateforme : sa barre n'a que ses deux pages.
     estLecteur = !!roleLecteur && !estAdmin;
   }
@@ -92,9 +101,9 @@ export default async function BarreNav({
     ...(connecte ? [{ cle: "deposer", href: "/mes-projets", label: "Mes projets" }] as const : []),
     ...(aDesFavoris ? [{ cle: "favoris", href: "/favoris", label: "Mes favoris" }] as const : []),
     ...(connecte ? [{ cle: "messages", href: "/mes-messages", label: "Mes messages" }] as const : []),
-    connecte
-      ? { cle: "profil", href: "/profil", label: "Mon profil" }
-      : { cle: "profil", href: "/connexion", label: "Connexion" },
+    // Connecté, « Mon profil » n'est plus un onglet (02/12, Sarah) : il est
+    // en tête du bouton au portrait, au bout de la barre.
+    ...(connecte ? [] : [{ cle: "profil", href: "/connexion", label: "Connexion" }] as const),
     // L'administration, pour qui en a le droit (26/09) : jusqu'ici, seul
     // le lien de la page Menu y menait.
     ...(estAdmin ? [{ cle: "admin", href: "/admin", label: "Administration" }] as const : []),
@@ -165,7 +174,7 @@ export default async function BarreNav({
           </Link>
         ))}
         {/* Le Menu, au bout des onglets (24/11). Un lecteur n'a que ses deux pages. */}
-        {!estLecteur && <MenuBarre filmProche={filmProche} />}
+        {!estLecteur && <MenuBarre filmProche={filmProche} membre={connecte ? portrait : null} profilActif={actif === "profil"} />}
       </div>
 
       {soleils && !estLecteur && (

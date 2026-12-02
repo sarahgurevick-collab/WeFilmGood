@@ -259,6 +259,42 @@
   cursor: pointer;
 }
 
+/* Le portrait du membre sur le bouton (02/12) : sa photo, ou la lettre
+   rouge de son métier. */
+.menuPortrait {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: -6px 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #3a3a3a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.menuPortrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.menuPortraitLettre {
+  background: #da2c25;
+}
+
+/* Un trait entre ce qui concerne le membre et le Menu du site. */
+.menuFinMembre {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--bordure-forte, #3a3a3a);
+}
+
 .menuListe {
   position: absolute;
   z-index: 50;

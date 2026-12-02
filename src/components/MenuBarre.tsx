@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ROUGE_WFG } from "@/lib/engagements";
-import { FILM_PROCHE, FILM_PROCHE_NOUVEAU, elementsDuMenu } from "./elements-menu";
+import { FILM_PROCHE, FILM_PROCHE_NOUVEAU, MENU_DU_MEMBRE, elementsDeLaBarre } from "./elements-menu";
 import styles from "./BarreNav.module.css";
 
 /**
@@ -18,7 +18,20 @@ import styles from "./BarreNav.module.css";
  * (filmProche non null) ; le nombre est celui de ses projets où un film
  * nouveau est arrivé : pastille sur « Menu » et sur la ligne.
  */
-export default function MenuBarre({ filmProche = null }: { filmProche?: number | null }) {
+export default function MenuBarre({
+  filmProche = null,
+  membre = null,
+  profilActif = false,
+}: {
+  filmProche?: number | null;
+  /** Le membre connecté (02/12/2026, Sarah) : le bouton montre alors son
+      portrait à côté des trois traits, et la liste commence par son profil.
+      Il remplace l'onglet « Mon profil ». null : un visiteur, les trois
+      traits seuls. Retour : étiquette barre-avant-bouton-profil-menu. */
+  membre?: { photo: string | null; lettre: string } | null;
+  /** La page ouverte est celle du profil : le bouton est marqué. */
+  profilActif?: boolean;
+}) {
   const [ouvert, setOuvert] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -44,12 +57,18 @@ export default function MenuBarre({ filmProche = null }: { filmProche?: number |
           à la place du mot « Menu » et de son chevron. */}
       <button
         type="button"
-        className={`${styles.onglet} ${styles.menuBouton}`}
-        aria-label="Menu"
-        title="Menu"
+        className={`${profilActif ? styles.ongletActif : styles.onglet} ${styles.menuBouton}`}
+        aria-label={membre ? "Mon profil et Menu" : "Menu"}
+        title={membre ? "Mon profil · Menu" : "Menu"}
         aria-expanded={ouvert}
         onClick={() => setOuvert((o) => !o)}
       >
+        {membre && (
+          <span className={`${styles.menuPortrait} ${membre.photo ? "" : styles.menuPortraitLettre}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {membre.photo ? <img src={membre.photo} alt="" /> : membre.lettre}
+          </span>
+        )}
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <line x1="3" y1="6" x2="21" y2="6" />
           <line x1="3" y1="12" x2="21" y2="12" />
@@ -64,7 +83,15 @@ export default function MenuBarre({ filmProche = null }: { filmProche?: number |
       </button>
       {ouvert && (
         <ul className={styles.menuListe}>
-          {elementsDuMenu(filmProche !== null).map((el) => (
+          {membre &&
+            MENU_DU_MEMBRE.map((el, i) => (
+              <li key={el.href} className={i === MENU_DU_MEMBRE.length - 1 ? styles.menuFinMembre : undefined}>
+                <Link href={el.href} onClick={() => setOuvert(false)}>
+                  {el.label}
+                </Link>
+              </li>
+            ))}
+          {elementsDeLaBarre(filmProche !== null, membre !== null).map((el) => (
             <li key={el.href}>
               <Link href={el.href} onClick={() => setOuvert(false)}>
                 {el.special ? (

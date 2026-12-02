@@ -27,3 +27,22 @@ export const FILM_PROCHE_NOUVEAU = "nouveau film proche";
 export function elementsDuMenu(avecFilmProche: boolean) {
   return avecFilmProche ? [...ELEMENTS_MENU.slice(0, 2), FILM_PROCHE, ...ELEMENTS_MENU.slice(2)] : ELEMENTS_MENU;
 }
+
+/**
+ * Le bouton unique de la barre noire d'un membre connecté (02/12/2026,
+ * Sarah) : son profil d'abord, puis le Menu. Quatre lignes n'y sont plus,
+ * « en doublon » avec le Menu de l'accueil où elles restent : la Maison des
+ * Scénaristes, Ils parlent de nous, Tutoriels (un bouton les indique déjà
+ * sur les pages) et Témoignages (« on verra plus tard comment proposer
+ * d'en mettre un »).
+ */
+export const MENU_DU_MEMBRE: { label: string; href: string }[] = [
+  { label: "Mon profil", href: "/profil" },
+  { label: "Réglages du compte", href: "/profil/compte" },
+];
+const HORS_BARRE_MEMBRE = ["/association", "/presse", "/tutoriels", "/temoignages"];
+
+export function elementsDeLaBarre(avecFilmProche: boolean, membre: boolean) {
+  const tous = elementsDuMenu(avecFilmProche);
+  return membre ? tous.filter((el) => !HORS_BARRE_MEMBRE.includes(el.href)) : tous;
+}
