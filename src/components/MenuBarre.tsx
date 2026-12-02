@@ -24,7 +24,9 @@ export default function MenuBarre({
   profilActif = false,
   adherent = false,
 }: {
-  /** Adhérent : pas de ligne « Adhésion », son soleil y mène. */
+  /** Un soleil dans sa barre (adhérent, ou Pack en cours) : pas de ligne
+      « Adhésion », le soleil y mène (02/12, Sarah). Elle revient quand le
+      Pack est épuisé. */
   adherent?: boolean;
   filmProche?: number | null;
   /** Le membre connecté (02/12/2026, Sarah) : le bouton montre alors son

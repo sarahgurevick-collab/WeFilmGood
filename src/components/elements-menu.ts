@@ -42,8 +42,9 @@ export const MENU_DU_MEMBRE: { label: string; href: string }[] = [
 ];
 const HORS_BARRE_MEMBRE = ["/association", "/presse", "/tutoriels", "/temoignages"];
 
-/** Un adhérent n'a plus la ligne « Adhésion » (02/12, Sarah) : le soleil de
-    sa barre ouvre un récapitulatif (/favoris) qui y mène. */
+/** Qui a un soleil dans sa barre (adhérent, ou Pack en cours : « adherent »
+    ici) n'a plus la ligne « Adhésion » (02/12, Sarah) : le soleil ouvre un
+    récapitulatif (/favoris) qui y mène. Sans soleil, la ligne est là. */
 export function elementsDeLaBarre(avecFilmProche: boolean, membre: boolean, adherent = false) {
   const tous = elementsDuMenu(avecFilmProche);
   if (!membre) return tous;
