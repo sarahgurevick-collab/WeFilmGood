@@ -4,6 +4,7 @@ import ChampFichier from "@/components/ChampFichier";
 import profilStyles from "@/app/profil/profil.module.css";
 import { createClient } from "@/lib/supabase/server";
 import BlocProjet from "./BlocProjet";
+import BoutonCreerFiche from "./BoutonCreerFiche";
 import ChampsFiche from "./ChampsFiche";
 import { createProject } from "./actions";
 import VisiteGuidee from "@/components/VisiteGuidee";
@@ -65,9 +66,7 @@ export default async function NouvelleFichePage({
             </>
           }
         />
-        <button type="submit" className={formStyles.submit} data-visite="creer-fiche">
-          Créer ma fiche projet
-        </button>
+        <BoutonCreerFiche />
       </form>
       {/* Visite guidée : seulement avec « ?visite=1 » (essai du 17/10). */}
       <VisiteGuidee etapes={VISITE_NOUVELLE_FICHE} />

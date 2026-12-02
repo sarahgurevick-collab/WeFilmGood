@@ -54,6 +54,19 @@ export async function createProject(formData: FormData) {
   // Garde-fou (10/10, Sarah) : une seconde fiche pour le même projet est
   // l'erreur la plus fréquente de WFG 1. Même titre qu'une de ses fiches,
   // sans la case « C'est bien un autre projet » : on refuse.
+  // Second garde-fou (02/12) : la même fiche vient d'être créée (retour en
+  // arrière puis nouvel envoi, clics répétés) — huit « Boss Daddy » en une
+  // minute, case « autre projet » cochée. On ramène à la fiche qui existe.
+  {
+    const ilYADixMinutes = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    const { data: recentes } = await supabase
+      .from("projects")
+      .select("id, title")
+      .eq("owner_id", user.id)
+      .gte("created_at", ilYADixMinutes);
+    const dejaCreee = ficheSemblable(title, recentes ?? []);
+    if (dejaCreee) redirect(`/projet/${dejaCreee.id}/documents?cree=1`);
+  }
   if (formData.get("autre_projet") !== "1") {
     const { data: miennes } = await supabase.from("projects").select("id, title").eq("owner_id", user.id);
     const semblable = ficheSemblable(title, miennes ?? []);
