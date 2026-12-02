@@ -5,7 +5,8 @@ lecture de WFG 2 (Sarah, 02/12/2026). Lancé toutes les dix minutes (crontab
 de wfg, scripts/reperer-films-cites.sh) : chaque fiche déposée et pas encore
 lue par ce script est comparée aux titres et aux réalisateurs de la base de
 films (films_cnc). Ce qui est trouvé arrive dans le panneau « Films à voir »
-de l'administration (tables films_cites et realisateurs_cites).
+de l'administration (tables films_cites, oeuvres_citees pour les séries, et
+realisateurs_cites).
 
 La fiche est confidentielle : son texte ne quitte pas le serveur, aucune IA
 ne le lit. Seul un TITRE entre guillemets, absent de la base, est cherché
@@ -233,6 +234,8 @@ def main():
     for fiche in fiches:
         trouves, reals, inconnus = base.reperer(fiche["c"], fiche.get("t") or "")
         cites = [{"tmdb": f["tmdb"], "extrait": e} for f, e in trouves.values() if f["tmdb"]]
+        # une série, ou un film sans numéro TMDB : rangés par leur numéro dans la base (0359)
+        sans_tmdb = [{"id": f["id"], "extrait": e} for f, e in trouves.values() if not f["tmdb"]]
         ajoutes = []
         for titre, e in (inconnus if cle else []):
             film = chercher_sur_tmdb(titre, cle)
@@ -260,6 +263,10 @@ def main():
             insert into films_cites (tmdb_id, project_id, extrait)
             select (j->>'tmdb')::int, '{fiche['p']}'::uuid, j->>'extrait'
               from jsonb_array_elements({sql_json(cites)}) as j
+            on conflict do nothing;
+            insert into oeuvres_citees (film_id, project_id, extrait)
+            select (j->>'id')::bigint, '{fiche['p']}'::uuid, j->>'extrait'
+              from jsonb_array_elements({sql_json(sans_tmdb)}) as j
             on conflict do nothing;
             insert into realisateurs_cites (project_id, realisateur, extrait)
             select '{fiche['p']}'::uuid, j->>'r', j->>'e'

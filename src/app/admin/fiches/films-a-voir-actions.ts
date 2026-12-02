@@ -58,9 +58,15 @@ export async function commenterFilmAVoir(formData: FormData) {
 export async function retirerFilmCite(formData: FormData) {
   const supabase = await admin();
   const project_id = String(formData.get("project_id") ?? "");
-  const tmdb_id = Number(formData.get("tmdb_id"));
-  if (/^[0-9a-f-]{36}$/i.test(project_id) && Number.isInteger(tmdb_id)) {
-    await supabase.from("films_cites").delete().eq("project_id", project_id).eq("tmdb_id", tmdb_id);
+  const tmdb = String(formData.get("tmdb_id") ?? "");
+  const film_id = Number(formData.get("film_id"));
+  if (/^[0-9a-f-]{36}$/i.test(project_id)) {
+    if (/^\d+$/.test(tmdb)) {
+      await supabase.from("films_cites").delete().eq("project_id", project_id).eq("tmdb_id", Number(tmdb));
+    } else if (Number.isInteger(film_id)) {
+      // une série, ou un film sans numéro TMDB (0359)
+      await supabase.from("oeuvres_citees").delete().eq("project_id", project_id).eq("film_id", film_id);
+    }
   }
   revalidatePath(retourSur(formData));
 }

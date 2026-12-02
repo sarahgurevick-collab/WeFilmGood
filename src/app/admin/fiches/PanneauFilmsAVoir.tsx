@@ -21,7 +21,7 @@ import {
  */
 export default async function PanneauFilmsAVoir({ projectId, retour }: { projectId: string; retour: string }) {
   const supabase = await createClient();
-  const [films, { data: mk }, { data: cites }, { data: reals }] = await Promise.all([
+  const [films, { data: mk }, { data: cites }, { data: reals }, { data: series }] = await Promise.all([
     chargerFilmsAVoir(supabase, projectId),
     supabase.from("project_keywords").select("keywords(label_fr)").eq("project_id", projectId),
     supabase.from("films_cites").select("tmdb_id, extrait").eq("project_id", projectId),
@@ -31,6 +31,10 @@ export default async function PanneauFilmsAVoir({ projectId, retour }: { project
       .eq("project_id", projectId)
       .order("realisateur")
       .returns<{ realisateur: string; extrait: string | null }[]>(),
+    // Les séries citées, et les films sans numéro TMDB (0359, 02/12).
+    supabase
+      .rpc("oeuvres_citees_du_projet", { p_project: projectId })
+      .returns<{ film_id: number; titre: string; annee: number | null; realisateur: string | null; serie: boolean; extrait: string | null }[]>(),
   ]);
   const mots = ((mk ?? []) as unknown as { keywords: { label_fr: string } | null }[])
     .map((m) => m.keywords?.label_fr ?? "")
@@ -43,7 +47,7 @@ export default async function PanneauFilmsAVoir({ projectId, retour }: { project
     ? await supabase.rpc("films_par_tmdb", { p_ids: ids })
     : { data: [] };
   const dejaChoisis = new Set(films.map((f) => f.film_id));
-  const citesFilms = new Map<number, { id: number; tmdb: number; titre: string; annee: number | null; realisateur: string | null; extrait: string | null }>();
+  const citesFilms = new Map<number, { id: number; tmdb: number | null; serie?: boolean; titre: string; annee: number | null; realisateur: string | null; extrait: string | null }>();
   for (const f of fc ?? []) {
     if (f.tmdb_id == null || citesFilms.has(f.tmdb_id) || dejaChoisis.has(f.id)) continue;
     citesFilms.set(f.tmdb_id, {
@@ -54,6 +58,12 @@ export default async function PanneauFilmsAVoir({ projectId, retour }: { project
       realisateur: f.realisateur,
       extrait: (cites ?? []).find((c) => c.tmdb_id === f.tmdb_id)?.extrait ?? null,
     });
+  }
+
+  // Les séries rejoignent la même liste (clé négative : pas de numéro TMDB).
+  for (const o of (series as unknown as { film_id: number; titre: string; annee: number | null; realisateur: string | null; serie: boolean; extrait: string | null }[] | null) ?? []) {
+    if (dejaChoisis.has(o.film_id)) continue;
+    citesFilms.set(-o.film_id, { id: o.film_id, tmdb: null, serie: o.serie, titre: o.titre, annee: o.annee, realisateur: o.realisateur, extrait: o.extrait });
   }
 
   return (
@@ -104,12 +114,12 @@ export default async function PanneauFilmsAVoir({ projectId, retour }: { project
             {[...citesFilms.values()].map((f) => (
               <li key={f.id} style={{ marginBottom: 6 }}>
                 <strong>{f.titre}</strong>{" "}
-                <span className={formStyles.hint}>{[f.annee, f.realisateur].filter(Boolean).join(" · ")}</span>
+                <span className={formStyles.hint}>{[f.serie ? "série" : null, f.annee, f.realisateur].filter(Boolean).join(" · ")}</span>
                 {f.extrait && <span style={{ display: "block", fontSize: 13 }}>« {f.extrait} »</span>}
                 <form action={ajouterFilmAVoir} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   <input type="hidden" name="project_id" value={projectId} />
                   <input type="hidden" name="film_id" value={f.id} />
-                  <input type="hidden" name="tmdb_id" value={f.tmdb} />
+                  <input type="hidden" name="tmdb_id" value={f.tmdb ?? ""} />
                   <input type="hidden" name="retour" value={retour} />
                   <button type="submit" className={formStyles.submit}>Ajouter aux films à voir</button>
                   {/* Repéré à tort : il quitte la liste (02/12). */}
