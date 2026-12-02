@@ -34,7 +34,19 @@ export async function verifierAdhesion(membershipId: string): Promise<"active" |
   const attendu = m.plan_slug === ADHESION_AU_MOIS.slug ? ADHESION_AU_MOIS.premierCentimes : (m.amount_cents ?? Infinity);
   if (paye < attendu) return "en_attente";
 
-  const debut = new Date();
+  // Un renouvellement payé avant la fin de l'adhésion en cours part de cette
+  // fin, pas d'aujourd'hui (02/12/2026) : « tu ne perds aucun jour », dit la
+  // phrase du récapitulatif des soleils.
+  const { data: enCours } = await admin
+    .from("memberships")
+    .select("expires_at")
+    .eq("profile_id", m.profile_id)
+    .eq("status", "active")
+    .gt("expires_at", new Date().toISOString())
+    .order("expires_at", { ascending: false })
+    .limit(1)
+    .maybeSingle<{ expires_at: string }>();
+  const debut = enCours?.expires_at ? new Date(enCours.expires_at) : new Date();
   const fin = new Date(debut);
   fin.setFullYear(fin.getFullYear() + 1);
 
@@ -46,7 +58,7 @@ export async function verifierAdhesion(membershipId: string): Promise<"active" |
       status: "active",
       started_at: debut.toISOString(),
       expires_at: fin.toISOString(),
-      updated_at: debut.toISOString(),
+      updated_at: new Date().toISOString(),
     })
     .eq("id", m.id)
     .eq("status", "en_attente_paiement")

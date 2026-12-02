@@ -37,6 +37,21 @@
   font-weight: 700;
 }
 
+.lignes .renouveler {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--rouge-wfg, #da2c25);
+  background: var(--surface-actif);
+  color: var(--fg);
+}
+
+.renouveler a {
+  color: var(--rouge-wfg, #da2c25);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .lignes .liens {
   display: flex;
   flex-wrap: wrap;

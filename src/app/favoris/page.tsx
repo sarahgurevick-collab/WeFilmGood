@@ -7,8 +7,8 @@ import formStyles from "@/components/form.module.css";
 import styles from "@/app/galaxies/projets.module.css";
 import gravityStyles from "@/app/projet/[id]/gravity.module.css";
 import { basculerFavori } from "@/app/projet/[id]/gravity-actions";
-import { debutPhraseAdherent } from "@/lib/adhesion-en-cours";
-import { GRAVITY, soleilsRestants } from "@/lib/gravity-textes";
+import { adhesionEnCours } from "@/lib/adhesion-en-cours";
+import { GRAVITY } from "@/lib/gravity-textes";
 import recap from "./recap.module.css";
 import { createClient } from "@/lib/supabase/server";
 import { clientProfils } from "@/lib/supabase/admin";
@@ -94,11 +94,17 @@ export default async function FavorisPage() {
   // mêmes mots que ceux déjà en ligne. Il remplace la ligne « Adhésion »
   // du Menu pour un adhérent : le lien vers l'adhésion est ici.
   const { data: adherent } = await supabase.rpc("a_une_adhesion_active", { p_profile_id: user.id });
-  const [{ data: jour }, { data: pack }, phrase] = await Promise.all([
+  // Le bloc est au « tu » (02/12, Sarah : « tout le bloc au tu ») ; les
+  // mêmes phrases restent au « vous » ailleurs tant qu'elle ne l'a pas demandé.
+  const [{ data: jour }, { data: pack }, adhesion, { count: factures }] = await Promise.all([
     adherent === true ? supabase.rpc("gravity_du_jour_disponible") : Promise.resolve({ data: false }),
     supabase.rpc("soleils_pack_restants"),
-    adherent === true ? debutPhraseAdherent(supabase, user.id) : Promise.resolve(null),
+    adherent === true ? adhesionEnCours(supabase, user.id) : Promise.resolve(null),
+    // « Mes factures » seulement pour qui en a : l'achat d'un Pack n'en émet pas.
+    supabase.from("membership_invoices").select("id", { count: "exact", head: true }),
   ]);
+  // Le dernier mois : la phrase de renouvellement (validée par Sarah le 02/12).
+  const aRenouveler = adhesion?.fin && adhesion.joursRestants !== null && adhesion.joursRestants <= 31;
   const restePack = typeof pack === "number" ? pack : 0;
   const avecRecap = adherent === true || restePack > 0;
 
@@ -160,12 +166,25 @@ export default async function FavorisPage() {
             {(jour === true ? 1 : 0) + restePack}
           </p>
           <div className={recap.lignes}>
-            {phrase && <p className={recap.fort}>{phrase}.</p>}
+            {adhesion && (
+              <p className={recap.fort}>
+                Tu es adhérent·e{adhesion.annuelle ? " annuel·le" : ""}
+                {adhesion.fin ? ` jusqu’au ${adhesion.fin}` : ""}.
+              </p>
+            )}
+            {aRenouveler && (
+              <p className={recap.renouveler}>
+                Ton adhésion se termine le {adhesion!.fin}.{" "}
+                <Link href="/adhesion">Renouvelle-la dès maintenant</Link> : tu ne perds aucun jour.
+              </p>
+            )}
             {adherent === true && <p>{jour === true ? "Soleil du jour disponible" : "Soleil du jour utilisé"}</p>}
-            {restePack > 0 && <p>{soleilsRestants(restePack)}</p>}
+            {restePack > 0 && (
+              <p>{restePack > 1 ? `Il te reste ${restePack} soleils dans ton pack.` : "Il te reste 1 soleil dans ton pack."}</p>
+            )}
             <p className={recap.liens}>
               <Link href="/adhesion#pack-soleils">Pack Soleils</Link>
-              <Link href="/profil/compte">Mes factures</Link>
+              {(factures ?? 0) > 0 && <Link href="/profil/compte">Mes factures</Link>}
               <Link href="/adhesion">Adhésion</Link>
             </p>
           </div>
