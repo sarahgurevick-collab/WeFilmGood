@@ -52,7 +52,8 @@ def norm(s):
     return re.sub(r"[^a-z0-9']+", " ", s).strip()
 
 
-ARTICLES = r"^(les|le|la|l'|the|un|une|des|a|an|el|il|los|las|der|die|das)\s*"
+# l'article en tête, suivi d'une espace (sans elle, « Affranchis » perdait son « A »)
+ARTICLES = r"^(?:(?:les|le|la|the|un|une|des|a|an|el|il|los|las|der|die|das)\s+|l')"
 
 
 def coeur(titre):
