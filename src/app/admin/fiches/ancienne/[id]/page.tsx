@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BoutonCopierFiche from "../../BoutonCopierFiche";
 import RichTextEditor from "@/components/RichTextEditor";
 import FicheContent from "@/components/FicheContent";
 import { ficheHeriteeEnHtml, sanitizeFiche } from "@/lib/sanitize";
@@ -158,6 +159,7 @@ export default async function FicheAnciennePage({
                   <button type="submit" className={formStyles.submit}>
                     Valider
                   </button>
+                  <BoutonCopierFiche />
                 </>
               }
             />

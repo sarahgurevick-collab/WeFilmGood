@@ -31,7 +31,7 @@ export default function BoutonEnregistrer({
     // Un bouton de mise en forme de l'éditeur (gras, surlignage…) modifie aussi le texte.
     const clic = (e: MouseEvent) => {
       const b = (e.target as HTMLElement | null)?.closest("button");
-      if (b && b.type === "button") setOk(false);
+      if (b && b.type === "button" && !b.hasAttribute("data-ne-modifie-rien")) setOk(false);
     };
     const evenements = ["input", "change", "paste", "cut", "drop"] as const;
     evenements.forEach((n) => form.addEventListener(n, modifie));
