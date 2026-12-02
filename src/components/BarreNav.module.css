@@ -180,8 +180,24 @@
 }
 
 /* Le message de bienvenue, au bout de la barre (ordinateur seulement). */
+/* Le logo d'un membre connecté : rouge, immobile (02/12). */
+.logoFixe {
+  display: block;
+  flex: none;
+  width: 42px;
+  height: 34px;
+  background-color: #da2c25;
+  -webkit-mask: url("/label-wfg.png") center / contain no-repeat;
+  mask: url("/label-wfg.png") center / contain no-repeat;
+}
+
+/* « Bienvenue Prénom », en petit à côté du logo. */
 .bienvenue {
-  font-size: 15px;
+  max-width: 170px;
+  margin-left: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
   color: var(--fg);
   white-space: nowrap;
 }

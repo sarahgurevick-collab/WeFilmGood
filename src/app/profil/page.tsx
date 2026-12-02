@@ -131,12 +131,9 @@ export default async function ProfilPage({
 
       {bienvenue && <p className={styles.surtitre}>Étape 2 sur 2</p>}
       <h1 className={styles.titre}>
-        {/* « Bienvenue Prénom » à la place de « Mon profil » (15/11, Sarah). */}
-        {bienvenue
-          ? `Bienvenue${prenom ? ` ${prenom}` : ""}, votre compte est activé.`
-          : prenom
-            ? `Bienvenue ${prenom}`
-            : "Mon profil"}
+        {/* « Bienvenue Prénom » est revenu dans la barre, à côté du logo
+            (02/12, Sarah) : la page reprend son titre. */}
+        {bienvenue ? `Bienvenue${prenom ? ` ${prenom}` : ""}, votre compte est activé.` : "Mon profil"}
       </h1>
       <p className={styles.chapeau}>
         {pourcent === 100

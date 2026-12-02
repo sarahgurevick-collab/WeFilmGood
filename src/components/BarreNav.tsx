@@ -36,6 +36,8 @@ export default async function BarreNav({
   // sur la barre en haut de page ») : le soleil du jour s'il n'est pas
   // dépensé, plus ceux du Pack Soleils. null : rien à montrer.
   let soleils: { jour: boolean; pack: number } | null = null;
+  // « Bienvenue Prénom » à côté du logo (02/12, Sarah, comme sur WFG 1).
+  let prenom: string | null = null;
   if (connecte) {
     const supabase = await createClient();
     const {
@@ -69,6 +71,12 @@ export default async function BarreNav({
     const { data: films } = await supabase.rpc("mes_films_proches_nouveaux");
     filmProche = typeof films === "number" ? films : null;
     estAdmin = admin === true;
+    const { data: moi } = await supabase
+      .from("profiles")
+      .select("first_name, full_name")
+      .eq("id", user?.id ?? "00000000-0000-0000-0000-000000000000")
+      .maybeSingle<{ first_name: string | null; full_name: string | null }>();
+    prenom = moi?.first_name?.trim() || moi?.full_name?.trim().split(/\s+/)[0] || null;
     // Un lecteur n'a pas accès à la plateforme : sa barre n'a que ses deux pages.
     estLecteur = !!roleLecteur && !estAdmin;
   }
@@ -95,7 +103,22 @@ export default async function BarreNav({
   return (
     <nav className={styles.barre} aria-label="Navigation principale">
       <Link href="/" className={styles.marque} aria-label="Accueil">
-        <LogoAnime hauteur={34} />
+        {/* Connecté : le logo ne change plus de couleur (02/12, Sarah : « ça
+            finira par donner mal à la tête »), il reste rouge, et la mention
+            (« for Planet »…) laisse la place à « Bienvenue Prénom » en petit.
+            Retour : étiquette barre-avant-bienvenue-logo-fixe. */}
+        {connecte ? (
+          <>
+            <span className={styles.logoFixe} role="img" aria-label="WeFilmGood" />
+            {prenom && (
+              <span className={styles.bienvenue}>
+                Bienvenue <strong>{prenom}</strong>
+              </span>
+            )}
+          </>
+        ) : (
+          <LogoAnime hauteur={34} />
+        )}
       </Link>
 
       <div className={styles.onglets}>
@@ -161,8 +184,6 @@ export default async function BarreNav({
         </Link>
       )}
 
-      {/* « Bienvenue Prénom » quitte la barre (15/11, Sarah : coupé sous Mira) :
-          il devient le titre de « Mon profil ». Retour : étiquette bienvenue-avant-profil. */}
 
       {/* Mira et la traduction, au bout de la barre (sur ordinateur) pour les
           membres connectés : ils viennent s'y ranger (Assistant.tsx,
