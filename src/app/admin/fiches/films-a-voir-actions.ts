@@ -53,3 +53,25 @@ export async function commenterFilmAVoir(formData: FormData) {
   revalidatePath("/projet", "layout");
   revalidatePath(retourSur(formData));
 }
+
+/** Un film repéré à tort dans une fiche (« la Révolution française ») : il quitte la liste des films cités (02/12). */
+export async function retirerFilmCite(formData: FormData) {
+  const supabase = await admin();
+  const project_id = String(formData.get("project_id") ?? "");
+  const tmdb_id = Number(formData.get("tmdb_id"));
+  if (/^[0-9a-f-]{36}$/i.test(project_id) && Number.isInteger(tmdb_id)) {
+    await supabase.from("films_cites").delete().eq("project_id", project_id).eq("tmdb_id", tmdb_id);
+  }
+  revalidatePath(retourSur(formData));
+}
+
+/** Un réalisateur repéré à tort (un personnage qui porte son nom). */
+export async function retirerRealisateurCite(formData: FormData) {
+  const supabase = await admin();
+  const project_id = String(formData.get("project_id") ?? "");
+  const realisateur = String(formData.get("realisateur") ?? "");
+  if (/^[0-9a-f-]{36}$/i.test(project_id) && realisateur) {
+    await supabase.from("realisateurs_cites").delete().eq("project_id", project_id).eq("realisateur", realisateur);
+  }
+  revalidatePath(retourSur(formData));
+}
