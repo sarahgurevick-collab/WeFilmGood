@@ -9,7 +9,6 @@ import { sanitizeFiche } from "@/lib/sanitize";
 import { createClient } from "@/lib/supabase/server";
 import { enregistrerBrouillon, publishReport } from "./actions";
 import BoutonEnregistrer from "./BoutonEnregistrer";
-import BoutonCopierFiche from "../BoutonCopierFiche";
 import { FORMATS } from "@/app/projet/ChampsFiche";
 import PanneauFilmsAVoir from "../PanneauFilmsAVoir";
 import LienScenario from "../../LienScenario";
@@ -186,7 +185,6 @@ export default async function FicheAdminPage({
           <button type="submit" className={formStyles.submit}>
             {publication ? "Republier" : "Valider et publier"}
           </button>
-          <BoutonCopierFiche />
         </div>
       </form>
 
