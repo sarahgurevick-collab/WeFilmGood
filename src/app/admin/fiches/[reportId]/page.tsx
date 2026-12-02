@@ -8,6 +8,7 @@ import RichTextEditor from "@/components/RichTextEditor";
 import { sanitizeFiche } from "@/lib/sanitize";
 import { createClient } from "@/lib/supabase/server";
 import { enregistrerBrouillon, publishReport } from "./actions";
+import BoutonEnregistrer from "./BoutonEnregistrer";
 import { FORMATS } from "@/app/projet/ChampsFiche";
 import PanneauFilmsAVoir from "../PanneauFilmsAVoir";
 import LienScenario from "../../LienScenario";
@@ -172,12 +173,15 @@ export default async function FicheAdminPage({
           <ChampNote depart={score} />
         </label>
 
-        {enregistre === "1" && <p className={formStyles.hint}>Enregistré.</p>}
         {enregistre === "0" && <p className={formStyles.hint}>L&apos;enregistrement a échoué : rien n&apos;a été gardé. Réessayez.</p>}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-          <button type="submit" formAction={enregistrerBrouillon} formNoValidate className={formStyles.submit}>
-            Enregistrer
-          </button>
+          {/* Deux coches quand ce qui est à l'écran est bien enregistré (02/12, Sarah). */}
+          <BoutonEnregistrer
+            // repart de zéro à chaque enregistrement : les coches reviennent
+            key={`${brouillon?.enregistre_le ?? "jamais"}-${enregistre ?? ""}`}
+            action={enregistrerBrouillon}
+            enregistre={enregistre === "1" || (Boolean(brouillon) && enregistre !== "0")}
+          />
           <button type="submit" className={formStyles.submit}>
             {publication ? "Republier" : "Valider et publier"}
           </button>

@@ -64,13 +64,19 @@ export async function publishReport(formData: FormData) {
   // La publication déclenche en base la labellisation du projet selon la
   // note publiée, le passage de la fiche en « validée » et la libération
   // du lecteur.
-  await supabase.from("reading_report_publications").upsert({
+  const { error: echec } = await supabase.from("reading_report_publications").upsert({
     reading_report_id: reportId,
     content,
     score,
     published_by: user?.id ?? null,
     updated_at: new Date().toISOString(),
   });
+  // Une publication refusée ne doit pas passer pour faite (02/12) : on reste
+  // sur la fiche, avec le message d'échec, sans prévenir l'auteur ni rien effacer.
+  if (echec) {
+    console.error("Publication de la fiche refusée :", echec.message);
+    redirect(`/admin/fiches/${reportId}?enregistre=0`);
+  }
 
   await poserMotivation(supabase, reportId, formData);
 

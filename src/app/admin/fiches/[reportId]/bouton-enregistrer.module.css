@@ -1,0 +1,30 @@
+/* « Enregistrer » : deux coches vertes quand c'est fait, jamais de flèche (02/12/2026). */
+.sansFleche::after {
+  content: "" !important;
+}
+
+.coches {
+  padding-right: 52px !important;
+}
+
+.coches::after {
+  content: "✓✓" !important;
+  opacity: 1 !important;
+  transform: translate(0, -50%) !important;
+  color: #1d8f4e;
+  font-weight: 800;
+  letter-spacing: -0.2em;
+}
+
+.coches:hover::after,
+.coches:focus-visible::after {
+  color: #fff;
+}
+
+.lecteurEcran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
