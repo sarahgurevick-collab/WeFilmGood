@@ -60,7 +60,7 @@ Profil (« Mon profil »)
 
 Fiche projet (« Mes projets »)
 - Créer une fiche : onglet « Mes projets ». Sans aucune fiche, on arrive directement sur le formulaire ; sinon, dans le sélecteur « Projet », la dernière ligne « + Nouvelle fiche projet ». Le bouton du formulaire est « Créer ma fiche projet ».
-- Une nouvelle version du scénario se dépose dans le bloc « Documents » de la fiche existante (elle remplace l'ancienne) : on ne crée pas une nouvelle fiche pour cela. On ne recrée une fiche avec le même titre que si on adapte le projet dans un autre format ; le site demande alors de cocher « C'est bien un autre projet ».
+- Une nouvelle version du scénario se dépose dans le bloc « Documents » de la fiche existante (elle remplace l'ancienne) : on ne crée pas une nouvelle fiche pour cela. On ne recrée une fiche avec le même titre que si on adapte le projet dans un autre format.
 - Une fois le scénario parti en lecture (un lecteur en est chargé), il n'apparaît plus dans le bloc « Documents » : l'auteur ne peut plus le changer, il ne le voit donc plus, même après l'analyse. Après l'analyse, il dépose sa version retravaillée au même endroit : c'est elle qui s'affiche alors.
 - « Mon projet est-il gardé sur WeFilmGood ? » : la version du projet donnée à la lecture va être modifiée suite aux remarques des lecteurs : elle est destinée à être écrasée par la nouvelle version retravaillée.
 - Trois blocs, enregistrés séparément (on peut partir et revenir, mais il faut cliquer sur « Enregistrer » avant de quitter la page) : « La fiche », « Documents », « Les personnages ».

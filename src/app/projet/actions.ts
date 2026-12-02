@@ -52,26 +52,23 @@ export async function createProject(formData: FormData) {
   if (!title) echec("Le titre est obligatoire.");
 
   // Garde-fou (10/10, Sarah) : une seconde fiche pour le même projet est
-  // l'erreur la plus fréquente de WFG 1. Même titre qu'une de ses fiches,
-  // sans la case « C'est bien un autre projet » : on refuse.
-  // Second garde-fou (02/12) : la même fiche vient d'être créée (retour en
-  // arrière puis nouvel envoi, clics répétés) — huit « Boss Daddy » en une
-  // minute, case « autre projet » cochée. On ramène à la fiche qui existe.
+  // l'erreur la plus fréquente de WFG 1. La case « C'est bien un autre
+  // projet » est retirée (02/12, Sarah : huit « Boss Daddy » créés en une
+  // minute, case cochée). Même titre qu'une de ses fiches dans le même
+  // format : on refuse. Dans un autre format, c'est une adaptation : on
+  // laisse passer. Et si la fiche vient d'être créée (retour en arrière puis
+  // nouvel envoi), on ramène à elle sans message.
   {
-    const ilYADixMinutes = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-    const { data: recentes } = await supabase
+    const { data: miennes } = await supabase
       .from("projects")
-      .select("id, title")
-      .eq("owner_id", user.id)
-      .gte("created_at", ilYADixMinutes);
-    const dejaCreee = ficheSemblable(title, recentes ?? []);
-    if (dejaCreee) redirect(`/projet/${dejaCreee.id}/documents?cree=1`);
-  }
-  if (formData.get("autre_projet") !== "1") {
-    const { data: miennes } = await supabase.from("projects").select("id, title").eq("owner_id", user.id);
-    const semblable = ficheSemblable(title, miennes ?? []);
+      .select("id, title, format, created_at")
+      .eq("owner_id", user.id);
+    const semblable = ficheSemblable(title, (miennes ?? []).filter((m) => m.format === format));
     if (semblable) {
-      echec(`Vous avez déjà une fiche « ${semblable.title} ». Si c'est bien un autre projet, cochez la case sous le titre.`);
+      if (Date.now() - Date.parse(semblable.created_at) < 10 * 60 * 1000) {
+        redirect(`/projet/${semblable.id}/documents?cree=1`);
+      }
+      echec(`Vous avez déjà une fiche « ${semblable.title} ».`);
     }
   }
   if (!tagline) echec("La tagline est obligatoire.");
