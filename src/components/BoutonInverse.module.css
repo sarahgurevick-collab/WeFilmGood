@@ -1,10 +1,12 @@
-/* Le bouton de l'accueil : l'inverse du bouton du site (form.module.css),
-   plein au repos, vide au survol (essai du 01/12/2026). */
+/* Le bouton de l'accueil : « nébuleuse » (essai du 02/12/2026, code fourni
+   par Sarah). Un dégradé qui coule doucement ; aucune couleur ne change au
+   survol, le bouton se soulève et brille un peu plus. */
 .bouton {
   display: inline-block;
-  background: var(--engagement, #da2c25);
-  border: 1px solid var(--engagement, #da2c25);
-  border-radius: 10px;
+  background: linear-gradient(120deg, #06b6d4, #8b5cf6, #ec4899, #f59e0b, #06b6d4);
+  background-size: 300% 300%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 14px;
   color: #ffffff;
   font-family: inherit;
   font-size: 15.5px;
@@ -14,17 +16,38 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 6px 22px color-mix(in srgb, var(--engagement, #da2c25) 35%, transparent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 22px rgba(139, 92, 246, 0.35);
+  animation: nebuleuse 6s ease infinite;
   transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
+    transform 0.25s ease,
     box-shadow 0.3s ease;
 }
 
 .bouton:hover,
 .bouton:focus-visible {
-  background: transparent;
-  /* L'accueil est sur fond noir, quel que soit le thème. */
-  color: #ededed;
-  box-shadow: none;
+  color: #ffffff;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 10px 34px rgba(236, 72, 153, 0.5);
+}
+
+.bouton:active {
+  transform: scale(0.97);
+}
+
+@keyframes nebuleuse {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bouton {
+    animation: none;
+    transition: none;
+  }
 }
