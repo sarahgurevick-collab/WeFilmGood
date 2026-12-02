@@ -37,7 +37,18 @@ const PASTILLE = {
  * La bande se masque pendant le défilement pour ne pas gêner la lecture
  * des vignettes, et revient dès que ça s'arrête.
  */
-export default function EnTeteAnime({ connecte, filmProche = null }: { connecte: boolean; filmProche?: number | null }) {
+export default function EnTeteAnime({
+  connecte,
+  filmProche = null,
+  entree = "/galaxies",
+}: {
+  connecte: boolean;
+  filmProche?: number | null;
+  /** Où mène le bonhomme pour un membre déjà connecté (02/12, Sarah : « la
+      2e fois, on arrive sur la Galaxie », plus sur le profil) : la même
+      page qu'après une connexion. */
+  entree?: string;
+}) {
   // Couleur : l'horloge commune (var(--engagement)), celle des boutons.
   // La mention (« for Planet »…) est relue sur cette même horloge.
   const lien = useRef<HTMLAnchorElement>(null);
@@ -140,9 +151,9 @@ export default function EnTeteAnime({ connecte, filmProche = null }: { connecte:
         <span className={styles.separateur} aria-hidden="true" />
 
         <Link
-          href={connecte ? "/profil" : "/connexion"}
+          href={connecte ? entree : "/connexion"}
           className={styles.navIcone}
-          aria-label={connecte ? "Mon profil" : "Connexion"}
+          aria-label={connecte ? (entree.startsWith("/admin") ? "Administration" : "Galaxies") : "Connexion"}
         >
           <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
             <defs>

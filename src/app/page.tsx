@@ -73,10 +73,14 @@ export default async function Home() {
   // Sarah : « comme une surprise ») : on le découvre une fois dans la
   // plateforme, dans le Menu de la barre noire (MenuBarre).
 
+  // Déjà connecté, le bonhomme mène où mène une connexion (02/12, Sarah) :
+  // les Galaxies, ou les fiches à valider pour l'administration.
+  const { data: estAdmin } = auth?.user ? await supabase.rpc("is_admin") : { data: false };
+
   return (
     <>
       <HashSession />
-      <EnTeteAnime connecte={!!auth?.user} />
+      <EnTeteAnime connecte={!!auth?.user} entree={estAdmin === true ? "/admin/fiches-a-valider" : "/galaxies"} />
       {/* L'ancien en-tête (mur de pitchs, « 10 ans » et compteurs) est
           remplacé par la galaxie. Le décompte reviendra ailleurs, place
           à décider avec Sarah. */}

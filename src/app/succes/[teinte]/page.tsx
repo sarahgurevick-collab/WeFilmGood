@@ -31,9 +31,11 @@ export default async function FicheExemple({
   const precedent = (index - 1 + TEINTES.length) % TEINTES.length;
   const suivant = (index + 1) % TEINTES.length;
 
+  const { data: estAdmin } = user ? await supabase.rpc("is_admin") : { data: false };
+
   return (
     <div className={styles.page}>
-      <EnTeteAnime connecte={!!user} />
+      <EnTeteAnime connecte={!!user} entree={estAdmin === true ? "/admin/fiches-a-valider" : "/galaxies"} />
 
       <Link
         href={`/succes/${precedent}`}
