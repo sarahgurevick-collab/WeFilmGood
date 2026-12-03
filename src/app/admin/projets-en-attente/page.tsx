@@ -200,18 +200,28 @@ export default async function ProjetsEnAttentePage() {
   const analysees = (heriteesBrutes ?? []).filter((h) => h.reader_legacy_id != null || (h.content ?? "").trim() !== "");
   const idsAnciens = [...new Set(analysees.map((h) => h.reader_legacy_id).filter((n): n is number => n != null))];
   const nomAncien = new Map<number, string>();
+  const profilAncien = new Map<number, string>();
   if (idsAnciens.length) {
     const [{ data: anciens }, { data: repris }] = await Promise.all([
       (service ?? supabase).from("legacy_profiles").select("legacy_user_id, full_name").in("legacy_user_id", idsAnciens)
         .returns<{ legacy_user_id: number; full_name: string | null }[]>(),
-      (service ?? supabase).from("profiles").select("legacy_user_id, full_name").in("legacy_user_id", idsAnciens)
-        .returns<{ legacy_user_id: number; full_name: string | null }[]>(),
+      (service ?? supabase).from("profiles").select("id, legacy_user_id, full_name").in("legacy_user_id", idsAnciens)
+        .returns<{ id: string; legacy_user_id: number; full_name: string | null }[]>(),
     ]);
     for (const a of anciens ?? []) if (a.full_name) nomAncien.set(a.legacy_user_id, a.full_name);
     for (const a of repris ?? []) if (a.full_name) nomAncien.set(a.legacy_user_id, a.full_name);
+    for (const a of repris ?? []) profilAncien.set(a.legacy_user_id, a.id);
   }
   const analysesWfg1 = new Map<string, string[]>();
   for (const h of analysees) {
+    // Une fiche de WFG 1 attribuée mais jamais écrite, dont le lecteur a
+    // ensuite rendu sa fiche ici : c'est la même lecture, on ne la répète
+    // pas (03/12, Sarah : « Philippe (Fiche rendue), Philippe (Fiche rendue
+    // le 06/11/26, 0) » sur Boss Daddy).
+    const memeLecteur =
+      h.reader_legacy_id != null &&
+      (dejaLusPar.get(h.project_id) ?? []).some((x) => x.reader_id === profilAncien.get(h.reader_legacy_id!));
+    if (memeLecteur && (h.content ?? "").trim() === "") continue;
     const nom = (h.reader_legacy_id != null && nomAncien.get(h.reader_legacy_id)) || "?";
     const jour = h.read_at ? new Date(h.read_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "2-digit" }) : null;
     const detail = [ETATS.rendue, jour ? `le ${jour}` : null].filter(Boolean).join(" ") + (h.final_mark != null ? `, ${h.final_mark}` : "");
