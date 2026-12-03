@@ -110,6 +110,8 @@ export function constellation(bouton: HTMLElement) {
   const couleurAvant = bouton.style.color;
   bouton.style.color = "transparent";
 
+  // La couleur du trait est celle du contour du bouton (dorée ou bleue).
+  const couleur = getComputedStyle(bouton).getPropertyValue("--constellation").trim() || "#4aa8ff";
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`);
@@ -133,7 +135,7 @@ export function constellation(bouton: HTMLElement) {
     trait.setAttribute("y1", String(y0));
     trait.setAttribute("x2", String(x));
     trait.setAttribute("y2", String(y));
-    trait.setAttribute("stroke", "#4aa8ff");
+    trait.setAttribute("stroke", couleur);
     trait.setAttribute("stroke-width", "1.6");
     trait.setAttribute("stroke-linecap", "round");
     const longueur = Math.hypot(x - x0, y - y0);
@@ -153,7 +155,7 @@ export function constellation(bouton: HTMLElement) {
     etoile.setAttribute("cy", String(y));
     etoile.setAttribute("r", "3.2");
     etoile.setAttribute("fill", "#ffffff");
-    etoile.style.filter = "drop-shadow(0 0 4px #9fd0ff)";
+    etoile.style.filter = `drop-shadow(0 0 4px ${couleur})`;
     etoile.style.transformBox = "fill-box";
     etoile.style.transformOrigin = "center";
     etoile.style.opacity = "0";

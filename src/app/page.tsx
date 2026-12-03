@@ -1,3 +1,4 @@
+import Link from "next/link";
 import PluieProducteurs from "./association/PluieProducteurs";
 import { PRODUCTEURS } from "@/data/association";
 import BarreNav from "@/components/BarreNav";
@@ -17,6 +18,7 @@ import { chiffresAccueil } from "@/lib/chiffres-accueil";
 import { chargerProjetOrbite } from "@/lib/orbite";
 import { nomDuPays } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
+import formStyles from "@/components/form.module.css";
 import styles from "./page.module.css";
 import { photoNette } from "@/lib/photo";
 
@@ -108,7 +110,11 @@ export default async function Home() {
           compositeur, financier de le mettre en image pour le transmettre au public
         </p>
         {/* « Rejoins-nous » (03/12, Sarah) : revient à créer son profil. */}
-        <BoutonInverse href="/connexion">Rejoins-nous</BoutonInverse>
+        {/* En constellation bleue (03/12, Sarah) ; les autres boutons de
+            l'accueil restent en nébuleuse. */}
+        <Link href="/connexion" className={`${formStyles.submit} ${styles.rejoins}`}>
+          Rejoins-nous
+        </Link>
 
         {/* Les chiffres de l'accueil de WFG 1 (13/11, Sarah) : l'anneau des
             talents par métier, les autres chiffres en nombres autour. Les

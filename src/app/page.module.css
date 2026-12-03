@@ -203,6 +203,16 @@
   line-height: 1.2;
 }
 
+/* « Rejoins-nous » : la constellation en bleu, un peu plus grande que les
+   boutons du site, centrée sous le texte. */
+a.rejoins {
+  --constellation: #4aa8ff;
+  --constellation-rvb: 74, 168, 255;
+  align-self: center;
+  padding: 15px 38px;
+  font-size: 15.5px;
+}
+
 /* Qui nous sommes (03/12, Sarah) : le texte sous le titre, en minuscules. */
 .manifeste {
   max-width: 68ch;

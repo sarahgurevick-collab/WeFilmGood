@@ -185,9 +185,14 @@
 .submitWide {
   /* Le repère lu par EffetsBoutons pour savoir quel effet jouer au clic. */
   --bouton-espace: constellation;
+  /* La couleur des étoiles : dorée (essai du 03/12, Sarah, « pour comparer »
+     avec le bleu #4aa8ff / 74, 168, 255). Un bouton peut reprendre le bleu
+     en redéfinissant ces deux valeurs (« Rejoins-nous » sur l'accueil). */
+  --constellation: #f5b301;
+  --constellation-rvb: 245, 179, 1;
   position: relative;
   background: #131c2e;
-  border: 1.5px solid #4aa8ff;
+  border: 1.5px solid var(--constellation);
   border-radius: 999px;
   color: #ffffff;
   font-family: inherit;
@@ -198,8 +203,8 @@
   text-align: center;
   text-decoration: none;
   box-shadow:
-    0 0 0 1px rgba(74, 168, 255, 0.12),
-    0 0 18px rgba(74, 168, 255, 0.35);
+    0 0 0 1px rgba(var(--constellation-rvb), 0.12),
+    0 0 18px rgba(var(--constellation-rvb), 0.35);
   transition:
     transform 0.25s ease,
     box-shadow 0.3s ease,
@@ -221,8 +226,8 @@
 .submitWide:focus-visible {
   transform: translateY(-1px);
   box-shadow:
-    0 0 0 1px rgba(74, 168, 255, 0.3),
-    0 0 30px rgba(74, 168, 255, 0.65);
+    0 0 0 1px rgba(var(--constellation-rvb), 0.3),
+    0 0 30px rgba(var(--constellation-rvb), 0.65);
 }
 
 .submit:active,
