@@ -28,6 +28,11 @@
   gap: 26px;
 }
 
+/* Le cadre du feu d'artifice : il garde la place du titre, à gauche. */
+.cadreTitre {
+  align-self: flex-start;
+}
+
 .titre {
   margin: 0;
   /* Plus petit depuis le 03/12 : les deux lignes sont plus longues. */

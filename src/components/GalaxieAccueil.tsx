@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import type { NoeudOrbite, ProjetOrbite } from "@/lib/orbite";
+import FeuArtificeAuPassage from "./FeuArtificeAuPassage";
 import BoutonInverse from "./BoutonInverse";
 import styles from "./GalaxieAccueil.module.css";
 
@@ -103,6 +104,9 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
   return (
     <section className={styles.galaxie}>
       <div className={styles.texte}>
+        {/* Le feu d'artifice des 10 ans éclate autour du titre à l'arrivée
+            sur la page (03/12, Sarah). */}
+        <FeuArtificeAuPassage className={styles.cadreTitre}>
         <h1 className={styles.titre}>
           {/* Titre du 03/12 (Sarah) : « WEFILMGOOD a 10 ans ! Explore son
               nouvel Univers ! ». La phrase « La plateforme de rencontres… »
@@ -113,6 +117,7 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
           </span>
           <span className={`${styles.ligne} ${styles.ligneDeux}`}>Explore son nouvel Univers&nbsp;!</span>
         </h1>
+        </FeuArtificeAuPassage>
         {/* Le champ de recherche est descendu sous les projets réalisés
             (01/12, Sarah) ; le bouton reste ici. */}
         <span className={styles.boutonProfil}>
