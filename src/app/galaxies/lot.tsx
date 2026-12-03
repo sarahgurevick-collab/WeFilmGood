@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Bandeau from "@/components/Bandeau";
+import TitreCarte from "./TitreCarte";
 import LogoComplet from "@/components/LogoComplet";
 import PersonnagesCarte from "@/components/PersonnagesCarte";
 import EquipeCarte from "@/components/EquipeCarte";
@@ -176,14 +177,14 @@ export async function lotDeCartes(
           )}
         </span>
         {p.title && (
-          <strong className={duo.titre}>
+          <TitreCarte className={duo.titre}>
             {p.title}
             {p.status === "labellise" && (
               <span className={styles.label} title="Projet labellisé WeFilmGood">
                 <LogoComplet hauteur={22} />
               </span>
             )}
-          </strong>
+          </TitreCarte>
         )}
         {p.tagline && <p className={duo.tagline}>{p.tagline}</p>}
       </>
