@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Les films et les réalisateurs cités par les lecteurs dans les fiches de
-lecture de WFG 2 (Sarah, 02/12/2026). Lancé toutes les dix minutes (crontab
+lecture de WFG 2 (Sarah, 02/12/2026), et dans celles de WFG 1 qui ne sont
+pas encore validées (03/12). Lancé toutes les dix minutes (crontab
 de wfg, scripts/reperer-films-cites.sh) : chaque fiche déposée et pas encore
 lue par ce script est comparée aux titres et aux réalisateurs de la base de
 films (films_cnc). Ce qui est trouvé arrive dans le panneau « Films à voir »
@@ -224,6 +225,13 @@ def main():
           from reading_reports r
          where r.films_reperes_le is null and r.status in ('soumise', 'validee_admin')
            and length(coalesce(r.content, '')) > 50;""") or "[]")
+    # Les fiches reprises de WFG 1 et pas encore validées (en cours, à
+    # valider) : Sarah les relit comme celles de WFG 2 (03/12, 0363).
+    fiches += json.loads(psql("""
+        select coalesce(json_agg(json_build_object('wfg1', l.legacy_review_id, 'id', 'WFG 1 n° ' || l.legacy_review_id, 'p', l.project_id, 'c', l.content, 't', (select p.title from projects p where p.id = l.project_id))), '[]')
+          from legacy_reading_reports l
+         where l.films_reperes_le is null and l.statut in (0, 1) and l.project_id is not null
+           and length(coalesce(l.content, '')) > 50;""") or "[]")
     if not fiches:
         return
     films = json.loads(psql("""
@@ -253,6 +261,9 @@ def main():
             print("    réal. :", r, "|", e[:90])
         if ESSAI:
             continue
+        marque = (f"update legacy_reading_reports set films_reperes_le = now() where legacy_review_id = {int(fiche['wfg1'])};"
+                  if "wfg1" in fiche
+                  else f"update reading_reports set films_reperes_le = now() where id = '{fiche['id']}'::uuid;")
         psql(f"""
             begin;
             with j as (select jsonb_array_elements({sql_json(ajoutes)}) as j)
@@ -272,7 +283,7 @@ def main():
             select '{fiche['p']}'::uuid, j->>'r', j->>'e'
               from jsonb_array_elements({sql_json([{"r": r, "e": e} for r, e in reals.items()])}) as j
             on conflict do nothing;
-            update reading_reports set films_reperes_le = now() where id = '{fiche['id']}'::uuid;
+            {marque}
             commit;""")
 
 
