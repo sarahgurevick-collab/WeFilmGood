@@ -308,6 +308,8 @@ export async function envoyerCartePartage(p: {
   porteur: string;
   mot: string | null;
   lien: string;
+  /** L'adresse durable de l'image du projet (…/p/code/image), s'il en a une. */
+  image: string | null;
   reponse: string | null;
 }): Promise<boolean> {
   const mot = p.mot ? echapper(p.mot).replace(/\r?\n/g, "<br>") : "";
@@ -319,6 +321,7 @@ export async function envoyerCartePartage(p: {
       <p style="font-size: 17px; font-weight: 600;">Bonjour ${echapper(p.prenom)},</p>
       <p>${echapper(p.porteur)} vous invite à découvrir son projet « ${echapper(p.titreProjet)} » sur WeFilmGood.</p>
       ${mot ? `<p>Son message :</p><p style="margin: 0 0 0 4px; padding: 4px 0 4px 14px; border-left: 3px solid #DA2C25; font-style: italic;">« ${mot} »</p>` : ""}
+      ${p.image ? `<p style="margin: 24px 0 0;"><a href="${p.lien}"><img src="${p.image}" alt="${echapper(p.titreProjet)}" width="520" style="display: block; width: 100%; max-width: 520px; height: auto; border: 8px solid #fff; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.18); box-sizing: border-box;"></a></p>` : ""}
       <p style="margin: 28px 0;">
         <a href="${p.lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Découvrir le projet</a>
       </p>

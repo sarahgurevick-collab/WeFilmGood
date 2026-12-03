@@ -304,13 +304,21 @@ export async function envoyerLaCarte(_avant: EtatInvitation, formData: FormData)
     .eq("id", projet.owner_id)
     .maybeSingle<{ full_name: string | null; display_name: string | null }>();
   const hote = (await headers()).get("host") ?? "app.wefilmgood.com";
+  const origine = `${hote.startsWith("localhost") ? "http" : "https"}://${hote}`;
+  const { data: vignette } = await service
+    .from("project_files")
+    .select("id")
+    .eq("project_id", projet.id)
+    .eq("kind", "vignette")
+    .limit(1);
   const parti = await envoyerCartePartage({
     email,
     prenom,
     titreProjet: projet.title,
     porteur: porteur?.display_name?.trim() || porteur?.full_name?.trim() || "Un auteur",
     mot,
-    lien: `${hote.startsWith("localhost") ? "http" : "https"}://${hote}/p/${projet.share_code}`,
+    lien: `${origine}/p/${projet.share_code}`,
+    image: vignette?.length ? `${origine}/p/${projet.share_code}/image` : null,
     reponse,
   });
   if (!parti) return fin("envoi");
