@@ -172,21 +172,23 @@
 }
 
 /*
- * Les boutons d'action : « nébuleuse » sur tout le site (03/12/2026, Sarah,
- * après l'essai sur l'accueil). Un dégradé qui coule doucement, un halo, et
- * une poussière d'étoiles au clic (PoussiereBoutons). Rien ne change de
- * couleur au survol : le bouton se soulève et brille un peu plus.
- * Avant : contour rouge et point qui remplissait le bouton au survol, avec
- * une flèche (« interactive hover button »). Retour : étiquette git
- * site-avant-boutons-nebuleuse.
+ * Les boutons d'action : « constellation » (03/12/2026, Sarah). Une pilule
+ * bleu nuit, un contour et un halo bleus comme les étoiles ; au clic, le mot
+ * s'efface un instant et des étoiles reliées se dessinent à sa place
+ * (EffetsBoutons). Rien ne change de couleur au survol : le halo grandit.
+ * La « nébuleuse » multicolore, essayée sur tout le site le matin même, reste
+ * réservée à l'accueil (BoutonInverse) : trop de fête sur les écrans de
+ * travail. Retours : étiquettes git site-avant-boutons-constellation
+ * (nébuleuse partout) et site-avant-boutons-nebuleuse (contour rouge).
  */
 .submit,
 .submitWide {
+  /* Le repère lu par EffetsBoutons pour savoir quel effet jouer au clic. */
+  --bouton-espace: constellation;
   position: relative;
-  background: linear-gradient(120deg, #06b6d4, #8b5cf6, #ec4899, #f59e0b, #06b6d4);
-  background-size: 300% 300%;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 12px;
+  background: #131c2e;
+  border: 1.5px solid #4aa8ff;
+  border-radius: 999px;
   color: #ffffff;
   font-family: inherit;
   font-size: 13.5px;
@@ -195,15 +197,13 @@
   cursor: pointer;
   text-align: center;
   text-decoration: none;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 0 0 3px rgba(139, 92, 246, 0.14),
-    0 4px 18px rgba(139, 92, 246, 0.35);
-  animation: nebuleuse 5s ease infinite;
+    0 0 0 1px rgba(74, 168, 255, 0.12),
+    0 0 18px rgba(74, 168, 255, 0.35);
   transition:
     transform 0.25s ease,
-    box-shadow 0.3s ease;
+    box-shadow 0.3s ease,
+    color 0.2s ease;
 }
 
 .submit {
@@ -219,14 +219,10 @@
 .submitWide:hover,
 .submit:focus-visible,
 .submitWide:focus-visible {
-  color: #ffffff;
-  transform: translateY(-1px) scale(1.02);
+  transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 0 0 3px rgba(255, 255, 255, 0.22),
-    -10px 0 28px rgba(6, 182, 212, 0.5),
-    0 0 34px rgba(236, 72, 153, 0.5),
-    10px 0 28px rgba(245, 158, 11, 0.45);
+    0 0 0 1px rgba(74, 168, 255, 0.3),
+    0 0 30px rgba(74, 168, 255, 0.65);
 }
 
 .submit:active,
@@ -234,21 +230,9 @@
   transform: scale(0.97);
 }
 
-@keyframes nebuleuse {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .submit,
   .submitWide {
-    /* Le nom reste, pour la gerbe ; le dégradé ne coule plus. */
-    animation-play-state: paused;
     transition: none;
   }
 }
@@ -258,7 +242,6 @@
   opacity: 0.5;
   cursor: default;
   transform: none;
-  animation-play-state: paused;
 }
 
 /* Phrase + bouton, poussés en bas du formulaire : même place d'un écran à l'autre. */

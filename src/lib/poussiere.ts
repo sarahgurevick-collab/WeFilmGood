@@ -85,3 +85,107 @@ export function poussiere(x: number, y: number, nombre = 56, portee = 1) {
   });
   setTimeout(() => e.remove(), 550);
 }
+
+/**
+ * La constellation des boutons du site (03/12/2026, Sarah : « quand on
+ * clique, le mot sur le bouton disparaît et à la place il y a des étoiles
+ * reliées »). Le mot s'efface, cinq étoiles s'allument l'une après l'autre,
+ * un trait bleu les relie, puis le mot revient.
+ * Le dessin est posé par-dessus le bouton, sans toucher à son contenu.
+ */
+const POINTS: [number, number][] = [
+  [0.14, 0.7],
+  [0.32, 0.3],
+  [0.52, 0.66],
+  [0.72, 0.28],
+  [0.87, 0.7],
+];
+const DUREE_CONSTELLATION = 1100;
+
+export function constellation(bouton: HTMLElement) {
+  if (reduit() || bouton.dataset.constellation) return;
+  const r = bouton.getBoundingClientRect();
+  if (r.width < 60 || r.height < 24) return;
+  bouton.dataset.constellation = "1";
+  const couleurAvant = bouton.style.color;
+  bouton.style.color = "transparent";
+
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`);
+  Object.assign(svg.style, {
+    position: "fixed",
+    zIndex: "9999",
+    pointerEvents: "none",
+    left: `${r.left}px`,
+    top: `${r.top}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+    overflow: "visible",
+  });
+  const pts = POINTS.map(([x, y]) => [x * r.width, y * r.height] as const);
+  const pas = (DUREE_CONSTELLATION * 0.5) / pts.length;
+
+  pts.slice(1).forEach(([x, y], i) => {
+    const [x0, y0] = pts[i];
+    const trait = document.createElementNS(NS, "line");
+    trait.setAttribute("x1", String(x0));
+    trait.setAttribute("y1", String(y0));
+    trait.setAttribute("x2", String(x));
+    trait.setAttribute("y2", String(y));
+    trait.setAttribute("stroke", "#4aa8ff");
+    trait.setAttribute("stroke-width", "1.6");
+    trait.setAttribute("stroke-linecap", "round");
+    const longueur = Math.hypot(x - x0, y - y0);
+    trait.style.strokeDasharray = String(longueur);
+    trait.style.strokeDashoffset = String(longueur);
+    svg.appendChild(trait);
+    trait.animate([{ strokeDashoffset: longueur }, { strokeDashoffset: 0 }], {
+      duration: pas,
+      delay: pas * (i + 0.5),
+      easing: "ease-out",
+      fill: "forwards",
+    });
+  });
+  pts.forEach(([x, y], i) => {
+    const etoile = document.createElementNS(NS, "circle");
+    etoile.setAttribute("cx", String(x));
+    etoile.setAttribute("cy", String(y));
+    etoile.setAttribute("r", "3.2");
+    etoile.setAttribute("fill", "#ffffff");
+    etoile.style.filter = "drop-shadow(0 0 4px #9fd0ff)";
+    etoile.style.transformBox = "fill-box";
+    etoile.style.transformOrigin = "center";
+    etoile.style.opacity = "0";
+    svg.appendChild(etoile);
+    etoile.animate(
+      [
+        { opacity: 0, transform: "scale(0)" },
+        { opacity: 1, transform: "scale(1.7)", offset: 0.6 },
+        { opacity: 1, transform: "scale(1)" },
+      ],
+      { duration: 260, delay: pas * i, easing: "ease-out", fill: "forwards" },
+    );
+  });
+  document.body.appendChild(svg);
+  svg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], {
+    duration: DUREE_CONSTELLATION,
+    fill: "forwards",
+  });
+  // Le dessin suit le bouton s'il bouge (un message d'erreur qui apparaît
+  // au-dessus, la page qui défile).
+  let suivi = 0;
+  const suivre = () => {
+    const b = bouton.getBoundingClientRect();
+    svg.style.left = `${b.left}px`;
+    svg.style.top = `${b.top}px`;
+    suivi = requestAnimationFrame(suivre);
+  };
+  suivi = requestAnimationFrame(suivre);
+  setTimeout(() => {
+    cancelAnimationFrame(suivi);
+    svg.remove();
+    bouton.style.color = couleurAvant;
+    delete bouton.dataset.constellation;
+  }, DUREE_CONSTELLATION);
+}
