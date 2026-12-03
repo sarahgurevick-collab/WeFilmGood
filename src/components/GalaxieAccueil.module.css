@@ -30,7 +30,8 @@
 
 .titre {
   margin: 0;
-  font-size: clamp(40px, 5vw, 70px);
+  /* Plus petit depuis le 03/12 : les deux lignes sont plus longues. */
+  font-size: clamp(28px, 3.4vw, 46px);
   font-weight: 900;
   line-height: 1.03;
   letter-spacing: -0.02em;
@@ -43,6 +44,11 @@
 .ligne {
   display: block;
   white-space: nowrap;
+}
+
+.ligneDeux {
+  margin-top: 0.25em;
+  font-size: 0.75em;
 }
 
 .rouge {
@@ -506,7 +512,7 @@
   /* Les deux lignes du titre ne se coupent pas : sur un écran étroit,
      les lettres rapetissent pour que « Explore l'univers » tienne. */
   .titre {
-    font-size: min(40px, 7vw);
+    font-size: min(34px, 5.4vw);
   }
 }
 

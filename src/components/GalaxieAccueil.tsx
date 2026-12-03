@@ -104,18 +104,15 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
     <section className={styles.galaxie}>
       <div className={styles.texte}>
         <h1 className={styles.titre}>
-          <span className={styles.ligne}>Explore l’univers</span>
+          {/* Titre du 03/12 (Sarah) : « WEFILMGOOD a 10 ans ! Explore son
+              nouvel Univers ! ». La phrase « La plateforme de rencontres… »
+              est retirée : elle ira dans un texte explicatif. */}
           <span className={styles.ligne}>
             <span className={styles.rouge}>We</span>Film
-            <span className={styles.rouge}>Good</span>
+            <span className={styles.rouge}>Good</span> a 10 ans&nbsp;!
           </span>
+          <span className={`${styles.ligne} ${styles.ligneDeux}`}>Explore son nouvel Univers&nbsp;!</span>
         </h1>
-        <p className={styles.sousTitre}>
-          La plateforme de rencontres{" "}
-          <span className={styles.insecable}>Auteurs-Producteurs-Talents</span>
-          <br />
-          propulsée par la Maison des Scénaristes
-        </p>
         {/* Le champ de recherche est descendu sous les projets réalisés
             (01/12, Sarah) ; le bouton reste ici. */}
         <span className={styles.boutonProfil}>
