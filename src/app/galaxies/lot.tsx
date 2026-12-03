@@ -163,12 +163,6 @@ export async function lotDeCartes(
     const texte = (
       <>
         <span className={duo.infos}>
-          {/* Le nom de la page où mène la carte, aux couleurs du menu. */}
-          {estCrush && (
-            <span className={`${duo.info} ${duo.crushNom} notranslate`} translate="no">
-              CinéCrush
-            </span>
-          )}
           {infosDe(p).map((info) => (
             <span key={info.famille} className={`${duo.info} ${duo[info.famille]}`}>
               {info.libelle}
@@ -219,6 +213,16 @@ export async function lotDeCartes(
               Sarah) : le fronton de cinéma et ses ampoules en vague, le cadre
               de tableau blanc et droit, ou le cadre fleuri.
               Retour au halo : étiquette git galaxies-cinecrush-avant-fronton. */}
+          {/* « CinéCrush de la semaine » au-dessus de l'image, plus en
+              étiquette dessous (03/12, Sarah). */}
+          {estCrush && (
+            <span className={duo.crushNom}>
+              <span className="notranslate" translate="no">
+                CinéCrush
+              </span>{" "}
+              de la semaine
+            </span>
+          )}
           {!estCrush ? (
             image
           ) : crushCadre === "tableau" ? (

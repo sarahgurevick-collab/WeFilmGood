@@ -385,11 +385,16 @@
   background-repeat: round no-repeat, round no-repeat, no-repeat round, no-repeat round;
 }
 
+/* « CinéCrush de la semaine », au-dessus de l'image (03/12, Sarah). */
 .crushNom {
-  --puce: var(--rouge-wfg);
-  border-color: var(--rouge-wfg);
+  display: block;
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
   color: var(--rouge-wfg);
-  font-weight: 700;
 }
 
 @media (max-width: 720px) {
