@@ -178,6 +178,13 @@ export function constellation(bouton: HTMLElement) {
   // au-dessus, la page qui défile).
   let suivi = 0;
   const suivre = () => {
+    // Le bouton a quitté la page (un lien qui mène ailleurs) : le dessin
+    // part avec lui, au lieu de se retrouver en haut à gauche de la page
+    // suivante (03/12, Sarah, « Rejoins-nous »).
+    if (!bouton.isConnected) {
+      svg.remove();
+      return;
+    }
     const b = bouton.getBoundingClientRect();
     svg.style.left = `${b.left}px`;
     svg.style.top = `${b.top}px`;
