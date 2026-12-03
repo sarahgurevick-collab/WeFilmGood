@@ -295,3 +295,37 @@ export async function envoyerInvitationEquipe(p: {
     replyTo: p.reponse ? { email: p.reponse, name: p.porteur } : undefined,
   });
 }
+
+/**
+ * La carte postale (03/12/2026, Sarah) : le porteur envoie le lien de
+ * partage de son projet à un destinataire, avec un mot personnel s'il le
+ * veut. « Répondre » écrit au porteur. Texte validé par Sarah le 03/12.
+ */
+export async function envoyerCartePartage(p: {
+  email: string;
+  prenom: string;
+  titreProjet: string;
+  porteur: string;
+  mot: string | null;
+  lien: string;
+  reponse: string | null;
+}): Promise<boolean> {
+  const mot = p.mot ? echapper(p.mot).replace(/\r?\n/g, "<br>") : "";
+  return envoyerEmail({
+    to: [{ email: p.email, name: p.prenom }],
+    subject: `${p.porteur} vous présente son projet « ${p.titreProjet} »`,
+    htmlContent: `
+    <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px;">
+      <p style="font-size: 17px; font-weight: 600;">Bonjour ${echapper(p.prenom)},</p>
+      <p>${echapper(p.porteur)} vous invite à découvrir son projet « ${echapper(p.titreProjet)} » sur WeFilmGood.</p>
+      ${mot ? `<p>Son message :</p><p style="margin: 0 0 0 4px; padding: 4px 0 4px 14px; border-left: 3px solid #DA2C25; font-style: italic;">« ${mot} »</p>` : ""}
+      <p style="margin: 28px 0;">
+        <a href="${p.lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Découvrir le projet</a>
+      </p>
+      ${p.reponse ? "<p>Pour lui répondre, répondez simplement à cet email.</p>" : ""}
+      <p style="font-size: 13px; color: #666;">— WeFilmGood</p>
+    </div>
+  `,
+    replyTo: p.reponse ? { email: p.reponse, name: p.porteur } : undefined,
+  });
+}

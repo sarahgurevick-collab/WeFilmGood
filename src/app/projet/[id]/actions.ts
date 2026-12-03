@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { envoyerInvitationEquipe, preparerInvitation } from "@/lib/lien-magique";
+import { headers } from "next/headers";
+import { envoyerCartePartage, envoyerInvitationEquipe, preparerInvitation } from "@/lib/lien-magique";
 import { estAdresseFictive } from "@/lib/sans-adresse";
 
 /** Crée le lien de partage, ou le révoque — ce qui referme l'accès aux destinataires précédents. */
@@ -249,4 +250,70 @@ async function inviter(formData: FormData) {
   });
   revalidatePath(`/projet/${projectId}`);
   retour(parti ? "ok" : "envoi");
+}
+
+/** Au plus dix cartes postales par jour et par personne, comme les invitations. */
+const MAX_CARTES_PAR_JOUR = 10;
+
+/**
+ * La carte postale (03/12/2026, Sarah) : le porteur envoie le lien de
+ * partage de son projet par email, depuis sa fiche. Prénom du destinataire
+ * obligatoire ; mot personnel facultatif (500 caractères au plus).
+ */
+export async function envoyerLaCarte(_avant: EtatInvitation, formData: FormData): Promise<EtatInvitation> {
+  const fin = (resultat: string): EtatInvitation => ({ resultat, n: Date.now() });
+  const projectId = (formData.get("project_id") as string) ?? "";
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/connexion?next=/projet/${projectId}`);
+
+  const { data: projet } = await supabase
+    .from("projects")
+    .select("id, title, owner_id, share_code")
+    .eq("id", projectId)
+    .maybeSingle<{ id: string; title: string; owner_id: string; share_code: string | null }>();
+  const { data: estAdmin } = await supabase.rpc("is_admin");
+  if (!projet || (projet.owner_id !== user.id && estAdmin !== true)) return fin("erreur");
+  if (!projet.share_code) return fin("lien");
+
+  const adresse = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/;
+  const email = ((formData.get("email") as string) ?? "").trim().toLowerCase();
+  const prenom = ((formData.get("prenom") as string) ?? "").trim().slice(0, 60);
+  const mot = ((formData.get("mot") as string) ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, 500) || null;
+  const reponseSaisie = ((formData.get("reponse") as string) ?? "").trim().toLowerCase();
+  if (!adresse.test(email) || estAdresseFictive(email)) return fin("adresse");
+  if (!prenom || /\d/.test(prenom)) return fin("prenom");
+  if (reponseSaisie && !adresse.test(reponseSaisie)) return fin("adresse");
+  const reponse = reponseSaisie && !estAdresseFictive(reponseSaisie) ? reponseSaisie : null;
+
+  const service = createAdminClient();
+  if (!service) return fin("erreur");
+  const depuis = new Date(Date.now() - 24 * 3600_000).toISOString();
+  const { count } = await service
+    .from("partage_envois")
+    .select("id", { count: "exact", head: true })
+    .eq("expediteur_id", user.id)
+    .gte("envoye_le", depuis);
+  if ((count ?? 0) >= MAX_CARTES_PAR_JOUR) return fin("plafond");
+
+  const { data: porteur } = await service
+    .from("profiles")
+    .select("full_name, display_name")
+    .eq("id", projet.owner_id)
+    .maybeSingle<{ full_name: string | null; display_name: string | null }>();
+  const hote = (await headers()).get("host") ?? "app.wefilmgood.com";
+  const parti = await envoyerCartePartage({
+    email,
+    prenom,
+    titreProjet: projet.title,
+    porteur: porteur?.display_name?.trim() || porteur?.full_name?.trim() || "Un auteur",
+    mot,
+    lien: `${hote.startsWith("localhost") ? "http" : "https"}://${hote}/p/${projet.share_code}`,
+    reponse,
+  });
+  if (!parti) return fin("envoi");
+  await service.from("partage_envois").insert({ project_id: projet.id, expediteur_id: user.id, email, prenom });
+  return fin("ok");
 }

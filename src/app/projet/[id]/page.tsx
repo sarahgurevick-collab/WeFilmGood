@@ -12,7 +12,9 @@ import PageShell from "@/components/PageShell";
 import FicheFermee from "./FicheFermee";
 import formStyles from "@/components/form.module.css";
 import PartageProjet from "./PartageProjet";
-import { choisirVisibilite, setShareLink } from "./actions";
+import CartePostale from "./CartePostale";
+import { estAdresseFictive } from "@/lib/sans-adresse";
+import { choisirVisibilite, envoyerLaCarte, setShareLink } from "./actions";
 import labelStyles from "./label.module.css";
 import CadreEquipe, { type MembreEquipe } from "./CadreEquipe";
 import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
@@ -980,7 +982,17 @@ export default async function ProjetPage({
           </p>
 
           {project.share_code && (
-            <PartageProjet url={`${origine}/p/${project.share_code}`} />
+            <>
+              <PartageProjet url={`${origine}/p/${project.share_code}`} />
+              {/* La carte postale (03/12, Sarah) : envoyer le lien par email sans sortir du site. */}
+              <CartePostale
+                projectId={project.id}
+                titre={project.title}
+                image={urlVignette}
+                adresseReponse={user.email && !estAdresseFictive(user.email) ? user.email : ""}
+                action={envoyerLaCarte}
+              />
+            </>
           )}
 
           <form action={setShareLink} style={{ marginTop: 16 }}>

@@ -1,0 +1,423 @@
+/* La carte postale d'envoi du lien de partage (03/12/2026, Sarah). */
+.cadre {
+  --rouge: #da2c25;
+  --encre: #1d2433;
+  --papier: #fbf9f4;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 600px;
+  margin-top: 22px;
+  /* Le site écrit en capitales : pas sur la carte (une adresse email se lit en minuscules). */
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.scene {
+  position: relative;
+  perspective: 1600px;
+}
+
+.carte {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.carte[data-recto] {
+  transform: rotateY(180deg);
+}
+
+.dos,
+.recto {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  min-height: 62cqw;
+  border-radius: 10px;
+  background: var(--papier);
+  color: var(--encre);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 24px 50px -28px rgba(0, 0, 0, 0.7),
+    0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* L'envol : la carte part vers le haut à droite. */
+.scene[data-vol] {
+  animation: envol 2.1s cubic-bezier(0.5, 0, 0.7, 0.4) forwards;
+  pointer-events: none;
+}
+
+.scene[data-attente] {
+  visibility: hidden;
+}
+
+@keyframes envol {
+  0%,
+  42% {
+    transform: none;
+    opacity: 1;
+  }
+  55% {
+    transform: translate(-10px, 8px) rotate(-4deg) scale(0.97);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(120vw, -70vh) rotate(18deg) scale(0.55);
+    opacity: 0;
+  }
+}
+
+/* ── Le dos ── */
+.dos {
+  display: flex;
+  gap: 4%;
+  padding: 5% 5% 4.5%;
+}
+
+.gauche {
+  position: relative;
+  display: flex;
+  flex: 1 1 46%;
+  min-width: 0;
+  padding-right: 4%;
+  border-right: 1.5px solid rgba(29, 36, 51, 0.16);
+}
+
+.mot {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: clamp(19px, 4cqw, 23px);
+  line-height: 30px;
+  color: var(--encre);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  resize: none;
+  cursor: text;
+  background-image: repeating-linear-gradient(transparent 0 29px, rgba(60, 90, 160, 0.14) 29px 30px);
+  background-attachment: local;
+}
+
+.mot::placeholder {
+  color: rgba(29, 36, 51, 0.38);
+}
+
+.compte {
+  position: absolute;
+  right: 8%;
+  bottom: -4px;
+  font-size: 10.5px;
+  font-family: system-ui, sans-serif;
+  font-weight: 400;
+  color: rgba(29, 36, 51, 0.4);
+}
+
+.droite {
+  display: flex;
+  flex: 1 1 50%;
+  flex-direction: column;
+  min-width: 0;
+  gap: 9px;
+}
+
+.affranchi {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0;
+  margin-bottom: 2px;
+}
+
+.cachet {
+  width: 62px;
+  height: 62px;
+  margin-right: -14px;
+  margin-top: 8px;
+  transform: rotate(-12deg);
+  opacity: 0.55;
+}
+
+.cachet circle {
+  fill: none;
+  stroke: var(--encre);
+  stroke-width: 2;
+}
+
+.cachet text {
+  fill: var(--encre);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.cachet .cachetDate {
+  font-size: 9.5px;
+  letter-spacing: 0;
+}
+
+.timbre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 54px;
+  height: 64px;
+  background: var(--rouge);
+  outline: 3px solid #fff;
+  color: #fff;
+  font-size: 7.5px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  transform: rotate(3deg);
+}
+
+.timbre svg {
+  width: 24px;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.champ span {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgba(29, 36, 51, 0.55);
+}
+
+.champ input {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 2px;
+  border-bottom: 1.5px solid rgba(29, 36, 51, 0.22);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 32px;
+  color: var(--encre);
+  text-overflow: ellipsis;
+  transition: border-color 0.2s;
+}
+
+.champ input:focus {
+  border-bottom-color: var(--rouge);
+}
+
+.pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.erreur {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--rouge);
+  min-height: 1em;
+}
+
+.envoyer {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--encre);
+  color: var(--papier);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 20px -10px rgba(29, 36, 51, 0.7);
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.envoyer:hover {
+  transform: translateY(-2px);
+}
+
+.envoyer svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.envoyer:hover svg {
+  transform: translate(3px, -3px) rotate(-6deg);
+}
+
+.envoyer:focus-visible,
+.encore:focus-visible,
+.retourner:focus-visible {
+  outline: 2px solid var(--rouge);
+  outline-offset: 3px;
+}
+
+/* ── Le recto ── */
+.recto {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 10px;
+  transform: rotateY(180deg);
+}
+
+.recto img {
+  position: absolute;
+  inset: 10px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.recto::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 4px;
+  background: linear-gradient(transparent 45%, rgba(0, 0, 0, 0.7));
+}
+
+.recto:not(:has(img))::after {
+  background: #131c2e;
+}
+
+.titre {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0 18px 12px;
+  font-weight: 600;
+  font-size: clamp(26px, 7cqw, 42px);
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.retourner {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  right: -14px;
+  top: -14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #131c2e;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 6px 14px rgba(0, 0, 0, 0.4);
+}
+
+.retourner svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ── Après l'envoi ── */
+.envoyee {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: 62cqw;
+  padding: 8%;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4f1ea;
+  box-shadow: inset 0 0 0 1.5px rgba(62, 207, 110, 0.45);
+  animation: arrivee 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes arrivee {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+}
+
+.envoyee h3 {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(28px, 7cqw, 40px);
+  line-height: 1;
+  color: #3ecf6e;
+}
+
+.encore {
+  all: unset;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  opacity: 0.85;
+}
+
+.encore:hover {
+  opacity: 1;
+}
+
+/* Écran étroit : le mot au-dessus, le destinataire en dessous. */
+@container (max-width: 460px) {
+  .dos {
+    flex-direction: column;
+    gap: 14px;
+    padding: 6%;
+  }
+
+  .gauche {
+    padding-right: 0;
+    padding-bottom: 14px;
+    border-right: 0;
+    border-bottom: 1.5px solid rgba(29, 36, 51, 0.16);
+  }
+
+  .mot {
+    min-height: 120px;
+  }
+
+  .compte {
+    right: 0;
+    bottom: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte {
+    transition: none;
+  }
+
+  .envoyee {
+    animation: none;
+  }
+}
