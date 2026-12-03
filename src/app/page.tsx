@@ -6,7 +6,6 @@ import AnneauChiffres from "@/components/AnneauChiffres";
 import CouloirAffiches from "@/components/CouloirAffiches";
 import CielEtoile from "@/components/CielEtoile";
 import EnTeteAnime from "@/components/EnTeteAnime";
-import FeuArtificeAuPassage from "@/components/FeuArtificeAuPassage";
 import GalaxieAccueil from "@/components/GalaxieAccueil";
 import RechercheAccueil from "@/components/RechercheAccueil";
 import HashSession from "@/components/HashSession";
@@ -90,9 +89,22 @@ export default async function Home() {
         {/* Le titre « Rejoignez WeFilmGood… » est retiré (01/12, Sarah) : la
             phrase est passée sous le titre de la galaxie. Reste celle-ci,
             en grand. */}
+        {/* « Créons ensemble les Films et les Séries de demain ! » est
+            remplacé (03/12, Sarah) par le titre et le texte « qui nous
+            sommes », montés depuis le dessus du Wall of Fame. */}
         <h2 className={styles.bandeTitre}>
-          Créons ensemble les Films et les Séries de demain !
+          You are the Good guys&nbsp;! Bienvenue sur{" "}
+          <span className={styles.insecable}>
+            <span className={styles.rouge}>We</span>Film<span className={styles.rouge}>Good</span>&nbsp;!
+          </span>
         </h2>
+        <p className={styles.manifeste}>
+          Nous recherchons des histoires qui réinventent le monde, qui nous grandissent et nous
+          rassemblent. Sois rebelle, lanceur d’alerte, visionnaire, salvateur, atypique, poétique,
+          eco-warrior, anticonformiste, «&nbsp;badass&nbsp;»,... Comédies, films de genre,
+          documentaires... Quel que soit l’imaginaire. C’est à vous créateurs, producteurs,
+          comédiens, musiciens, financiers de le mettre en image pour le transmettre au public
+        </p>
 
         {/* Les chiffres de l'accueil de WFG 1 (13/11, Sarah) : l'anneau des
             talents par métier, les autres chiffres en nombres autour. Les
@@ -150,26 +162,6 @@ export default async function Home() {
         <div className={styles.bandeFinder}>
           <NuageAccueil />
         </div>
-      </section>
-
-      <section className={`${styles.dixAns} ${styles.dixAnsSeul}`}>
-        <FeuArtificeAuPassage className={styles.dixAnsCadre}>
-          {/* Le titre « WeFilmGood a 10 ans ! » est monté tout en haut de la
-              page (03/12, Sarah) ; ici, à sa place, qui nous sommes. */}
-          <h2 className={styles.dixAnsTitre}>
-            You are the Good guys&nbsp;! Bienvenue sur{" "}
-            <span className={styles.insecable}>
-              <span className={styles.rouge}>We</span>Film<span className={styles.rouge}>Good</span>&nbsp;!
-            </span>
-          </h2>
-        </FeuArtificeAuPassage>
-        <p className={styles.manifeste}>
-          Nous recherchons des histoires qui réinventent le monde, qui nous grandissent et nous
-          rassemblent. Sois rebelle, lanceur d’alerte, visionnaire, salvateur, atypique, poétique,
-          eco-warrior, anticonformiste, «&nbsp;badass&nbsp;»,... Comédies, films de genre,
-          documentaires... Quel que soit l’imaginaire. C’est à vous créateurs, producteurs,
-          comédiens, musiciens, financiers de le mettre en image pour le transmettre au public
-        </p>
       </section>
 
       {/* Les success stories sous le titre des 10 ans (24/11, Sarah). */}
