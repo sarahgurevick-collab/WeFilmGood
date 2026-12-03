@@ -106,7 +106,7 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
       <div className={styles.texte}>
         {/* Le feu d'artifice des 10 ans éclate autour du titre à l'arrivée
             sur la page (03/12, Sarah). */}
-        <FeuArtificeAuPassage className={styles.cadreTitre}>
+        <FeuArtificeAuPassage className={styles.cadreTitre} delai={2000}>
         <h1 className={styles.titre}>
           {/* Titre du 03/12 (Sarah) : « WEFILMGOOD a 10 ans ! Explore son
               nouvel Univers ! ». La phrase « La plateforme de rencontres… »
@@ -118,6 +118,24 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
           <span className={`${styles.ligne} ${styles.ligneDeux}`}>Explore son nouvel Univers&nbsp;!</span>
         </h1>
         </FeuArtificeAuPassage>
+        {/* Le sous-titre revient, en capitales, et le texte de Sarah dessous,
+            en minuscules (03/12). */}
+        <p className={styles.sousTitre}>
+          La plateforme de rencontres{" "}
+          <span className={styles.insecable}>Auteurs-Producteurs-Talents</span>
+          <br />
+          propulsée par la Maison des Scénaristes
+        </p>
+        <p className={styles.manifeste}>
+          Nous recherchons des histoires qui réinventent le monde, qui nous grandissent et nous
+          rassemblent. Sois rebelle, lanceur d’alerte, visionnaire, salvateur, atypique, poétique,
+          eco-warrior, anticonformiste, «&nbsp;badass&nbsp;»,... Comédies, films de genre,
+          documentaires... Quel que soit l’imaginaire. C’est à vous créateurs, producteurs,
+          comédiens, musiciens, financiers de le mettre en image pour le transmettre au public
+        </p>
+        <p className={`${styles.manifeste} ${styles.manifesteFin}`}>
+          You are the Good guys&nbsp;! Bienvenue sur WeFilmGood&nbsp;!
+        </p>
         {/* Le champ de recherche est descendu sous les projets réalisés
             (01/12, Sarah) ; le bouton reste ici. */}
         <span className={styles.boutonProfil}>

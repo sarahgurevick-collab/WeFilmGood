@@ -11,9 +11,12 @@ import FeuArtifice from "./FeuArtifice";
  */
 export default function FeuArtificeAuPassage({
   className,
+  delai = 0,
   children,
 }: {
   className?: string;
+  /** Attente avant les gerbes, en millisecondes (03/12 : 2 s sous le titre de l'accueil). */
+  delai?: number;
   children: ReactNode;
 }) {
   const cadre = useRef<HTMLDivElement>(null);
@@ -23,18 +26,22 @@ export default function FeuArtificeAuPassage({
     const el = cadre.current;
     if (!el || lance) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let minuteur: ReturnType<typeof setTimeout> | undefined;
     const observateur = new IntersectionObserver(
       (entrees) => {
         if (entrees.some((e) => e.isIntersecting)) {
-          setLance(true);
+          minuteur = setTimeout(() => setLance(true), delai);
           observateur.disconnect();
         }
       },
       { threshold: 0.6 },
     );
     observateur.observe(el);
-    return () => observateur.disconnect();
-  }, [lance]);
+    return () => {
+      observateur.disconnect();
+      clearTimeout(minuteur);
+    };
+  }, [lance, delai]);
 
   return (
     <div ref={cadre} className={className} style={{ position: "relative" }}>
