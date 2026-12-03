@@ -6,54 +6,54 @@
 export const TEXTES = {
   titre: "CinéMatch",
   introVisiteur:
-    "Répondez aux questions « si j'étais… » : nous cherchons le profil de la plateforme dont les réponses ressemblent le plus aux vôtres.",
-  boutonVisiteur: "Enregistrer vos réponses",
-  trop_peu: "Répondez à au moins 12 questions pour que nous puissions chercher votre meilleur match.",
+    "Réponds aux questions « si j'étais… » : nous cherchons le profil de la plateforme dont les réponses ressemblent le plus aux tiennes.",
+  boutonVisiteur: "Enregistrer tes réponses",
+  trop_peu: "Réponds à au moins 12 questions pour que nous puissions chercher ton meilleur match.",
 
-  resultatTitre: "Votre meilleur match",
+  resultatTitre: "Ton meilleur match",
   resultatPoids: (communes: number, comparees: number) =>
     `${communes} réponses identiques sur ${comparees} questions`,
-  aucunMatch: "Nous n'avons pas encore trouvé de profil à rapprocher de vos réponses. Revenez bientôt.",
+  aucunMatch: "Nous n'avons pas encore trouvé de profil à rapprocher de tes réponses. Reviens bientôt.",
 
   emailExplication:
-    "Vos réponses sont mémorisées. Renseignez votre adresse email et cliquez sur le lien magique qui vous emmènera vers votre Match.",
+    "Tes réponses sont mémorisées. Renseigne ton adresse email et clique sur le lien magique qui t'emmènera vers ton Match.",
   // « Êtes-vous du métier ? » : Non = adresse email seulement (CinéFan),
   // Oui = l'inscription habituelle.
-  questionMetier: "Êtes-vous cinéaste ?",
+  questionMetier: "Es-tu cinéaste ?",
   questionMetierPrecision: "Auteur, producteur, comédien, réalisateur, compositeur…",
-  reponsesMemorisees: "Vos réponses sont mémorisées.",
+  reponsesMemorisees: "Tes réponses sont mémorisées.",
   reponseOui: "Oui",
   reponseNon: "Non",
   changerReponse: "← Changer de réponse",
   metierExplication:
-    "Vos réponses sont mémorisées. Créez votre profil et cliquez sur le lien magique qui vous emmènera vers votre Match.",
+    "Tes réponses sont mémorisées. Crée ton profil et clique sur le lien magique qui t'emmènera vers ton Match.",
   metierBouton: "Créer mon profil",
   champPrenom: "Prénom",
   champNom: "Nom",
-  completerProfil: "Pour apparaître dans les Matchs des autres membres, complétez votre profil.",
+  completerProfil: "Pour apparaître dans les Matchs des autres membres, complète ton profil.",
   completerProfilLien: "Compléter mon profil",
   emailChamp: "Adresse email",
   emailBouton: "Découvrir mon Match",
   emailEnvoye: (email: string) =>
-    `Un email vient d'être envoyé à ${email}. Cliquez sur le lien qu'il contient : vous découvrirez votre Match.`,
-  emailRien: "Rien reçu après quelques minutes ? Regardez dans les indésirables.",
+    `Un email vient d'être envoyé à ${email}. Clique sur le lien qu'il contient : tu découvriras ton Match.`,
+  emailRien: "Rien reçu après quelques minutes ? Regarde dans les indésirables.",
   emailInvalide: "Cette adresse email n'est pas valide.",
 
   // Le nom : un profil complet ET une adhésion (ou des soleils, pas encore en vente).
   nomReserve: "Pour connaître son nom, il faut un profil complet et une adhésion.",
-  nomProfilIncomplet: "Complétez votre profil pour connaître son nom.",
+  nomProfilIncomplet: "Complète ton profil pour connaître son nom.",
   voirProfilIncomplet: "Compléter mon profil",
   // La bulle d'arrivée (validée par Sarah le 16/11) ; suivie de la liste de ce qui manque.
   bulleProfilIncomplet:
-    "Votre adhésion est active. Pour voir le nom et la photo de votre match, il reste à compléter votre profil :",
+    "Ton adhésion est active. Pour voir le nom et la photo de ton match, il reste à compléter ton profil :",
   voirAdhesion: "Découvrir l'adhésion",
   voirProfil: "Voir son profil",
   reponsesVerrouillees:
-    "Vos réponses sont mémorisées : elles ne se modifient plus. Vous pouvez répondre aux questions restées vides.",
-  enregistre: "Vos réponses sont enregistrées.",
+    "Tes réponses sont mémorisées : elles ne se modifient plus. Tu peux répondre aux questions restées vides.",
+  enregistre: "Tes réponses sont enregistrées.",
   // Moins de 12 réponses : enregistrées, mais pas encore de match.
-  aucuneReponse: "Aucune réponse n'est enregistrée. Répondez à au moins 12 questions pour découvrir votre meilleur match.",
+  aucuneReponse: "Aucune réponse n'est enregistrée. Réponds à au moins 12 questions pour découvrir ton meilleur match.",
   peuDeReponses: (n: number, manque: number) =>
-    `Vos ${n} réponse${n > 1 ? "s sont enregistrées" : " est enregistrée"}. Répondez à au moins 12 questions pour découvrir votre meilleur match : il vous en manque ${manque}.`,
-  retourBienvenue: "Bienvenue ! Vos réponses sont enregistrées.",
+    `Tes ${n} réponse${n > 1 ? "s sont enregistrées" : " est enregistrée"}. Réponds à au moins 12 questions pour découvrir ton meilleur match : il t'en manque ${manque}.`,
+  retourBienvenue: "Bienvenue ! Tes réponses sont enregistrées.",
 };
