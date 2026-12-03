@@ -159,10 +159,19 @@ export default async function Home() {
 
       <section className={`${styles.dixAns} ${styles.dixAnsSeul}`}>
         <FeuArtificeAuPassage className={styles.dixAnsCadre}>
+          {/* Le titre « WeFilmGood a 10 ans ! » est monté tout en haut de la
+              page (03/12, Sarah) ; ici, à sa place, qui nous sommes. */}
           <h2 className={styles.dixAnsTitre}>
-            We<span className={styles.rouge}>Film</span>Good a 10 ans !
+            You are the Good guys&nbsp;! Bienvenue sur WeFilmGood&nbsp;!
           </h2>
         </FeuArtificeAuPassage>
+        <p className={styles.manifeste}>
+          Nous recherchons des histoires qui réinventent le monde, qui nous grandissent et nous
+          rassemblent. Sois rebelle, lanceur d’alerte, visionnaire, salvateur, atypique, poétique,
+          eco-warrior, anticonformiste, «&nbsp;badass&nbsp;»,... Comédies, films de genre,
+          documentaires... Quel que soit l’imaginaire. C’est à vous créateurs, producteurs,
+          comédiens, musiciens, financiers de le mettre en image pour le transmettre au public
+        </p>
       </section>
 
       {/* Les success stories sous le titre des 10 ans (24/11, Sarah). */}

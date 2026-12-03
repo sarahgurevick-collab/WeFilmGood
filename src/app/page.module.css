@@ -199,6 +199,17 @@
   line-height: 1.2;
 }
 
+/* Qui nous sommes (03/12, Sarah) : le texte sous le titre, en minuscules. */
+.manifeste {
+  max-width: 68ch;
+  margin: 0 0 24px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--fg);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 .dixAnsSousTitre {
   font-size: 18px;
   color: var(--dim);

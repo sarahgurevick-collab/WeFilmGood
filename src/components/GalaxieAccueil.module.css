@@ -60,21 +60,6 @@
   color: var(--rouge);
 }
 
-/* Le texte de Sarah sous le sous-titre (03/12) : en minuscules. */
-.manifeste {
-  margin: 0;
-  font-size: clamp(15px, 1.25vw, 17px);
-  line-height: 1.6;
-  color: #d6d1cb;
-  text-transform: none;
-  text-align: center;
-}
-
-.manifesteFin {
-  font-weight: 800;
-  color: #ededed;
-}
-
 .sousTitre {
   margin: 0;
   font-size: clamp(14px, 1.15vw, 16px);

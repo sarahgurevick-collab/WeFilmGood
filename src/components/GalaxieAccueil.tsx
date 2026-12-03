@@ -118,23 +118,13 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
           <span className={`${styles.ligne} ${styles.ligneDeux}`}>Explore son nouvel Univers&nbsp;!</span>
         </h1>
         </FeuArtificeAuPassage>
-        {/* Le sous-titre revient, en capitales, et le texte de Sarah dessous,
-            en minuscules (03/12). */}
+        {/* Le sous-titre revient, en capitales, le texte de Sarah est
+            descendu au-dessus du Wall of Fame (03/12). */}
         <p className={styles.sousTitre}>
           La plateforme de rencontres{" "}
           <span className={styles.insecable}>Auteurs-Producteurs-Talents</span>
           <br />
           propulsée par la Maison des Scénaristes
-        </p>
-        <p className={styles.manifeste}>
-          Nous recherchons des histoires qui réinventent le monde, qui nous grandissent et nous
-          rassemblent. Sois rebelle, lanceur d’alerte, visionnaire, salvateur, atypique, poétique,
-          eco-warrior, anticonformiste, «&nbsp;badass&nbsp;»,... Comédies, films de genre,
-          documentaires... Quel que soit l’imaginaire. C’est à vous créateurs, producteurs,
-          comédiens, musiciens, financiers de le mettre en image pour le transmettre au public
-        </p>
-        <p className={`${styles.manifeste} ${styles.manifesteFin}`}>
-          You are the Good guys&nbsp;! Bienvenue sur WeFilmGood&nbsp;!
         </p>
         {/* Le champ de recherche est descendu sous les projets réalisés
             (01/12, Sarah) ; le bouton reste ici. */}
