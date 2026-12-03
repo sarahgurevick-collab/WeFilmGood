@@ -2,7 +2,10 @@
    par Sarah). Un dégradé qui coule doucement ; aucune couleur ne change au
    survol, le bouton se soulève et brille un peu plus. */
 .bouton {
-  display: inline-block;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   background: linear-gradient(120deg, #06b6d4, #8b5cf6, #ec4899, #f59e0b, #06b6d4);
   background-size: 300% 300%;
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -17,8 +20,16 @@
   white-space: nowrap;
   cursor: pointer;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  box-shadow: 0 6px 22px rgba(139, 92, 246, 0.35);
-  animation: nebuleuse 6s ease infinite;
+  /* Le double bord de verre, puis le halo aux couleurs du dégradé. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.12),
+    0 0 0 5px rgba(255, 255, 255, 0.1),
+    0 0 0 6px rgba(255, 255, 255, 0.32),
+    -14px 0 34px rgba(6, 182, 212, 0.45),
+    0 0 38px rgba(139, 92, 246, 0.45),
+    14px 0 34px rgba(245, 158, 11, 0.4);
+  animation: nebuleuse 5s ease infinite;
   transition:
     transform 0.25s ease,
     box-shadow 0.3s ease;
@@ -28,11 +39,50 @@
 .bouton:focus-visible {
   color: #ffffff;
   transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 10px 34px rgba(236, 72, 153, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.12),
+    0 0 0 5px rgba(255, 255, 255, 0.16),
+    0 0 0 6px rgba(255, 255, 255, 0.5),
+    -18px 0 48px rgba(6, 182, 212, 0.65),
+    0 0 56px rgba(236, 72, 153, 0.6),
+    18px 0 48px rgba(245, 158, 11, 0.6);
 }
 
 .bouton:active {
   transform: scale(0.97);
+}
+
+.etoiles {
+  flex: none;
+  width: 24px;
+  height: 21px;
+  fill: #ffffff;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9));
+}
+
+.etoiles path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scintiller 2.4s ease-in-out infinite;
+}
+
+.etoiles path:nth-child(2) {
+  animation-delay: 0.8s;
+}
+
+.etoiles path:nth-child(3) {
+  animation-delay: 1.6s;
+}
+
+@keyframes scintiller {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 @keyframes nebuleuse {
@@ -46,7 +96,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bouton {
+  .bouton,
+  .etoiles path {
     animation: none;
     transition: none;
   }
