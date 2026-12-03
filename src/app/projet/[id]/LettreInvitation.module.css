@@ -1,0 +1,295 @@
+/* La lettre d'invitation qui se plie en avion (03/12/2026, Sarah). */
+.cadre {
+  --rouge: #da2c25;
+  --encre: #1d2433;
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 14px;
+  /* Le site écrit en capitales : pas sur la lettre (une adresse email se lit en minuscules). */
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.papier {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 127cqw;
+  padding: 9% 9% 7%;
+  background: #fbf9f4;
+  color: var(--encre);
+  border-radius: 4px;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.04),
+    0 24px 50px -28px rgba(0, 0, 0, 0.7),
+    0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.papier[data-cache] {
+  visibility: hidden;
+}
+
+.date {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: clamp(9px, 2.6cqw, 11.5px);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(30, 30, 40, 0.5);
+  line-height: 1.6;
+  max-width: 70%;
+}
+
+.timbre {
+  position: absolute;
+  right: 9%;
+  top: 6.5%;
+  width: 17%;
+  aspect-ratio: 1 / 1.2;
+  background: var(--rouge);
+  outline: 3px solid #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+  color: #fff;
+  font-size: clamp(6px, 1.9cqw, 8.5px);
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.timbre svg {
+  width: 46%;
+}
+
+.main {
+  margin: 17% 0 4px;
+  max-width: 100%;
+  font-weight: 600;
+  font-size: clamp(22px, 6.4cqw, 28px);
+  line-height: 1.15;
+  color: var(--encre);
+}
+
+.signature {
+  margin: 4px 0 0;
+  font-weight: 600;
+  font-size: clamp(22px, 6.2cqw, 27px);
+  line-height: 1.15;
+  text-align: right;
+  color: var(--encre);
+}
+
+.rang {
+  display: flex;
+  gap: 14px;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.champ span {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgba(29, 36, 51, 0.55);
+}
+
+.champ input,
+.champ select {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  padding: 0 2px;
+  border-bottom: 1.5px dashed rgba(29, 36, 51, 0.22);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 34px;
+  color: var(--encre);
+  text-overflow: ellipsis;
+  transition: border-color 0.2s;
+}
+
+.champ select {
+  cursor: pointer;
+}
+
+.champ select option {
+  color: #1d2433;
+  background: #fff;
+}
+
+.champ input:focus,
+.champ select:focus {
+  border-bottom-color: var(--rouge);
+}
+
+.pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.erreur {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--rouge);
+  min-height: 1em;
+}
+
+.inviter {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px 0 18px;
+  border-radius: 999px;
+  background: var(--encre);
+  color: #fbf9f4;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 20px -10px rgba(29, 36, 51, 0.7);
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.inviter:hover {
+  transform: translateY(-2px);
+}
+
+.inviter svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.inviter:hover svg {
+  transform: translate(3px, -3px) rotate(-6deg);
+}
+
+.inviter:focus-visible,
+.encore:focus-visible {
+  outline: 2px solid var(--rouge);
+  outline-offset: 3px;
+}
+
+/* La carte qui prend la place de la lettre une fois l'avion parti. */
+.envoyee {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: 127cqw;
+  padding: 10%;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4f1ea;
+  box-shadow: inset 0 0 0 1.5px rgba(62, 207, 110, 0.45);
+  animation: arrivee 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes arrivee {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+}
+
+.envoyee h3 {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(30px, 9cqw, 42px);
+  line-height: 1;
+  color: #3ecf6e;
+}
+
+.encore {
+  all: unset;
+  cursor: pointer;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  opacity: 0.85;
+}
+
+.encore:hover {
+  opacity: 1;
+}
+
+.attente {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  animation: apparait 0.4s ease 3.6s forwards;
+}
+
+@keyframes apparait {
+  to {
+    opacity: 1;
+  }
+}
+
+.points {
+  display: flex;
+  gap: 6px;
+}
+
+.points i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3ecf6e;
+  opacity: 0.25;
+  animation: point 1.4s ease-in-out infinite;
+}
+
+.points i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.points i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes point {
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envoyee,
+  .points i {
+    animation: none;
+  }
+}

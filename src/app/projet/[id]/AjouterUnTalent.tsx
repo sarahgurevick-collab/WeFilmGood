@@ -1,62 +1,50 @@
-import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
+import { estAdresseFictive } from "@/lib/sans-adresse";
 import { inviterUnTalent } from "./actions";
-import BoutonInviter from "./BoutonInviter";
-
-const MESSAGES: Record<string, { texte: string; ok?: boolean }> = {
-  ok: { texte: "Invitation envoyée.", ok: true },
-  adresse: { texte: "Cette adresse email n'est pas valide." },
-  metier: { texte: "Choisissez un métier." },
-  deja: { texte: "Cette personne est déjà dans l'équipe, ou déjà invitée." },
-  plafond: { texte: "Dix invitations par jour au plus : réessayez demain." },
-  envoi: { texte: "L'invitation est enregistrée, mais l'email n'est pas parti. Réessayez dans un instant." },
-  erreur: { texte: "L'invitation a échoué. Réessayez dans un instant." },
-};
+import LettreInvitation from "./LettreInvitation";
 
 /**
  * Pour le porteur (20/10/2026, Sarah) : ajouter un talent à son projet par
  * son adresse email et son métier. Le talent reçoit un lien magique et
  * accepte ; tant qu'il n'a pas répondu, il n'apparaît que dans l'équipe du
  * porteur, « Invitation envoyée ».
+ *
+ * Depuis le 03/12/2026, le formulaire est une lettre qui se plie en avion
+ * (LettreInvitation), et le talent peut répondre à l'email : l'adresse pour
+ * la réponse est déjà remplie avec celle du compte.
  */
-export default async function AjouterUnTalent({ projectId, resultat }: { projectId: string; resultat?: string }) {
+export default async function AjouterUnTalent({ projectId }: { projectId: string }) {
   const supabase = await createClient();
-  const { data: metiers } = await supabase
-    .from("roles")
-    .select("slug, label_fr")
-    .lt("position", 90)
-    .order("position")
-    .returns<{ slug: string; label_fr: string }[]>();
-  const message = resultat ? MESSAGES[resultat] : undefined;
+  const [
+    { data: metiers },
+    { data: projet },
+    {
+      data: { user },
+    },
+  ] = await Promise.all([
+    supabase.from("roles").select("slug, label_fr").lt("position", 90).order("position").returns<{ slug: string; label_fr: string }[]>(),
+    supabase.from("projects").select("title, owner_id").eq("id", projectId).maybeSingle<{ title: string; owner_id: string }>(),
+    supabase.auth.getUser(),
+  ]);
+  const { data: porteur } = projet
+    ? await supabase
+        .from("profiles")
+        .select("full_name, display_name")
+        .eq("id", projet.owner_id)
+        .maybeSingle<{ full_name: string | null; display_name: string | null }>()
+    : { data: null };
+  const adresse = user?.email && !estAdresseFictive(user.email) ? user.email : "";
   return (
     <section id="equipe" style={{ margin: "32px 0" }}>
       <h2>Ajouter un talent</h2>
-      {message && !message.ok && <p className={formStyles.error}>{message.texte}</p>}
-      <form action={inviterUnTalent} className={formStyles.form} style={{ marginTop: 12 }}>
-        <input type="hidden" name="project_id" value={projectId} />
-        <label className={formStyles.field}>
-          <span>Adresse email</span>
-          <input type="email" name="email" required autoComplete="off" />
-        </label>
-        <label className={formStyles.field}>
-          <span>Prénom (facultatif)</span>
-          <input type="text" name="prenom" maxLength={60} autoComplete="off" />
-        </label>
-        <label className={formStyles.field}>
-          <span>Métier sur ce projet</span>
-          <select name="metier" required defaultValue="">
-            <option value="" disabled>
-              Choisir
-            </option>
-            {(metiers ?? []).map((m) => (
-              <option key={m.slug} value={m.slug}>
-                {m.label_fr}
-              </option>
-            ))}
-          </select>
-        </label>
-        <BoutonInviter envoyee={resultat === "ok"} />
-      </form>
+      <LettreInvitation
+        projectId={projectId}
+        titre={projet?.title ?? ""}
+        porteur={porteur?.display_name?.trim() || porteur?.full_name?.trim() || null}
+        adresseReponse={adresse}
+        metiers={metiers ?? []}
+        action={inviterUnTalent}
+      />
     </section>
   );
 }

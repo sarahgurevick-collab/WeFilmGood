@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { envoyerInvitationEquipe, preparerInvitation } from "@/lib/lien-magique";
+import { estAdresseFictive } from "@/lib/sans-adresse";
 
 /** Crée le lien de partage, ou le révoque — ce qui referme l'accès aux destinataires précédents. */
 export async function setShareLink(formData: FormData) {
@@ -111,9 +112,29 @@ const MAX_INVITATIONS_PAR_JOUR = 10;
  * adresse et un métier, le talent reçoit un lien magique et accepte ou refuse
  * sur la page /invitation. Un talent déjà inscrit accepte lui aussi.
  */
-export async function inviterUnTalent(formData: FormData) {
+export async function inviterUnTalent(_avant: EtatInvitation, formData: FormData): Promise<EtatInvitation> {
+  try {
+    await inviter(formData);
+  } catch (e) {
+    // Le résultat revient à la lettre sans changer de page (03/12/2026) :
+    // elle le montre une fois l'avion parti.
+    if (e instanceof Retour) return { resultat: e.r, n: Date.now() };
+    throw e;
+  }
+  return { resultat: "erreur", n: Date.now() };
+}
+
+export type EtatInvitation = { resultat: string; n: number };
+
+class Retour {
+  constructor(readonly r: string) {}
+}
+
+async function inviter(formData: FormData) {
   const projectId = (formData.get("project_id") as string) ?? "";
-  const retour = (r: string) => redirect(`/projet/${projectId}?talent=${r}#equipe`);
+  const retour = (r: string): never => {
+    throw new Retour(r);
+  };
 
   const supabase = await createClient();
   const {
@@ -134,6 +155,10 @@ export async function inviterUnTalent(formData: FormData) {
   const metierSlug = (formData.get("metier") as string) ?? "";
   if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(email)) retour("adresse");
   if (prenom && /\d/.test(prenom)) retour("adresse");
+  // L'adresse pour la réponse (03/12/2026) : celle du compte, sauf si le porteur en a tapé une autre.
+  const reponseSaisie = ((formData.get("reponse") as string) ?? "").trim().toLowerCase();
+  if (reponseSaisie && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(reponseSaisie)) retour("adresse");
+  const reponse = reponseSaisie && !estAdresseFictive(reponseSaisie) ? reponseSaisie : null;
 
   const { data: metier } = await supabase
     .from("roles")
@@ -220,6 +245,7 @@ export async function inviterUnTalent(formData: FormData) {
     tokenHash,
     nouveau,
     ligneId: ligne!.id,
+    reponse,
   });
   revalidatePath(`/projet/${projectId}`);
   retour(parti ? "ok" : "envoi");

@@ -99,10 +99,10 @@ export default async function ProjetPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ message?: string; enregistre?: string; depuis?: string; personnage?: string; talent?: string; q?: string }>;
+  searchParams: Promise<{ message?: string; enregistre?: string; depuis?: string; personnage?: string; q?: string }>;
 }) {
   const { id } = await params;
-  const { enregistre, depuis, personnage, message, talent, q } = await searchParams;
+  const { enregistre, depuis, personnage, message, q } = await searchParams;
   // Venu d'une recherche des Galaxies : les mots cherchés sont en rouge
   // sur la fiche, titre, tagline et résumé (02/11, Sarah).
   const motsCherches = motsDeRecherche(q ?? "").map((m) => m.norme);
@@ -804,7 +804,7 @@ export default async function ProjetPage({
           />
         </div>
       )}
-      {(isOwner || estAdmin) && <AjouterUnTalent projectId={id} resultat={talent} />}
+      {(isOwner || estAdmin) && <AjouterUnTalent projectId={id} />}
       {/* Le match du projet (23/11) : vu de l'auteur seul (et de l'administration). */}
       {match && <CarteMatch themes={match.themes} seuil={match.seuil} match={match} />}
 

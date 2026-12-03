@@ -275,6 +275,8 @@ export async function envoyerInvitationEquipe(p: {
   tokenHash: string;
   nouveau: boolean;
   ligneId: string;
+  /** L'adresse du porteur : « Répondre » dans la boîte du talent lui écrit. */
+  reponse?: string | null;
 }): Promise<boolean> {
   const lien = await lienVers(p.tokenHash, p.nouveau ? "invite" : "magiclink", `/invitation/${p.ligneId}`);
   const metier = p.metier.charAt(0).toLowerCase() + p.metier.slice(1);
@@ -290,5 +292,6 @@ export async function envoyerInvitationEquipe(p: {
       "Rejoindre le projet",
       "Vous êtes attendu !",
     ),
+    replyTo: p.reponse ? { email: p.reponse, name: p.porteur } : undefined,
   });
 }
