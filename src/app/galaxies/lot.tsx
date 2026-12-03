@@ -177,7 +177,7 @@ export async function lotDeCartes(
           )}
         </span>
         {p.title && (
-          <TitreCarte className={duo.titre}>
+          <TitreCarte className={duo.titre} toujours={estCrush}>
             {p.title}
             {p.status === "labellise" && (
               <span className={styles.label} title="Projet labellisé WeFilmGood">

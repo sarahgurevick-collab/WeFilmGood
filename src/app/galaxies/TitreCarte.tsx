@@ -8,12 +8,21 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
  * exception : s'il ne tient pas sur une ligne, il reste comme l'auteur l'a
  * écrit. La mesure se refait quand la carte change de largeur.
  */
-export default function TitreCarte({ className, children }: { className?: string; children: ReactNode }) {
+export default function TitreCarte({
+  className,
+  toujours = false,
+  children,
+}: {
+  className?: string;
+  /** Le CinéCrush de la semaine : toujours en majuscules, même sur deux lignes (03/12, Sarah). */
+  toujours?: boolean;
+  children: ReactNode;
+}) {
   const titre = useRef<HTMLElement | null>(null);
 
   useLayoutEffect(() => {
     const el = titre.current;
-    if (!el) return;
+    if (!el || toujours) return;
     const mesurer = () => {
       el.style.textTransform = "uppercase";
       const ligne = parseFloat(getComputedStyle(el).lineHeight) || 24;
@@ -29,7 +38,7 @@ export default function TitreCarte({ className, children }: { className?: string
     veille.observe(el);
     document.fonts?.ready.then(mesurer).catch(() => {});
     return () => veille.disconnect();
-  }, [children]);
+  }, [children, toujours]);
 
   return (
     <strong ref={titre} className={className} style={{ textTransform: "uppercase" }}>
