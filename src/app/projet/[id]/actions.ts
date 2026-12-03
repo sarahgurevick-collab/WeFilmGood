@@ -305,12 +305,12 @@ export async function envoyerLaCarte(_avant: EtatInvitation, formData: FormData)
     .maybeSingle<{ full_name: string | null; display_name: string | null }>();
   const hote = (await headers()).get("host") ?? "app.wefilmgood.com";
   const origine = `${hote.startsWith("localhost") ? "http" : "https"}://${hote}`;
-  const { data: vignette } = await service
-    .from("project_files")
-    .select("id")
-    .eq("project_id", projet.id)
-    .eq("kind", "vignette")
-    .limit(1);
+  // L'image ne part dans l'email que si son adresse durable répond (pas de
+  // vignette, ou un format que le serveur ne sait pas convertir : pas d'image).
+  const adresseImage = `${origine}/p/${projet.share_code}/image`;
+  const imagePrete = await fetch(adresseImage, { signal: AbortSignal.timeout(8000) })
+    .then((r) => r.ok)
+    .catch(() => false);
   const parti = await envoyerCartePartage({
     email,
     prenom,
@@ -318,7 +318,7 @@ export async function envoyerLaCarte(_avant: EtatInvitation, formData: FormData)
     porteur: porteur?.display_name?.trim() || porteur?.full_name?.trim() || "Un auteur",
     mot,
     lien: `${origine}/p/${projet.share_code}`,
-    image: vignette?.length ? `${origine}/p/${projet.share_code}/image` : null,
+    image: imagePrete ? adresseImage : null,
     reponse,
   });
   if (!parti) return fin("envoi");
