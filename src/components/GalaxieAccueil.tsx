@@ -129,7 +129,10 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
         {/* Le champ de recherche est descendu sous les projets réalisés
             (01/12, Sarah) ; le bouton reste ici. */}
         <span className={styles.boutonProfil}>
-          <BoutonInverse href="/connexion">Crée ton profil</BoutonInverse>
+          {/* « Dépose ton projet » (03/12, Sarah) ; « Crée ton profil » est
+              devenu « Rejoins-nous », plus bas. Sans compte, /projet mène
+              à la connexion puis revient au dépôt. */}
+          <BoutonInverse href="/projet">Dépose ton projet</BoutonInverse>
         </span>
       </div>
 

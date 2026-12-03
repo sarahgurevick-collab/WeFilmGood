@@ -6,6 +6,7 @@ import FlecheHaut from "@/components/FlecheHaut";
 import EnregistrerServiceWorker from "@/components/EnregistrerServiceWorker";
 import HorsAdmin from "@/components/HorsAdmin";
 import InviterInstallation from "@/components/InviterInstallation";
+import PoussiereBoutons from "@/components/PoussiereBoutons";
 import "./globals.css";
 
 const sans = Nunito({
@@ -44,6 +45,7 @@ export default function RootLayout({
         <ChampsManquantsVisibles />
         <EnregistrerServiceWorker />
         <InviterInstallation />
+        <PoussiereBoutons />
       </body>
     </html>
   );

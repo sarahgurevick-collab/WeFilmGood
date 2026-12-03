@@ -172,30 +172,38 @@
 }
 
 /*
- * Les boutons d'action (d'après « interactive hover button », réécrit sans
- * Tailwind) : au repos, un contour et un petit point à la couleur de
- * l'engagement en cours ; au survol, le point grandit jusqu'à remplir le
- * bouton, le texte se décale et une flèche → apparaît. Couleur commune
- * avec le logo (horloge dans globals.css).
+ * Les boutons d'action : « nébuleuse » sur tout le site (03/12/2026, Sarah,
+ * après l'essai sur l'accueil). Un dégradé qui coule doucement, un halo, et
+ * une poussière d'étoiles au clic (PoussiereBoutons). Rien ne change de
+ * couleur au survol : le bouton se soulève et brille un peu plus.
+ * Avant : contour rouge et point qui remplissait le bouton au survol, avec
+ * une flèche (« interactive hover button »). Retour : étiquette git
+ * site-avant-boutons-nebuleuse.
  */
 .submit,
 .submitWide {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: transparent;
-  border: 1px solid var(--engagement, #da2c25);
-  border-radius: 10px;
-  color: var(--fg);
+  background: linear-gradient(120deg, #06b6d4, #8b5cf6, #ec4899, #f59e0b, #06b6d4);
+  background-size: 300% 300%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  color: #ffffff;
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 700;
-  padding: 12px 30px 12px 34px;
+  padding: 12px 30px;
   cursor: pointer;
   text-align: center;
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 0 3px rgba(139, 92, 246, 0.14),
+    0 4px 18px rgba(139, 92, 246, 0.35);
+  animation: nebuleuse 5s ease infinite;
   transition:
-    color 0.3s ease,
-    padding 0.3s ease;
+    transform 0.25s ease,
+    box-shadow 0.3s ease;
 }
 
 .submit {
@@ -207,67 +215,50 @@
   align-self: stretch;
 }
 
-/* Le point, qui devient le fond au survol. */
-.submit::before,
-.submitWide::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 14px;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--engagement, #da2c25);
-  transform: translateY(-50%);
-  transition: all 0.3s ease;
-}
-
-/* La flèche, cachée à droite au repos. */
-.submit::after,
-.submitWide::after {
-  content: "→";
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  opacity: 0;
-  transform: translate(-10px, -50%);
-  transition: all 0.3s ease;
-}
-
 .submit:hover,
 .submitWide:hover,
 .submit:focus-visible,
 .submitWide:focus-visible {
-  color: var(--engagement-texte, #ffffff);
-  padding-left: 26px;
-  padding-right: 38px;
+  color: #ffffff;
+  transform: translateY(-1px) scale(1.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 0 0 3px rgba(255, 255, 255, 0.22),
+    -10px 0 28px rgba(6, 182, 212, 0.5),
+    0 0 34px rgba(236, 72, 153, 0.5),
+    10px 0 28px rgba(245, 158, 11, 0.45);
 }
 
-.submit:hover::before,
-.submitWide:hover::before,
-.submit:focus-visible::before,
-.submitWide:focus-visible::before {
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-  transform: none;
+.submit:active,
+.submitWide:active {
+  transform: scale(0.97);
 }
 
-.submit:hover::after,
-.submitWide:hover::after,
-.submit:focus-visible::after,
-.submitWide:focus-visible::after {
-  opacity: 1;
-  transform: translate(0, -50%);
+@keyframes nebuleuse {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .submit,
+  .submitWide {
+    /* Le nom reste, pour la gerbe ; le dégradé ne coule plus. */
+    animation-play-state: paused;
+    transition: none;
+  }
 }
 
 .submit:disabled,
 .submitWide:disabled {
   opacity: 0.5;
   cursor: default;
+  transform: none;
+  animation-play-state: paused;
 }
 
 /* Phrase + bouton, poussés en bas du formulaire : même place d'un écran à l'autre. */

@@ -104,9 +104,11 @@ export default async function Home() {
           Nous recherchons des histoires qui réinventent le monde, qui nous grandissent et nous
           rassemblent. Sois rebelle, lanceur d’alerte, visionnaire, salvateur, atypique, poétique,
           eco-warrior, anticonformiste, «&nbsp;badass&nbsp;»,... Comédies, films de genre,
-          documentaires... Quel que soit l’imaginaire. C’est à vous créateurs, producteurs,
-          comédiens, musiciens, financiers de le mettre en image pour le transmettre au public
+          documentaires... Quel que soit l’imaginaire. C’est à toi créateur, producteur, comédien,
+          compositeur, financier de le mettre en image pour le transmettre au public
         </p>
+        {/* « Rejoins-nous » (03/12, Sarah) : revient à créer son profil. */}
+        <BoutonInverse href="/connexion">Rejoins-nous</BoutonInverse>
 
         {/* Les chiffres de l'accueil de WFG 1 (13/11, Sarah) : l'anneau des
             talents par métier, les autres chiffres en nombres autour. Les
