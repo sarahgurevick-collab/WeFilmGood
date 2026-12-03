@@ -293,3 +293,18 @@
     animation: none;
   }
 }
+
+/* Avant la lettre : la question et le bouton qui l'ouvre (03/12, Sarah). */
+.appel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+
+.appel p {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}

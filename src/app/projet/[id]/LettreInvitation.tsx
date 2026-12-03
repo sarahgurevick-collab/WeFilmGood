@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Caveat } from "next/font/google";
 import { envol } from "@/lib/avion-papier";
+import formStyles from "@/components/form.module.css";
 import styles from "./LettreInvitation.module.css";
 
 const caveat = Caveat({ subsets: ["latin"], weight: ["500", "600"] });
@@ -149,6 +150,8 @@ export default function LettreInvitation({ projectId, titre, porteur, adresseRep
   const [enAttente, setEnAttente] = useState(false);
   const [reecrire, setReecrire] = useState(false);
   const [jour, setJour] = useState("");
+  // La lettre reste pliée tant qu'on n'a pas cliqué « Invite-le ! » (03/12, Sarah).
+  const [ouverte, setOuverte] = useState(false);
   const papier = useRef<HTMLFormElement | null>(null);
   const arret = useRef<null | (() => void)>(null);
 
@@ -214,6 +217,17 @@ export default function LettreInvitation({ projectId, titre, porteur, adresseRep
     setMetier("");
     setReecrire(true);
   };
+
+  if (!ouverte) {
+    return (
+      <div className={styles.appel}>
+        <p>Un talent connecté à ton projet n&apos;est pas inscrit sur WeFilmGood&nbsp;?</p>
+        <button type="button" className={formStyles.submit} onClick={() => setOuverte(true)}>
+          Invite-le&nbsp;!
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.cadre}>

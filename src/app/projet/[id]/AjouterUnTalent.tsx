@@ -36,7 +36,6 @@ export default async function AjouterUnTalent({ projectId }: { projectId: string
   const adresse = user?.email && !estAdresseFictive(user.email) ? user.email : "";
   return (
     <section id="equipe" style={{ margin: "32px 0" }}>
-      <h2>Ajouter un talent</h2>
       <LettreInvitation
         projectId={projectId}
         titre={projet?.title ?? ""}
