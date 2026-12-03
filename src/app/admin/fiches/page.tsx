@@ -317,7 +317,10 @@ export default async function TableauFichesPage({
     if (trouves.length) {
       const ids = trouves.map((t) => t.id);
       const [{ data: hers }, { data: rend }] = await Promise.all([
-        admin.from("legacy_reading_reports").select("project_id, read_at").in("project_id", ids).limit(2000),
+        // Sans les fiches attribuées mais jamais écrites (statut 0), que le
+        // tableau n'affiche pas : le compteur annonçait « (2) » pour une
+        // seule fiche visible (03/12, « Les mains de sa mère »).
+        admin.from("legacy_reading_reports").select("project_id, read_at").in("project_id", ids).neq("statut", 0).limit(2000),
         admin.from("reading_reports").select("project_id, submitted_at").in("project_id", ids).limit(2000),
       ]);
       const compter = (id: string, date: string | null) => {
