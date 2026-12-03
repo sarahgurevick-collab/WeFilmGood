@@ -3,7 +3,7 @@ import { PRODUCTEURS } from "@/data/association";
 import BarreNav from "@/components/BarreNav";
 import BoutonInverse from "@/components/BoutonInverse";
 import AnneauChiffres from "@/components/AnneauChiffres";
-import GalerieSucces from "@/components/GalerieSucces";
+import CouloirAffiches from "@/components/CouloirAffiches";
 import CielEtoile from "@/components/CielEtoile";
 import EnTeteAnime from "@/components/EnTeteAnime";
 import FeuArtificeAuPassage from "@/components/FeuArtificeAuPassage";
@@ -21,16 +21,11 @@ import { createClient } from "@/lib/supabase/server";
 import styles from "./page.module.css";
 import { photoNette } from "@/lib/photo";
 
-const STATUT = { signe: "Signé", tourne: "Tourné" } as const;
-const DIAPOS_SUCCES = SUCCESS_STORIES_BLOG.map((s) => ({
-  titre: s.titre,
-  auteur: s.auteur,
-  affiche: s.affiche,
-  sousTitre: [s.format === "LM" ? "Long métrage" : "Court métrage", s.statut ? STATUT[s.statut] : null]
-    .filter(Boolean)
-    .join(" · "),
-  image: s.image,
-}));
+// Le couloir du Wall of Fame : l'affiche quand on l'a, sinon l'image.
+const AFFICHES_SUCCES = SUCCESS_STORIES_BLOG.map((s) => s.affiche ?? s.image).filter(
+  (src): src is string => Boolean(src),
+);
+
 
 export default async function Home() {
   const supabase = await createClient();
@@ -162,7 +157,10 @@ export default async function Home() {
           {/* Le titre « WeFilmGood a 10 ans ! » est monté tout en haut de la
               page (03/12, Sarah) ; ici, à sa place, qui nous sommes. */}
           <h2 className={styles.dixAnsTitre}>
-            You are the Good guys&nbsp;! Bienvenue sur WeFilmGood&nbsp;!
+            You are the Good guys&nbsp;! Bienvenue sur{" "}
+            <span className={styles.insecable}>
+              <span className={styles.rouge}>We</span>Film<span className={styles.rouge}>Good</span>&nbsp;!
+            </span>
           </h2>
         </FeuArtificeAuPassage>
         <p className={styles.manifeste}>
@@ -178,13 +176,13 @@ export default async function Home() {
       <section className={styles.stories}>
         {/* Le bouton « Success stories » est retiré (15/11, Sarah : « il n'est
             pas prêt ») ; à sa place, un titre. */}
-        <h2 className={styles.storiesTitre}>
-          Wall of Fame
-        </h2>
-        {/* Essai du 04/11 (Sarah) : la galerie qui défile, films tournés en affiche,
-            projets signés en 16/9. Avant : le carrousel « glass » (CarrouselVerre,
-            étiquette accueil-avant-galerie), et encore avant CarrouselSucces. */}
-        <GalerieSucces films={DIAPOS_SUCCES} />
+        {/* Essai du 03/12 (Sarah) : le couloir d'affiches (CouloirAffiches),
+            qui ne retient pas la molette et fait passer tous les films.
+            Avant : la galerie qui défile (GalerieSucces, gardée en réserve ;
+            étiquette accueil-avant-couloir-affiches). */}
+        <CouloirAffiches images={AFFICHES_SUCCES}>
+          <h2 className={styles.storiesTitre}>Wall of Fame</h2>
+        </CouloirAffiches>
         {/* La recherche (des nombres seulement), descendue de l'en-tête
             (01/12, Sarah) : après les projets réalisés, l'envie de chercher. */}
         <RechercheAccueil

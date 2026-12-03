@@ -1,0 +1,61 @@
+/* Le couloir d'affiches du Wall of Fame (essai du 03/12/2026). */
+
+.cadre {
+  position: relative;
+  width: 100%;
+  max-width: 1400px;
+  /* La hauteur suit la largeur, pour que le couloir garde sa forme. */
+  height: clamp(340px, 46vw, 660px);
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* Rien ici ne reçoit la souris : la molette fait défiler la page. */
+.scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.monde {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.carte {
+  position: absolute;
+  left: 50%;
+  top: var(--axe, 55%);
+  width: 18cqw;
+  height: 25cqw;
+  margin: -12.5cqw 0 0 -9cqw;
+  border-radius: 0.4cqw;
+  overflow: hidden;
+  background: #1c1c1c;
+  backface-visibility: hidden;
+}
+
+.carte img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.contenu {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* En pause plutôt qu'à l'arrêt : le couloir reste plein, figé. */
+@media (prefers-reduced-motion: reduce) {
+  .carte {
+    animation-play-state: paused !important;
+  }
+}

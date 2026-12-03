@@ -150,6 +150,10 @@
   color: var(--rouge-wfg);
 }
 
+.insecable {
+  white-space: nowrap;
+}
+
 .bandeTitre {
   font-size: 26px;
   font-weight: 800;
