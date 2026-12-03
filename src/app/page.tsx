@@ -93,7 +93,9 @@ export default async function Home() {
             remplacé (03/12, Sarah) par le titre et le texte « qui nous
             sommes », montés depuis le dessus du Wall of Fame. */}
         <h2 className={styles.bandeTitre}>
-          You are the Good guys&nbsp;! Bienvenue sur{" "}
+          You are the <span className={styles.rouge}>Good</span> guys&nbsp;!
+          <br />
+          Bienvenue sur{" "}
           <span className={styles.insecable}>
             <span className={styles.rouge}>We</span>Film<span className={styles.rouge}>Good</span>&nbsp;!
           </span>
