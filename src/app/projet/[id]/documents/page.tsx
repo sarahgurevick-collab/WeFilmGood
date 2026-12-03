@@ -140,6 +140,14 @@ export default async function DocumentsPage({
   // reste dans le stockage. Hors lecture, l'administration le voit encore.
   const { data: scenarioDejaLu } = await supabase.rpc("scenario_deja_parti_en_lecture", { p_project_id: id });
   const scenarioVisible = scenarioModifiable && (estAdmin === true || scenarioDejaLu !== true);
+  // Une lecture en réserve (03/12, Sarah) : déjà payée sur WFG 1. Ni prix
+  // ni HelloAsso à l'écran, « Envoyer » fait partir le projet (0361).
+  const { count: reserves } = await supabase
+    .from("lectures_en_reserve")
+    .select("id", { count: "exact", head: true })
+    .eq("profile_id", projet.owner_id)
+    .is("utilisee_le", null);
+  const enReserve = (reserves ?? 0) > 0;
   const test = modeHelloAsso() === "sandbox";
   const peutPayer = !test || estAdmin === true || testeurPaiement(user?.id);
   const envoyeLe = (demandesPayees ?? [])[0]?.paid_at ?? null;
@@ -194,8 +202,10 @@ export default async function DocumentsPage({
                   <p className={formStyles.hint}>
                     {nouvelleAnalyse
                       ? "Nouvelle lecture et analyse de votre scénario retravaillé"
-                      : "Lecture et analyse de votre scénario"}{" "}
-                    : {adherent === true ? "50 €" : "60 €"}. Le paiement passe par HelloAsso.
+                      : "Lecture et analyse de votre scénario"}
+                    {enReserve
+                      ? "."
+                      : ` : ${adherent === true ? "50 €" : "60 €"}. Le paiement passe par HelloAsso.`}
                   </p>
                   {paiement === "erreur" && (
                     <p className={formStyles.error}>

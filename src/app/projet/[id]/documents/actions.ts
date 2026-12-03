@@ -200,6 +200,55 @@ export async function envoyerALaLecture(formData: FormData) {
   const etat = ((etatBrut ?? []) as { etat: string }[])[0]?.etat;
   if (etat && etat !== "disponible") redirect(page);
 
+  // Une lecture en réserve (03/12, Sarah) : le porteur a déjà payé sur
+  // WFG 1 sans avoir pu déposer. Son projet part à la lecture sans passer
+  // par HelloAsso (migration 0361). La réserve est prise d'abord, et une
+  // seule fois : deux clics en même temps ne font pas deux envois.
+  const { data: libre } = await admin
+    .from("lectures_en_reserve")
+    .select("id, reference")
+    .eq("profile_id", projet.owner_id)
+    .is("utilisee_le", null)
+    .order("cree_le", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (libre) {
+    const maintenant = new Date().toISOString();
+    const { data: prise } = await admin
+      .from("lectures_en_reserve")
+      .update({ utilisee_le: maintenant })
+      .eq("id", libre.id)
+      .is("utilisee_le", null)
+      .select("id")
+      .maybeSingle();
+    if (prise) {
+      const { data: offerte, error: refus } = await admin
+        .from("lecture_demandes")
+        .insert({
+          project_id: id,
+          profile_id: projet.owner_id,
+          status: "payee",
+          amount_cents: 0,
+          payment_provider: "reserve",
+          payment_reference: libre.reference,
+          paid_at: maintenant,
+        })
+        .select("id")
+        .single();
+      if (refus || !offerte) {
+        // L'envoi n'a pas pu se faire : la lecture retourne en réserve.
+        await admin.from("lectures_en_reserve").update({ utilisee_le: null }).eq("id", libre.id);
+        redirect(`${page}?paiement=erreur`);
+      }
+      await admin
+        .from("lectures_en_reserve")
+        .update({ lecture_demande_id: offerte.id })
+        .eq("id", libre.id);
+      revalidatePath(page);
+      redirect(`${page}/retour?demande=${offerte.id}`);
+    }
+  }
+
   // 60 €, ou 50 € si le porteur du projet est adhérent (11/11, Sarah).
   const { data: adherent } = await supabase.rpc("a_une_adhesion_active", {
     p_profile_id: projet.owner_id,
