@@ -11,6 +11,7 @@ import styles from "./page.module.css";
 import SelecteurProjet from "./SelecteurProjet";
 import FicheEnLigne from "./FicheEnLigne";
 import MotsClesEnLigne from "./MotsClesEnLigne";
+import ScenarioEnLigne from "./ScenarioEnLigne";
 import RetirerPhoto from "./RetirerPhoto";
 import ZoneMoodboard from "@/app/projet/[id]/documents/ZoneMoodboard";
 import { chargerMatch } from "@/app/projet/match";
@@ -68,9 +69,9 @@ type Projet = {
 export default async function MesProjetsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ projet?: string }>;
+  searchParams: Promise<{ projet?: string; ligne?: string; erreur?: string; enregistre?: string }>;
 }) {
-  const { projet: projetChoisi } = await searchParams;
+  const { projet: projetChoisi, ligne, erreur, enregistre } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -299,6 +300,8 @@ export default async function MesProjetsPage({
                 </div>
               </>
             }
+            ligneOuverte={ligne === "scenario" ? "scenario" : null}
+            scenario={<ScenarioEnLigne projectId={p.id} erreur={erreur} enregistre={enregistre === "1"} />}
             infos={
               <>
                 {/* Plus de « Brouillon » (30/11, Sarah : « Je ne pense pas

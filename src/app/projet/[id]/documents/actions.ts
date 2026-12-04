@@ -18,8 +18,15 @@ export async function enregistrerDocuments(formData: FormData) {
   const id = formData.get("project_id") as string;
   const { supabase, projet } = await chargerProjetAModifier(id, "documents");
 
+  // Le scénario déposé depuis sa ligne de « Mes projets » (04/12) : on y
+  // revient, la ligne ouverte, au lieu de la page du bloc.
+  const retour = formData.get("retour") === "mes-projets" ? `/mes-projets?projet=${id}&ligne=scenario` : null;
   const echec: (message: string) => never = (message) =>
-    redirect(`/projet/${id}/documents?erreur=${encodeURIComponent(message)}`);
+    redirect(
+      retour
+        ? `${retour}&erreur=${encodeURIComponent(message)}`
+        : `/projet/${id}/documents?erreur=${encodeURIComponent(message)}`,
+    );
 
   const vignette = formData.get("vignette") as File | null;
   const moodboard = (formData.getAll("moodboard") as (File | string)[]).filter(
@@ -112,7 +119,7 @@ export async function enregistrerDocuments(formData: FormData) {
     // montre plus le champ ; la base refuse de toute façon (0255, 0319).
     // L'administration non plus (23/11, Sarah).
     const { data: enLecture } = await supabase.rpc("scenario_en_lecture", { p_project_id: id });
-    if (enLecture === true) redirect(`/projet/${id}/documents`);
+    if (enLecture === true) redirect(retour ?? `/projet/${id}/documents`);
     const depose = await deposerScenario(supabase, projet.owner_id, id, scenario);
     if (!depose) echec("Le scénario n'a pas pu être enregistré. Réessayez, ou écrivez-nous.");
   }
@@ -121,7 +128,7 @@ export async function enregistrerDocuments(formData: FormData) {
   // Le bouton « Envoyer » du formulaire (20/11) : tout est enregistré, puis
   // on passe au paiement.
   if (formData.get("envoyer") === "1") return envoyerALaLecture(formData);
-  redirect(`/projet/${id}/documents?enregistre=1`);
+  redirect(retour ? `${retour}&enregistre=1` : `/projet/${id}/documents?enregistre=1`);
 }
 
 /** Retire une photo du Moodboard (ou la vignette). Jamais le scénario. */

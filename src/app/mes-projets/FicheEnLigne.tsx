@@ -19,9 +19,8 @@ import s from "./fiche.module.css";
  * chapeau »). En dessous, les lignes du reste de la fiche, qui se
  * déroulent une à une. Chaque champ s'enregistre quand on en sort.
  *
- * Les mots-clés et le Moodboard se remplissent dans leur ligne ; le
- * scénario (paiement, lecture en cours) et les personnages ouvrent encore
- * leur page.
+ * Les mots-clés, le Moodboard et le scénario se remplissent dans leur
+ * ligne ; les personnages ouvrent encore leur page.
  */
 type SousGenre = { slug: string; label_fr: string; familles: string[] | null };
 
@@ -56,6 +55,8 @@ export default function FicheEnLigne({
   etat,
   motsCles,
   moodboard,
+  scenario,
+  ligneOuverte = null,
 }: {
   projet: ProjetEnLigne;
   sousGenresChoisis: string[];
@@ -72,6 +73,9 @@ export default function FicheEnLigne({
   /** L'outil des mots-clés et le Moodboard, préparés par la page, dans leur ligne. */
   motsCles: ReactNode;
   moodboard: ReactNode;
+  scenario: ReactNode;
+  /** La ligne ouverte à l'arrivée (retour d'un enregistrement du scénario). */
+  ligneOuverte?: string | null;
 }) {
   const router = useRouter();
   const id = projet.id;
@@ -93,7 +97,7 @@ export default function FicheEnLigne({
   const [prix, setPrix] = useState(projet.has_awards || selections.length > 0);
   // Le signe à côté d'un champ : « ok » un instant, ou le message d'un refus.
   const [signes, setSignes] = useState<Record<string, string>>({});
-  const [ouverte, setOuverte] = useState<string | null>(null);
+  const [ouverte, setOuverte] = useState<string | null>(ligneOuverte);
 
   const signe = (cle: string, retour: Retour) => {
     setSignes((avant) => ({ ...avant, [cle]: retour.ok ? "ok" : retour.message || "Non enregistré. Réessayez." }));
@@ -532,8 +536,16 @@ export default function FicheEnLigne({
         >
           {moodboard}
         </Ligne>
-        {/* Le scénario et les personnages gardent leur page pour l'instant. */}
-        <Ligne titre="Scénario" resume="" fait={etat.scenario} href={`/projet/${id}/documents`} />
+        <Ligne
+          titre="Scénario"
+          resume=""
+          fait={etat.scenario}
+          ouverte={ouverte === "scenario"}
+          surClic={() => basculer("scenario")}
+        >
+          {scenario}
+        </Ligne>
+        {/* Les personnages gardent leur page pour l'instant. */}
         <Ligne titre="Les personnages" resume="" fait={etat.personnages > 0} href={`/projet/${id}/personnages`} />
       </div>
     </div>

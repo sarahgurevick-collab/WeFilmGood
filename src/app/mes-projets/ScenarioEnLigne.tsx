@@ -1,0 +1,182 @@
+import { phraseAdherent } from "@/lib/adhesion-en-cours";
+import formStyles from "@/components/form.module.css";
+import ChampFichier from "@/components/ChampFichier";
+import profilStyles from "@/app/profil/profil.module.css";
+import blocs from "@/app/projet/blocs.module.css";
+import { chargerProjetAModifier } from "@/app/projet/blocs";
+import { enregistrerDocuments } from "@/app/projet/[id]/documents/actions";
+import { modeHelloAsso, testeurPaiement } from "@/lib/helloasso";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/**
+ * Le scénario dans sa ligne de « Mes projets » (04/12/2026, Sarah : « c'est
+ * juste la mise en page qui change »). Ce qui s'affiche et les textes sont
+ * ceux du bloc « Documents » (projet/[id]/documents/page.tsx) : mêmes
+ * conditions, même formulaire, mêmes actions — qui revérifient tout côté
+ * serveur (lecture en cours, paiement, scénario déjà lu). Seul le retour
+ * change : le champ caché « retour » ramène ici après l'enregistrement.
+ * Tant que les deux écrans existent, une règle changée là-bas se change ici.
+ */
+export default async function ScenarioEnLigne({
+  projectId,
+  erreur,
+  enregistre,
+}: {
+  projectId: string;
+  erreur?: string;
+  enregistre?: boolean;
+}) {
+  const id = projectId;
+  const { supabase, projet, user } = await chargerProjetAModifier(id, "documents");
+
+  const { data: fichiers } = await supabase
+    .from("project_files")
+    .select("id, kind, storage_path, original_name")
+    .eq("project_id", id)
+    .in("kind", ["scenario", "vignette"])
+    .order("uploaded_at", { ascending: true })
+    .returns<{ id: string; kind: string; storage_path: string; original_name: string | null }[]>();
+  const scenario = (fichiers ?? []).filter((f) => f.kind === "scenario").at(-1) ?? null;
+  const vignette = (fichiers ?? []).some((f) => f.kind === "vignette");
+
+  // Le scénario se relit dans la page (22/11). Lien signé une heure.
+  let lienScenario: string | null = null;
+  if (scenario) {
+    const { data: signe } = await (createAdminClient() ?? supabase).storage
+      .from("scenarios")
+      .createSignedUrl(scenario.storage_path, 60 * 60);
+    lienScenario = signe?.signedUrl ?? null;
+  }
+
+  const [{ data: adherent }, { data: estAdmin }, { data: statutProjet }, { data: etatBrut }, { data: demandesPayees }, { data: enCoursLe }] =
+    await Promise.all([
+      supabase.rpc("a_une_adhesion_active", { p_profile_id: projet.owner_id }),
+      supabase.rpc("is_admin"),
+      supabase.from("projects").select("status").eq("id", id).maybeSingle<{ status: string }>(),
+      supabase.rpc("etat_de_lecture", { p_project_id: id }),
+      supabase
+        .from("lecture_demandes")
+        .select("paid_at")
+        .eq("project_id", id)
+        .eq("status", "payee")
+        .order("paid_at", { ascending: false })
+        .limit(1)
+        .returns<{ paid_at: string | null }[]>(),
+      supabase.rpc("lecture_demande_en_cours", { p_project_id: id }),
+    ]);
+  const rappelAdherent = adherent === true ? await phraseAdherent(supabase, projet.owner_id) : null;
+
+  // Pendant la lecture, le scénario ne se change pas (11/11, 23/11) ; une
+  // fois passé chez un lecteur, il ne se remontre plus à son auteur (23/11).
+  const { data: enLecture } = await supabase.rpc("scenario_en_lecture", { p_project_id: id });
+  const scenarioModifiable = enLecture !== true;
+  const { data: scenarioDejaLu } = await supabase.rpc("scenario_deja_parti_en_lecture", { p_project_id: id });
+  const scenarioVisible = scenarioModifiable && (estAdmin === true || scenarioDejaLu !== true);
+  // Une lecture en réserve (03/12) : déjà payée sur WFG 1.
+  const { count: reserves } = await supabase
+    .from("lectures_en_reserve")
+    .select("id", { count: "exact", head: true })
+    .eq("profile_id", projet.owner_id)
+    .is("utilisee_le", null);
+  const enReserve = (reserves ?? 0) > 0;
+  const test = modeHelloAsso() === "sandbox";
+  const peutPayer = !test || estAdmin === true || testeurPaiement(user?.id);
+  const envoyeLe = (demandesPayees ?? [])[0]?.paid_at ?? null;
+  const dejaEnvoye = !!enCoursLe;
+  const etatLecture = ((etatBrut ?? []) as { etat: string }[])[0]?.etat ?? null;
+  const dejaLu = etatLecture !== null || !["brouillon", "depose"].includes(statutProjet?.status ?? "");
+  const nouvelleAnalyse = !dejaEnvoye && etatLecture === "disponible";
+  const scenarioAEnvoyer = !!scenario && scenarioDejaLu !== true;
+
+  const blocEnvoi =
+    peutPayer && (dejaEnvoye || !dejaLu || nouvelleAnalyse) ? (
+      <div style={{ marginTop: 8 }}>
+        <h2 className={blocs.sousTitre}>Envoyer à la lecture</h2>
+        {dejaEnvoye ? (
+          <p className={formStyles.hint}>
+            Projet envoyé à la lecture
+            {envoyeLe
+              ? ` le ${new Date(envoyeLe).toLocaleDateString("fr-FR", {
+                  timeZone: "Europe/Paris",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}`
+              : ""}
+            .
+          </p>
+        ) : (
+          <>
+            {rappelAdherent && <p style={{ marginBottom: 8 }}>{rappelAdherent}</p>}
+            <p className={formStyles.hint}>
+              {nouvelleAnalyse
+                ? "Nouvelle lecture et analyse de votre scénario retravaillé"
+                : "Lecture et analyse de votre scénario"}
+              {enReserve ? "." : ` : ${adherent === true ? "50 €" : "60 €"}. Le paiement passe par HelloAsso.`}
+            </p>
+            {scenarioAEnvoyer && vignette ? (
+              <div style={{ marginTop: 12 }}>
+                <button type="submit" name="envoyer" value="1" className={formStyles.submit}>
+                  Envoyer
+                </button>
+              </div>
+            ) : (
+              <p className={formStyles.hint}>
+                {!scenarioAEnvoyer
+                  ? "Enregistrez d'abord votre scénario (PDF) pour l'envoyer à la lecture."
+                  : "Enregistrez d'abord l'image de présentation de votre projet pour l'envoyer à la lecture."}
+              </p>
+            )}
+            {test && (
+              <p className={formStyles.hint} style={{ marginTop: 8 }}>
+                Mode test : paiement sur le compte HelloAsso de test, avec une fausse carte.
+                Visible de l&apos;administration et des testeurs seulement.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    ) : null;
+
+  return (
+    <form className={formStyles.form} action={enregistrerDocuments} encType="multipart/form-data">
+      <input type="hidden" name="project_id" value={id} />
+      <input type="hidden" name="retour" value="mes-projets" />
+      {erreur && <p className={formStyles.error}>{erreur}</p>}
+      {enregistre && <p className={profilStyles.ok}>Documents enregistrés.</p>}
+
+      {scenarioVisible && scenario && lienScenario && (
+        <>
+          <p className={formStyles.hint}>
+            <a href={lienScenario} target="_blank" rel="noopener noreferrer">
+              {scenario.original_name ?? "scenario.pdf"}
+            </a>
+          </p>
+          <iframe
+            src={lienScenario}
+            title={scenario.original_name ?? "Scénario"}
+            style={{ width: "100%", height: "70vh", minHeight: 420, border: "1px solid #ccc", background: "#fff", marginBottom: 8 }}
+          />
+        </>
+      )}
+      {scenarioModifiable && (
+        <label className={formStyles.field}>
+          <span>{scenario && scenarioVisible ? "Remplacer le scénario (PDF)" : "Scénario (PDF)"}</span>
+          <ChampFichier name="scenario" accept="application/pdf" />
+          <span className={formStyles.hint}>
+            Confidentiel : seuls vous, les lecteurs qui en seront chargés et
+            l&apos;équipe de la Maison des Scénaristes/WeFilmGood y auront accès.
+          </span>
+        </label>
+      )}
+      {blocEnvoi}
+      {scenarioModifiable && (
+        <div>
+          <button type="submit" className={formStyles.submit}>
+            Enregistrer
+          </button>
+        </div>
+      )}
+    </form>
+  );
+}
