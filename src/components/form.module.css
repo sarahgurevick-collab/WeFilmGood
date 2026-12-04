@@ -211,6 +211,24 @@
     color 0.2s ease;
 }
 
+/* Sur une page blanche (04/12, Sarah : « toujours en noir le bouton »,
+   « plutôt du bleu pour fond blanc que le jaune ») : fond bleu, texte blanc,
+   halo bleu. La barre du haut restée noire garde ses boutons d'origine. */
+:global(.clair) .submit,
+:global(.clair) .submitWide {
+  --constellation: #2563eb;
+  --constellation-rvb: 37, 99, 235;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+:global(.clair) :global(.sombre) .submit,
+:global(.clair) :global(.sombre) .submitWide {
+  --constellation: #f5b301;
+  --constellation-rvb: 245, 179, 1;
+  background: #131c2e;
+}
+
 .submit {
   align-self: flex-start;
 }
