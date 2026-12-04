@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { phraseAdherent } from "@/lib/adhesion-en-cours";
 import formStyles from "@/components/form.module.css";
 import ChampFichier from "@/components/ChampFichier";
@@ -100,6 +101,12 @@ export default async function ScenarioEnLigne({
                 : "Lecture et analyse de ton scénario"}
               {enReserve ? "." : ` : ${adherent === true ? "50 €" : "60 €"}. Le paiement passe par HelloAsso.`}
             </p>
+            {/* Le prix adhérent, dit aux non-adhérents (04/12, phrase validée par Sarah). */}
+            {!enReserve && adherent !== true && (
+              <p className={formStyles.hint}>
+                50 € pour les adhérents (<Link href="/adhesion">adhésion</Link> : 7 € par mois pendant un an).
+              </p>
+            )}
             {scenarioAEnvoyer && vignette ? (
               <div style={{ marginTop: 12 }}>
                 <button type="submit" name="envoyer" value="1" className={formStyles.submit}>
