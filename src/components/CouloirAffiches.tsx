@@ -20,6 +20,16 @@ import styles from "./CouloirAffiches.module.css";
  * La molette n'est pas retenue : elle fait défiler la page. Chaque carte
  * qui repart du fond prend le film suivant : tous les films passent.
  *
+ * Sur téléphone (04/12, Sarah : « sur téléphone celui-ci fonctionnera
+ * mieux »), le couloir laisse la place à un carrousel d'affiches, d'après
+ * « Glassy Coverflow Carousel » de 21st.dev (@automateflows), refait à la
+ * main : une affiche en grand au centre, ses voisines penchées sur les
+ * côtés, le titre et l'auteur dessous, un compteur et deux flèches. On fait
+ * glisser au doigt ; les affiches avancent seules tant qu'on n'y a pas
+ * touché. Toucher l'affiche du centre ouvre la même fiche. Sans le bouton
+ * lecture/pause ni la phrase d'aide du modèle (choix montrés à Sarah dans
+ * l'aperçu). Retour : étiquette git accueil-avant-carrousel-telephone.
+ *
  * Toutes les longueurs sont en « cqw » (centièmes de la largeur du cadre) :
  * le couloir garde ses proportions sur tous les écrans.
  */
@@ -95,6 +105,123 @@ function Carte({
   );
 }
 
+const modulo = (k: number, n: number) => ((k % n) + n) % n;
+
+/** Le carrousel du téléphone : les réglages sont ceux du modèle. */
+function Carrousel({
+  films,
+  onOuvrir,
+  enPause,
+}: {
+  films: FilmCouloir[];
+  onOuvrir: (film: FilmCouloir) => void;
+  enPause: boolean;
+}) {
+  const [centre, setCentre] = useState(0);
+  // Les affiches avancent seules jusqu'au premier geste du visiteur.
+  const [seul, setSeul] = useState(true);
+  const scene = useRef<HTMLDivElement>(null);
+  const depart = useRef<number | null>(null);
+  const glisse = useRef(false);
+  const n = films.length;
+
+  useEffect(() => {
+    if (!seul || enPause || n < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let visible = false;
+    const el = scene.current;
+    const veille = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.4 });
+    if (el) veille.observe(el);
+    const tic = window.setInterval(() => {
+      // offsetParent est nul sur ordinateur, où le carrousel est caché.
+      if (visible && !document.hidden && el?.offsetParent) setCentre((c) => c + 1);
+    }, 2600);
+    return () => {
+      window.clearInterval(tic);
+      veille.disconnect();
+    };
+  }, [seul, enPause, n]);
+
+  const aller = (c: number) => {
+    setSeul(false);
+    setCentre(c);
+  };
+  const film = films[modulo(centre, n)];
+
+  return (
+    <>
+      <div
+        ref={scene}
+        className={styles.carrousel}
+        onPointerDown={(e) => {
+          depart.current = e.clientX;
+          glisse.current = false;
+        }}
+        onPointerUp={(e) => {
+          if (depart.current === null) return;
+          const dx = e.clientX - depart.current;
+          depart.current = null;
+          if (Math.abs(dx) < 30) return;
+          // Un long geste fait passer plusieurs affiches.
+          glisse.current = true;
+          const pas = Math.max(1, Math.min(4, Math.round(Math.abs(dx) / 110)));
+          aller(centre + (dx < 0 ? pas : -pas));
+          window.setTimeout(() => (glisse.current = false), 60);
+        }}
+        onPointerCancel={() => (depart.current = null)}
+      >
+        {[-3, -2, -1, 0, 1, 2, 3].map((d) => {
+          const k = centre + d;
+          const f = films[modulo(k, n)];
+          const a = Math.abs(d);
+          return (
+            <button
+              key={k}
+              type="button"
+              className={styles.affiche}
+              tabIndex={d === 0 ? 0 : -1}
+              aria-hidden={a > 2 || undefined}
+              aria-label={f.titre}
+              onClick={() => {
+                if (glisse.current) return;
+                if (d === 0) {
+                  setSeul(false);
+                  onOuvrir(f);
+                } else aller(k);
+              }}
+              style={{
+                transform: `translate3d(${d * 52}%,0,${-Math.min(a, 3) * 130}px) rotateY(${-Math.max(-42, Math.min(42, d * 30))}deg) scale(${1 - Math.min(a, 3) * 0.08})`,
+                opacity: a > 2 ? 0 : 1,
+                zIndex: 10 - a,
+                filter: `brightness(${1 - Math.min(a, 2) * 0.19})`,
+                pointerEvents: a > 2 ? "none" : undefined,
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={f.src} alt="" draggable={false} loading={a < 2 ? "eager" : "lazy"} />
+            </button>
+          );
+        })}
+      </div>
+      <p className={styles.sousAffiche}>
+        <span className={styles.sousAfficheTitre}>{film.titre}</span>
+        {film.auteur && <span className={styles.sousAfficheAuteur}>{film.auteur}</span>}
+      </p>
+      <div className={styles.commandes}>
+        <span aria-hidden="true">
+          {String(modulo(centre, n) + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+        </span>
+        <button type="button" aria-label="Film précédent" onClick={() => aller(centre - 1)}>
+          ‹
+        </button>
+        <button type="button" aria-label="Film suivant" onClick={() => aller(centre + 1)}>
+          ›
+        </button>
+      </div>
+    </>
+  );
+}
+
 export default function CouloirAffiches({
   films,
   cartes = 6,
@@ -123,6 +250,13 @@ export default function CouloirAffiches({
   if (films.length === 0) return <div className={styles.cadre}>{children}</div>;
 
   return (
+    <>
+    {/* Téléphone : le carrousel, titre au-dessus. Caché sur ordinateur. */}
+    <div className={styles.telephone}>
+      {children}
+      <Carrousel films={films} onOuvrir={setOuvert} enPause={ouvert !== null} />
+    </div>
+    {/* Ordinateur : le couloir à deux murs, titre au milieu. */}
     <div className={`${styles.cadre} ${ouvert ? styles.arrete : ""}`}>
       <style>{CSS_TRAJETS}</style>
       <div className={styles.scene} style={{ perspective: `${P.perspective}cqw` }}>
@@ -148,6 +282,7 @@ export default function CouloirAffiches({
         </div>
       </div>
       <div className={styles.contenu}>{children}</div>
+    </div>
 
       <dialog
         ref={fiche}
@@ -178,6 +313,6 @@ export default function CouloirAffiches({
           </div>
         )}
       </dialog>
-    </div>
+    </>
   );
 }
