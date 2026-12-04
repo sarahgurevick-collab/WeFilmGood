@@ -67,7 +67,8 @@
 
 /* La ligne du métier éclairé ; sa place (deux lignes) est toujours gardée. */
 .ligne {
-  min-height: 4.7em;
+  /* Le texte le plus long (Réalisateur) tient sur quatre lignes. */
+  min-height: 6.3em;
   margin: 8px 0 0;
   text-align: center;
   font-size: clamp(15px, 1.25vw, 17px);

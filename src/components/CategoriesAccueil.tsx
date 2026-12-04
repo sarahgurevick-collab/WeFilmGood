@@ -24,7 +24,7 @@ import styles from "./CategoriesAccueil.module.css";
  *
  * Textes de Sarah. « Auteur » et « Compositeur » sont ceux de sa dernière
  * proposition ; Producteur, Comédien et CinéFan gardent ses lignes d'avant
- * en attendant les nouvelles ; Réalisateur attend son texte. Les nombres
+ * en attendant les nouvelles. Les nombres
  * suivent la base.
  */
 
@@ -42,9 +42,9 @@ type Metier = {
 // En pyramide (04/12, Sarah) : trois métiers, puis deux, puis « Autres
 // Talents » (oublié dans sa liste, remis à sa demande) et « CinéFan » à la
 // pointe : chaque rangée est plus étroite que la précédente, et la plus
-// large tient sur un téléphone. « Réalisateur » est entré. Réalisateur n'a
-// pas encore de texte : il s'éclaire au clic, mais le tour automatique le
-// saute tant que sa ligne est vide (aucun texte inventé).
+// large tient sur un téléphone. « Réalisateur » est entré. Un métier
+// sans texte s'éclaire au clic, mais le tour automatique le saute (aucun
+// texte inventé).
 const RANGEES: Metier[][] = [
   [
     {
@@ -55,7 +55,14 @@ const RANGEES: Metier[][] = [
       texte:
         "Dépose ton projet, crée ton StoryPitch et participe aux appels à projets de la Maison des Scénaristes",
     },
-    { id: "realisateur", nom: "Réalisateur", couleur: "#f79a52", encre: "#2e1300", texte: "" },
+    {
+      id: "realisateur",
+      nom: "Réalisateur",
+      couleur: "#f79a52",
+      encre: "#2e1300",
+      texte:
+        "Trouve un projet à réaliser, compose ton équipe et ton casting.\nCrée des fiches projets, trouve ton Match, dépose un scénario, demande une analyse, participe aux appels à projets, au ScenarioLab et au CinéCrush.",
+    },
     {
       id: "producteur",
       nom: "Producteur",
