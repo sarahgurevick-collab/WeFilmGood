@@ -2,7 +2,6 @@ import { phraseAdherent } from "@/lib/adhesion-en-cours";
 import formStyles from "@/components/form.module.css";
 import ChampFichier from "@/components/ChampFichier";
 import profilStyles from "@/app/profil/profil.module.css";
-import blocs from "@/app/projet/blocs.module.css";
 import { chargerProjetAModifier } from "@/app/projet/blocs";
 import { enregistrerDocuments } from "@/app/projet/[id]/documents/actions";
 import { modeHelloAsso, testeurPaiement } from "@/lib/helloasso";
@@ -110,21 +109,21 @@ export default async function ScenarioEnLigne({
             {rappelAdherent && <p style={{ marginBottom: 8 }}>{rappelAdherent}</p>}
             <p className={formStyles.hint}>
               {nouvelleAnalyse
-                ? "Nouvelle lecture et analyse de votre scénario retravaillé"
-                : "Lecture et analyse de votre scénario"}
+                ? "Nouvelle lecture et analyse de ton scénario retravaillé"
+                : "Lecture et analyse de ton scénario"}
               {enReserve ? "." : ` : ${adherent === true ? "50 €" : "60 €"}. Le paiement passe par HelloAsso.`}
             </p>
             {scenarioAEnvoyer && vignette ? (
               <div style={{ marginTop: 12 }}>
                 <button type="submit" name="envoyer" value="1" className={formStyles.submit}>
-                  Envoyer à la lecture
+                  Envoie à la lecture
                 </button>
               </div>
             ) : (
               <p className={formStyles.hint}>
                 {!scenarioAEnvoyer
-                  ? "Enregistrez d'abord votre scénario (PDF) pour l'envoyer à la lecture."
-                  : "Enregistrez d'abord l'image de présentation de votre projet pour l'envoyer à la lecture."}
+                  ? "Enregistre d'abord ton scénario (PDF) pour l'envoyer à la lecture."
+                  : "Enregistre d'abord l'image de présentation de ton projet pour l'envoyer à la lecture."}
               </p>
             )}
             {test && (
@@ -166,7 +165,7 @@ export default async function ScenarioEnLigne({
               pas besoin du bouton Enregistrer »). */}
           <ChampFichier name="scenario" accept="application/pdf" envoiAuto />
           <span className={formStyles.hint}>
-            Confidentiel : seuls vous, les lecteurs qui en seront chargés et
+            Confidentiel : seuls toi, les lecteurs qui en seront chargés et
             l&apos;équipe de la Maison des Scénaristes/WeFilmGood y auront accès.
           </span>
         </label>
