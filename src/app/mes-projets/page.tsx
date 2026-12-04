@@ -12,7 +12,6 @@ import SelecteurProjet from "./SelecteurProjet";
 import FicheEnLigne from "./FicheEnLigne";
 import MotsClesEnLigne from "./MotsClesEnLigne";
 import ScenarioEnLigne from "./ScenarioEnLigne";
-import ImageEnLigne from "./ImageEnLigne";
 import FilmsProchesEnLigne from "./FilmsProchesEnLigne";
 import StoryPitchEnLigne from "./StoryPitchEnLigne";
 import ListePersonnages from "@/app/projet/[id]/personnages/ListePersonnages";
@@ -105,7 +104,11 @@ export default async function MesProjetsPage({
 
   const urls = await signerImages(
     supabase,
-    projets.map((p) => p.files.find((f) => f.kind === "vignette")?.storage_path),
+    projets.flatMap((p) => [
+      p.files.find((f) => f.kind === "vignette")?.storage_path,
+      // L'image complète, pour le cadrage par glissement dans le chapeau.
+      p.files.findLast((f) => f.kind === "vignette_origine")?.storage_path,
+    ]),
   );
 
   // L'analyse du projet courant (10/11, Sarah : « y a-t-il un moyen de
@@ -262,6 +265,7 @@ export default async function MesProjetsPage({
             sousGenres={(sousGenres ?? []) as { slug: string; label_fr: string; familles: string[] | null }[]}
             selections={(selections ?? []).map((sel) => sel.libelle as string)}
             image={image}
+            imageComplete={urls.get(p.files.findLast((f) => f.kind === "vignette_origine")?.storage_path ?? "") ?? null}
             bandeau={<Bandeau valeur={p.bandeau} />}
             taux={taux}
             etat={{
@@ -269,7 +273,6 @@ export default async function MesProjetsPage({
               scenario: p.files.some((f) => f.kind === "scenario"),
               moodboard: p.files.filter((f) => f.kind === "moodboard").length,
               personnages: personnagesCourant ?? 0,
-              image: p.files.some((f) => f.kind === "vignette"),
               films: filmsCites ?? 0,
               storyPitch: !!(storyPitchEnLigne?.videopitch_fr || storyPitchEnLigne?.videopitch_en),
             }}
@@ -316,14 +319,7 @@ export default async function MesProjetsPage({
                 </div>
               </>
             }
-            ligneOuverte={ligne && ["scenario", "personnages", "image", "storypitch"].includes(ligne) ? ligne : null}
-            cadrage={
-              <ImageEnLigne
-                projectId={p.id}
-                erreur={ligne === "image" ? erreur : undefined}
-                enregistre={ligne === "image" && enregistre === "1"}
-              />
-            }
+            ligneOuverte={ligne && ["scenario", "personnages", "storypitch"].includes(ligne) ? ligne : null}
             films={<FilmsProchesEnLigne projectId={p.id} />}
             storyPitch={<StoryPitchEnLigne projectId={p.id} />}
             scenario={

@@ -172,6 +172,46 @@ export async function enregistrerImage(formData: FormData): Promise<Retour> {
   return { ok: true };
 }
 
+/**
+ * Le cadrage, depuis le chapeau : l'auteur a fait glisser l'image dans son
+ * cadre. La vignette est recadrée sur la partie choisie (x, y en %) à partir
+ * de l'image complète — ou de la vignette actuelle, qui devient l'image
+ * complète. Même règle que le bloc « Documents ».
+ */
+export async function recadrerImage(projectId: string, x: number, y: number): Promise<Retour> {
+  const { supabase, projet } = await chargerProjetAModifier(projectId, "documents");
+  const borne = (v: number) => (Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 50);
+
+  const { data: anciennes } = await supabase
+    .from("project_files")
+    .select("id, kind, storage_path")
+    .eq("project_id", projectId)
+    .in("kind", ["vignette", "vignette_origine"])
+    .order("uploaded_at", { ascending: true })
+    .returns<{ id: string; kind: string; storage_path: string }[]>();
+  const vignettes = (anciennes ?? []).filter((a) => a.kind === "vignette");
+  const origine = (anciennes ?? []).filter((a) => a.kind === "vignette_origine").at(-1);
+  const source = origine?.storage_path ?? vignettes.at(-1)?.storage_path ?? null;
+  if (!source) return { ok: false };
+
+  const copie = await recadrerEn16x9(supabase, projet.owner_id, projectId, source, borne(x), borne(y));
+  if (!copie) {
+    return { ok: false, message: "L'image de présentation n'a pas pu être recadrée. Réessayez, ou écrivez-nous." };
+  }
+  await supabase.from("project_files").insert([
+    { project_id: projectId, storage_path: copie, kind: "vignette", original_name: "vignette" },
+    ...(origine ? [] : [{ project_id: projectId, storage_path: source, kind: "vignette_origine", original_name: null }]),
+  ]);
+  // Les anciennes vignettes ne servent plus ; l'image complète est gardée.
+  if (vignettes.length) {
+    await supabase.from("project_files").delete().in("id", vignettes.map((a) => a.id));
+    await retirerImages(supabase, vignettes.map((a) => a.storage_path).filter((c) => c !== source && c !== copie));
+  }
+
+  revalidatePath(`/projet/${projectId}`);
+  return { ok: true };
+}
+
 /** Les mots-clés choisis par l'auteur, enregistrés au fil de la saisie ; le match est recalculé aussitôt. */
 export async function enregistrerMotsCles(projectId: string, mots: string[], themes: string[]): Promise<Retour> {
   const { supabase } = await chargerProjetAModifier(projectId, "fiche");

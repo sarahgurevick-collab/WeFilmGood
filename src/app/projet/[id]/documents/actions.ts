@@ -20,10 +20,7 @@ export async function enregistrerDocuments(formData: FormData) {
 
   // Le scénario déposé depuis sa ligne de « Mes projets » (04/12) : on y
   // revient, la ligne ouverte, au lieu de la page du bloc.
-  const retour =
-    formData.get("retour") === "mes-projets"
-      ? `/mes-projets?projet=${id}&ligne=${formData.get("ligne") === "image" ? "image" : "scenario"}`
-      : null;
+  const retour = formData.get("retour") === "mes-projets" ? `/mes-projets?projet=${id}&ligne=scenario` : null;
   const echec: (message: string) => never = (message) =>
     redirect(
       retour

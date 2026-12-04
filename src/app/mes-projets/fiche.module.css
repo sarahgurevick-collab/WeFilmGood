@@ -66,6 +66,29 @@
   cursor: pointer;
 }
 
+.cadreImage {
+  min-width: 0;
+}
+
+/* L'image dépasse du cadre : on peut la faire glisser. */
+.imageGlisse,
+.imageGlisse input {
+  cursor: grab;
+}
+
+.imageGlisse:active,
+.imageGlisse:active input {
+  cursor: grabbing;
+}
+
+.aideImage {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--dim);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 .imageVide {
   border: 1px dashed var(--bordure-forte);
   color: var(--dim);

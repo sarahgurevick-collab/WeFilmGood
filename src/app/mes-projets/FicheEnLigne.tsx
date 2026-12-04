@@ -8,7 +8,7 @@ import deposer from "@/app/projet/deposer.module.css";
 import { AUDIENCES, BUDGETS, FORMATS } from "@/app/projet/ChampsFiche";
 import { POSTURES, TECHNIQUES } from "@/app/projet/formes";
 import LibelleSelection from "@/app/projet/LibelleSelection";
-import { enregistrerChamp, enregistrerGenre, enregistrerImage, type Champ, type Retour } from "./actions";
+import { enregistrerChamp, enregistrerGenre, enregistrerImage, recadrerImage, type Champ, type Retour } from "./actions";
 import s from "./fiche.module.css";
 
 /**
@@ -50,6 +50,7 @@ export default function FicheEnLigne({
   sousGenres,
   selections,
   image,
+  imageComplete,
   bandeau,
   infos,
   taux,
@@ -58,7 +59,6 @@ export default function FicheEnLigne({
   moodboard,
   scenario,
   personnages,
-  cadrage,
   films,
   storyPitch,
   ligneOuverte = null,
@@ -70,17 +70,18 @@ export default function FicheEnLigne({
   /** Les sélections de la Maison des Scénaristes, posées par l'administration seule. */
   selections: string[];
   image: string | null;
+  /** L'image complète (avant recadrage), que l'on fait glisser dans le cadre ; null s'il n'y en a pas. */
+  imageComplete: string | null;
   bandeau: ReactNode;
   /** Les lignes d'état sous le chapeau (statut, lecture d'archive…), rendues par la page. */
   infos: ReactNode;
   taux: number;
-  etat: { motsCles: number; scenario: boolean; moodboard: number; personnages: number; image: boolean; films: number; storyPitch: boolean };
+  etat: { motsCles: number; scenario: boolean; moodboard: number; personnages: number; films: number; storyPitch: boolean };
   /** L'outil des mots-clés et le Moodboard, préparés par la page, dans leur ligne. */
   motsCles: ReactNode;
   moodboard: ReactNode;
   scenario: ReactNode;
   personnages: ReactNode;
-  cadrage: ReactNode;
   films: ReactNode;
   storyPitch: ReactNode;
   /** La ligne ouverte à l'arrivée (retour d'un enregistrement du scénario). */
@@ -160,6 +161,65 @@ export default function FicheEnLigne({
     signe("image", retour);
   };
 
+  // ---- Le cadrage (04/12, Sarah : « Dans le chapeau ») : quand l'image
+  // complète dépasse du cadre 16/9, on la fait glisser pour choisir ce qui
+  // s'affiche ; au lâcher, la vignette est recadrée. Un clic sans glisser
+  // ouvre toujours le choix du fichier. Comme dans l'ancien outil, le
+  // glissement repart de l'image centrée.
+  const [natif, setNatif] = useState<{ l: number; h: number } | null>(null);
+  const rapport = natif ? natif.l / natif.h : 16 / 9;
+  const axe = !imageComplete || !natif ? null : rapport > 16 / 9 + 0.01 ? "x" : rapport < 16 / 9 - 0.01 ? "y" : null;
+  // La position ne vaut que pour la vignette affichée au moment du geste :
+  // dès que la vignette recadrée arrive, on la montre.
+  const [cadrage, setCadrage] = useState<{ x: number; y: number; pour: string | null } | null>(null);
+  const position = cadrage && cadrage.pour === image ? cadrage : null;
+  const depart = useRef<{ px: number; py: number; x: number; y: number; glisse: boolean } | null>(null);
+  const aGlisse = useRef(false);
+  const debutGlisse = (e: React.PointerEvent<HTMLLabelElement>) => {
+    if (!axe || envoi) return;
+    depart.current = { px: e.clientX, py: e.clientY, x: position?.x ?? 50, y: position?.y ?? 50, glisse: false };
+  };
+  const glisse = (e: React.PointerEvent<HTMLLabelElement>) => {
+    const d = depart.current;
+    if (!d || !natif || !axe) return;
+    const dx = e.clientX - d.px;
+    const dy = e.clientY - d.py;
+    if (!d.glisse) {
+      if (Math.abs(dx) + Math.abs(dy) < 5) return;
+      d.glisse = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    const w = e.currentTarget.clientWidth;
+    const h = e.currentTarget.clientHeight;
+    const echelle = Math.max(w / natif.l, h / natif.h);
+    const depasseX = natif.l * echelle - w;
+    const depasseY = natif.h * echelle - h;
+    const borne = (v: number) => Math.min(100, Math.max(0, v));
+    setCadrage({
+      x: axe === "x" && depasseX > 0 ? borne(d.x - (dx / depasseX) * 100) : d.x,
+      y: axe === "y" && depasseY > 0 ? borne(d.y - (dy / depasseY) * 100) : d.y,
+      pour: image,
+    });
+  };
+  const finGlisse = async () => {
+    const d = depart.current;
+    depart.current = null;
+    if (!d?.glisse || !position) return;
+    aGlisse.current = true;
+    // Si aucun clic ne suit (doigt relâché hors de l'image), on n'avale pas le clic suivant.
+    window.setTimeout(() => (aGlisse.current = false), 300);
+    setEnvoi(true);
+    let retour: Retour;
+    try {
+      retour = await recadrerImage(id, Math.round(position.x), Math.round(position.y));
+    } catch {
+      retour = { ok: false };
+    }
+    setEnvoi(false);
+    if (!retour.ok) setCadrage(null);
+    signe("image", retour);
+  };
+
   // ---- Le genre, à plat : quatre rangées d'ovales au lieu de l'escalier.
   const [genreOuvert, setGenreOuvert] = useState(false);
   const [genre, setGenre] = useState({
@@ -207,25 +267,62 @@ export default function FicheEnLigne({
         </div>
 
         <div className={s.haut}>
-          <label className={`${s.image} ${image ? "" : s.imageVide}`}>
-            {bandeau}
-            {image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={image} alt="" />
-            ) : (
-              <span>+ votre image de présentation</span>
-            )}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif"
-              disabled={envoi}
-              onChange={(e) => {
-                choisirImage(e.target.files?.[0]);
-                e.target.value = "";
+          <div className={s.cadreImage}>
+            <label
+              className={`${s.image} ${image ? "" : s.imageVide} ${axe ? s.imageGlisse : ""}`}
+              style={axe ? { touchAction: axe === "x" ? "pan-y" : "pan-x" } : undefined}
+              onPointerDown={debutGlisse}
+              onPointerMove={glisse}
+              onPointerUp={finGlisse}
+              onPointerCancel={finGlisse}
+              onClickCapture={(e) => {
+                // Le clic qui suit un glissement n'ouvre pas le choix du fichier.
+                if (aGlisse.current) {
+                  aGlisse.current = false;
+                  e.preventDefault();
+                  e.stopPropagation();
+                }
               }}
-            />
-            {envoi && <span className={s.envoi} aria-hidden="true" />}
-          </label>
+            >
+              {bandeau}
+              {image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={position && imageComplete ? imageComplete : image}
+                  alt=""
+                  draggable={false}
+                  style={position ? { objectPosition: `${position.x}% ${position.y}%` } : undefined}
+                />
+              ) : (
+                <span>+ votre image de présentation</span>
+              )}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                disabled={envoi}
+                onChange={(e) => {
+                  choisirImage(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+              {envoi && <span className={s.envoi} aria-hidden="true" />}
+            </label>
+            {image && imageComplete && (
+              // Chargée à part, sans s'afficher : sa taille dit si elle dépasse du cadre.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={imageComplete}
+                alt=""
+                hidden
+                // Déjà chargée avant que la page ne s'anime : « onLoad » ne viendrait pas.
+                ref={(el) => {
+                  if (el?.complete && el.naturalWidth && !natif) setNatif({ l: el.naturalWidth, h: el.naturalHeight });
+                }}
+                onLoad={(e) => setNatif({ l: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
+              />
+            )}
+            {axe && <p className={s.aideImage}>Glissez l&apos;image pour choisir ce qui s&apos;affiche.</p>}
+          </div>
 
           <div className={s.textes}>
             <div className={s.rang}>
@@ -545,15 +642,6 @@ export default function FicheEnLigne({
           surClic={() => basculer("films")}
         >
           {films}
-        </Ligne>
-        <Ligne
-          titre="L'image de présentation"
-          resume=""
-          fait={etat.image}
-          ouverte={ouverte === "image"}
-          surClic={() => basculer("image")}
-        >
-          {cadrage}
         </Ligne>
         <Ligne
           titre="Moodboard"
