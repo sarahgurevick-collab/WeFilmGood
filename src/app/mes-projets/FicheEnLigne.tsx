@@ -58,6 +58,9 @@ export default function FicheEnLigne({
   moodboard,
   scenario,
   personnages,
+  cadrage,
+  films,
+  storyPitch,
   ligneOuverte = null,
 }: {
   projet: ProjetEnLigne;
@@ -71,12 +74,15 @@ export default function FicheEnLigne({
   /** Les lignes d'état sous le chapeau (statut, lecture d'archive…), rendues par la page. */
   infos: ReactNode;
   taux: number;
-  etat: { motsCles: number; scenario: boolean; moodboard: number; personnages: number };
+  etat: { motsCles: number; scenario: boolean; moodboard: number; personnages: number; image: boolean; films: number; storyPitch: boolean };
   /** L'outil des mots-clés et le Moodboard, préparés par la page, dans leur ligne. */
   motsCles: ReactNode;
   moodboard: ReactNode;
   scenario: ReactNode;
   personnages: ReactNode;
+  cadrage: ReactNode;
+  films: ReactNode;
+  storyPitch: ReactNode;
   /** La ligne ouverte à l'arrivée (retour d'un enregistrement du scénario). */
   ligneOuverte?: string | null;
 }) {
@@ -532,6 +538,24 @@ export default function FicheEnLigne({
           {motsCles}
         </Ligne>
         <Ligne
+          titre="Films ou séries proches de votre projet"
+          resume={etat.films >= 3 ? "" : "Citez au moins 3 films ou séries qui se rapprochent de votre projet."}
+          fait={etat.films >= 3}
+          ouverte={ouverte === "films"}
+          surClic={() => basculer("films")}
+        >
+          {films}
+        </Ligne>
+        <Ligne
+          titre="L'image de présentation"
+          resume=""
+          fait={etat.image}
+          ouverte={ouverte === "image"}
+          surClic={() => basculer("image")}
+        >
+          {cadrage}
+        </Ligne>
+        <Ligne
           titre="Moodboard"
           resume=""
           fait={etat.moodboard > 0}
@@ -549,6 +573,15 @@ export default function FicheEnLigne({
           large
         >
           {scenario}
+        </Ligne>
+        <Ligne
+          titre="Le StoryPitch"
+          resume={etat.storyPitch ? "" : "Deux minutes face caméra pour donner envie de lire votre scénario."}
+          fait={etat.storyPitch}
+          ouverte={ouverte === "storypitch"}
+          surClic={() => basculer("storypitch")}
+        >
+          {storyPitch}
         </Ligne>
         <Ligne
           titre="Les personnages"

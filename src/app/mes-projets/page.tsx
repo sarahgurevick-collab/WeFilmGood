@@ -12,6 +12,9 @@ import SelecteurProjet from "./SelecteurProjet";
 import FicheEnLigne from "./FicheEnLigne";
 import MotsClesEnLigne from "./MotsClesEnLigne";
 import ScenarioEnLigne from "./ScenarioEnLigne";
+import ImageEnLigne from "./ImageEnLigne";
+import FilmsProchesEnLigne from "./FilmsProchesEnLigne";
+import StoryPitchEnLigne from "./StoryPitchEnLigne";
 import ListePersonnages from "@/app/projet/[id]/personnages/ListePersonnages";
 import RetirerPhoto from "./RetirerPhoto";
 import ZoneMoodboard from "@/app/projet/[id]/documents/ZoneMoodboard";
@@ -182,6 +185,15 @@ export default async function MesProjetsPage({
     .from("characters")
     .select("id", { count: "exact", head: true })
     .eq("project_id", courant.id);
+  // Les films proches cités et le StoryPitch en ligne : pour la coche de leur ligne.
+  const [{ count: filmsCites }, { data: storyPitchEnLigne }] = await Promise.all([
+    supabase.from("projet_films_proches").select("id", { count: "exact", head: true }).eq("project_id", courant.id),
+    supabase
+      .from("project_videopitchs")
+      .select("videopitch_fr, videopitch_en")
+      .eq("project_id", courant.id)
+      .maybeSingle<{ videopitch_fr: string | null; videopitch_en: string | null }>(),
+  ]);
 
   return (
     <PageShell nav="deposer" connecte>
@@ -257,6 +269,9 @@ export default async function MesProjetsPage({
               scenario: p.files.some((f) => f.kind === "scenario"),
               moodboard: p.files.filter((f) => f.kind === "moodboard").length,
               personnages: personnagesCourant ?? 0,
+              image: p.files.some((f) => f.kind === "vignette"),
+              films: filmsCites ?? 0,
+              storyPitch: !!(storyPitchEnLigne?.videopitch_fr || storyPitchEnLigne?.videopitch_en),
             }}
             motsCles={
               <MotsClesEnLigne
@@ -301,7 +316,16 @@ export default async function MesProjetsPage({
                 </div>
               </>
             }
-            ligneOuverte={ligne === "scenario" || ligne === "personnages" ? ligne : null}
+            ligneOuverte={ligne && ["scenario", "personnages", "image", "storypitch"].includes(ligne) ? ligne : null}
+            cadrage={
+              <ImageEnLigne
+                projectId={p.id}
+                erreur={ligne === "image" ? erreur : undefined}
+                enregistre={ligne === "image" && enregistre === "1"}
+              />
+            }
+            films={<FilmsProchesEnLigne projectId={p.id} />}
+            storyPitch={<StoryPitchEnLigne projectId={p.id} />}
             scenario={
               <ScenarioEnLigne
                 projectId={p.id}
