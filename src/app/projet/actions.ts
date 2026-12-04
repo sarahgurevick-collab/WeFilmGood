@@ -35,6 +35,11 @@ export async function createProject(formData: FormData) {
   const echec: (message: string) => never = (message) =>
     redirect("/projet?erreur=" + encodeURIComponent(message));
 
+  // La création depuis la page blanche (04/12) : le chapeau seul, puis
+  // « Mes projets », où le reste se remplit sur place.
+  const enLigne = formData.get("retour") === "mes-projets";
+  const arrivee = (id: string) => (enLigne ? `/mes-projets?projet=${id}` : `/projet/${id}/documents?cree=1`);
+
   const title = (formData.get("title") as string)?.trim();
   const tagline = (formData.get("tagline") as string)?.trim();
   const logline = (formData.get("logline") as string)?.trim();
@@ -66,7 +71,7 @@ export async function createProject(formData: FormData) {
     const semblable = ficheSemblable(title, (miennes ?? []).filter((m) => m.format === format));
     if (semblable) {
       if (Date.now() - Date.parse(semblable.created_at) < 10 * 60 * 1000) {
-        redirect(`/projet/${semblable.id}/documents?cree=1`);
+        redirect(arrivee(semblable.id));
       }
       echec(`Vous avez déjà une fiche « ${semblable.title} ».`);
     }
@@ -74,8 +79,10 @@ export async function createProject(formData: FormData) {
   if (!tagline) echec("La tagline est obligatoire.");
   if (!format) echec("Le format est obligatoire.");
   if (!genreSlug) echec("Le genre principal est obligatoire.");
-  if (postures.length === 0) echec("Indiquez s'il s'agit d'une fiction ou d'un documentaire.");
-  if (techniques.length === 0) echec("Indiquez la technique : prise de vues réelles, animation, contenu IA, contenus hybrides ou formats immersifs.");
+  // Fiction ou documentaire et la technique : la roue des mots-clés de
+  // « Mes projets » les demande, pas la page blanche de création.
+  if (!enLigne && postures.length === 0) echec("Indiquez s'il s'agit d'une fiction ou d'un documentaire.");
+  if (!enLigne && techniques.length === 0) echec("Indiquez la technique : prise de vues réelles, animation, contenu IA, contenus hybrides ou formats immersifs.");
   if (!FORMATS.includes(format)) echec("Format de projet invalide.");
   if (budgetRange && !VALEURS_BUDGET.includes(budgetRange)) echec("Budget estimé invalide.");
   if (targetAudience && !VALEURS_AUDIENCE.includes(targetAudience)) echec("Audience ciblée invalide.");
@@ -157,5 +164,5 @@ export async function createProject(formData: FormData) {
     });
   }
 
-  redirect(`/projet/${project.id}/documents?cree=1`);
+  redirect(arrivee(project.id));
 }

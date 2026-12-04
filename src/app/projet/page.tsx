@@ -1,19 +1,21 @@
 import { redirect } from "next/navigation";
+import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
-import ChampFichier from "@/components/ChampFichier";
 import profilStyles from "@/app/profil/profil.module.css";
 import { createClient } from "@/lib/supabase/server";
-import BlocProjet from "./BlocProjet";
+import entete from "@/app/mes-projets/page.module.css";
+import s from "@/app/mes-projets/fiche.module.css";
 import BoutonCreerFiche from "./BoutonCreerFiche";
-import ChampsFiche from "./ChampsFiche";
+import { FORMATS } from "./ChampsFiche";
 import { createProject } from "./actions";
-import VisiteGuidee from "@/components/VisiteGuidee";
-import { VISITE_NOUVELLE_FICHE } from "@/lib/visites";
-import styles from "./deposer.module.css";
 
 /**
- * Bloc 1 d'une nouvelle fiche : la fiche elle-même. C'est elle qui crée
- * le projet ; les documents et les personnages viennent ensuite.
+ * Une nouvelle fiche (04/12/2026, Sarah : « Oui, fais-le ») : la même page
+ * blanche que « Mes projets », réduite au chapeau — titre, format, genre,
+ * tagline. « Créer ma fiche projet » crée le projet et ouvre « Mes
+ * projets », où tout le reste se remplit sur place (image, mots-clés,
+ * scénario, personnages…). L'ancien formulaire en trois blocs ne sert plus
+ * à la création. Retour : étiquette nouvelle-fiche-avant-page-blanche.
  */
 export default async function NouvelleFichePage({
   searchParams,
@@ -27,49 +29,76 @@ export default async function NouvelleFichePage({
   } = await supabase.auth.getUser();
   if (!user) redirect("/connexion?next=/projet");
 
-  const [{ data: genres }, { data: sousGenres }, { data: existants }, { data: nuages }] = await Promise.all([
-    supabase.from("genres").select("slug, label_fr").order("position", { ascending: true }),
-    supabase.from("sous_genres").select("slug, label_fr, familles").order("position", { ascending: true }),
-    // Les fiches que l'auteur a déjà : garde-fou contre une seconde fiche du même projet (10/10).
-    supabase.from("projects").select("id, title").eq("owner_id", user.id),
-    supabase.rpc("nuages_mots_cles_fiche"),
-  ]);
+  const { data: genres } = await supabase
+    .from("genres")
+    .select("slug, label_fr")
+    .order("position", { ascending: true })
+    .returns<{ slug: string; label_fr: string }[]>();
 
   return (
-    <BlocProjet actif="fiche" projet={null}>
-      <p className={profilStyles.chapeau}>
-        Les éléments avec une * sont essentiels à la création de la fiche projet. Plus votre
-        fiche est soigneusement remplie, plus elle est mise en avant par le site.
-      </p>
-      <form
-        className={`${formStyles.form} ${styles.formulaire}`}
-        action={createProject}
-        encType="multipart/form-data"
-        style={{ marginTop: 24 }}
-      >
+    <PageShell nav="deposer" connecte theme="clair" barreSombre>
+      <div className={entete.entete}>
+        <h1 className={profilStyles.titre}>Nouvelle fiche projet</h1>
+      </div>
+      <form className={s.fiche} action={createProject}>
+        {/* Le chemin de la page blanche : pas de fiction/documentaire ni de
+            technique ici (la roue des mots-clés les demande), et l'arrivée
+            se fait sur « Mes projets ». */}
+        <input type="hidden" name="retour" value="mes-projets" />
         {erreur && <p className={formStyles.error}>{erreur}</p>}
-        <ChampsFiche valeurs={null} genres={genres ?? []} sousGenres={sousGenres ?? []} existants={existants ?? []} nuages={nuages ?? {}}
-          avantNuage={
-            <>
-            {/* Facultative ici : l'image apparaît aussitôt sur l'affiche à
-                gauche, et se change ensuite dans le bloc « Documents ». */}
-            <label className={formStyles.field}>
-              <span>L&apos;image de présentation</span>
-              <span className={formStyles.hint}>
-                C&apos;est elle qui représente votre projet dans les Galaxies, et en haut de votre
-                fiche. Format 16/9 (paysage), JPG ou PNG. N&apos;y faites figurer ni votre nom ni le
-                titre.
-              </span>
-              <ChampFichier name="vignette" accept="image/jpeg,image/png,image/webp,image/avif" data-visite="vignette" />
-              <span className={formStyles.hint}>Inutile de la compresser : nous nous en chargeons.</span>
-            </label>
-            </>
-          }
-        />
-        <BoutonCreerFiche />
+        <section className={s.chapeau}>
+          <p className={profilStyles.afficheSurtitre}>Ce que voit un talent connecté</p>
+          <div className={s.textes} style={{ marginTop: 16 }}>
+            <div className={s.rang}>
+              <input
+                className={s.titre}
+                type="text"
+                name="title"
+                aria-label="Titre du projet"
+                placeholder="Titre du projet"
+                required
+                autoFocus
+              />
+            </div>
+            <div className={s.ovales}>
+              <select className={`${s.ovale} ${s.ovaleFormat}`} name="format" aria-label="Format" defaultValue="" required>
+                <option value="" disabled>
+                  Choisir un format
+                </option>
+                {FORMATS.map((f) => (
+                  <option key={f.value} value={f.value}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+              <select className={`${s.ovale} ${s.ovaleGenre}`} name="genre_slug" aria-label="Genre" defaultValue="" required>
+                <option value="" disabled>
+                  + genre
+                </option>
+                {(genres ?? []).map((g) => (
+                  <option key={g.slug} value={g.slug}>
+                    {g.label_fr}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className={s.rang}>
+              <textarea
+                className={s.tagline}
+                name="tagline"
+                aria-label="Tagline"
+                placeholder="+ votre tagline"
+                rows={2}
+                maxLength={300}
+                required
+              />
+            </div>
+          </div>
+        </section>
+        <div style={{ marginTop: 18 }}>
+          <BoutonCreerFiche />
+        </div>
       </form>
-      {/* Visite guidée : seulement avec « ?visite=1 » (essai du 17/10). */}
-      <VisiteGuidee etapes={VISITE_NOUVELLE_FICHE} />
-    </BlocProjet>
+    </PageShell>
   );
 }
