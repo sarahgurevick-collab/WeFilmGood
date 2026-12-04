@@ -55,10 +55,9 @@ type Personnage = {
 };
 
 /**
- * Les personnages d'un projet : chacun a son cadre et son bouton
- * « Enregistrer », qui enregistre tous les cadres modifiés ; un cadre en
- * pointillé, en bas, pour en ajouter un ; « Tout enregistrer » tout en bas
- * (03/11). Affiché par le bloc 3 et, depuis le 04/12, dans la ligne « Les
+ * Les personnages d'un projet : chacun a son cadre ; un cadre en pointillé,
+ * en bas, pour en ajouter un ; « Tout enregistrer » tout en bas (03/11)
+ * enregistre tous les cadres modifiés — plus de bouton par cadre (04/12). Affiché par le bloc 3 et, depuis le 04/12, dans la ligne « Les
  * personnages » de « Mes projets » (`retour`) : après un enregistrement, on
  * revient alors sur Mes projets, la ligne ouverte.
  */
@@ -159,9 +158,8 @@ function FormulairePersonnage({
       >
         {/* Plus de bouton sous le cadre (04/12) : un clic dans le cadre ouvre ce champ, caché. */}
         <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/avif" hidden />
-        {/* « Enregistrer » sous le portrait (15/10, Sarah). Il enregistre tous
-            les cadres modifiés, pas seulement le sien (03/11). */}
-        <ZoneEnregistrer libelle={personnage ? "Enregistrer" : "Ajouter"} projectId={projectId} enregistre={enregistre} />
+        {/* Plus de bouton sous le portrait (04/12) : « Tout enregistrer » s'en charge. */}
+        <ZoneEnregistrer enregistre={enregistre} />
       </CasePortrait>
 
       <div className={styles.personnageChamps}>
