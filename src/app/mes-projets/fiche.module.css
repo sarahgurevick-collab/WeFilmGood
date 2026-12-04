@@ -1,0 +1,445 @@
+/* La fiche projet remplie sur place (04/12/2026) : le chapeau, où l'on
+   écrit directement, puis les lignes qui se déroulent. */
+
+.fiche {
+  margin-top: 28px;
+}
+
+.fiche input,
+.fiche textarea,
+.fiche select,
+.fiche button {
+  font: inherit;
+  color: var(--fg);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* ------------------------------------------------------- Le chapeau */
+
+.chapeau {
+  padding: 22px 24px 24px;
+  border: 1px solid var(--bordure-douce);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.chapeauTete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.taux {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dim);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.taux strong {
+  margin-left: 6px;
+  font-size: 18px;
+  color: var(--fg);
+}
+
+.haut {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+/* L'image : tout l'emplacement est le bouton qui ouvre le choix du fichier. */
+.image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.imageVide {
+  border: 1px dashed var(--bordure-forte);
+  color: var(--dim);
+  font-size: 14px;
+  font-style: italic;
+  text-align: center;
+}
+
+.image:hover {
+  outline: 2px solid var(--bordure-forte);
+  outline-offset: 2px;
+}
+
+.image:focus-within {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Pendant l'envoi : l'emplacement respire. */
+.envoi {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  animation: envoi 1.2s ease-in-out infinite;
+}
+
+@keyframes envoi {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.textes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rang {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+
+/* Le titre et la tagline : du texte, souligné de pointillés là où l'on
+   peut écrire (toujours quand c'est vide, au passage sinon). */
+.titre,
+.tagline {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0 4px;
+  border: none;
+  border-bottom: 1px dashed transparent;
+  border-radius: 0;
+  background: transparent;
+  outline: none;
+}
+
+.titre {
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.2;
+}
+
+.tagline {
+  font-size: 15px !important;
+  line-height: 1.5;
+  resize: none;
+  field-sizing: content;
+}
+
+.titre:hover,
+.tagline:hover,
+.titre:placeholder-shown,
+.tagline:placeholder-shown {
+  border-bottom-color: var(--bordure-forte);
+}
+
+.titre:focus,
+.tagline:focus {
+  border-bottom: 1px solid var(--fg);
+}
+
+.titre::placeholder,
+.tagline::placeholder {
+  color: var(--dim);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ovales {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ovale {
+  max-width: 100%;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 14px !important;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ovale:hover {
+  border-color: var(--fg);
+}
+
+.ovaleVide {
+  border-style: dashed;
+  color: var(--dim) !important;
+  font-style: italic;
+}
+
+/* Le genre à plat : quatre rangées d'ovales. */
+.genre {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--bordure-douce);
+  border-radius: 16px;
+  background: var(--bg);
+}
+
+.rangee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.numero {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-actif);
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.choix,
+.choisi {
+  padding: 6px 14px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13px !important;
+  cursor: pointer;
+}
+
+.choix:hover {
+  border-color: var(--fg);
+}
+
+.choisi {
+  border-color: var(--rouge-wfg);
+  background: var(--rouge-wfg);
+  color: #fff !important;
+}
+
+.estompe {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Le signe d'un enregistrement, et le message d'un refus. */
+.ok {
+  flex: none;
+  color: var(--succes);
+  font-weight: 800;
+  line-height: 36px;
+}
+
+.refus {
+  font-size: 13px;
+  color: var(--erreur);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* -------------------------------------------------------- Les lignes */
+
+.lignes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.ligne {
+  border: 1px solid var(--bordure-douce);
+  border-radius: 24px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.ligneOuverte {
+  border-color: var(--bordure-forte);
+}
+
+.ligneTete {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 18px 12px 14px;
+  border: none;
+  background: none;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.ligne:hover,
+.ligne:has(> .ligneTete:hover) {
+  border-color: var(--bordure-forte);
+}
+
+.pastille,
+.pastilleFaite {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface-actif);
+  color: var(--dim);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.pastilleFaite {
+  background: var(--succes);
+  color: #04342c;
+}
+
+.ligneTexte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.ligneTexte strong {
+  font-size: 15px;
+  color: var(--fg);
+}
+
+.ligneTexte span {
+  font-size: 13px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chevron,
+.chevronOuvert,
+.fleche {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--dim);
+  border-bottom: 2px solid var(--dim);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.chevronOuvert {
+  transform: rotate(-135deg);
+}
+
+.fleche {
+  transform: rotate(-45deg);
+}
+
+.ligneCorps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 18px 18px 66px;
+}
+
+.champ {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 16px;
+  background: var(--bg);
+  font-size: 15px !important;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.champ:focus {
+  outline: none;
+  border-color: var(--fg);
+}
+
+.sousChamp {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--dim);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.deux {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.selections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .haut {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ligneCorps {
+    padding-left: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envoi {
+    animation: none;
+    opacity: 0.5;
+  }
+}

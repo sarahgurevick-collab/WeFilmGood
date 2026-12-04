@@ -6,9 +6,10 @@ import profilStyles from "@/app/profil/profil.module.css";
 import { createClient } from "@/lib/supabase/server";
 import { tauxDeRemplissage } from "@/lib/remplissage";
 import { signerImages } from "@/app/projet/[id]/fichiers";
-import { BLOCS, etatDesBlocs, hrefBloc } from "@/app/projet/blocs";
+import { etatDesBlocs } from "@/app/projet/blocs";
 import styles from "./page.module.css";
 import SelecteurProjet from "./SelecteurProjet";
+import FicheEnLigne from "./FicheEnLigne";
 import Explication from "@/components/Explication";
 import { chargerFiches } from "@/app/projet/[id]/fiches-donnees";
 import type { Etat } from "@/components/EtatDeLecture";
@@ -30,13 +31,6 @@ const ETAT_LECTURE_LISIBLE: Record<string, string> = {
   relecture: "Relecture et validation",
 };
 
-const FORMATS: Record<string, string> = {
-  long_metrage: "Long métrage",
-  court_metrage: "Court métrage",
-  serie: "Série",
-  immersif_360_vr: "360/VR",
-};
-
 type Projet = {
   id: string;
   title: string;
@@ -44,6 +38,13 @@ type Projet = {
   logline: string | null;
   format: string | null;
   genre_slug: string | null;
+  synopsis: string | null;
+  postures: string[] | null;
+  techniques: string[] | null;
+  budget_range: string | null;
+  target_audience: string | null;
+  has_awards: boolean;
+  awards_detail: string | null;
   status: string;
   bandeau: string | null;
   created_at: string;
@@ -52,9 +53,10 @@ type Projet = {
 };
 
 /**
- * Mes projets, présentés comme Mon profil (28/09/2026, demande de Sarah) :
- * pour chaque fiche, à gauche ce que voit un talent connecté (l'affiche),
- * à droite « Fiche complétée » avec sa jauge et les trois blocs à remplir.
+ * Mes projets (04/12/2026, Sarah) : la fiche se remplit sur place. En haut
+ * le chapeau — ce que voit un talent connecté —, où l'auteur écrit
+ * directement ; en dessous, les lignes du reste de la fiche (FicheEnLigne).
+ * Les trois blocs et leur jauge ne sont plus sur cette page.
  * Une nouvelle version du scénario se dépose depuis le bloc Documents ;
  * un autre projet se crée depuis la dernière ligne du sélecteur.
  */
@@ -73,7 +75,7 @@ export default async function MesProjetsPage({
   const { data } = await supabase
     .from("projects")
     .select(
-      "id, title, tagline, logline, format, genre_slug, status, bandeau, created_at, genre:genres(label_fr), files:project_files(kind, storage_path)",
+      "id, title, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, has_awards, awards_detail, status, bandeau, created_at, genre:genres(label_fr), files:project_files(kind, storage_path)",
     )
     .eq("owner_id", user.id)
     .order("created_at", { ascending: false })
@@ -142,6 +144,24 @@ export default async function MesProjetsPage({
     }),
   );
 
+  // La fiche se remplit sur place (04/12) : ce qu'il faut au chapeau et aux lignes.
+  const [{ data: genres }, { data: sousGenres }, { data: sesSousGenres }, { data: selections }, { count: motsCles }] =
+    await Promise.all([
+      supabase.from("genres").select("slug, label_fr").order("position"),
+      supabase.from("sous_genres").select("slug, label_fr, familles").order("position"),
+      supabase.from("project_sous_genres").select("sous_genre_slug").eq("project_id", courant.id).order("position"),
+      supabase.from("project_selections").select("libelle").eq("project_id", courant.id).order("libelle"),
+      supabase
+        .from("project_keywords")
+        .select("project_id", { count: "exact", head: true })
+        .eq("project_id", courant.id)
+        .eq("source", "demande_auteur"),
+    ]);
+  const { count: personnagesCourant } = await supabase
+    .from("characters")
+    .select("id", { count: "exact", head: true })
+    .eq("project_id", courant.id);
+
   return (
     <PageShell nav="deposer" connecte>
       {/* Le sélecteur, toujours là même avec un seul projet : la création
@@ -183,96 +203,61 @@ export default async function MesProjetsPage({
       </Explication>
 
       {projets.map((p, i) => {
-        const image = urls.get(p.files.find((f) => f.kind === "vignette")?.storage_path ?? "");
-        const { blocs, taux } = etats[i];
+        const image = urls.get(p.files.find((f) => f.kind === "vignette")?.storage_path ?? "") ?? null;
+        const { taux } = etats[i];
         return (
-          <div key={p.id} className={`${profilStyles.scene} ${styles.projet}`}>
-            {/* L'affiche : la fiche telle que la voient les talents. */}
-            <section className={profilStyles.affiche} aria-label={`Fiche de ${p.title}`}>
-              <p className={profilStyles.afficheSurtitre}>Ce que voit un talent connecté</p>
-              <div className={styles.vignette} aria-hidden="true">
-                <Bandeau valeur={p.bandeau} />
-                {image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={image} alt="" />
-                ) : (
-                  <Link href={hrefBloc(p.id, "documents")} className={profilStyles.manque}>
-                    + votre image de présentation
-                  </Link>
-                )}
-              </div>
-              <p className={profilStyles.afficheNom}>{p.title}</p>
-              <p className={profilStyles.afficheLigne}>
-                {[p.genre?.label_fr, p.format ? FORMATS[p.format] : null].filter(Boolean).join(" · ") || (
-                  <Link href={hrefBloc(p.id, "fiche")} className={profilStyles.manque}>
-                    + genre et format
-                  </Link>
-                )}
+          <FicheEnLigne
+            // Changer de projet repart d'une fiche neuve (les champs gardent ce qu'on y tape).
+            key={p.id}
+            projet={{
+              id: p.id,
+              title: p.title,
+              tagline: p.tagline,
+              logline: p.logline,
+              synopsis: p.synopsis,
+              format: p.format,
+              genre_slug: p.genre_slug,
+              postures: p.postures,
+              techniques: p.techniques,
+              budget_range: p.budget_range,
+              target_audience: p.target_audience,
+              has_awards: p.has_awards,
+              awards_detail: p.awards_detail,
+            }}
+            sousGenresChoisis={(sesSousGenres ?? []).map((g) => g.sous_genre_slug as string)}
+            genres={(genres ?? []) as { slug: string; label_fr: string }[]}
+            sousGenres={(sousGenres ?? []) as { slug: string; label_fr: string; familles: string[] | null }[]}
+            selections={(selections ?? []).map((sel) => sel.libelle as string)}
+            image={image}
+            bandeau={<Bandeau valeur={p.bandeau} />}
+            taux={taux}
+            etat={{
+              motsCles: motsCles ?? 0,
+              scenario: p.files.some((f) => f.kind === "scenario"),
+              moodboard: p.files.filter((f) => f.kind === "moodboard").length,
+              personnages: personnagesCourant ?? 0,
+            }}
+            infos={
+              <>
                 {/* Plus de « Brouillon » (30/11, Sarah : « Je ne pense pas
                     qu'il faille mettre brouillon ») ; les autres états restent. */}
                 {p.status !== "brouillon" && (
-                  <>
-                    {" · "}
-                    {STATUT_LISIBLE[p.status] ?? p.status}
-                  </>
+                  <p className={profilStyles.afficheLigne}>{STATUT_LISIBLE[p.status] ?? p.status}</p>
                 )}
-              </p>
-              {luEn && <p className={profilStyles.afficheLigne}>Projet lu et analysé en {luEn}</p>}
-              {/* Sans photo d'illustration, la fiche n'est pas dans la
-                  Galaxie : dit derrière un « ? » (30/11, Sarah, texte exact). */}
-              {!image && (
-                <Explication repliee style={{ marginTop: 4 }}>
-                  <p className={profilStyles.afficheLigne}>
-                    La fiche projet est incomplète et ne peut pas être visible dans la Galaxie de projet car il
-                    manque la photo d&apos;illustration.
-                  </p>
-                </Explication>
-              )}
-              {p.tagline ? (
-                <p className={styles.tagline}>{p.tagline}</p>
-              ) : (
-                <Link href={hrefBloc(p.id, "fiche")} className={`${styles.tagline} ${profilStyles.manque}`}>
-                  + votre tagline
-                </Link>
-              )}
-              <Link href={`/projet/${p.id}`} className={profilStyles.afficheLien}>
-                Voir ma fiche
-              </Link>
-            </section>
-
-            {/* Les trois blocs, comme ceux du profil. */}
-            <section className={profilStyles.generique} aria-label={`Compléter ${p.title}`}>
-              <div className={profilStyles.generiqueEntete}>
-                <h2 className={profilStyles.generiqueTitre}>Fiche complétée</h2>
-                <strong className={profilStyles.generiqueCompte}>{taux} %</strong>
-              </div>
-              <div className={profilStyles.jauge} aria-hidden="true">
-                <span style={{ width: `${taux}%` }} />
-              </div>
-              {BLOCS.map((b) => {
-                const estFait = blocs.fait[b.cle];
-                const pourcentDuBloc = blocs.pourcent[b.cle];
-                const incomplet = pourcentDuBloc < 100;
-                return (
-                  <Link
-                    key={b.cle}
-                    href={hrefBloc(p.id, b.cle)}
-                    className={incomplet ? profilStyles.etapeIncomplete : profilStyles.etapeComplete}
-                    title={incomplet ? "Cliquez pour compléter ce bloc" : "Cliquez pour modifier ce bloc"}
-                  >
-                    <span className={estFait ? profilStyles.etapeFaite : profilStyles.etapeNumero}>
-                      {estFait ? "✓" : b.numero}
-                    </span>
-                    <span className={profilStyles.etapeTexte}>
-                      <strong>{b.titre}</strong>
-                      <span>{incomplet ? b.duree : "Complet · modifier"}</span>
-                    </span>
-                    {incomplet && <span className={profilStyles.etapePourcent}>{pourcentDuBloc} %</span>}
-                  </Link>
-                );
-              })}
-            </section>
-          </div>
+                {luEn && <p className={profilStyles.afficheLigne}>Projet lu et analysé en {luEn}</p>}
+                {/* Sans photo d'illustration, la fiche n'est pas dans la
+                    Galaxie : dit derrière un « ? » (30/11, Sarah, texte exact). */}
+                {!image && (
+                  <Explication repliee style={{ marginTop: 4 }}>
+                    <p className={profilStyles.afficheLigne}>
+                      La fiche projet est incomplète et ne peut pas être visible dans la Galaxie de projet car il
+                      manque la photo d&apos;illustration.
+                    </p>
+                  </Explication>
+                )}
+              </>
+            }
+          />
         );
       })}
 
