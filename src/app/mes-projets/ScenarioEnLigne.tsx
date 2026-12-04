@@ -116,7 +116,7 @@ export default async function ScenarioEnLigne({
             {scenarioAEnvoyer && vignette ? (
               <div style={{ marginTop: 12 }}>
                 <button type="submit" name="envoyer" value="1" className={formStyles.submit}>
-                  Envoie à la lecture
+                  Envoyer à la lecture
                 </button>
               </div>
             ) : (
