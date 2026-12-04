@@ -566,9 +566,13 @@ export default function FicheEnLigne({
           marque={marque("has_awards") ?? marque("awards_detail")}
         >
           {/* Les prix et sélections n'ont plus leur ligne (04/12, Sarah : « un prix devrait
-              être dans les mots-clés ») : ils se remplissent ici, au-dessus de l'outil. */}
+              être dans les mots-clés ») : ils se remplissent ici, après l'outil des mots-clés. */}
+          {motsCles}
           <label className={deposer.question}>
-            <span>Votre projet a-t-il eu des prix ou des sélections ?</span>
+            <span>
+              Votre projet a-t-il eu des prix ou des sélections ?{" "}
+              <span className={s.gris}>(hors Sélection Maison des Scénaristes)</span>
+            </span>
             <span className={deposer.interrupteur}>
               <input
                 type="checkbox"
@@ -610,7 +614,6 @@ export default function FicheEnLigne({
               />
             </label>
           )}
-          {motsCles}
         </Ligne>
         <Ligne
           titre="Films ou séries proches de votre projet"

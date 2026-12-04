@@ -415,6 +415,10 @@ a.ligne:hover,
   padding-left: 18px;
 }
 
+.gris {
+  color: var(--dim);
+}
+
 .champ {
   width: 100%;
   padding: 12px 16px;
