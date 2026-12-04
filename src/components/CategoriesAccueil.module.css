@@ -1,4 +1,4 @@
-/* Le texte sous le titre de l'accueil et ses catégories en couleur (04/12/2026). */
+/* Le texte sous le titre de l'accueil et ses métiers qui tombent (04/12/2026). */
 
 .bloc {
   display: flex;
@@ -15,86 +15,80 @@
   letter-spacing: normal;
 }
 
-/* Les lignes des métiers, plus grosses que les deux lignes qui suivent. */
-.lignes {
+.zone {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-top: 8px;
 }
 
-.accroche {
-  margin: 0;
-  font-size: clamp(16px, 1.45vw, 20px);
-  font-weight: 700;
-  line-height: 1.35;
+/* Avant la chute, les mots sont cachés : ils ne doivent pas apparaître
+   posés puis sauter en l'air. */
+.attente .mot {
+  visibility: hidden;
+}
+
+.rangee {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Un métier : éteint, son nom et son contour à sa couleur ; éclairé, plein. */
+.mot {
+  padding: 8px 18px;
+  border: 1.5px solid var(--couleur);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--couleur);
+  font: inherit;
+  font-size: clamp(15px, 1.25vw, 17px);
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.mot[aria-pressed="true"] {
+  background: var(--couleur);
+  color: var(--encre);
+  box-shadow: 0 0 22px -4px var(--couleur);
+}
+
+/* La ligne du métier éclairé ; sa place (deux lignes) est toujours gardée. */
+.ligne {
+  min-height: 3.2em;
+  margin: 10px 0 0;
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.55;
   color: #fff;
   text-transform: none;
   letter-spacing: normal;
 }
 
-.mot,
-.motSeul {
-  font: inherit;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-/* Un mot cliquable : souligné en pointillés, pour qu'on voie qu'il s'ouvre. */
-.mot {
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  text-transform: none;
-  letter-spacing: normal;
-  text-decoration: underline dotted;
-  text-underline-offset: 4px;
-}
-
-.mot:hover,
-.mot[aria-expanded="true"] {
-  text-decoration-style: solid;
-}
-
-.bandes {
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.bandes:empty {
-  display: none;
-}
-
-.bande {
-  padding: 14px 18px;
-  animation: bande-ouvre 0.28s ease;
-}
-
-.bandeNom {
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.bandeTexte {
-  margin: 6px 0 0;
-  font-size: 15px;
-  line-height: 1.55;
-  text-transform: none;
-  letter-spacing: normal;
+.ligneTexte {
+  display: block;
   white-space: pre-line;
+  animation: ligne-arrive 0.35s ease;
 }
 
-@keyframes bande-ouvre {
+@keyframes ligne-arrive {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-4px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bande {
+  .ligneTexte {
     animation: none;
+  }
+  .mot {
+    transition: none;
   }
 }

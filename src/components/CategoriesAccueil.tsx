@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./CategoriesAccueil.module.css";
 
 /*
@@ -8,134 +8,218 @@ import styles from "./CategoriesAccueil.module.css";
  * sous-titre « La plateforme de rencontres… », du bouton « Dépose ton
  * projet » et de la seconde ligne du titre.
  *
- * Version du soir du 04/12 : une ligne par métier, qui dit à chacun quoi
- * faire (« Auteur ? Dépose ton projet et crée ton StoryPitch »…), puis deux
- * lignes plus petites. Avant, le même jour : « Auteur, Producteur, … CinéFan
- * : explore ton nouvel univers propulsé par la Maison des Scénaristes »
- * (étiquette git accueil-avant-texte-par-metier).
+ * Dernière version du 04/12 (« le Drop remplace les bandes de couleur ») :
+ * les deux phrases d'abord, puis deux rangées de trois métiers qui tombent
+ * et se rangent comme les noms des producteurs du bas de page
+ * (PluieProducteurs). Les métiers s'éclairent ensuite seuls, à tour de rôle
+ * (« il faut éclairer en automatique ») ; sous la rangée du métier éclairé,
+ * la ligne qui le concerne. Un clic éclaire un métier et arrête le tour.
+ * La place des lignes est réservée : la page ne saute pas.
  *
- * Chaque métier a sa couleur ; un clic ouvre dessous une bande de cette
- * couleur, plusieurs bandes s'empilent comme un accordéon (« plutôt qu'un
- * bouton, une couleur sur chaque catégorie de talents »). Le contenu des
- * bandes n'est pas encore écrit (« on verra ce qu'on met dedans ») : une
- * bande ne montre que le nom de son métier ; les textes de Sarah iront
- * dans `texte`. La prop `ouvrable` permet de rendre les mots non cliquables.
+ * Avant, le même jour : une ligne par métier toujours affichée, et des
+ * bandes de couleur vides au clic (étiquette git
+ * accueil-avant-mots-qui-tombent).
  *
- * Le texte est celui de Sarah, mot pour mot ; seul « Producteurs » est
- * passé au singulier, à sa demande.
+ * Textes de Sarah. « Auteur » et « Compositeur » sont ceux de sa dernière
+ * proposition ; les quatre autres sont ses lignes d'avant, en attendant
+ * les nouvelles (montré dans l'aperçu). Les nombres suivent la base.
  */
 
-type Categorie = {
+type Metier = {
   id: string;
   nom: string;
-  /** Couleur de la bande. */
-  fond: string;
-  /** Couleur du mot, lisible sur le fond noir. */
-  mot: string;
-  /** Texte sur la bande. */
+  /** Couleur du métier, lisible sur le fond noir. */
+  couleur: string;
+  /** Couleur du nom quand le métier est éclairé (fond de sa couleur). */
   encre: string;
-  /** L'explication, à écrire par Sarah. */
-  texte: string | null;
+  texte: string;
 };
 
 // Les couleurs sont celles de l'anneau des chiffres de l'accueil.
-const CATEGORIES: Categorie[] = [
-  { id: "auteurs", nom: "Auteur", fond: "#da2c25", mot: "#ff6b63", encre: "#fff", texte: null },
-  { id: "compositeurs", nom: "Compositeur", fond: "#8e5bd0", mot: "#b48cf0", encre: "#fff", texte: null },
-  { id: "comediens", nom: "Comédien", fond: "#f2c230", mot: "#f2c230", encre: "#2b2000", texte: null },
-  { id: "producteurs", nom: "Producteur", fond: "#35b05e", mot: "#4fd07c", encre: "#06210f", texte: null },
-  { id: "autres", nom: "Autres Talents", fond: "#f08a3c", mot: "#f79a52", encre: "#2e1300", texte: null },
-  { id: "cinefans", nom: "CinéFan", fond: "#3b8ef5", mot: "#7ab4ff", encre: "#fff", texte: null },
+const RANGEES: Metier[][] = [
+  [
+    {
+      id: "auteur",
+      nom: "Auteur",
+      couleur: "#ff6b63",
+      encre: "#2b0806",
+      texte:
+        "Dépose ton projet, crée ton StoryPitch et participe aux appels à projets de la Maison des Scénaristes",
+    },
+    {
+      id: "compositeur",
+      nom: "Compositeur",
+      couleur: "#b48cf0",
+      encre: "#1c0d33",
+      texte:
+        "Crée ton Profil, choisis tes mots-clés, rencontre d’autres talents\nTes musiques matchent avec un projet ? Contacte l’auteur.",
+    },
+    {
+      id: "comedien",
+      nom: "Comédien",
+      couleur: "#f2c230",
+      encre: "#2b2000",
+      texte: "Donne vie aux personnages avec un ComedyPitch",
+    },
+  ],
+  [
+    {
+      id: "producteur",
+      nom: "Producteur",
+      couleur: "#4fd07c",
+      encre: "#06210f",
+      texte: "Une pépite à dénicher ou un co-producteur avec qui s’associer.",
+    },
+    {
+      id: "autres",
+      nom: "Autres Talents",
+      couleur: "#f79a52",
+      encre: "#2e1300",
+      texte: "On a tous besoin de vous !",
+    },
+    {
+      id: "cinefan",
+      nom: "CinéFan",
+      couleur: "#7ab4ff",
+      encre: "#04203f",
+      texte: "On a tous besoin de vous !",
+    },
+  ],
 ];
-
-// Une ligne par métier : le ou les métiers en couleur, puis la phrase.
-const LIGNES: { ids: string[]; suite: string }[] = [
-  { ids: ["auteurs"], suite: "\u00a0? Dépose ton projet et crée ton StoryPitch" },
-  { ids: ["compositeurs"], suite: "\u00a0? Dépose ton MusicPitch" },
-  { ids: ["comediens"], suite: "\u00a0? Donne vie aux personnages avec un ComedyPitch" },
-  { ids: ["producteurs"], suite: "\u00a0? Une pépite à dénicher ou un co-producteur avec qui s’associer." },
-  { ids: ["autres", "cinefans"], suite: "\u00a0: on a tous besoin de vous\u00a0!" },
-];
+const TOUR = RANGEES.flat();
+const CADENCE_MS = 4000;
+const alea = (a: number, b: number) => a + Math.random() * (b - a);
 
 export default function CategoriesAccueil({
-  ouvrable,
   motsCles,
   themes,
 }: {
-  ouvrable: boolean;
   /** Mots-clés différents en base ; nul si le compte n'a pas répondu. */
   motsCles: number | null;
   /** Mots différents posés sur les projets : les « thèmes » de l'adhésion. */
   themes: number | null;
 }) {
   // Les deux nombres suivent la base (04/12, Sarah), arrondis au millier
-  // le plus proche comme dans sa phrase : les thèmes sont ceux de la page
-  // de l'adhésion (« 16 000 ? »), les mots-clés sont « les mots différents ».
+  // le plus proche : les thèmes sont ceux de la page de l'adhésion, les
+  // mots-clés sont « les mots différents ».
   const milliers = (n: number | null, defaut: number) => Math.round((n ?? defaut) / 1000);
-  const milliersThemes = milliers(themes, 16000);
-  const milliersMots = milliers(motsCles, 28000);
-  const [ouvertes, setOuvertes] = useState<string[]>([]);
-  const basculer = (id: string) =>
-    setOuvertes((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
+
+  const zone = useRef<HTMLDivElement>(null);
+  // Vrai une fois les mots posés : les lignes apparaissent, le tour commence.
+  const [poses, setPoses] = useState(false);
+  const [eclaire, setEclaire] = useState(TOUR[0].id);
+  // Le tour s'arrête au premier clic du visiteur.
+  const [seul, setSeul] = useState(true);
+
+  /* La chute, à l'arrivée sur la page : la rangée du bas d'abord, chaque
+     mot de travers, puis il se pose et se redresse. */
+  useEffect(() => {
+    const el = zone.current;
+    if (!el) return;
+    // Qui a demandé moins d'animations voit les mots déjà posés, sans tour.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.classList.remove(styles.attente);
+      const t0 = window.setTimeout(() => setPoses(true), 0);
+      return () => window.clearTimeout(t0);
+    }
+    const mots = Array.from(el.querySelectorAll<HTMLElement>("button")).reverse();
+    const haut = el.getBoundingClientRect().top;
+    let fin = 0;
+    mots.forEach((mot, i) => {
+      const chute = mot.getBoundingClientRect().top - haut + 220 + alea(0, 80);
+      const dx = alea(-140, 140);
+      const angle = alea(-40, 40);
+      const duree = 620 + Math.sqrt(chute) * 18;
+      const delai = 500 + i * 140;
+      fin = Math.max(fin, duree + delai);
+      mot.animate(
+        [
+          {
+            opacity: 0,
+            transform: `translate(${dx.toFixed(0)}px, ${(-chute).toFixed(0)}px) rotate(${angle.toFixed(1)}deg)`,
+            easing: "cubic-bezier(0.45, 0, 0.9, 0.55)",
+          },
+          { opacity: 1, offset: 0.2 },
+          {
+            transform: `translate(0, 0) rotate(${(angle * 0.12).toFixed(1)}deg)`,
+            offset: 0.78,
+            easing: "ease-out",
+          },
+          {
+            transform: `translate(0, -6px) rotate(${(-angle * 0.05).toFixed(1)}deg)`,
+            offset: 0.89,
+            easing: "ease-in",
+          },
+          { transform: "none" },
+        ],
+        { duration: duree, delay: delai, fill: "backwards" },
+      );
+    });
+    el.classList.remove(styles.attente);
+    // Les lignes n'apparaissent qu'une fois les mots posés.
+    const t = window.setTimeout(() => setPoses(true), fin);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  const lignesVisibles = poses || !seul;
+
+  /* Le tour : un métier éclairé à la fois, les six l'un après l'autre. */
+  useEffect(() => {
+    if (!seul || !poses) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const tic = window.setInterval(() => {
+      if (document.hidden) return;
+      setEclaire((id) => TOUR[(TOUR.findIndex((m) => m.id === id) + 1) % TOUR.length].id);
+    }, CADENCE_MS);
+    return () => window.clearInterval(tic);
+  }, [seul, poses]);
 
   return (
     <div className={styles.bloc}>
-      <div className={styles.lignes}>
-        {LIGNES.map((l) => (
-          <p key={l.ids.join("-")} className={styles.accroche}>
-            {l.ids.map((id, i) => {
-              const c = CATEGORIES.find((x) => x.id === id)!;
-              return (
-                <Fragment key={id}>
-                  {i > 0 && " & "}
-                  {ouvrable ? (
-                    <button
-                      type="button"
-                      className={styles.mot}
-                      style={{ color: c.mot }}
-                      aria-expanded={ouvertes.includes(id)}
-                      aria-controls={`bande-${id}`}
-                      onClick={() => basculer(id)}
-                    >
-                      {c.nom}
-                    </button>
-                  ) : (
-                    <span className={styles.motSeul} style={{ color: c.mot }}>
-                      {c.nom}
-                    </span>
-                  )}
-                </Fragment>
-              );
-            })}
-            {l.suite}
-          </p>
-        ))}
-      </div>
       <p className={styles.texte}>
-        {milliersThemes}&nbsp;000 thèmes &amp; {milliersMots}&nbsp;000 mots-clés font matcher les
-        Projets entre eux et les Talents aux Projets.
+        {milliers(themes, 16000)}&nbsp;000 thèmes &amp; {milliers(motsCles, 28000)}&nbsp;000 mots-clés
+        font matcher les Projets entre eux et les Talents aux Projets.
       </p>
       <p className={styles.texte}>
         Plus de 50 scénaristes Pro mettent leurs neurones en ébullition pour t’aider à améliorer
         tes scripts&nbsp;!
       </p>
 
-      {/* Les bandes, dans l'ordre des catégories, pas dans l'ordre des clics. */}
-      {ouvrable && (
-        <div className={styles.bandes}>
-          {CATEGORIES.filter((c) => ouvertes.includes(c.id)).map((c) => (
-            <div
-              key={c.id}
-              id={`bande-${c.id}`}
-              className={styles.bande}
-              style={{ background: c.fond, color: c.encre }}
-            >
-              <span className={styles.bandeNom}>{c.nom}</span>
-              {c.texte && <p className={styles.bandeTexte}>{c.texte}</p>}
+      {/* La classe d'attente (mots cachés) est retirée à la main quand la
+          chute part : elle n'est jamais remise par un nouveau rendu. */}
+      <div ref={zone} className={`${styles.zone} ${styles.attente}`}>
+        {RANGEES.map((rangee, r) => {
+          const actif = rangee.find((m) => m.id === eclaire);
+          return (
+            <div key={r} className={styles.groupe}>
+              <div className={styles.rangee}>
+                {rangee.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={styles.mot}
+                    style={{ ["--couleur" as string]: m.couleur, ["--encre" as string]: m.encre }}
+                    aria-pressed={m.id === eclaire}
+                    onClick={() => {
+                      setSeul(false);
+                      setEclaire(m.id);
+                    }}
+                  >
+                    {m.nom}
+                  </button>
+                ))}
+              </div>
+              <p className={styles.ligne} aria-live="polite">
+                {lignesVisibles && actif && (
+                  <span key={actif.id} className={styles.ligneTexte}>
+                    {actif.texte}
+                  </span>
+                )}
+              </p>
             </div>
-          ))}
-        </div>
-      )}
+          );
+        })}
+      </div>
     </div>
   );
 }

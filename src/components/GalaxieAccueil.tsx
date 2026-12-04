@@ -130,7 +130,7 @@ export default function GalaxieAccueil({
         {/* Le texte de Sarah (04/12) remplace le sous-titre « La plateforme
             de rencontres… » et le bouton « Dépose ton projet » : chaque
             catégorie de talents a sa couleur et ouvre sa bande. */}
-        <CategoriesAccueil ouvrable motsCles={motsCles} themes={themes} />
+        <CategoriesAccueil motsCles={motsCles} themes={themes} />
       </div>
 
       {projet && (
