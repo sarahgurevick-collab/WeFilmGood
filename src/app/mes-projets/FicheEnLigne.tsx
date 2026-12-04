@@ -502,58 +502,6 @@ export default function FicheEnLigne({
           </label>
         </Ligne>
 
-        <Ligne
-          titre="Votre projet a-t-il eu des prix ou des sélections ?"
-          resume={[...selections, textes.awards_detail].filter(Boolean).join(" · ")}
-          fait={prix}
-          ouverte={ouverte === "prix"}
-          surClic={() => basculer("prix")}
-          marque={marque("has_awards") ?? marque("awards_detail")}
-        >
-          <label className={deposer.question}>
-            <span className={deposer.interrupteur}>
-              <input
-                type="checkbox"
-                aria-label="Votre projet a-t-il eu des prix ou des sélections ?"
-                checked={prix}
-                // Une sélection de la Maison des Scénaristes : l'interrupteur reste sur OUI.
-                disabled={selections.length > 0}
-                onChange={(e) => {
-                  setPrix(e.target.checked);
-                  if (!e.target.checked) {
-                    garde.current.awards_detail = "";
-                    setTextes((avant) => ({ ...avant, awards_detail: "" }));
-                  }
-                  poser("has_awards", e.target.checked ? "oui" : "non");
-                }}
-              />
-              <span className={deposer.rond} aria-hidden="true" />
-            </span>
-          </label>
-          {selections.length > 0 && (
-            <div className={s.selections}>
-              {selections.map((sel) => (
-                <span key={sel}>
-                  <LibelleSelection libelle={sel} />
-                </span>
-              ))}
-            </div>
-          )}
-          {prix && (
-            <label className={s.sousChamp}>
-              <span>{selections.length > 0 ? "Autres prix (facultatif)" : "Lesquels ?"}</span>
-              <textarea
-                className={s.champ}
-                rows={3}
-                placeholder="Festival, année, prix obtenu…"
-                value={textes.awards_detail}
-                onChange={ecrire("awards_detail")}
-                onBlur={() => sortir("awards_detail")}
-              />
-            </label>
-          )}
-        </Ligne>
-
         {!sansBudget && (
           <Ligne
             titre="Budget estimé · Audience ciblée"
@@ -615,7 +563,53 @@ export default function FicheEnLigne({
           ouverte={ouverte === "mots"}
           surClic={() => basculer("mots")}
           large
+          marque={marque("has_awards") ?? marque("awards_detail")}
         >
+          {/* Les prix et sélections n'ont plus leur ligne (04/12, Sarah : « un prix devrait
+              être dans les mots-clés ») : ils se remplissent ici, au-dessus de l'outil. */}
+          <label className={deposer.question}>
+            <span>Votre projet a-t-il eu des prix ou des sélections ?</span>
+            <span className={deposer.interrupteur}>
+              <input
+                type="checkbox"
+                aria-label="Votre projet a-t-il eu des prix ou des sélections ?"
+                checked={prix}
+                // Une sélection de la Maison des Scénaristes : l'interrupteur reste sur OUI.
+                disabled={selections.length > 0}
+                onChange={(e) => {
+                  setPrix(e.target.checked);
+                  if (!e.target.checked) {
+                    garde.current.awards_detail = "";
+                    setTextes((avant) => ({ ...avant, awards_detail: "" }));
+                  }
+                  poser("has_awards", e.target.checked ? "oui" : "non");
+                }}
+              />
+              <span className={deposer.rond} aria-hidden="true" />
+            </span>
+          </label>
+          {selections.length > 0 && (
+            <div className={s.selections}>
+              {selections.map((sel) => (
+                <span key={sel}>
+                  <LibelleSelection libelle={sel} />
+                </span>
+              ))}
+            </div>
+          )}
+          {prix && (
+            <label className={s.sousChamp}>
+              <span>{selections.length > 0 ? "Autres prix (facultatif)" : "Lesquels ?"}</span>
+              <textarea
+                className={s.champ}
+                rows={3}
+                placeholder="Festival, année, prix obtenu…"
+                value={textes.awards_detail}
+                onChange={ecrire("awards_detail")}
+                onBlur={() => sortir("awards_detail")}
+              />
+            </label>
+          )}
           {motsCles}
         </Ligne>
         <Ligne
