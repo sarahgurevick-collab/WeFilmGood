@@ -365,7 +365,8 @@ a.ligne:hover,
 
 .pastilleFaite {
   background: var(--succes);
-  color: #04342c;
+  /* La couleur du fond de la page : lisible sur le vert, en noir comme en blanc. */
+  color: var(--bg);
 }
 
 .ligneTexte {
