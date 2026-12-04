@@ -120,11 +120,25 @@ export default async function ScenarioEnLigne({
                 </button>
               </div>
             ) : (
+              <>
+              {/* Le bouton reste là, barré, avec sa raison dessous (04/12, Sarah :
+                  « il devrait être barré avec la raison »). */}
+              <div style={{ marginTop: 12 }}>
+                <button
+                  type="button"
+                  disabled
+                  className={formStyles.submit}
+                  style={{ textDecoration: "line-through", cursor: "not-allowed" }}
+                >
+                  Envoyer à la lecture
+                </button>
+              </div>
               <p className={formStyles.hint}>
                 {!scenarioAEnvoyer
                   ? "Enregistre d'abord ton scénario (PDF) pour l'envoyer à la lecture."
                   : "Enregistre d'abord l'image de présentation de ton projet pour l'envoyer à la lecture."}
               </p>
+              </>
             )}
             {test && (
               <p className={formStyles.hint} style={{ marginTop: 8 }}>
