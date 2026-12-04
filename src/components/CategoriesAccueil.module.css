@@ -6,8 +6,10 @@
   gap: 14px;
 }
 
+/* Tout est centré sur l'axe de la pyramide (04/12, Sarah). */
 .texte {
   margin: 0;
+  text-align: center;
   font-size: clamp(15px, 1.2vw, 17px);
   line-height: 1.6;
   color: #d9d4ce;
@@ -15,10 +17,13 @@
   letter-spacing: normal;
 }
 
+/* La pyramide : trois métiers, deux, puis un, centrés les uns sous les
+   autres. */
 .zone {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
   margin-top: 8px;
 }
 
@@ -30,7 +35,7 @@
 
 .rangee {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
 }
 
@@ -62,8 +67,9 @@
 
 /* La ligne du métier éclairé ; sa place (deux lignes) est toujours gardée. */
 .ligne {
-  min-height: 3.2em;
-  margin: 10px 0 0;
+  min-height: 4.7em;
+  margin: 8px 0 0;
+  text-align: center;
   font-size: clamp(15px, 1.25vw, 17px);
   line-height: 1.55;
   color: #fff;
@@ -90,5 +96,16 @@
   }
   .mot {
     transition: none;
+  }
+}
+
+/* Téléphone : la rangée de trois doit tenir sur une ligne. */
+@media (max-width: 480px) {
+  .rangee {
+    gap: 6px;
+  }
+  .mot {
+    padding: 7px 11px;
+    font-size: 14px;
   }
 }

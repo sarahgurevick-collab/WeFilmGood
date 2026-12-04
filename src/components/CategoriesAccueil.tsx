@@ -9,20 +9,23 @@ import styles from "./CategoriesAccueil.module.css";
  * projet » et de la seconde ligne du titre.
  *
  * Dernière version du 04/12 (« le Drop remplace les bandes de couleur ») :
- * les deux phrases d'abord, puis deux rangées de trois métiers qui tombent
- * et se rangent comme les noms des producteurs du bas de page
- * (PluieProducteurs). Les métiers s'éclairent ensuite seuls, à tour de rôle
- * (« il faut éclairer en automatique ») ; sous la rangée du métier éclairé,
- * la ligne qui le concerne. Un clic éclaire un métier et arrête le tour.
- * La place des lignes est réservée : la page ne saute pas.
+ * les deux phrases d'abord, puis les métiers qui tombent et se rangent
+ * comme les noms des producteurs du bas de page (PluieProducteurs), « en
+ * forme de pyramide » : trois, deux, un, un. Les métiers s'éclairent
+ * ensuite seuls, à tour de rôle (« il faut éclairer en automatique ») ;
+ * sous la pyramide, la ligne du métier éclairé (une seule ligne, pour que
+ * la pyramide reste entière ; avant : une ligne sous chaque rangée,
+ * étiquette git accueil-avant-pyramide). Un clic éclaire un métier et
+ * arrête le tour. La place de la ligne est réservée : la page ne saute pas.
  *
  * Avant, le même jour : une ligne par métier toujours affichée, et des
  * bandes de couleur vides au clic (étiquette git
  * accueil-avant-mots-qui-tombent).
  *
  * Textes de Sarah. « Auteur » et « Compositeur » sont ceux de sa dernière
- * proposition ; les quatre autres sont ses lignes d'avant, en attendant
- * les nouvelles (montré dans l'aperçu). Les nombres suivent la base.
+ * proposition ; Producteur, Comédien et CinéFan gardent ses lignes d'avant
+ * en attendant les nouvelles ; Réalisateur attend son texte. Les nombres
+ * suivent la base.
  */
 
 type Metier = {
@@ -36,6 +39,12 @@ type Metier = {
 };
 
 // Les couleurs sont celles de l'anneau des chiffres de l'accueil.
+// En pyramide (04/12, Sarah) : trois métiers, puis deux, puis « Autres
+// Talents » (oublié dans sa liste, remis à sa demande) et « CinéFan » à la
+// pointe : chaque rangée est plus étroite que la précédente, et la plus
+// large tient sur un téléphone. « Réalisateur » est entré. Réalisateur n'a
+// pas encore de texte : il s'éclaire au clic, mais le tour automatique le
+// saute tant que sa ligne est vide (aucun texte inventé).
 const RANGEES: Metier[][] = [
   [
     {
@@ -46,13 +55,23 @@ const RANGEES: Metier[][] = [
       texte:
         "Dépose ton projet, crée ton StoryPitch et participe aux appels à projets de la Maison des Scénaristes",
     },
+    { id: "realisateur", nom: "Réalisateur", couleur: "#f79a52", encre: "#2e1300", texte: "" },
+    {
+      id: "producteur",
+      nom: "Producteur",
+      couleur: "#4fd07c",
+      encre: "#06210f",
+      texte: "Une pépite à dénicher ou un co-producteur avec qui s’associer.",
+    },
+  ],
+  [
     {
       id: "compositeur",
       nom: "Compositeur",
       couleur: "#b48cf0",
       encre: "#1c0d33",
       texte:
-        "Crée ton Profil, choisis tes mots-clés, rencontre d’autres talents\nTes musiques matchent avec un projet ? Contacte l’auteur.",
+        "Crée ton Profil, choisis tes mots-clés, rencontre d’autres talents\nTes musiques matchent avec un projet\u00a0? Contacte l’auteur.",
     },
     {
       id: "comedien",
@@ -64,29 +83,26 @@ const RANGEES: Metier[][] = [
   ],
   [
     {
-      id: "producteur",
-      nom: "Producteur",
-      couleur: "#4fd07c",
-      encre: "#06210f",
-      texte: "Une pépite à dénicher ou un co-producteur avec qui s’associer.",
-    },
-    {
       id: "autres",
       nom: "Autres Talents",
-      couleur: "#f79a52",
-      encre: "#2e1300",
-      texte: "On a tous besoin de vous !",
+      couleur: "#4fd3d1",
+      encre: "#04302f",
+      texte: "On a tous besoin de vous\u00a0!",
     },
+  ],
+  [
     {
       id: "cinefan",
       nom: "CinéFan",
       couleur: "#7ab4ff",
       encre: "#04203f",
-      texte: "On a tous besoin de vous !",
+      texte: "On a tous besoin de vous\u00a0!",
     },
   ],
 ];
-const TOUR = RANGEES.flat();
+const TOUS = RANGEES.flat();
+// Le tour automatique ne passe que par les métiers qui ont un texte.
+const TOUR = TOUS.filter((m) => m.texte);
 const CADENCE_MS = 4000;
 const alea = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -162,6 +178,7 @@ export default function CategoriesAccueil({
   }, []);
 
   const lignesVisibles = poses || !seul;
+  const actif = TOUS.find((m) => m.id === eclaire);
 
   /* Le tour : un métier éclairé à la fois, les six l'un après l'autre. */
   useEffect(() => {
@@ -188,37 +205,33 @@ export default function CategoriesAccueil({
       {/* La classe d'attente (mots cachés) est retirée à la main quand la
           chute part : elle n'est jamais remise par un nouveau rendu. */}
       <div ref={zone} className={`${styles.zone} ${styles.attente}`}>
-        {RANGEES.map((rangee, r) => {
-          const actif = rangee.find((m) => m.id === eclaire);
-          return (
-            <div key={r} className={styles.groupe}>
-              <div className={styles.rangee}>
-                {rangee.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={styles.mot}
-                    style={{ ["--couleur" as string]: m.couleur, ["--encre" as string]: m.encre }}
-                    aria-pressed={m.id === eclaire}
-                    onClick={() => {
-                      setSeul(false);
-                      setEclaire(m.id);
-                    }}
-                  >
-                    {m.nom}
-                  </button>
-                ))}
-              </div>
-              <p className={styles.ligne} aria-live="polite">
-                {lignesVisibles && actif && (
-                  <span key={actif.id} className={styles.ligneTexte}>
-                    {actif.texte}
-                  </span>
-                )}
-              </p>
-            </div>
-          );
-        })}
+        {RANGEES.map((rangee, r) => (
+          <div key={r} className={styles.rangee}>
+            {rangee.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className={styles.mot}
+                style={{ ["--couleur" as string]: m.couleur, ["--encre" as string]: m.encre }}
+                aria-pressed={m.id === eclaire}
+                onClick={() => {
+                  setSeul(false);
+                  setEclaire(m.id);
+                }}
+              >
+                {m.nom}
+              </button>
+            ))}
+          </div>
+        ))}
+        {/* Une seule ligne, sous la pyramide : celle du métier éclairé. */}
+        <p className={styles.ligne} aria-live="polite">
+          {lignesVisibles && actif?.texte && (
+            <span key={actif.id} className={styles.ligneTexte}>
+              {actif.texte}
+            </span>
+          )}
+        </p>
       </div>
     </div>
   );

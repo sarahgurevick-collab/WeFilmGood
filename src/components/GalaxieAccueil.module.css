@@ -29,8 +29,10 @@
 }
 
 /* Le cadre du feu d'artifice : il garde la place du titre, à gauche. */
+/* Centré depuis le 04/12 (Sarah) : le titre, les deux phrases et la
+   pyramide des métiers sont sur le même axe. */
 .cadreTitre {
-  align-self: flex-start;
+  align-self: center;
 }
 
 .titre {
