@@ -486,7 +486,7 @@ export default function FicheEnLigne({
           fait={!!textes.logline.trim()}
           ouverte={ouverte === "logline"}
           surClic={() => basculer("logline")}
-          marque={marque("logline")}
+          marque={marque("logline") ?? marque("synopsis")}
         >
           <textarea
             className={s.champ}
@@ -497,6 +497,19 @@ export default function FicheEnLigne({
             onChange={ecrire("logline")}
             onBlur={() => sortir("logline")}
           />
+          {/* « Plus… » n'a plus sa ligne (04/12, Sarah : « une fausse ligne ») : il complète la logline. */}
+          <label className={s.sousChamp}>
+            <span>Plus…</span>
+            <textarea
+              className={s.champ}
+              rows={4}
+              maxLength={1000}
+              placeholder="Informations supplémentaires sur le projet : lien vers un teaser…"
+              value={textes.synopsis}
+              onChange={ecrire("synopsis")}
+              onBlur={() => sortir("synopsis")}
+            />
+          </label>
         </Ligne>
 
         <Ligne
@@ -600,25 +613,6 @@ export default function FicheEnLigne({
             </div>
           </Ligne>
         )}
-
-        <Ligne
-          titre="Plus…"
-          resume={textes.synopsis || "Informations supplémentaires sur le projet : lien vers un teaser…"}
-          fait={!!textes.synopsis.trim()}
-          ouverte={ouverte === "synopsis"}
-          surClic={() => basculer("synopsis")}
-          marque={marque("synopsis")}
-        >
-          <textarea
-            className={s.champ}
-            aria-label="Plus…"
-            rows={4}
-            maxLength={1000}
-            value={textes.synopsis}
-            onChange={ecrire("synopsis")}
-            onBlur={() => sortir("synopsis")}
-          />
-        </Ligne>
 
         <Ligne
           titre="Mots-clés"
