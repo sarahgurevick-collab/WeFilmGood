@@ -15,8 +15,11 @@ export default async function PageShell({
   nav,
   connecte,
   enTeteAnime = false,
+  barreSombre = false,
   children,
 }: {
+  /** Sur une page claire : la barre du haut garde ses couleurs sombres (04/12, Sarah : « le Menu doit rester noir »). */
+  barreSombre?: boolean;
   /** Posé tout en haut du contenu, avant le titre (ex. la barre d'administration). */
   avantTitre?: ReactNode;
   eyebrow?: string;
@@ -56,7 +59,11 @@ export default async function PageShell({
       {bandeBlanche ? (
         <EnTeteAnime connecte={false} />
       ) : (
-        <BarreNav actif={nav} connecte={estConnecte} />
+        // « display: contents » : l'enveloppe ne change rien à la mise en page,
+        // elle rend seulement ses couleurs sombres à la barre.
+        <div className={barreSombre ? "sombre" : undefined} style={{ display: "contents" }}>
+          <BarreNav actif={nav} connecte={estConnecte} />
+        </div>
       )}
       <main className={styles.main}>
         {avantTitre}

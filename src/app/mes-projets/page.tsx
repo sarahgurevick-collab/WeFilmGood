@@ -202,7 +202,7 @@ export default async function MesProjetsPage({
     // Essai du 04/12 (Sarah : « en blanc on le voit mieux, on ne lit pas du tout
     // les lignes grises ») : la page où l'on écrit sa fiche passe sur fond
     // blanc. Retour : étiquette mes-projets-avant-fond-blanc.
-    <PageShell nav="deposer" connecte theme="clair">
+    <PageShell nav="deposer" connecte theme="clair" barreSombre>
       {/* Le sélecteur, toujours là même avec un seul projet : la création
           d'une fiche est sa dernière ligne, plus un bouton à part (01/10).
           Il est sur la ligne du titre, avant les explications (04/12,

@@ -42,6 +42,25 @@
   --succes-bordure: #bfdcc9;
 }
 
+/* L'inverse, à l'intérieur d'une page claire : la barre du haut de « Mes
+   projets » reste noire (04/12). Mêmes valeurs que :root. */
+.sombre {
+  --bg: #000000;
+  --fg: #ededed;
+  --dim: #767676;
+  --surface: #0b0b0b;
+  --surface-actif: #141414;
+  --bordure: #262626;
+  --bordure-douce: #1f1f1f;
+  --bordure-forte: #3a3a3a;
+  --placeholder: #4d4d4d;
+  --erreur: #ff8a7a;
+  --erreur-bordure: #4a2622;
+  --succes: #7ee0a0;
+  --succes-bordure: #23402f;
+  color: var(--fg);
+}
+
 /*
  * L'horloge des engagements : une seule couleur pour tout le site.
  *
