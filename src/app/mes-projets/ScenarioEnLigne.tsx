@@ -88,23 +88,10 @@ export default async function ScenarioEnLigne({
   const scenarioAEnvoyer = !!scenario && scenarioDejaLu !== true;
 
   const blocEnvoi =
-    peutPayer && (dejaEnvoye || !dejaLu || nouvelleAnalyse) ? (
+    peutPayer && !dejaEnvoye && (!dejaLu || nouvelleAnalyse) ? (
       <div style={{ marginTop: 8 }}>
         {/* Plus de titre « Envoyer à la lecture » : le bouton le dit (04/12, Sarah). */}
-        {dejaEnvoye ? (
-          <p className={formStyles.hint}>
-            Projet envoyé à la lecture
-            {envoyeLe
-              ? ` le ${new Date(envoyeLe).toLocaleDateString("fr-FR", {
-                  timeZone: "Europe/Paris",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}`
-              : ""}
-            .
-          </p>
-        ) : (
+        {dejaEnvoye ? null : (
           <>
             {rappelAdherent && <p style={{ marginBottom: 8 }}>{rappelAdherent}</p>}
             <p className={formStyles.hint}>
@@ -156,7 +143,24 @@ export default async function ScenarioEnLigne({
       <input type="hidden" name="project_id" value={id} />
       <input type="hidden" name="retour" value="mes-projets" />
       {erreur && <p className={formStyles.error}>{erreur}</p>}
-      {enregistre && <p className={profilStyles.ok}>Documents enregistrés.</p>}
+      {/* Une fois le projet parti en lecture, le cadre vert le dit, avec la date,
+          et reste là ; plus de ligne en bas (04/12, Sarah). */}
+      {dejaEnvoye ? (
+        <p className={profilStyles.ok}>
+          Document envoyé à la lecture
+          {envoyeLe
+            ? ` le ${new Date(envoyeLe).toLocaleDateString("fr-FR", {
+                timeZone: "Europe/Paris",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}`
+            : ""}
+          .
+        </p>
+      ) : (
+        enregistre && <p className={profilStyles.ok}>Documents enregistrés.</p>
+      )}
 
       {scenarioVisible && scenario && lienScenario && (
         <>
