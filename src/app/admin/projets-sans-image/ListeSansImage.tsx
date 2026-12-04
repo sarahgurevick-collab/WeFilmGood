@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import { estAdresseFictive } from "@/lib/sans-adresse";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import NavAdmin from "../NavAdmin";
 import styles from "../admin.module.css";
@@ -52,6 +53,38 @@ async function toutLire(supabase: Awaited<ReturnType<typeof createClient>>): Pro
 }
 
 /**
+ * De quoi parle chaque projet (04/12, Sarah : « Pour trouver une image,
+ * il me faudrait la logline ») : la logline, à défaut l'accroche, à
+ * défaut le début du synopsis. Lu par paquets de 200 projets.
+ */
+async function lireResumes(ids: string[]): Promise<Map<string, string>> {
+  const admin = createAdminClient() ?? (await createClient());
+  const resumes = new Map<string, string>();
+  const paquets: string[][] = [];
+  for (let i = 0; i < ids.length; i += 200) paquets.push(ids.slice(i, i + 200));
+  const lots = await Promise.all(
+    paquets.map((paquet) =>
+      admin
+        .from("projects")
+        .select("id, logline, tagline, synopsis")
+        .in("id", paquet)
+        .returns<{ id: string; logline: string | null; tagline: string | null; synopsis: string | null }[]>(),
+    ),
+  );
+  for (const { data } of lots) {
+    for (const p of data ?? []) {
+      const synopsis = (p.synopsis ?? "").trim();
+      const texte =
+        (p.logline ?? "").trim() ||
+        (p.tagline ?? "").trim() ||
+        (synopsis.length > 400 ? `${synopsis.slice(0, 400)}…` : synopsis);
+      if (texte) resumes.set(p.id, texte);
+    }
+  }
+  return resumes;
+}
+
+/**
  * La liste, entière (« Projets sans image ») ou réduite aux projets
  * sélectionnés ou à bandeau (« Sélectionnés sans image », 27/11, Sarah :
  * « je préfère travailler avec un onglet en admin » plutôt qu'un export).
@@ -65,6 +98,7 @@ export default async function ListeSansImage({ seulementSelectionnes = false }: 
   const estSelectionne = (l: Ligne) => Boolean(l.selections || l.bandeau);
   const lignes = seulementSelectionnes ? tous.filter(estSelectionne) : tous;
   const selectionnes = tous.filter(estSelectionne).length;
+  const resumes = await lireResumes(lignes.map((l) => l.id));
 
   return (
     <PageShell
@@ -101,6 +135,12 @@ export default async function ListeSansImage({ seulementSelectionnes = false }: 
               <tr key={l.id}>
                 <td>
                   <Link href={`/projet/${l.id}`}>{l.title}</Link>
+                  {resumes.get(l.id) && (
+                    <>
+                      <br />
+                      <span className={formStyles.hint}>{resumes.get(l.id)}</span>
+                    </>
+                  )}
                 </td>
                 <td>
                   <Link href={`/membres/${l.owner_id}`}>{l.auteur ?? "—"}</Link>
