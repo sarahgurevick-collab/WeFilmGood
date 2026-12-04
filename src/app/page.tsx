@@ -4,7 +4,7 @@ import { PRODUCTEURS } from "@/data/association";
 import BarreNav from "@/components/BarreNav";
 import BoutonInverse from "@/components/BoutonInverse";
 import AnneauChiffres from "@/components/AnneauChiffres";
-import CouloirAffiches from "@/components/CouloirAffiches";
+import CouloirAffiches, { type FilmCouloir } from "@/components/CouloirAffiches";
 import CielEtoile from "@/components/CielEtoile";
 import EnTeteAnime from "@/components/EnTeteAnime";
 import GalaxieAccueil from "@/components/GalaxieAccueil";
@@ -22,10 +22,12 @@ import formStyles from "@/components/form.module.css";
 import styles from "./page.module.css";
 import { photoNette } from "@/lib/photo";
 
-// Le couloir du Wall of Fame : l'affiche quand on l'a, sinon l'image.
-const AFFICHES_SUCCES = SUCCESS_STORIES_BLOG.map((s) => s.affiche ?? s.image).filter(
-  (src): src is string => Boolean(src),
-);
+// Le couloir du Wall of Fame : l'affiche quand on l'a, sinon l'image. Le
+// titre, l'auteur et le palmarès servent à la fiche ouverte au clic.
+const FILMS_SUCCES: FilmCouloir[] = SUCCESS_STORIES_BLOG.flatMap((s) => {
+  const src = s.affiche ?? s.image;
+  return src ? [{ src, titre: s.titre, auteur: s.auteur, palmares: s.palmares ?? null }] : [];
+});
 
 
 export default async function Home() {
@@ -178,11 +180,12 @@ export default async function Home() {
       <section className={styles.stories}>
         {/* Le bouton « Success stories » est retiré (15/11, Sarah : « il n'est
             pas prêt ») ; à sa place, un titre. */}
-        {/* Essai du 03/12 (Sarah) : le couloir d'affiches (CouloirAffiches),
-            qui ne retient pas la molette et fait passer tous les films.
+        {/* Le couloir d'affiches (CouloirAffiches) ne retient pas la molette
+            et fait passer tous les films ; depuis le 04/12 (Sarah), deux
+            murs, le titre au milieu, et un clic ouvre la fiche du film.
             Avant : la galerie qui défile (GalerieSucces, gardée en réserve ;
             étiquette accueil-avant-couloir-affiches). */}
-        <CouloirAffiches images={AFFICHES_SUCCES}>
+        <CouloirAffiches films={FILMS_SUCCES}>
           <h2 className={styles.storiesTitre}>Wall of Fame</h2>
         </CouloirAffiches>
         {/* La recherche (des nombres seulement), descendue de l'en-tête

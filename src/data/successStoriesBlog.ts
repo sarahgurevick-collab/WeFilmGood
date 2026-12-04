@@ -12,6 +12,9 @@ export type SuccessStoryBlog = {
    *  (TMDB, Allociné, Unifrance, Cineuropa, distributeurs). */
   affiche: string | null;
   auteur: string | null;
+  /** Le texte de la fiche ouverte au clic dans le Wall of Fame (04/12, Sarah) :
+   *  prix, sélections… Écrit par Sarah, jamais inventé. */
+  palmares?: string | null;
 };
 
 export const SUCCESS_STORIES_BLOG: SuccessStoryBlog[] = [

@@ -1,19 +1,21 @@
-/* Le couloir d'affiches du Wall of Fame (essai du 03/12/2026). */
+/* Le couloir d'affiches du Wall of Fame (d'après « Endless », 04/12/2026). */
 
 .cadre {
   position: relative;
   width: 100%;
   max-width: 1400px;
   /* La hauteur suit la largeur, pour que le couloir garde sa forme. */
-  height: clamp(340px, 46vw, 660px);
+  height: clamp(340px, 56vw, 780px);
   overflow: hidden;
   container-type: inline-size;
 }
 
-/* Rien ici ne reçoit la souris : la molette fait défiler la page. */
+/* Seules les affiches reçoivent la souris : partout ailleurs, et pour la
+   molette, c'est la page. */
 .scene {
   position: absolute;
   inset: 0;
+  perspective-origin: 50% 50%;
   pointer-events: none;
 }
 
@@ -26,14 +28,18 @@
 .carte {
   position: absolute;
   left: 50%;
-  top: var(--axe, 55%);
-  width: 18cqw;
-  height: 25cqw;
-  margin: -12.5cqw 0 0 -9cqw;
-  border-radius: 0.4cqw;
+  top: 50%;
+  width: 26cqw;
+  height: 34.67cqw;
+  margin: -17.335cqw 0 0 -13cqw;
+  padding: 0;
+  border: none;
+  background: none;
   overflow: hidden;
-  background: #1c1c1c;
+  cursor: pointer;
+  pointer-events: auto;
   backface-visibility: hidden;
+  will-change: transform;
 }
 
 .carte img {
@@ -41,6 +47,13 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
+}
+
+/* Sous la souris, ou fiche ouverte : le couloir s'arrête, plein, figé. */
+.monde:has(.carte:hover) .carte,
+.arrete .carte {
+  animation-play-state: paused !important;
 }
 
 .contenu {
@@ -49,11 +62,106 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   height: 100%;
   pointer-events: none;
 }
 
-/* En pause plutôt qu'à l'arrêt : le couloir reste plein, figé. */
+/* ---- la fiche d'un film, au clic ---- */
+
+.fiche {
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #fff;
+  max-width: min(920px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: visible;
+}
+
+.fiche::backdrop {
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.ficheCadre {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  max-height: calc(100dvh - 32px);
+  background: #141414;
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: left;
+}
+
+.ficheImage {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 55%;
+  max-height: calc(100dvh - 32px);
+  object-fit: contain;
+  background: #000;
+}
+
+.ficheTexte {
+  flex: 1 1 280px;
+  min-width: 0;
+  padding: 56px 32px 32px;
+  overflow-y: auto;
+}
+
+.ficheTitre {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ficheAuteur {
+  margin-top: 8px;
+  font-size: 17px;
+  color: #bdbdbd;
+}
+
+.fichePalmares {
+  margin-top: 24px;
+  font-size: 16px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+/* La croix rouge du site, dans le cadre de la fiche. */
+.fermer {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  z-index: 1;
+  border: none;
+  background: none;
+  color: #e2231a;
+  font-size: 40px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .ficheCadre {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .ficheImage {
+    max-width: 100%;
+    width: 100%;
+    max-height: 55dvh;
+  }
+  .ficheTexte {
+    flex: 0 0 auto;
+    padding: 20px 20px 28px;
+    overflow: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .carte {
     animation-play-state: paused !important;
