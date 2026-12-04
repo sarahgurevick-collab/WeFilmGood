@@ -1,0 +1,49 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+/**
+ * Les lignes de « Mes projets » qui n'ont pas leur coche, par leur titre
+ * (04/12/2026, Sarah : sur la fiche projet, « rien ne me dit que je n'ai pas
+ * rempli le reste »). Mêmes conditions que les coches de FicheEnLigne et de
+ * mes-projets/page.tsx : une règle changée là-bas se change ici.
+ */
+export async function lignesARemplir(supabase: SupabaseClient, projectId: string): Promise<string[]> {
+  const [{ data: projet }, { data: fichiers }, { data: mots }, { count: personnages }, { count: films }, { data: pitch }, { data: parti }] =
+    await Promise.all([
+      supabase
+        .from("projects")
+        .select("logline, postures, techniques")
+        .eq("id", projectId)
+        .maybeSingle<{ logline: string | null; postures: string[] | null; techniques: string[] | null }>(),
+      supabase.from("project_files").select("kind").eq("project_id", projectId).returns<{ kind: string }[]>(),
+      supabase
+        .from("project_keywords")
+        .select("theme_auteur")
+        .eq("project_id", projectId)
+        .eq("source", "demande_auteur")
+        .returns<{ theme_auteur: string | null }[]>(),
+      supabase.from("characters").select("id", { count: "exact", head: true }).eq("project_id", projectId),
+      supabase.from("projet_films_proches").select("id", { count: "exact", head: true }).eq("project_id", projectId),
+      supabase
+        .from("project_videopitchs")
+        .select("videopitch_fr, videopitch_en")
+        .eq("project_id", projectId)
+        .maybeSingle<{ videopitch_fr: string | null; videopitch_en: string | null }>(),
+      // Le scénario parti en lecture n'est plus montré à son auteur : il compte quand même.
+      supabase.rpc("scenario_deja_parti_en_lecture", { p_project_id: projectId }),
+    ]);
+  const genres = (fichiers ?? []).map((f) => f.kind);
+  const motsComplets =
+    ["styles", "sujets", "univers"].every(
+      (t) => (mots ?? []).filter((m) => (m.theme_auteur ?? "sujets") === t).length >= 3,
+    ) &&
+    (projet?.postures ?? []).length > 0 &&
+    (projet?.techniques ?? []).length > 0;
+  return [
+    !projet?.logline?.trim() && "Logline",
+    !motsComplets && "Mots-clés",
+    !(genres.includes("moodboard") && (films ?? 0) >= 3) && "Moodboard & sources d'inspiration",
+    !(genres.includes("scenario") || parti === true) && "Scénario",
+    !(pitch?.videopitch_fr || pitch?.videopitch_en) && "Le StoryPitch",
+    !((personnages ?? 0) > 0) && "Les personnages",
+  ].filter((v): v is string => typeof v === "string");
+}
