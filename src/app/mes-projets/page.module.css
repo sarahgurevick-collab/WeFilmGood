@@ -41,17 +41,85 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
-  gap: 12px 16px;
-  margin-top: 20px;
+  gap: 12px 18px;
 }
 
+/* Le titre de la page partage sa ligne avec le sélecteur (04/12). */
+.entete h1 {
+  margin: 0;
+}
+
+/* Le sélecteur : un ovale au contour épais, le titre du projet en gros.
+   Les titres sont empilés au même endroit ; celui en cours au milieu, ses
+   voisins estompés au-dessus et en dessous pendant le tour d'arrivée. */
 .selecteur {
-  flex: 0 1 auto;
-  display: flex;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  font-size: 13px;
+  height: 54px;
+  max-width: min(420px, 100%);
+  padding: 0 48px 0 22px;
+  border: 2px solid var(--fg);
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 18px;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.selecteur:focus-within {
+  outline: 2px solid var(--rouge-wfg);
+  outline-offset: 2px;
+}
+
+.selecteurGabarit,
+.selecteurTitre {
+  grid-area: 1 / 1;
+  min-width: 0;
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.selecteurGabarit {
+  visibility: hidden;
+}
+
+.selecteurTitre {
+  transform-origin: left center;
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.selecteurChevron {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -7px;
+  border-right: 2px solid var(--fg);
+  border-bottom: 2px solid var(--fg);
+  transform: rotate(45deg);
+}
+
+/* La liste de l'appareil, invisible, posée sur tout l'ovale : un clic
+   n'importe où l'ouvre. 16 px : le téléphone ne zoome pas. */
+.selecteur select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 /* L'état de la lecture, à côté du sélecteur, tant que l'analyse n'est pas là. */
@@ -60,18 +128,10 @@
   color: var(--dim);
 }
 
-.selecteur select {
-  flex: 1;
-  max-width: 420px;
-  padding: 10px 12px;
-  border: 1px solid var(--bordure);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--fg);
-  font: inherit;
-  font-size: 15px;
-  text-transform: none;
-  letter-spacing: normal;
+@media (prefers-reduced-motion: reduce) {
+  .selecteurTitre {
+    transition: none;
+  }
 }
 
 /* Le petit rappel de notation à côté de « Lire l'analyse » (24/11). */

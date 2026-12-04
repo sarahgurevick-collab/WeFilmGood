@@ -144,7 +144,27 @@ export default async function MesProjetsPage({
 
   return (
     <PageShell nav="deposer" connecte>
-      <h1 className={profilStyles.titre}>Mes projets</h1>
+      {/* Le sélecteur, toujours là même avec un seul projet : la création
+          d'une fiche est sa dernière ligne, plus un bouton à part (01/10).
+          Il est sur la ligne du titre, avant les explications (04/12,
+          Sarah : « pas assez visible », « à côté du titre »). */}
+      <div className={styles.entete}>
+        <h1 className={profilStyles.titre}>Mes projets</h1>
+        <SelecteurProjet projets={tous.map((p) => ({ id: p.id, titre: p.title }))} courant={courant.id} />
+        {analyses.length > 0 ? (
+          <Link href={`/projet/${courant.id}/fiches`} prefetch={false} className={formStyles.submit} style={{ display: "inline-block" }}>
+            {analyses.length > 1 ? `Lire les analyses (${analyses.length})` : "Lire l'analyse"}
+          </Link>
+        ) : null}
+        {analyses.length > 0 && aNoter ? (
+          <Link href={`/projet/${courant.id}/fiches`} prefetch={false} className={styles.rappelNote}>
+            Notez cette analyse
+          </Link>
+        ) : analyses.length > 0 ? null : etatLecture && ETAT_LECTURE_LISIBLE[etatLecture] ? (
+          <span className={styles.etatLecture}>{ETAT_LECTURE_LISIBLE[etatLecture]}</span>
+        ) : null}
+      </div>
+
       {/* Les deux explications grises : une fois la fiche affichée complète
           (100 %), elles se rangent derrière le « ? », comme au profil
           (24/11, Sarah). */}
@@ -161,24 +181,6 @@ export default async function MesProjetsPage({
         multipliez les opportunités de correspondre avec le bon partenaire créatif.
       </p>
       </Explication>
-
-      {/* Le sélecteur, toujours là même avec un seul projet : la création
-          d'une fiche est sa dernière ligne, plus un bouton à part (01/10). */}
-      <div className={styles.entete}>
-        <SelecteurProjet projets={tous.map((p) => ({ id: p.id, titre: p.title }))} courant={courant.id} />
-        {analyses.length > 0 ? (
-          <Link href={`/projet/${courant.id}/fiches`} prefetch={false} className={formStyles.submit} style={{ display: "inline-block" }}>
-            {analyses.length > 1 ? `Lire les analyses (${analyses.length})` : "Lire l'analyse"}
-          </Link>
-        ) : null}
-        {analyses.length > 0 && aNoter ? (
-          <Link href={`/projet/${courant.id}/fiches`} prefetch={false} className={styles.rappelNote}>
-            Notez cette analyse
-          </Link>
-        ) : analyses.length > 0 ? null : etatLecture && ETAT_LECTURE_LISIBLE[etatLecture] ? (
-          <span className={styles.etatLecture}>{ETAT_LECTURE_LISIBLE[etatLecture]}</span>
-        ) : null}
-      </div>
 
       {projets.map((p, i) => {
         const image = urls.get(p.files.find((f) => f.kind === "vignette")?.storage_path ?? "");
