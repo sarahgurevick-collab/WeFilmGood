@@ -920,8 +920,8 @@ export default async function ProjetPage({
           </h2>
           <p className={formStyles.hint}>
             {project.share_code
-              ? "Toute personne disposant de ce lien peut consulter la fiche, sans avoir de compte, et le transmettre à son tour. Le scénario, lui, reste inaccessible. Vous pouvez désactiver ce lien à tout moment : il cesse alors définitivement de fonctionner, y compris chez ceux à qui il a été transféré."
-              : "Créez un lien à envoyer à un producteur. Il ouvre une page de présentation de votre projet — avec le label WeFilmGood s'il est labellisé. Vous pourrez le désactiver quand vous voudrez."}
+              ? "Toute personne disposant de ce lien peut consulter la fiche, sans avoir de compte, et le transmettre à son tour. Le scénario, lui, reste inaccessible. Tu peux désactiver ce lien à tout moment : il cesse alors définitivement de fonctionner, y compris chez ceux à qui il a été transféré."
+              : "Crée un lien à envoyer à un producteur. Il ouvre une page de présentation de ton projet — avec le label WeFilmGood s'il est labellisé. Tu pourras le désactiver quand tu voudras."}
           </p>
 
           {project.share_code && (
