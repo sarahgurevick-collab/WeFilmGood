@@ -254,23 +254,6 @@ export default async function MesProjetsPage({
         </div>
       </div>
 
-      {/* Les deux explications grises : une fois la fiche affichée complète
-          (100 %), elles se rangent derrière le « ? », comme au profil
-          (24/11, Sarah). */}
-      <Explication repliee={etats[0].taux === 100} style={{ marginTop: 12 }}>
-      <p className={profilStyles.chapeau}>
-        Une nouvelle version de votre scénario se dépose depuis l&apos;étape n°2 « Documents ». Créer
-        une nouvelle fiche projet avec le même titre seulement si vous l&apos;adaptez dans un autre
-        format. Sinon, il faut rester sur la même fiche projet.
-      </p>
-
-      <p className={profilStyles.chapeau}>
-        Créez des fiches projets pour l&apos;ensemble de vos projets en cours d&apos;écriture (même à
-        un stade peu développé). En partageant la diversité de vos projets et de vos univers, vous
-        multipliez les opportunités de correspondre avec le bon partenaire créatif.
-      </p>
-      </Explication>
-
       {projets.map((p) => {
         const image = urls.get(p.files.find((f) => f.kind === "vignette")?.storage_path ?? "") ?? null;
         return (
