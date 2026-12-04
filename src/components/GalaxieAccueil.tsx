@@ -108,14 +108,13 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
             sur la page (03/12, Sarah). */}
         <FeuArtificeAuPassage className={styles.cadreTitre} delai={2000}>
         <h1 className={styles.titre}>
-          {/* Titre du 03/12 (Sarah) : « WEFILMGOOD a 10 ans ! Explore son
-              nouvel Univers ! ». La phrase « La plateforme de rencontres… »
-              est retirée : elle ira dans un texte explicatif. */}
+          {/* Titre du 03/12 (Sarah) : « WEFILMGOOD a 10 ans ! ». La seconde
+              ligne, « Explore son nouvel Univers ! », est remplacée le 04/12
+              par la phrase des catégories, juste dessous (CategoriesAccueil). */}
           <span className={styles.ligne}>
             <span className={styles.rouge}>We</span>Film
             <span className={styles.rouge}>Good</span> a 10 ans&nbsp;!
           </span>
-          <span className={`${styles.ligne} ${styles.ligneDeux}`}>Explore son nouvel Univers&nbsp;!</span>
         </h1>
         </FeuArtificeAuPassage>
         {/* Le texte de Sarah (04/12) remplace le sous-titre « La plateforme

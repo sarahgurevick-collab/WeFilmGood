@@ -6,7 +6,12 @@ import styles from "./CategoriesAccueil.module.css";
 /*
  * Le texte sous le titre de l'accueil (04/12/2026, Sarah), à la place du
  * sous-titre « La plateforme de rencontres… » et du bouton « Dépose ton
- * projet » : « plutôt qu'un bouton, une couleur sur chaque catégorie de
+ * projet ». La première phrase, en plus gros, remplace aussi la seconde
+ * ligne du titre (« Explore son nouvel Univers ! ») : « Auteur,
+ * Producteur, … CinéFan : explore ton nouvel univers propulsé par la
+ * Maison des Scénaristes » ; les lignes suivantes sont plus petites
+ * (étiquette git accueil-avant-accroche-categories).
+ * Les catégories : « plutôt qu'un bouton, une couleur sur chaque catégorie de
  * talents ». Un clic sur une catégorie ouvre dessous une bande de sa
  * couleur ; plusieurs bandes ouvertes s'empilent, comme un accordéon.
  *
@@ -16,7 +21,7 @@ import styles from "./CategoriesAccueil.module.css";
  * permet de rendre les mots non cliquables (mots en couleur seulement).
  *
  * Le texte est celui de Sarah ; corrigés : thèmes, mots-clés, ébullition,
- * Comédiens, CinéFans (le nom du site), et le « vous » passé au « tu »
+ * CinéFan (avec l'accent, comme le nom du site), et le « vous » passé au « tu »
  * (règle du 01/12).
  * Retour : étiquette git accueil-avant-categories-couleur.
  */
@@ -36,12 +41,12 @@ type Categorie = {
 
 // Les couleurs sont celles de l'anneau des chiffres de l'accueil.
 const CATEGORIES: Categorie[] = [
-  { id: "auteurs", nom: "Auteurs", fond: "#da2c25", mot: "#ff6b63", encre: "#fff", texte: null },
-  { id: "producteurs", nom: "Producteurs", fond: "#35b05e", mot: "#4fd07c", encre: "#06210f", texte: null },
-  { id: "comediens", nom: "Comédiens", fond: "#f2c230", mot: "#f2c230", encre: "#2b2000", texte: null },
-  { id: "compositeurs", nom: "Compositeurs", fond: "#8e5bd0", mot: "#b48cf0", encre: "#fff", texte: null },
+  { id: "auteurs", nom: "Auteur", fond: "#da2c25", mot: "#ff6b63", encre: "#fff", texte: null },
+  { id: "producteurs", nom: "Producteur", fond: "#35b05e", mot: "#4fd07c", encre: "#06210f", texte: null },
+  { id: "comediens", nom: "Comédien", fond: "#f2c230", mot: "#f2c230", encre: "#2b2000", texte: null },
+  { id: "compositeurs", nom: "Compositeur", fond: "#8e5bd0", mot: "#b48cf0", encre: "#fff", texte: null },
   { id: "autres", nom: "Autres Talents", fond: "#f08a3c", mot: "#f79a52", encre: "#2e1300", texte: null },
-  { id: "cinefans", nom: "CinéFans", fond: "#3b8ef5", mot: "#7ab4ff", encre: "#fff", texte: null },
+  { id: "cinefans", nom: "CinéFan", fond: "#3b8ef5", mot: "#7ab4ff", encre: "#fff", texte: null },
 ];
 
 export default function CategoriesAccueil({ ouvrable }: { ouvrable: boolean }) {
@@ -51,7 +56,7 @@ export default function CategoriesAccueil({ ouvrable }: { ouvrable: boolean }) {
 
   return (
     <div className={styles.bloc}>
-      <p className={styles.texte}>
+      <p className={styles.accroche}>
         {CATEGORIES.map((c, i) => (
           <Fragment key={c.id}>
             {ouvrable ? (
@@ -73,7 +78,7 @@ export default function CategoriesAccueil({ ouvrable }: { ouvrable: boolean }) {
             {i < CATEGORIES.length - 1 ? ", " : " : "}
           </Fragment>
         ))}
-        Découvre ta nouvelle plateforme propulsée par la Maison des Scénaristes.
+        explore ton nouvel univers propulsé par la Maison des Scénaristes
       </p>
       <p className={styles.texte}>
         6&nbsp;000 thèmes &amp; 80&nbsp;000 mots-clés font Matcher les projets, associer les

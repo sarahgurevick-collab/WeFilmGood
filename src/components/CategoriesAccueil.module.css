@@ -15,6 +15,18 @@
   letter-spacing: normal;
 }
 
+/* La phrase des catégories : elle tient la place de la seconde ligne du
+   titre, plus grosse que les lignes qui la suivent. */
+.accroche {
+  margin: 0;
+  font-size: clamp(18px, 1.7vw, 23px);
+  font-weight: 800;
+  line-height: 1.35;
+  color: #fff;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 .mot,
 .motSeul {
   font: inherit;
