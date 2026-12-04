@@ -15,12 +15,17 @@
   letter-spacing: normal;
 }
 
-/* La phrase des catégories : elle tient la place de la seconde ligne du
-   titre, plus grosse que les lignes qui la suivent. */
+/* Les lignes des métiers, plus grosses que les deux lignes qui suivent. */
+.lignes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .accroche {
   margin: 0;
-  font-size: clamp(18px, 1.7vw, 23px);
-  font-weight: 800;
+  font-size: clamp(16px, 1.45vw, 20px);
+  font-weight: 700;
   line-height: 1.35;
   color: #fff;
   text-transform: none;
