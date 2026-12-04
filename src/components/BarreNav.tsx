@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import LogoAnime from "./LogoAnime";
@@ -13,6 +14,19 @@ import { avatarsDe } from "@/app/mes-messages/avatars";
  *
  * Sur grand écran elle passe en haut, en simple rangée de liens.
  */
+// Les douze étincelles du point de « Mes projets » : les couleurs du feu
+// d'artifice (FeuArtifice), réparties en cercle autour du point.
+const COULEURS_ETINCELLES = ["var(--rouge-wfg)", "#ffd166", "#ffffff", "#ff8a5c"];
+const ETINCELLES_DU_POINT = Array.from({ length: 12 }, (_, k) => {
+  const angle = (k / 12) * Math.PI * 2;
+  const rayon = 16 + ((k * 7) % 5) * 2;
+  return {
+    dx: `${Math.round(Math.cos(angle) * rayon)}px`,
+    dy: `${Math.round(Math.sin(angle) * rayon)}px`,
+    couleur: COULEURS_ETINCELLES[k % 4],
+  };
+});
+
 export default async function BarreNav({
   actif,
   connecte,
@@ -161,6 +175,15 @@ export default async function BarreNav({
               // Un simple point de couleur, sans chiffre (04/12, Sarah : « il
               // se passe quelque chose, aller voir ici »).
               <span className={styles.point}>
+                {/* La gerbe du feu d'artifice du site, en miniature (04/12,
+                    Sarah) : quatre fois à l'arrivée, puis le point reste fixe. */}
+                {ETINCELLES_DU_POINT.map((e, i) => (
+                  <i
+                    key={i}
+                    aria-hidden="true"
+                    style={{ "--dx": e.dx, "--dy": e.dy, background: e.couleur } as CSSProperties}
+                  />
+                ))}
                 <span className={styles.lecteurEcran}>
                   {analysesALire > 0 && ` analyse${analysesALire > 1 ? "s" : ""} à lire`}
                   {matchsNouveaux > 0 &&

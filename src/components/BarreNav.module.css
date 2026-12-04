@@ -93,6 +93,38 @@
   margin: -2px 0 0 8px;
   border-radius: 50%;
   background: #d14b43;
+  position: relative;
+  animation: pointBat 2.6s ease-out 4;
+}
+
+.point i {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: pointEtincelle 2.6s ease-out 4;
+}
+
+@keyframes pointEtincelle {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  35% { opacity: 1; }
+  55%, 100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; }
+}
+
+@keyframes pointBat {
+  0%, 55%, 100% { transform: scale(1); }
+  10% { transform: scale(1.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .point,
+  .point i {
+    animation: none;
+  }
 }
 
 /* Sur téléphone, la barre descend sous le pouce. */
