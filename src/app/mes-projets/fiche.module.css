@@ -15,6 +15,16 @@
   letter-spacing: normal;
 }
 
+/* Les boutons d'enregistrement sur le fond blanc (04/12, Sarah : « les
+   boutons sont restés noirs », « plutôt du bleu pour fond blanc que le
+   jaune ») : fond bleu, texte blanc, halo bleu. */
+.fiche button[type="submit"] {
+  --constellation: #2563eb;
+  --constellation-rvb: 37, 99, 235;
+  background: #2563eb;
+  color: #ffffff;
+}
+
 /* ------------------------------------------------------- Le chapeau */
 
 .chapeau {
