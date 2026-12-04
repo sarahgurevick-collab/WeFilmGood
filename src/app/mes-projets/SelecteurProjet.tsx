@@ -20,7 +20,9 @@ import styles from "./page.module.css";
 // Une couleur par projet (04/12, Sarah) : celles du logo — rouge, jaune
 // « for Humanity », bleu « for Education », vert « for Planet » — et
 // l'orangé du feu d'artifice.
-const COULEURS = ["#e25a54", "#f2c230", "#3b8ef5", "#35b05e", "#ff8a5c"];
+// Plus de jaune (04/12, Sarah) : illisible depuis que la page est sur fond
+// blanc ; un violet prend sa place.
+const COULEURS = ["#e25a54", "#8a63d2", "#3b8ef5", "#35b05e", "#ff8a5c"];
 
 export default function SelecteurProjet({
   projets,
