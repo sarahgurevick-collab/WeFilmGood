@@ -15,10 +15,10 @@ export const TUTORIELS: Tutoriel[] = [
   { slug: "se-connecter", titre: "Se connecter", titreEn: "Log in", membres: false },
   // Films longs du 24/11 (Sarah : « un film un peu plus long qui répond à la
   // question Qu'est-ce que je peux faire avec WFG 2 »), tournés avec « My Project ».
-  { slug: "que-faire-auteur", titre: "Que faire avec WeFilmGood — auteur", titreEn: "What you can do with WeFilmGood — writer", membres: true },
-  // Le film long du producteur est retiré le 04/12 (Sarah : « pas de long
-  // film fourre-tout », « il faut l'effacer celui-là ») : que des tout petits
-  // films précis. Fichier rangé dans ~/tutoriels-anciens-24-11.
+  // Les deux films longs (auteur, producteur) sont retirés le 04/12 (Sarah :
+  // « pas de long film fourre-tout », « il faut l'effacer celui-là », puis
+  // « oui, supprime, il n'est plus à jour ») : que des tout petits films
+  // précis. Fichiers rangés dans ~/tutoriels-anciens-24-11.
   { slug: "mon-profil", titre: "Mon profil", titreEn: "My profile", membres: true },
   { slug: "fiche-projet", titre: "Créer une fiche projet", titreEn: "Create a project sheet", membres: true },
   { slug: "galaxies", titre: "Les Galaxies", titreEn: "The Galaxies", membres: true },
