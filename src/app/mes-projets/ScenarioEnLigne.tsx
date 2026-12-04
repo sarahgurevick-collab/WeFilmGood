@@ -162,7 +162,9 @@ export default async function ScenarioEnLigne({
       {scenarioModifiable && (
         <label className={formStyles.field}>
           <span>{scenario && scenarioVisible ? "Remplacer le scénario (PDF)" : "Scénario (PDF)"}</span>
-          <ChampFichier name="scenario" accept="application/pdf" />
+          {/* Le scénario s'enregistre dès qu'il est choisi (04/12, Sarah : « je n'ai
+              pas besoin du bouton Enregistrer »). */}
+          <ChampFichier name="scenario" accept="application/pdf" envoiAuto />
           <span className={formStyles.hint}>
             Confidentiel : seuls vous, les lecteurs qui en seront chargés et
             l&apos;équipe de la Maison des Scénaristes/WeFilmGood y auront accès.
@@ -170,13 +172,6 @@ export default async function ScenarioEnLigne({
         </label>
       )}
       {blocEnvoi}
-      {scenarioModifiable && (
-        <div>
-          <button type="submit" className={formStyles.submit}>
-            Enregistrer
-          </button>
-        </div>
-      )}
     </form>
   );
 }

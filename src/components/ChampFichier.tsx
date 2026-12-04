@@ -13,6 +13,9 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "className"> &
       des photos de téléphone à plusieurs Mo, envoyées ensemble, dépassaient la limite
       d'une requête (25 Mo) et l'envoi échouait sans rien dire (22/11). */
   alleger?: boolean;
+  /** Enregistre le formulaire dès qu'un fichier est choisi, sans bouton
+      (04/12, Sarah : « je n'ai pas besoin du bouton Enregistrer »). */
+  envoiAuto?: boolean;
 };
 
 const LARGEUR_MAX = 1600;
@@ -49,7 +52,7 @@ export async function reduireImage(f: File): Promise<File> {
  * en français ou en anglais, protégés de la traduction automatique.
  * S'emploie dans une <label> comme le champ natif qu'il remplace.
  */
-export default function ChampFichier({ onChange, multiple, alleger, "data-visite": visite, ...reste }: Props) {
+export default function ChampFichier({ onChange, multiple, alleger, envoiAuto, "data-visite": visite, ...reste }: Props) {
   const langue = useLangueDuGlobe();
   const [noms, setNoms] = useState<string[]>([]);
   const en = langue === "en";
@@ -76,6 +79,7 @@ export default function ChampFichier({ onChange, multiple, alleger, "data-visite
           }
           setNoms(fichiers.map((f) => f.name));
           onChange?.(e);
+          if (envoiAuto && fichiers.length) champ.form?.requestSubmit();
         }}
         {...reste}
       />
