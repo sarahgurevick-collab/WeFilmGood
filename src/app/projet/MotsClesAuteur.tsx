@@ -251,6 +251,13 @@ export default function MotsClesAuteur({
   };
   const basculerTechnique = (valeur: string) => {
     if (!formes) return;
+    // La première technique choisie : la roue passe au thème suivant, comme un thème qui
+    // vient d'avoir ses trois mots (04/12, Sarah : « c'est resté bloqué »). On y revient
+    // d'un clic sur la roue pour en ajouter une autre.
+    if (formes.techniques.length === 0 && cleCran === "technique") {
+      if (avance.current) clearTimeout(avance.current);
+      avance.current = setTimeout(() => setTheme("styles"), 900);
+    }
     formes.surChange(
       formes.posture,
       formes.techniques.includes(valeur) ? formes.techniques.filter((t) => t !== valeur) : [...formes.techniques, valeur],
@@ -441,6 +448,10 @@ export default function MotsClesAuteur({
                   {t.label}
                 </button>
               ))}
+          {/* Le même « Suivant → » que dans le nuage : on voit comment continuer. */}
+          <button type="button" className={styles.suivant} onClick={themeSuivant}>
+            {en ? "Next" : "Suivant"} →
+          </button>
         </div>
       )}
 
