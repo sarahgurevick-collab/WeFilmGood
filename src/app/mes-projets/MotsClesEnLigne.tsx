@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import MotsClesAuteur, { type MotInitial, type Nuages } from "@/app/projet/MotsClesAuteur";
 import type { Match } from "@/app/projet/match";
-import { enregistrerMotsCles } from "./actions";
+import { enregistrerFormes, enregistrerMotsCles } from "./actions";
 import s from "./fiche.module.css";
 
 /**
@@ -18,7 +18,12 @@ export default function MotsClesEnLigne({
   initiaux,
   nuages,
   match,
+  posture,
+  techniques,
 }: {
+  /** Fiction ou documentaire et la technique de la fiche : deux crans de la roue (04/12). */
+  posture: string;
+  techniques: string[];
   projectId: string;
   initiaux: MotInitial[];
   nuages: Nuages;
@@ -27,6 +32,24 @@ export default function MotsClesEnLigne({
   const router = useRouter();
   const zone = useRef<HTMLDivElement>(null);
   const [signe, setSigne] = useState("");
+  // Fiction ou documentaire et la technique : enregistrés un instant après le dernier clic.
+  const [formes, setFormes] = useState({ posture, techniques });
+  const attenteFormes = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(attenteFormes.current), []);
+  const changerFormes = (p: string, t: string[]) => {
+    setFormes({ posture: p, techniques: t });
+    window.clearTimeout(attenteFormes.current);
+    attenteFormes.current = window.setTimeout(async () => {
+      const retour = await enregistrerFormes(projectId, p, t);
+      if (retour.ok) {
+        setSigne("ok");
+        window.setTimeout(() => setSigne((avant) => (avant === "ok" ? "" : avant)), 2200);
+        router.refresh();
+      } else {
+        setSigne(retour.message || "Non enregistré. Réessayez.");
+      }
+    }, 600);
+  };
 
   useEffect(() => {
     const boite = zone.current;
@@ -63,7 +86,7 @@ export default function MotsClesEnLigne({
 
   return (
     <div ref={zone}>
-      <MotsClesAuteur initiaux={initiaux} nuages={nuages} match={match} />
+      <MotsClesAuteur initiaux={initiaux} nuages={nuages} match={match} formes={{ ...formes, surChange: changerFormes }} />
       {signe === "ok" ? (
         <span className={s.ok} role="status" aria-label="Enregistré">
           ✓

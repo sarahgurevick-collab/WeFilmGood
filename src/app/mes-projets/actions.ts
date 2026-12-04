@@ -97,31 +97,40 @@ export async function enregistrerChamp(projectId: string, champ: Champ, valeur: 
   return { ok: true };
 }
 
-/** Le genre, choisi à plat : la famille, trois sous-genres au plus, fiction ou documentaire, la technique. */
-export async function enregistrerGenre(
-  projectId: string,
-  genre: string,
-  sousGenres: string[],
-  posture: string,
-  techniques: string[],
-): Promise<Retour> {
+/** Le genre du chapeau : la famille. Les sous-genres déjà posés sont gardés tant que la famille ne change pas. */
+export async function enregistrerGenre(projectId: string, genre: string, sousGenres: string[]): Promise<Retour> {
   const { supabase } = await chargerProjetAModifier(projectId, "fiche");
   if (!genre) return { ok: false, message: "Le genre principal est obligatoire." };
 
   const { error } = await supabase
     .from("projects")
-    .update({
-      genre_slug: genre,
-      postures: VALEURS_POSTURE.includes(posture) ? [posture] : [],
-      techniques: (techniques ?? []).map(String).filter((t) => VALEURS_TECHNIQUE.includes(t)),
-      updated_at: new Date().toISOString(),
-    })
+    .update({ genre_slug: genre, updated_at: new Date().toISOString() })
     .eq("id", projectId);
   if (error) return { ok: false, message: error.message };
 
   // La base ne garde que les sous-genres de la famille, trois au plus.
   await supabase.rpc("poser_sous_genres", { p_projet: projectId, p_slugs: (sousGenres ?? []).map(String).slice(0, 3) });
 
+  revalidatePath(`/projet/${projectId}`);
+  return { ok: true };
+}
+
+/**
+ * Fiction ou documentaire (un seul) et la technique (plusieurs possibles),
+ * choisis dans la roue des mots-clés (04/12). Ils restent dans leurs cases
+ * de la fiche ; ils ne dépendent plus du genre.
+ */
+export async function enregistrerFormes(projectId: string, posture: string, techniques: string[]): Promise<Retour> {
+  const { supabase } = await chargerProjetAModifier(projectId, "fiche");
+  const { error } = await supabase
+    .from("projects")
+    .update({
+      postures: VALEURS_POSTURE.includes(posture) ? [posture] : [],
+      techniques: (techniques ?? []).map(String).filter((t) => VALEURS_TECHNIQUE.includes(t)),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", projectId);
+  if (error) return { ok: false, message: error.message };
   revalidatePath(`/projet/${projectId}`);
   return { ok: true };
 }

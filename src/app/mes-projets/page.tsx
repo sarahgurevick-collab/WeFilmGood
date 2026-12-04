@@ -282,6 +282,14 @@ export default async function MesProjetsPage({
             bandeau={<Bandeau valeur={p.bandeau} />}
             etat={{
               motsCles: motsCles ?? 0,
+              // La coche de la ligne : trois mots dans chacun des trois thèmes, fiction ou
+              // documentaire, et au moins une technique (un ancien mot sans thème compte dans les sujets).
+              motsClesComplets:
+                ["styles", "sujets", "univers"].every(
+                  (t) => (sesMots ?? []).filter((m) => (m.theme_auteur ?? "sujets") === t).length >= 3,
+                ) &&
+                (p.postures ?? []).length > 0 &&
+                (p.techniques ?? []).length > 0,
               scenario: p.files.some((f) => f.kind === "scenario"),
               moodboard: p.files.filter((f) => f.kind === "moodboard").length,
               personnages: personnagesCourant ?? 0,
@@ -296,6 +304,8 @@ export default async function MesProjetsPage({
                 )}
                 nuages={nuages ?? {}}
                 match={match}
+                posture={(p.postures ?? [])[0] ?? ""}
+                techniques={p.techniques ?? []}
               />
             }
             moodboard={

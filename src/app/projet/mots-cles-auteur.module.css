@@ -164,6 +164,56 @@
   line-height: 1;
 }
 
+/* Fiction ou documentaire et la technique, dans la barre : la couleur du texte courant. */
+.tag[data-theme="formes"] {
+  color: var(--fg);
+}
+
+/* Un emplacement encore vide du cran affiché : un ovale en pointillés. */
+.vide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  padding: 3px 12px;
+  border: 1.5px dashed var(--bordure-forte);
+  border-radius: 999px;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+/* Les ovales d'un cran de forme, sous la barre. */
+.formes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.forme {
+  padding: 6px 14px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+
+.forme:hover {
+  border-color: var(--fg);
+}
+
+.forme[aria-pressed="true"] {
+  border-color: var(--rouge-wfg);
+  background: var(--rouge-wfg);
+  color: #fff;
+}
+
 /* Le champ des autres mots et ses suggestions (mots existants seulement). */
 .zoneSaisie {
   position: relative;

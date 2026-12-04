@@ -72,7 +72,7 @@ export default function FicheEnLigne({
   bandeau: ReactNode;
   /** Les lignes d'état sous le chapeau (statut, lecture d'archive…), rendues par la page. */
   infos: ReactNode;
-  etat: { motsCles: number; scenario: boolean; moodboard: number; personnages: number; films: number; storyPitch: boolean };
+  etat: { motsCles: number; motsClesComplets: boolean; scenario: boolean; moodboard: number; personnages: number; films: number; storyPitch: boolean };
   /** L'outil des mots-clés et le Moodboard, préparés par la page, dans leur ligne. */
   motsCles: ReactNode;
   moodboard: ReactNode;
@@ -221,8 +221,6 @@ export default function FicheEnLigne({
   const [genre, setGenre] = useState({
     famille: projet.genre_slug ?? "",
     sous: sousGenresChoisis,
-    posture: (projet.postures ?? [])[0] ?? "",
-    techniques: projet.techniques ?? [],
   });
   const attente = useRef<number | null>(null);
   const choisirGenre = (suivant: typeof genre) => {
@@ -234,12 +232,12 @@ export default function FicheEnLigne({
     // Plusieurs clics de suite : un seul enregistrement, une fois le calme revenu.
     if (attente.current) window.clearTimeout(attente.current);
     attente.current = window.setTimeout(async () => {
-      signe("genre", await enregistrerGenre(id, suivant.famille, suivant.sous, suivant.posture, suivant.techniques));
+      signe("genre", await enregistrerGenre(id, suivant.famille, suivant.sous));
     }, 600);
   };
   const resumeFormes = [
-    POSTURES.find((p) => p.value === genre.posture)?.label,
-    ...TECHNIQUES.filter((t) => genre.techniques.includes(t.value)).map((t) => t.label),
+    POSTURES.find((p) => p.value === (projet.postures ?? [])[0])?.label,
+    ...TECHNIQUES.filter((t) => (projet.techniques ?? []).includes(t.value)).map((t) => t.label),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -478,51 +476,15 @@ export default function FicheEnLigne({
               ? resumeFormes
               : "Optimisez la recherche avec des mots-clés adaptés à votre projet pour booster sa visibilité."
           }
-          fait={etat.motsCles > 0}
+          fait={etat.motsClesComplets}
           ouverte={ouverte === "mots"}
           surClic={() => basculer("mots")}
           large
-          marque={marque("genre") ?? marque("has_awards") ?? marque("awards_detail")}
+          marque={marque("has_awards") ?? marque("awards_detail")}
         >
           {/* Les prix et sélections n'ont plus leur ligne (04/12, Sarah : « un prix devrait
               être dans les mots-clés ») : ils se remplissent ici, après l'outil des mots-clés.
-              Fiction ou documentaire et la technique aussi (04/12 : « doit entrer dans le
-              bloc mot clé ») : en premier, l'ovale prime sur la liste des mots. */}
-          <strong className={s.sousTitre}>Fiction ou documentaire · Technique</strong>
-          <div className={s.rangee}>
-            {POSTURES.map((p) => (
-              <button
-                key={p.value}
-                type="button"
-                className={genre.posture === p.value ? s.choisi : s.choix}
-                aria-pressed={genre.posture === p.value}
-                onClick={() => choisirGenre({ ...genre, posture: p.value })}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <div className={s.rangee}>
-            {TECHNIQUES.map((t) => {
-              const pris = genre.techniques.includes(t.value);
-              return (
-                <button
-                  key={t.value}
-                  type="button"
-                  className={pris ? s.choisi : s.choix}
-                  aria-pressed={pris}
-                  onClick={() =>
-                    choisirGenre({
-                      ...genre,
-                      techniques: pris ? genre.techniques.filter((x) => x !== t.value) : [...genre.techniques, t.value],
-                    })
-                  }
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
+              Fiction ou documentaire et la technique sont deux crans de la roue de l'outil. */}
           {motsCles}
           <label className={deposer.question}>
             <span>

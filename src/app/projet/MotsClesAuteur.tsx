@@ -7,6 +7,7 @@ import NuageDisque from "@/components/NuageDisque";
 import { createClient } from "@/lib/supabase/client";
 import { useLangueDuGlobe } from "@/lib/langue-globe";
 import CarteMatch from "./CarteMatch";
+import { POSTURES, TECHNIQUES } from "./formes";
 import type { Match } from "./match";
 import styles from "./mots-cles-auteur.module.css";
 
@@ -31,6 +32,25 @@ const THEMES: { cle: CleNuage; titre: string; titreEn: string }[] = [
   { cle: "styles", titre: "Sous-genres & styles", titreEn: "Sub-genres & styles" },
   { cle: "sujets", titre: "Sujets & personnages", titreEn: "Subjects & characters" },
   { cle: "univers", titre: "Univers & Lieux", titreEn: "Worlds & places" },
+];
+
+/**
+ * Les deux crans de plus de la roue (04/12/2026, Sarah : « une roue à 5
+ * crans », « y inclure documentaire / fiction et technique ») : fiction ou
+ * documentaire (un seul choix) et la technique (au moins une). Ce ne sont pas
+ * des mots-clés : ils restent rangés dans leurs cases de la fiche, la page qui
+ * affiche l'outil les enregistre (surChange). Sans cette propriété, la roue
+ * garde ses trois thèmes.
+ */
+export type Formes = {
+  posture: string;
+  techniques: string[];
+  surChange: (posture: string, techniques: string[]) => void;
+};
+type CleCran = CleNuage | "posture" | "technique";
+const CRANS_FORMES: { cle: CleCran; titre: string; titreEn: string }[] = [
+  { cle: "posture", titre: "Fiction ou documentaire", titreEn: "Fiction or documentary" },
+  { cle: "technique", titre: "Technique", titreEn: "Technique" },
 ];
 
 const cleDe = (mot: string) =>
@@ -64,7 +84,10 @@ export default function MotsClesAuteur({
   initiaux,
   nuages,
   match = null,
+  formes,
 }: {
+  /** Fiction ou documentaire et la technique, en deux crans de plus (voir Formes). */
+  formes?: Formes;
   initiaux: MotInitial[];
   nuages: Nuages;
   /** Le match du projet (23/11), s'il existe déjà ; la jauge, elle, suit la saisie. */
@@ -102,9 +125,15 @@ export default function MotsClesAuteur({
   // La roulette des thèmes (essai du 01/12/2026) ne tourne que dans un sens : on
   // compte les crans, le thème est le cran modulo trois.
   const [cran, setCran] = useState(0);
-  const theme = THEMES[cran % THEMES.length].cle;
-  const setTheme = (cle: CleNuage) =>
-    setCran((c) => c + ((THEMES.findIndex((t) => t.cle === cle) - (c % THEMES.length) + THEMES.length) % THEMES.length));
+  // Les crans de la roue : les deux formes d'abord quand la page les confie, puis les trois thèmes.
+  const avecFormes = !!formes;
+  const CRANS = useMemo(() => (avecFormes ? [...CRANS_FORMES, ...THEMES] : THEMES), [avecFormes]);
+  const cleCran: CleCran = CRANS[cran % CRANS.length].cle;
+  const estForme = cleCran === "posture" || cleCran === "technique";
+  // Sur un cran de forme, pas de nuage : « theme » ne sert alors à rien, on lui garde une valeur valide.
+  const theme: CleNuage = estForme ? "styles" : (cleCran as CleNuage);
+  const setTheme = (cle: CleCran) =>
+    setCran((c) => c + ((CRANS.findIndex((t) => t.cle === cle) - (c % CRANS.length) + CRANS.length) % CRANS.length));
   // Trois mots par thème dévoilent le match (0315) : la roulette passe alors au thème suivant.
   const SEUIL_MATCH = match?.seuil ?? 3;
   const [combien, setCombien] = useState(DEFAUT);
@@ -197,12 +226,36 @@ export default function MotsClesAuteur({
   const enVue = useInView(roulette, { once: true, amount: 1 });
   useEffect(() => {
     if (!enVue || sansMouvement) return;
-    const tours = THEMES.map((_, i) => setTimeout(() => setCran((c) => c + 1), 500 + 650 * i));
+    // Un tour complet dure à peu près autant à trois crans qu'à cinq.
+    const pas = Math.round(1950 / CRANS.length);
+    const tours = CRANS.map((_, i) => setTimeout(() => setCran((c) => c + 1), 500 + pas * i));
     return () => tours.forEach(clearTimeout);
-  }, [enVue, sansMouvement]);
+  }, [enVue, sansMouvement, CRANS]);
   const montre = (mot: string) => (en && anglais.get(mot)) || mot;
   const rang = THEMES.findIndex((t) => t.cle === theme) + 1;
-  const themeSuivant = () => setTheme(THEMES[(THEMES.findIndex((t) => t.cle === theme) + 1) % THEMES.length].cle);
+  const themeSuivant = () => setCran((c) => c + 1);
+  // Ce qu'on attend sur le cran affiché (04/12, Sarah : « comment faire comprendre à l'auteur
+  // qu'on attend 3 choix »). Pour un thème : la phrase grise « 3 mots minimum » dans le champ,
+  // comme pour le titre du projet, tant que le thème n'a pas ses trois mots (texte de Sarah ;
+  // « cette phrase ne s'inscrit pas pour le choix 1 et 2 »). Pour fiction ou documentaire et la
+  // technique : un emplacement vide en pointillés tant que rien n'est choisi.
+  const manqueTheme = !estForme && choisis[theme].length < SEUIL_MATCH;
+  const faits = cleCran === "posture" ? (formes?.posture ? 1 : 0) : (formes?.techniques.length ?? 0);
+  const manquants = estForme && faits === 0 ? 1 : 0;
+  // Fiction ou documentaire : un seul choix, puis la roue passe au cran suivant.
+  const choisirPosture = (valeur: string) => {
+    if (!formes) return;
+    formes.surChange(valeur, formes.techniques);
+    if (avance.current) clearTimeout(avance.current);
+    avance.current = setTimeout(() => setTheme("technique"), 700);
+  };
+  const basculerTechnique = (valeur: string) => {
+    if (!formes) return;
+    formes.surChange(
+      formes.posture,
+      formes.techniques.includes(valeur) ? formes.techniques.filter((t) => t !== valeur) : [...formes.techniques, valeur],
+    );
+  };
 
   // Le nuage du thème : les mots les plus utilisés, plus ceux déjà choisis qui seraient plus loin.
   const mots = nuages[theme] ?? [];
@@ -248,17 +301,17 @@ export default function MotsClesAuteur({
             className={`${styles.roulette} notranslate`}
             translate="no"
             onClick={themeSuivant}
-            aria-label={`${en ? THEMES[cran % 3].titreEn : THEMES[cran % 3].titre}. ${en ? "Click to change" : "Cliquer pour changer"}`}
+            aria-label={`${en ? CRANS[cran % CRANS.length].titreEn : CRANS[cran % CRANS.length].titre}. ${en ? "Click to change" : "Cliquer pour changer"}`}
           >
             {/* Les trois titres, invisibles : ils donnent sa largeur à la roulette. */}
-            {THEMES.map(({ cle, titre: fr, titreEn }) => (
+            {CRANS.map(({ cle, titre: fr, titreEn }) => (
               <span key={cle} className={styles.rouletteGabarit} aria-hidden="true">
                 {en ? titreEn : fr}
               </span>
             ))}
             {[-2, -1, 0, 1, 2].map((ecart) => {
               const position = cran + ecart;
-              const t = THEMES[((position % THEMES.length) + THEMES.length) % THEMES.length];
+              const t = CRANS[((position % CRANS.length) + CRANS.length) % CRANS.length];
               return (
                 <motion.span
                   key={position}
@@ -277,6 +330,27 @@ export default function MotsClesAuteur({
           {/* Les mots choisis des trois thèmes, à la suite (23/11, Sarah) : ceux du thème 1
               restent quand on passe au 2 — sinon on croit qu'ils ne sont pas enregistrés.
               Écrits, sans bulle rouge (réservée à l'intitulé), une couleur par thème. */}
+          {/* Fiction ou documentaire et les techniques choisies, écrits comme des mots. */}
+          {formes?.posture && (
+            <button type="button" className={styles.tag} data-theme="formes" onClick={() => setTheme("posture")}>
+              {POSTURES.find((p) => p.value === formes.posture)?.label ?? formes.posture}
+            </button>
+          )}
+          {formes?.techniques.map((t) => (
+            <button
+              key={t}
+              type="button"
+              className={styles.tag}
+              data-theme="formes"
+              onClick={() => basculerTechnique(t)}
+              aria-label={`Retirer ${TECHNIQUES.find((x) => x.value === t)?.label ?? t}`}
+            >
+              {TECHNIQUES.find((x) => x.value === t)?.label ?? t}
+              <span className={styles.tagCroix} aria-hidden="true">
+                ×
+              </span>
+            </button>
+          ))}
           <AnimatePresence initial={false}>
             {THEMES.flatMap(({ cle }) =>
               choisis[cle].map((m) => (
@@ -301,11 +375,17 @@ export default function MotsClesAuteur({
               )),
             )}
           </AnimatePresence>
-          {THEMES.some(({ cle }) => choisis[cle].length < MAXIMUM_MOTS_AUTEUR) && (
+          {/* L'emplacement encore vide d'un cran de forme. */}
+          {Array.from({ length: manquants }, (_, i) => (
+            <span key={`vide-${i}`} className={styles.vide} aria-hidden="true">
+              +
+            </span>
+          ))}
+          {!estForme && THEMES.some(({ cle }) => choisis[cle].length < MAXIMUM_MOTS_AUTEUR) && (
             <input
               type="text"
               className={styles.champModesInput}
-              placeholder="Tapez un mot-clé…"
+              placeholder={manqueTheme ? `${SEUIL_MATCH} mots minimum` : "Tapez un mot-clé…"}
               maxLength={60}
               aria-labelledby="mots-cles-auteur-libelle"
               autoComplete="off"
@@ -335,6 +415,36 @@ export default function MotsClesAuteur({
         )}
       </div>
 
+      {/* Un cran de forme : ses ovales, à la place du nuage. */}
+      {estForme && formes && (
+        <div className={styles.formes}>
+          {cleCran === "posture"
+            ? POSTURES.map((p) => (
+                <button
+                  key={p.value}
+                  type="button"
+                  className={styles.forme}
+                  aria-pressed={formes.posture === p.value}
+                  onClick={() => choisirPosture(p.value)}
+                >
+                  {p.label}
+                </button>
+              ))
+            : TECHNIQUES.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  className={styles.forme}
+                  aria-pressed={formes.techniques.includes(t.value)}
+                  onClick={() => basculerTechnique(t.value)}
+                >
+                  {t.label}
+                </button>
+              ))}
+        </div>
+      )}
+
+      {!estForme && (
       <button
         type="button"
         className={styles.idees}
@@ -344,9 +454,10 @@ export default function MotsClesAuteur({
       >
         {en ? "Need ideas?" : "Besoin d'idées ?"}
       </button>
+      )}
 
       {/* Le nuage du thème choisi, celui du Finder. */}
-      {nuageOuvert && (
+      {nuageOuvert && !estForme && (
       <div id="mots-cles-auteur-nuage" className={styles.nuage} data-theme={theme}>
         <div className={styles.nuageEntete}>
           {/* « notranslate » : la traduction automatique fige le texte qu'elle a
