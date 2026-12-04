@@ -157,10 +157,8 @@ function FormulairePersonnage({
         y={personnage?.photo_y ?? PORTRAIT_Y_DEFAUT}
         proposee={personnage?.photo_proposee ?? false}
       >
-        <label className={styles.boutonPhoto}>
-          <span>{photo ? "Remplacer le portrait" : "Portrait (JPG ou PNG)"}</span>
-          <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/avif" />
-        </label>
+        {/* Plus de bouton sous le cadre (04/12) : un clic dans le cadre ouvre ce champ, caché. */}
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/avif" hidden />
         {/* « Enregistrer » sous le portrait (15/10, Sarah). Il enregistre tous
             les cadres modifiés, pas seulement le sien (03/11). */}
         <ZoneEnregistrer libelle={personnage ? "Enregistrer" : "Ajouter"} projectId={projectId} enregistre={enregistre} />

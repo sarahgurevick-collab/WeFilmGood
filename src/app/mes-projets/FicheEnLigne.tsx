@@ -9,6 +9,7 @@ import { AUDIENCES, BUDGETS, FORMATS } from "@/app/projet/ChampsFiche";
 import { POSTURES, TECHNIQUES } from "@/app/projet/formes";
 import LibelleSelection from "@/app/projet/LibelleSelection";
 import { enregistrerChamp, enregistrerGenre, enregistrerImage, recadrerImage, type Champ, type Retour } from "./actions";
+import IconeDeposer from "@/components/IconeDeposer";
 import s from "./fiche.module.css";
 
 /**
@@ -284,7 +285,10 @@ export default function FicheEnLigne({
                   style={position ? { objectPosition: `${position.x}% ${position.y}%` } : undefined}
                 />
               ) : (
-                <span>+ votre image de présentation</span>
+                <span className={s.imageVideTexte}>
+                  <IconeDeposer taille={26} />
+                  <span>+ votre image de présentation</span>
+                </span>
               )}
               <input
                 type="file"

@@ -201,13 +201,13 @@
   cursor: pointer;
 }
 
-.portraitGlisse {
+.portrait.portraitGlisse {
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
 
-.portraitGlisse:active {
+.portrait.portraitGlisse:active {
   cursor: grabbing;
 }
 
@@ -234,6 +234,30 @@
   line-height: 1.4;
   text-align: center;
   overflow: hidden;
+}
+
+/* Tout le cadre est le bouton qui ouvre le choix du fichier (04/12). */
+.portrait {
+  cursor: pointer;
+}
+
+.portrait:hover,
+.portrait:focus-visible {
+  border-color: var(--bordure-forte);
+  outline: none;
+}
+
+/* Le cadre vide : le dessin, « Portrait », et le format en plus petit. */
+.portraitVide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.portraitVide small {
+  font-size: 11px;
+  opacity: 0.8;
 }
 
 /* La croix × sur le portrait qu'on vient de choisir. */

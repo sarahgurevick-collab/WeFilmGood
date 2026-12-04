@@ -97,6 +97,13 @@
   text-align: center;
 }
 
+.imageVideTexte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
 .image:hover {
   outline: 2px solid var(--bordure-forte);
   outline-offset: 2px;

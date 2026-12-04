@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import formStyles from "@/components/form.module.css";
+import IconeDeposer from "@/components/IconeDeposer";
 import { PORTRAIT_Y_DEFAUT } from "@/lib/portrait";
 import styles from "../../blocs.module.css";
 
@@ -19,6 +20,10 @@ export const PORTRAIT_RETIRE = "portrait-retire";
  * (06/10, demande de Sarah) : la photo est stockée entière, seule la
  * position (photo_x, photo_y, en %) est retenue, avec le même bouton
  * « Enregistrer » que le reste du personnage.
+ *
+ * Un clic dans le cadre ouvre le choix du fichier (04/12, Sarah : « le même
+ * système » que l'image du chapeau de Mes projets, « clic dedans ») : le
+ * bouton sous le cadre a disparu, le champ fichier du formulaire est caché.
  */
 export default function CasePortrait({
   photo,
@@ -42,6 +47,15 @@ export default function CasePortrait({
   const [bouge, setBouge] = useState(false);
   const [natif, setNatif] = useState<{ l: number; h: number } | null>(null);
   const depart = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+  // Un glissement n'est pas un clic : il ne doit pas ouvrir le choix du fichier.
+  const aGlisse = useRef(false);
+  const choisirFichier = () => {
+    if (aGlisse.current) {
+      aGlisse.current = false;
+      return;
+    }
+    cadre.current?.closest("form")?.querySelector<HTMLInputElement>('input[type="file"][name="photo"]')?.click();
+  };
 
   // Un nouveau portrait (proposé, ou fichier choisi dans le formulaire)
   // s'affiche aussitôt, recentré.
@@ -85,6 +99,7 @@ export default function CasePortrait({
   const axe = natif ? (natif.l / natif.h > 1.01 ? "x" : natif.l / natif.h < 0.99 ? "y" : null) : null;
 
   const debut = (e: React.PointerEvent) => {
+    aGlisse.current = false;
     if (!axe) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     depart.current = { px: e.clientX, py: e.clientY, x, y };
@@ -93,6 +108,9 @@ export default function CasePortrait({
     const d = depart.current;
     const z = cadre.current;
     if (!d || !z || !natif) return;
+    // Quelques pixels de tremblement restent un clic.
+    if (!aGlisse.current && Math.abs(e.clientX - d.px) + Math.abs(e.clientY - d.py) < 5) return;
+    aGlisse.current = true;
     const w = z.clientWidth;
     const h = z.clientHeight;
     // Taille de la photo affichée (elle couvre le cadre) et de ce qui dépasse.
@@ -120,6 +138,17 @@ export default function CasePortrait({
         onPointerMove={deplace}
         onPointerUp={fin}
         onPointerCancel={fin}
+        role="button"
+        tabIndex={0}
+        aria-label={image ? "Remplacer le portrait" : "Portrait (JPG ou PNG)"}
+        title={image ? "Remplacer le portrait" : undefined}
+        onClick={choisirFichier}
+        onKeyDown={(e) => {
+          if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            choisirFichier();
+          }
+        }}
       >
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -140,7 +169,11 @@ export default function CasePortrait({
             onLoad={(e) => setNatif({ l: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
           />
         ) : (
-          <span>Portrait</span>
+          <span className={styles.portraitVide}>
+            <IconeDeposer />
+            <span>Portrait</span>
+            <small>(JPG ou PNG)</small>
+          </span>
         )}
         {/* La croix : retire le portrait qu'on vient de choisir (pas celui
             déjà enregistré), et les propositions reviennent. */}
@@ -150,7 +183,8 @@ export default function CasePortrait({
             className={styles.portraitRetirer}
             aria-label="Retirer ce portrait"
             onPointerDown={(e) => e.stopPropagation()}
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               setChoisi(null);
               setX(xInitial);
               setY(yInitial);
