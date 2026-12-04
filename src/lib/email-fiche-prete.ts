@@ -10,9 +10,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * n'est pas à « oui » dans .env.local, rien n'est envoyé.
  *
  * Ni la note ni le label ne figurent dans l'email : l'auteur les découvre
- * en se connectant. Le lien mène à la page de connexion (un lien magique
- * expirerait avant que l'auteur n'ouvre le message), qui l'emmène ensuite
- * droit à son analyse (04/12).
+ * en se connectant. Le bouton mène droit à l'analyse (04/12) : un membre
+ * encore connecté la lit tout de suite ; les autres passent par la page de
+ * connexion, qui les y ramène (un lien magique dans l'email expirerait
+ * avant que l'auteur n'ouvre le message).
  */
 export async function prevenirAuteurFichePrete(projectId: string) {
   if (process.env.FICHE_PRETE_EMAIL !== "oui") return;
@@ -40,10 +41,10 @@ export async function prevenirAuteurFichePrete(projectId: string) {
     htmlContent: `
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px;">
       <p style="font-size: 17px; font-weight: 600;">Bonjour${prenom ? ` ${echapper(prenom)}` : ""},</p>
-      <p>La fiche de lecture de votre projet « ${echapper(projet.title)} » est disponible sur WeFilmGood.</p>
-      <p>Pour la lire, connectez-vous avec cette adresse email : un lien de connexion vous sera envoyé.</p>
+      <p>La fiche de lecture de ton projet « ${echapper(projet.title)} » est disponible sur WeFilmGood.</p>
+      <p>Pour la lire, connecte-toi avec cette adresse email : un lien de connexion te sera envoyé.</p>
       <p style="margin: 28px 0;">
-        <a href="${site}/connexion?next=${encodeURIComponent(`/projet/${projectId}/fiches`)}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Lire ma fiche</a>
+        <a href="${site}/projet/${projectId}/fiches" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Lire ma fiche</a>
       </p>
       <p style="font-size: 13px; color: #666;">— WeFilmGood</p>
     </div>`,
