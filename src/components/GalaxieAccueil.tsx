@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import type { NoeudOrbite, ProjetOrbite } from "@/lib/orbite";
 import FeuArtificeAuPassage from "./FeuArtificeAuPassage";
-import BoutonInverse from "./BoutonInverse";
+import CategoriesAccueil from "./CategoriesAccueil";
 import styles from "./GalaxieAccueil.module.css";
 
 /**
@@ -118,22 +118,10 @@ export default function GalaxieAccueil({ projet }: { projet: ProjetOrbite | null
           <span className={`${styles.ligne} ${styles.ligneDeux}`}>Explore son nouvel Univers&nbsp;!</span>
         </h1>
         </FeuArtificeAuPassage>
-        {/* Le sous-titre revient, en capitales, le texte de Sarah est
-            descendu au-dessus du Wall of Fame (03/12). */}
-        <p className={styles.sousTitre}>
-          La plateforme de rencontres{" "}
-          <span className={styles.insecable}>Auteurs-Producteurs-Talents</span>
-          <br />
-          propulsée par la Maison des Scénaristes
-        </p>
-        {/* Le champ de recherche est descendu sous les projets réalisés
-            (01/12, Sarah) ; le bouton reste ici. */}
-        <span className={styles.boutonProfil}>
-          {/* « Dépose ton projet » (03/12, Sarah) ; « Crée ton profil » est
-              devenu « Rejoins-nous », plus bas. Sans compte, /projet mène
-              à la connexion puis revient au dépôt. */}
-          <BoutonInverse href="/projet">Dépose ton projet</BoutonInverse>
-        </span>
+        {/* Le texte de Sarah (04/12) remplace le sous-titre « La plateforme
+            de rencontres… » et le bouton « Dépose ton projet » : chaque
+            catégorie de talents a sa couleur et ouvre sa bande. */}
+        <CategoriesAccueil ouvrable />
       </div>
 
       {projet && (

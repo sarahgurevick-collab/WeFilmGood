@@ -1,0 +1,83 @@
+/* Le texte sous le titre de l'accueil et ses catégories en couleur (04/12/2026). */
+
+.bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.texte {
+  margin: 0;
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.6;
+  color: #d9d4ce;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.mot,
+.motSeul {
+  font: inherit;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Un mot cliquable : souligné en pointillés, pour qu'on voie qu'il s'ouvre. */
+.mot {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: normal;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+
+.mot:hover,
+.mot[aria-expanded="true"] {
+  text-decoration-style: solid;
+}
+
+.bandes {
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.bandes:empty {
+  display: none;
+}
+
+.bande {
+  padding: 14px 18px;
+  animation: bande-ouvre 0.28s ease;
+}
+
+.bandeNom {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.bandeTexte {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: pre-line;
+}
+
+@keyframes bande-ouvre {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bande {
+    animation: none;
+  }
+}
