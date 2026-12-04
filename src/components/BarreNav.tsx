@@ -6,6 +6,7 @@ import styles from "./BarreNav.module.css";
 import { EMPLACEMENT_ENTETE } from "./useEmplacementEntete";
 import MenuBarre from "./MenuBarre";
 import { avatarsDe } from "@/app/mes-messages/avatars";
+import { lignesARemplir } from "@/app/mes-projets/manques";
 
 /**
  * Barre d'onglets fixée en bas sur téléphone, au pouce. Les producteurs
@@ -42,6 +43,7 @@ export default async function BarreNav({
   // Les analyses publiées que l'auteur n'a pas encore ouvertes (04/12,
   // Sarah) : comptées avec les matchs dans la pastille de « Mes projets ».
   let analysesALire = 0;
+  let ficheACompleter = false;
   // « Film proche » dans le Menu (01/12) : null sans projet, sinon le nombre
   // de projets où un film nouveau est arrivé depuis la dernière visite.
   let filmProche: number | null = null;
@@ -90,6 +92,28 @@ export default async function BarreNav({
     matchsNouveaux = typeof matchs === "number" ? matchs : 0;
     const { data: analyses } = await supabase.rpc("mes_analyses_a_lire");
     analysesALire = Array.isArray(analyses) ? analyses.length : 0;
+    // Une fiche créée sur WFG 2 à laquelle il manque une ligne (04/12, Sarah :
+    // « le bouton rouge avec le feu d'artifice sur Mes projets… l'auteur sera
+    // intrigué et ira voir »). Les fiches reprises de WFG 1 ne l'allument pas
+    // (presque toutes incomplètes : le point ne voudrait plus rien dire), ni
+    // le StoryPitch, réservé aux adhérents. Trois fiches récentes au plus.
+    if (user && matchsNouveaux + analysesALire === 0) {
+      const { data: recentes } = await supabase
+        .from("projects")
+        .select("id")
+        .eq("owner_id", user.id)
+        .is("legacy_id", null)
+        .order("created_at", { ascending: false })
+        .limit(3)
+        .returns<{ id: string }[]>();
+      for (const r of recentes ?? []) {
+        const manques = await lignesARemplir(supabase, r.id);
+        if (manques.some((m) => m !== "Le StoryPitch")) {
+          ficheACompleter = true;
+          break;
+        }
+      }
+    }
     const { data: films } = await supabase.rpc("mes_films_proches_nouveaux");
     filmProche = typeof films === "number" ? films : null;
     estAdmin = admin === true;
@@ -171,7 +195,7 @@ export default async function BarreNav({
                 <span className={styles.logoOnglet} role="img" aria-label="WeFilmGood" />
               </>
             )}
-            {o.cle === "deposer" && matchsNouveaux + analysesALire > 0 && (
+            {o.cle === "deposer" && (matchsNouveaux + analysesALire > 0 || ficheACompleter) && (
               // Un simple point de couleur, sans chiffre (04/12, Sarah : « il
               // se passe quelque chose, aller voir ici »).
               <span className={styles.point}>
@@ -185,6 +209,7 @@ export default async function BarreNav({
                   />
                 ))}
                 <span className={styles.lecteurEcran}>
+                  {ficheACompleter && " il manque des éléments à ta fiche"}
                   {analysesALire > 0 && ` analyse${analysesALire > 1 ? "s" : ""} à lire`}
                   {matchsNouveaux > 0 &&
                     ` nouveau${matchsNouveaux > 1 ? "x" : ""} match${matchsNouveaux > 1 ? "s" : ""}`}
