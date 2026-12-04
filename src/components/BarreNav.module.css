@@ -84,6 +84,17 @@
   padding: 0 7px;
 }
 
+/* Le point de « Mes projets » : il se passe quelque chose, sans chiffre. */
+.point {
+  display: inline-block;
+  vertical-align: middle;
+  width: 12px;
+  height: 12px;
+  margin: -2px 0 0 8px;
+  border-radius: 50%;
+  background: #d14b43;
+}
+
 /* Sur téléphone, la barre descend sous le pouce. */
 @media (max-width: 720px) {
   .barre {
@@ -345,4 +356,9 @@
     max-height: 70vh;
     overflow-y: auto;
   }
+}
+
+/* Sur l'onglet ouvert (fond rouge), le point passe en blanc pour rester visible. */
+.ongletActif .point {
+  background: #fff;
 }

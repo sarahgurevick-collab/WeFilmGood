@@ -82,7 +82,13 @@ export default async function MesProjetsPage({
   if (tous.length === 0) redirect("/projet");
   // Plusieurs projets : un sélecteur, et un seul projet affiché à la fois
   // (le plus récent par défaut).
-  const courant = tous.find((p) => p.id === projetChoisi) ?? tous[0];
+  // Sans projet choisi, celui dont l'analyse attend d'être lue passe devant
+  // (04/12, Sarah) : l'auteur qui suit la pastille de la barre tombe sur le
+  // bon projet, avec son bouton « Lire l'analyse ».
+  const { data: aLire } = projetChoisi ? { data: null } : await supabase.rpc("mes_analyses_a_lire");
+  const enAttente = ((aLire ?? []) as { project_id: string }[])[0]?.project_id;
+  const courant =
+    tous.find((p) => p.id === projetChoisi) ?? tous.find((p) => p.id === enAttente) ?? tous[0];
   const projets = [courant];
 
   const urls = await signerImages(

@@ -25,6 +25,9 @@ export default async function BarreNav({
   let messagesNonLus = 0;
   // Les projets dont le match vient de changer, pas encore vu (23/11).
   let matchsNouveaux = 0;
+  // Les analyses publiées que l'auteur n'a pas encore ouvertes (04/12,
+  // Sarah) : comptées avec les matchs dans la pastille de « Mes projets ».
+  let analysesALire = 0;
   // « Film proche » dans le Menu (01/12) : null sans projet, sinon le nombre
   // de projets où un film nouveau est arrivé depuis la dernière visite.
   let filmProche: number | null = null;
@@ -71,6 +74,8 @@ export default async function BarreNav({
     messagesNonLus = typeof data === "number" ? data : 0;
     const { data: matchs } = await supabase.rpc("mes_matchs_nouveaux");
     matchsNouveaux = typeof matchs === "number" ? matchs : 0;
+    const { data: analyses } = await supabase.rpc("mes_analyses_a_lire");
+    analysesALire = Array.isArray(analyses) ? analyses.length : 0;
     const { data: films } = await supabase.rpc("mes_films_proches_nouveaux");
     filmProche = typeof films === "number" ? films : null;
     estAdmin = admin === true;
@@ -152,12 +157,14 @@ export default async function BarreNav({
                 <span className={styles.logoOnglet} role="img" aria-label="WeFilmGood" />
               </>
             )}
-            {o.cle === "deposer" && matchsNouveaux > 0 && (
-              <span className={styles.pastille}>
-                {matchsNouveaux}
+            {o.cle === "deposer" && matchsNouveaux + analysesALire > 0 && (
+              // Un simple point de couleur, sans chiffre (04/12, Sarah : « il
+              // se passe quelque chose, aller voir ici »).
+              <span className={styles.point}>
                 <span className={styles.lecteurEcran}>
-                  {" "}
-                  nouveau{matchsNouveaux > 1 ? "x" : ""} match{matchsNouveaux > 1 ? "s" : ""}
+                  {analysesALire > 0 && ` analyse${analysesALire > 1 ? "s" : ""} à lire`}
+                  {matchsNouveaux > 0 &&
+                    ` nouveau${matchsNouveaux > 1 ? "x" : ""} match${matchsNouveaux > 1 ? "s" : ""}`}
                 </span>
               </span>
             )}

@@ -11,7 +11,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
  *
  * Ni la note ni le label ne figurent dans l'email : l'auteur les découvre
  * en se connectant. Le lien mène à la page de connexion (un lien magique
- * expirerait avant que l'auteur n'ouvre le message).
+ * expirerait avant que l'auteur n'ouvre le message), qui l'emmène ensuite
+ * droit à son analyse (04/12).
  */
 export async function prevenirAuteurFichePrete(projectId: string) {
   if (process.env.FICHE_PRETE_EMAIL !== "oui") return;
@@ -42,7 +43,7 @@ export async function prevenirAuteurFichePrete(projectId: string) {
       <p>La fiche de lecture de votre projet « ${echapper(projet.title)} » est disponible sur WeFilmGood.</p>
       <p>Pour la lire, connectez-vous avec cette adresse email : un lien de connexion vous sera envoyé.</p>
       <p style="margin: 28px 0;">
-        <a href="${site}/connexion" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Lire ma fiche</a>
+        <a href="${site}/connexion?next=${encodeURIComponent(`/projet/${projectId}/fiches`)}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Lire ma fiche</a>
       </p>
       <p style="font-size: 13px; color: #666;">— WeFilmGood</p>
     </div>`,
