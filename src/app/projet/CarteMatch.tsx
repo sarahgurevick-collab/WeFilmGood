@@ -12,8 +12,10 @@ const THEMES: { cle: keyof ThemesMatch; titre: string }[] = [
  * La carte du match (Sarah, 23/11/2026) : le projet de la plateforme le
  * plus proche de celui de l'auteur, par les mots-clés. Un seul par projet.
  *
- *  · tant qu'il n'y a pas 3 mots dans chacun des 3 thèmes : la jauge à
- *    trois segments (un par thème) et l'invitation à les remplir ;
+ *  · tant qu'il n'y a pas 3 mots dans chacun des 3 thèmes, ou pas encore de
+ *    match : rien (04/12, Sarah : « les auteurs n'ont pas à savoir cela. Ils
+ *    remplissent ce qu'on leur demande et verront le match ») — plus de
+ *    jauge ni d'invitation ;
  *  · adhérent : le projet, les mots en commun, la fiche et le message ;
  *  · sans adhésion : les mots en commun, la vignette du match floutée par
  *    le serveur dans l'image elle-même (même verrou que les photos des
@@ -38,6 +40,8 @@ export default function CarteMatch({
   const pret = THEMES.every(({ cle }) => themes[cle] >= seuil);
   const mots = pret ? (match?.motsCommuns ?? null) : null;
   const cible = nouvelOnglet ? { target: "_blank", rel: "noopener" } : {};
+  // Pas de match à montrer : pas de cadre.
+  if (!mots || !match) return null;
 
   return (
     <section className={styles.carte} aria-labelledby="match-titre">
@@ -45,19 +49,7 @@ export default function CarteMatch({
         <h3 id="match-titre" className={styles.titre}>
           Le match de votre projet
         </h3>
-        <span className={styles.jauge} aria-hidden="true">
-          {THEMES.map(({ cle, titre }) => (
-            <span key={cle} className={styles.segment} data-plein={themes[cle] >= seuil} title={titre} />
-          ))}
-        </span>
       </div>
-
-      {!pret && (
-        <p className={styles.texte}>
-          Choisissez au moins {seuil} mots-clés dans chacun des 3 thèmes pour découvrir le projet le plus proche du
-          vôtre.
-        </p>
-      )}
 
       {mots && match && (
         <>
