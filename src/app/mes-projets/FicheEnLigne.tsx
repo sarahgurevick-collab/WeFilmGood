@@ -471,16 +471,24 @@ export default function FicheEnLigne({
           </label>
         </Ligne>
 
-        {/* Fiction ou documentaire, et la technique : sortis du chapeau (04/12), qui ne
-            garde que les quatre critères de la recherche avancée des Galaxies. */}
         <Ligne
-          titre="Fiction ou documentaire · Technique"
-          resume={resumeFormes}
-          fait={!!genre.posture && genre.techniques.length > 0}
-          ouverte={ouverte === "formes"}
-          surClic={() => basculer("formes")}
-          marque={marque("genre")}
+          titre="Mots-clés"
+          resume={
+            etat.motsCles > 0
+              ? resumeFormes
+              : "Optimisez la recherche avec des mots-clés adaptés à votre projet pour booster sa visibilité."
+          }
+          fait={etat.motsCles > 0}
+          ouverte={ouverte === "mots"}
+          surClic={() => basculer("mots")}
+          large
+          marque={marque("genre") ?? marque("has_awards") ?? marque("awards_detail")}
         >
+          {/* Les prix et sélections n'ont plus leur ligne (04/12, Sarah : « un prix devrait
+              être dans les mots-clés ») : ils se remplissent ici, après l'outil des mots-clés.
+              Fiction ou documentaire et la technique aussi (04/12 : « doit entrer dans le
+              bloc mot clé ») : en premier, l'ovale prime sur la liste des mots. */}
+          <strong className={s.sousTitre}>Fiction ou documentaire · Technique</strong>
           <div className={s.rangee}>
             {POSTURES.map((p) => (
               <button
@@ -515,23 +523,6 @@ export default function FicheEnLigne({
               );
             })}
           </div>
-        </Ligne>
-
-        <Ligne
-          titre="Mots-clés"
-          resume={
-            etat.motsCles > 0
-              ? ""
-              : "Optimisez la recherche avec des mots-clés adaptés à votre projet pour booster sa visibilité."
-          }
-          fait={etat.motsCles > 0}
-          ouverte={ouverte === "mots"}
-          surClic={() => basculer("mots")}
-          large
-          marque={marque("has_awards") ?? marque("awards_detail")}
-        >
-          {/* Les prix et sélections n'ont plus leur ligne (04/12, Sarah : « un prix devrait
-              être dans les mots-clés ») : ils se remplissent ici, après l'outil des mots-clés. */}
           {motsCles}
           <label className={deposer.question}>
             <span>

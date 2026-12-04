@@ -449,6 +449,10 @@ a.ligne:hover,
 }
 
 /* Un second morceau dans la même ligne. */
+.sousTitre:first-child {
+  margin-top: 0;
+}
+
 .sousTitre {
   margin-top: 14px;
   font-size: 15px;
