@@ -620,7 +620,7 @@ export default function FicheEnLigne({
           )}
         </Ligne>
         <Ligne
-          titre="Films ou séries proches de votre projet"
+          titre="Mes sources d'inspiration"
           resume={etat.films >= 3 ? "" : "Citez au moins 3 films ou séries qui se rapprochent de votre projet."}
           fait={etat.films >= 3}
           ouverte={ouverte === "films"}

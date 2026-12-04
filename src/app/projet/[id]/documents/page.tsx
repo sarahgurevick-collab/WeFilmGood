@@ -300,7 +300,7 @@ export default async function DocumentsPage({
           <span className={formStyles.hint}>Vous pouvez en glisser ou en choisir plusieurs à la fois.</span>
         </div>
 
-        <h2 className={styles.sousTitre}>Films ou séries proches de votre projet</h2>
+        <h2 className={styles.sousTitre}>Mes sources d&apos;inspiration</h2>
         <p className={formStyles.hint}>
           Citez au moins 3 films ou séries qui se rapprochent de votre projet. Tapez un titre :
           s&apos;il est dans notre base, choisissez-le dans la liste ; sinon, ajoutez-le tel que
