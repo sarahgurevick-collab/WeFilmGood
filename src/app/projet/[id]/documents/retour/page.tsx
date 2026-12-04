@@ -58,13 +58,13 @@ export default async function RetourLecturePage({
           </div>
           <p className={styles.eyebrow}>Lecture</p>
           <h1 className={styles.titre}>
-            Merci, votre projet est <span className={styles.rouge}>envoyé</span>
+            Merci, ton projet est <span className={styles.rouge}>envoyé</span>
           </h1>
           <p className={styles.texte}>
-            Votre paiement est bien reçu.{titre ? ` « ${titre} » ` : " Votre projet "}
+            Ton paiement est bien reçu.{titre ? ` « ${titre} » ` : " Ton projet "}
             va être confié à un lecteur.
           </p>
-          <Link href={`/projet/${id}`} className={formStyles.submit}>
+          <Link href={`/projet/${id}`} className={formStyles.submit} style={{ alignSelf: "center" }}>
             Voir ma fiche
           </Link>
         </section>
@@ -76,13 +76,13 @@ export default async function RetourLecturePage({
     <PageShell eyebrow="Lecture" title="Paiement en cours de vérification" theme="clair" connecte>
       {erreur ? (
         <p className={formStyles.hint}>
-          Le paiement n&apos;a pas abouti. Rien n&apos;a été débité. Vous pouvez réessayer depuis
-          l&apos;onglet « Documents » de votre fiche.
+          Le paiement n&apos;a pas abouti. Rien n&apos;a été débité. Tu peux réessayer depuis
+          l&apos;onglet « Documents » de ta fiche.
         </p>
       ) : (
         <p className={formStyles.hint}>
-          HelloAsso ne nous a pas encore confirmé votre paiement. Cela prend parfois quelques
-          minutes : votre projet sera envoyé à la lecture tout seul.
+          HelloAsso ne nous a pas encore confirmé ton paiement. Cela prend parfois quelques
+          minutes : ton projet sera envoyé à la lecture tout seul.
         </p>
       )}
       <p className={formStyles.linkRow} style={{ marginTop: 24 }}>
