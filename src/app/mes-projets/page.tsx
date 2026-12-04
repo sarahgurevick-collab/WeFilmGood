@@ -250,7 +250,7 @@ export default async function MesProjetsPage({
       </p>
       </Explication>
 
-      {projets.map((p, i) => {
+      {projets.map((p) => {
         const image = urls.get(p.files.find((f) => f.kind === "vignette")?.storage_path ?? "") ?? null;
         return (
           <FicheEnLigne

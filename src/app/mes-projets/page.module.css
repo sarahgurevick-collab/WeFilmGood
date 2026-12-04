@@ -168,20 +168,26 @@
 
 /* « Fiche complétée N % » et sa jauge, sous le titre de la page. */
 .remplissage {
-  max-width: 480px;
-  margin-top: 14px;
+  max-width: 200px;
+  margin-top: 12px;
 }
 
 .remplissage p {
   margin: 0;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--dim);
   text-transform: none;
   letter-spacing: normal;
 }
 
 .remplissage strong {
-  margin-left: 6px;
-  font-size: 18px;
+  margin-left: 4px;
+  font-size: 13px;
   color: var(--fg);
+}
+
+/* Plus fine que la jauge du profil. */
+.remplissage > div {
+  height: 4px;
+  margin: 6px 0 0;
 }
