@@ -216,8 +216,8 @@ export default function FicheEnLigne({
     signe("image", retour);
   };
 
-  // ---- Le genre, à plat : quatre rangées d'ovales au lieu de l'escalier.
-  const [genreOuvert, setGenreOuvert] = useState(false);
+  // ---- Le genre : la famille dans le chapeau ; fiction ou documentaire et la
+  // technique dans leur ligne. Un seul enregistrement pour les trois.
   const [genre, setGenre] = useState({
     famille: projet.genre_slug ?? "",
     sous: sousGenresChoisis,
@@ -227,15 +227,19 @@ export default function FicheEnLigne({
   const attente = useRef<number | null>(null);
   const choisirGenre = (suivant: typeof genre) => {
     setGenre(suivant);
-    if (!suivant.famille) return;
+    if (!suivant.famille) {
+      signe("genre", { ok: false, message: "Le genre principal est obligatoire." });
+      return;
+    }
     // Plusieurs clics de suite : un seul enregistrement, une fois le calme revenu.
     if (attente.current) window.clearTimeout(attente.current);
     attente.current = window.setTimeout(async () => {
       signe("genre", await enregistrerGenre(id, suivant.famille, suivant.sous, suivant.posture, suivant.techniques));
     }, 600);
   };
-  const resumeGenre = [
-    genres.find((g) => g.slug === genre.famille)?.label_fr,
+  const resumeFormes = [
+    POSTURES.find((p) => p.value === genre.posture)?.label,
+    ...TECHNIQUES.filter((t) => genre.techniques.includes(t.value)).map((t) => t.label),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -347,14 +351,25 @@ export default function FicheEnLigne({
                   </option>
                 ))}
               </select>
-              <button
-                type="button"
-                className={`${s.ovale} ${s.ovaleGenre} ${resumeGenre ? "" : s.ovaleVide}`}
-                aria-expanded={genreOuvert}
-                onClick={() => setGenreOuvert((o) => !o)}
+              {/* Le genre : la famille seule, dans une liste, comme le format (04/12,
+                  Sarah : « trop de mots-clés par rapport à la recherche avancée »). */}
+              <select
+                className={`${s.ovale} ${s.ovaleGenre} ${genre.famille ? "" : s.ovaleVide}`}
+                aria-label="Genre"
+                value={genre.famille}
+                onChange={(e) =>
+                  choisirGenre({ ...genre, famille: e.target.value, sous: genre.famille === e.target.value ? genre.sous : [] })
+                }
               >
-                {resumeGenre || "+ genre"}
-              </button>
+                <option value="" disabled>
+                  + genre
+                </option>
+                {genres.map((g) => (
+                  <option key={g.slug} value={g.slug}>
+                    {g.label_fr}
+                  </option>
+                ))}
+              </select>
               {/* L'audience et le budget (04/12, Sarah : « 4 sélecteurs », les mêmes que la
                   recherche avancée des Galaxies, avec leurs couleurs) : seulement pour un
                   long métrage ou une série, comme ils se ferment dans la Galaxie. */}
@@ -398,66 +413,6 @@ export default function FicheEnLigne({
               {marque("genre")}
               {marque("target_audience") ?? marque("budget_range")}
             </div>
-
-            {genreOuvert && (
-              <div className={s.genre}>
-                <div className={s.rangee}>
-                  <span className={s.numero}>1</span>
-                  {genres.map((g) => (
-                    <button
-                      key={g.slug}
-                      type="button"
-                      className={genre.famille === g.slug ? s.choisi : s.choix}
-                      aria-pressed={genre.famille === g.slug}
-                      onClick={() =>
-                        choisirGenre({ ...genre, famille: g.slug, sous: genre.famille === g.slug ? genre.sous : [] })
-                      }
-                    >
-                      {g.label_fr}
-                    </button>
-                  ))}
-                </div>
-                {/* Plus de rangée de sous-genres (04/12, Sarah : « perturbant d'avoir ces deux
-                    endroits ») : ils se choisissent dans le thème « Sous-genres & styles » des
-                    mots-clés. Ceux déjà posés sur la fiche restent tant que la famille ne change pas. */}
-                <div className={s.rangee}>
-                  <span className={s.numero}>2</span>
-                  {POSTURES.map((p) => (
-                    <button
-                      key={p.value}
-                      type="button"
-                      className={genre.posture === p.value ? s.choisi : s.choix}
-                      aria-pressed={genre.posture === p.value}
-                      onClick={() => choisirGenre({ ...genre, posture: p.value })}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-                <div className={s.rangee}>
-                  <span className={s.numero}>3</span>
-                  {TECHNIQUES.map((t) => {
-                    const pris = genre.techniques.includes(t.value);
-                    return (
-                      <button
-                        key={t.value}
-                        type="button"
-                        className={pris ? s.choisi : s.choix}
-                        aria-pressed={pris}
-                        onClick={() =>
-                          choisirGenre({
-                            ...genre,
-                            techniques: pris ? genre.techniques.filter((x) => x !== t.value) : [...genre.techniques, t.value],
-                          })
-                        }
-                      >
-                        {t.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
 
             <div className={s.rang}>
               <textarea
@@ -514,6 +469,52 @@ export default function FicheEnLigne({
               onBlur={() => sortir("synopsis")}
             />
           </label>
+        </Ligne>
+
+        {/* Fiction ou documentaire, et la technique : sortis du chapeau (04/12), qui ne
+            garde que les quatre critères de la recherche avancée des Galaxies. */}
+        <Ligne
+          titre="Fiction ou documentaire · Technique"
+          resume={resumeFormes}
+          fait={!!genre.posture && genre.techniques.length > 0}
+          ouverte={ouverte === "formes"}
+          surClic={() => basculer("formes")}
+          marque={marque("genre")}
+        >
+          <div className={s.rangee}>
+            {POSTURES.map((p) => (
+              <button
+                key={p.value}
+                type="button"
+                className={genre.posture === p.value ? s.choisi : s.choix}
+                aria-pressed={genre.posture === p.value}
+                onClick={() => choisirGenre({ ...genre, posture: p.value })}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <div className={s.rangee}>
+            {TECHNIQUES.map((t) => {
+              const pris = genre.techniques.includes(t.value);
+              return (
+                <button
+                  key={t.value}
+                  type="button"
+                  className={pris ? s.choisi : s.choix}
+                  aria-pressed={pris}
+                  onClick={() =>
+                    choisirGenre({
+                      ...genre,
+                      techniques: pris ? genre.techniques.filter((x) => x !== t.value) : [...genre.techniques, t.value],
+                    })
+                  }
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
         </Ligne>
 
         <Ligne
