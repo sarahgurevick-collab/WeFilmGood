@@ -12,6 +12,7 @@ import SelecteurProjet from "./SelecteurProjet";
 import FicheEnLigne from "./FicheEnLigne";
 import MotsClesEnLigne from "./MotsClesEnLigne";
 import ScenarioEnLigne from "./ScenarioEnLigne";
+import ListePersonnages from "@/app/projet/[id]/personnages/ListePersonnages";
 import RetirerPhoto from "./RetirerPhoto";
 import ZoneMoodboard from "@/app/projet/[id]/documents/ZoneMoodboard";
 import { chargerMatch } from "@/app/projet/match";
@@ -300,8 +301,22 @@ export default async function MesProjetsPage({
                 </div>
               </>
             }
-            ligneOuverte={ligne === "scenario" ? "scenario" : null}
-            scenario={<ScenarioEnLigne projectId={p.id} erreur={erreur} enregistre={enregistre === "1"} />}
+            ligneOuverte={ligne === "scenario" || ligne === "personnages" ? ligne : null}
+            scenario={
+              <ScenarioEnLigne
+                projectId={p.id}
+                erreur={ligne === "scenario" ? erreur : undefined}
+                enregistre={ligne === "scenario" && enregistre === "1"}
+              />
+            }
+            personnages={
+              <ListePersonnages
+                projectId={p.id}
+                erreur={ligne === "personnages" ? erreur : undefined}
+                enregistre={ligne === "personnages" ? enregistre : undefined}
+                retour
+              />
+            }
             infos={
               <>
                 {/* Plus de « Brouillon » (30/11, Sarah : « Je ne pense pas

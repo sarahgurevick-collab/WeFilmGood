@@ -33,13 +33,12 @@ export async function enregistrerPersonnage(formData: FormData) {
   const id = formData.get("project_id") as string;
   const characterId = (formData.get("character_id") as string | null) || null;
   const { erreur } = await enregistrerUnPersonnage(formData);
-  if (erreur) redirect(`/projet/${id}/personnages?erreur=${encodeURIComponent(erreur)}`);
+  // Depuis la ligne « Les personnages » de « Mes projets » (04/12) : on y revient.
+  const page =
+    formData.get("retour") === "mes-projets" ? `/mes-projets?projet=${id}&ligne=personnages&` : `/projet/${id}/personnages?`;
+  if (erreur) redirect(`${page}erreur=${encodeURIComponent(erreur)}`);
   // On revient sur le cadre qu'on vient d'enregistrer, qui le confirme à côté de son bouton.
-  redirect(
-    characterId
-      ? `/projet/${id}/personnages?enregistre=${characterId}#perso-${characterId}`
-      : `/projet/${id}/personnages?enregistre=1`,
-  );
+  redirect(characterId ? `${page}enregistre=${characterId}#perso-${characterId}` : `${page}enregistre=1`);
 }
 
 /**
@@ -197,7 +196,7 @@ export async function retirerPersonnage(formData: FormData) {
   }
 
   revalidatePath(`/projet/${id}`);
-  redirect(`/projet/${id}/personnages`);
+  redirect(formData.get("retour") === "mes-projets" ? `/mes-projets?projet=${id}&ligne=personnages` : `/projet/${id}/personnages`);
 }
 
 /** Récupère une image sur internet (portrait choisi), 15 Mo au plus. */

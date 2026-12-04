@@ -19,8 +19,9 @@ import s from "./fiche.module.css";
  * chapeau »). En dessous, les lignes du reste de la fiche, qui se
  * déroulent une à une. Chaque champ s'enregistre quand on en sort.
  *
- * Les mots-clés, le Moodboard et le scénario se remplissent dans leur
- * ligne ; les personnages ouvrent encore leur page.
+ * Les mots-clés, le Moodboard, le scénario et les personnages se
+ * remplissent eux aussi dans leur ligne, avec les outils de leurs anciennes
+ * pages.
  */
 type SousGenre = { slug: string; label_fr: string; familles: string[] | null };
 
@@ -56,6 +57,7 @@ export default function FicheEnLigne({
   motsCles,
   moodboard,
   scenario,
+  personnages,
   ligneOuverte = null,
 }: {
   projet: ProjetEnLigne;
@@ -74,6 +76,7 @@ export default function FicheEnLigne({
   motsCles: ReactNode;
   moodboard: ReactNode;
   scenario: ReactNode;
+  personnages: ReactNode;
   /** La ligne ouverte à l'arrivée (retour d'un enregistrement du scénario). */
   ligneOuverte?: string | null;
 }) {
@@ -524,6 +527,7 @@ export default function FicheEnLigne({
           fait={etat.motsCles > 0}
           ouverte={ouverte === "mots"}
           surClic={() => basculer("mots")}
+          large
         >
           {motsCles}
         </Ligne>
@@ -542,11 +546,20 @@ export default function FicheEnLigne({
           fait={etat.scenario}
           ouverte={ouverte === "scenario"}
           surClic={() => basculer("scenario")}
+          large
         >
           {scenario}
         </Ligne>
-        {/* Les personnages gardent leur page pour l'instant. */}
-        <Ligne titre="Les personnages" resume="" fait={etat.personnages > 0} href={`/projet/${id}/personnages`} />
+        <Ligne
+          titre="Les personnages"
+          resume=""
+          fait={etat.personnages > 0}
+          ouverte={ouverte === "personnages"}
+          surClic={() => basculer("personnages")}
+          large
+        >
+          {personnages}
+        </Ligne>
       </div>
     </div>
   );
@@ -561,6 +574,7 @@ function Ligne({
   surClic,
   href,
   marque,
+  large = false,
   children,
 }: {
   titre: string;
@@ -570,6 +584,8 @@ function Ligne({
   surClic?: () => void;
   href?: string;
   marque?: ReactNode;
+  /** Un gros morceau (mots-clés, scénario, personnages) : toute la largeur de la ligne. */
+  large?: boolean;
   children?: ReactNode;
 }) {
   const tete = (
@@ -597,7 +613,7 @@ function Ligne({
       <button type="button" className={s.ligneTete} aria-expanded={ouverte} onClick={surClic}>
         {tete}
       </button>
-      {ouverte && <div className={s.ligneCorps}>{children}</div>}
+      {ouverte && <div className={`${s.ligneCorps} ${large ? s.ligneCorpsLarge : ""}`}>{children}</div>}
     </div>
   );
 }

@@ -50,9 +50,13 @@ export async function enregistrerLesModifies(exclure?: HTMLFormElement): Promise
  * cadre dont on a cliqué le bouton.
  */
 export function recharger(projectId: string, ancre?: string) {
-  const adresse = `/projet/${projectId}/personnages?enregistre=tous${ancre ? `#${ancre}` : ""}`;
+  // Dans « Mes projets » (04/12), les cadres portent un champ « retour » : on y reste.
+  const ici = document.querySelector('form[data-personnage] input[name="retour"]')
+    ? `/mes-projets?projet=${projectId}&ligne=personnages&enregistre=tous`
+    : `/projet/${projectId}/personnages?enregistre=tous`;
+  const dejaLa = window.location.pathname + window.location.search === ici;
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign(adresse);
-  // Même adresse avec une ancre : le navigateur ne recharge pas tout seul.
-  if (ancre && window.location.search === "?enregistre=tous") window.location.reload();
+  window.location.assign(`${ici}${ancre ? `#${ancre}` : ""}`);
+  // Même adresse, seule l'ancre change : le navigateur ne recharge pas de lui-même.
+  if (ancre && dejaLa) window.location.reload();
 }

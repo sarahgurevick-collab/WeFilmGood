@@ -388,6 +388,10 @@ a.ligne:hover,
   padding: 2px 18px 18px 66px;
 }
 
+.ligneCorpsLarge {
+  padding-left: 18px;
+}
+
 .champ {
   width: 100%;
   padding: 12px 16px;

@@ -27,7 +27,7 @@ export default function BoutonRetirerPersonnage() {
         // Le retrait ne part qu'avec ce qui désigne le personnage : pas le
         // portrait ni les autres champs du cadre (13/11).
         const quoi = new FormData();
-        for (const nom of ["project_id", "character_id"]) quoi.set(nom, String(new FormData(form).get(nom) ?? ""));
+        for (const nom of ["project_id", "character_id", "retour"]) quoi.set(nom, String(new FormData(form).get(nom) ?? ""));
         try {
           const echec = await enregistrerLesModifies(form);
           if (echec) {
