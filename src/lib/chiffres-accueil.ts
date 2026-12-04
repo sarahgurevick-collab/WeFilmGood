@@ -34,3 +34,22 @@ export async function chiffresAccueil(): Promise<ChiffresAccueil | null> {
   garde = { chiffres: data as ChiffresAccueil, a: Date.now() };
   return garde.chiffres;
 }
+
+/**
+ * Le nombre de mots-clés différents du site (04/12/2026, Sarah : « ajuster
+ * automatiquement » le nombre écrit sous le titre de l'accueil). Chaque mot
+ * est compté une fois (table keywords, lisible par tous), gardé une heure.
+ */
+let gardeMots: { n: number; a: number } | null = null;
+
+export async function nombreMotsCles(): Promise<number | null> {
+  if (gardeMots && Date.now() - gardeMots.a < DUREE) return gardeMots.n;
+  const supabase = await createClient();
+  const { count, error } = await supabase.from("keywords").select("id", { count: "exact", head: true });
+  if (error || count === null) {
+    if (error) console.error("nombreMotsCles :", error.message);
+    return gardeMots?.n ?? null;
+  }
+  gardeMots = { n: count, a: Date.now() };
+  return count;
+}

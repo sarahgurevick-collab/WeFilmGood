@@ -14,7 +14,7 @@ import NuageAccueil from "@/components/NuageAccueil";
 import SpherePhotos, { type PhotoSphereItem } from "@/components/SpherePhotos";
 import { SOUTIENS_CINEASTES } from "@/data/soutiensCineastes";
 import { SUCCESS_STORIES_BLOG } from "@/data/successStoriesBlog";
-import { chiffresAccueil } from "@/lib/chiffres-accueil";
+import { chiffresAccueil, nombreMotsCles } from "@/lib/chiffres-accueil";
 import { chargerProjetOrbite } from "@/lib/orbite";
 import { nomDuPays } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
@@ -33,7 +33,7 @@ const FILMS_SUCCES: FilmCouloir[] = SUCCESS_STORIES_BLOG.flatMap((s) => {
 export default async function Home() {
   const supabase = await createClient();
 
-  const [{ data: auth }, projetOrbite, { data: temoignages }, chiffres] = await Promise.all([
+  const [{ data: auth }, projetOrbite, { data: temoignages }, chiffres, motsCles] = await Promise.all([
     supabase.auth.getUser(),
     chargerProjetOrbite(),
     // Les témoignages publics (vue temoignages_publics, migration 0023),
@@ -43,6 +43,7 @@ export default async function Home() {
       .select("id, avatar_url, testimonial")
       .returns<{ id: string; avatar_url: string | null; testimonial: string | null }[]>(),
     chiffresAccueil(),
+    nombreMotsCles(),
   ]);
   const photosMembres: PhotoSphereItem[] = (temoignages ?? []).map((t) => ({
     id: t.id,
@@ -82,7 +83,7 @@ export default async function Home() {
       {/* L'ancien en-tête (mur de pitchs, « 10 ans » et compteurs) est
           remplacé par la galaxie. Le décompte reviendra ailleurs, place
           à décider avec Sarah. */}
-      <GalaxieAccueil projet={projetOrbite} />
+      <GalaxieAccueil projet={projetOrbite} motsCles={motsCles} />
 
       {/* L'ordre de l'accueil (01/12, Sarah) : la bande blanche « Créons
           ensemble… » et ses chiffres juste sous la galaxie, puis le titre

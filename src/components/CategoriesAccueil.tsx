@@ -49,7 +49,18 @@ const CATEGORIES: Categorie[] = [
   { id: "cinefans", nom: "CinéFan", fond: "#3b8ef5", mot: "#7ab4ff", encre: "#fff", texte: null },
 ];
 
-export default function CategoriesAccueil({ ouvrable }: { ouvrable: boolean }) {
+export default function CategoriesAccueil({
+  ouvrable,
+  motsCles,
+}: {
+  ouvrable: boolean;
+  /** Mots-clés différents en base ; nul si le compte n'a pas répondu. */
+  motsCles: number | null;
+}) {
+  // Le nombre suit la base (04/12, Sarah : « les mots différents »),
+  // arrondi au millier du dessous comme dans sa phrase. Le nombre de
+  // thèmes reste celui qu'elle a écrit : rien en base ne lui correspond.
+  const milliers = Math.floor((motsCles ?? 28000) / 1000);
   const [ouvertes, setOuvertes] = useState<string[]>([]);
   const basculer = (id: string) =>
     setOuvertes((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
@@ -81,7 +92,7 @@ export default function CategoriesAccueil({ ouvrable }: { ouvrable: boolean }) {
         explore ton nouvel univers propulsé par la Maison des Scénaristes
       </p>
       <p className={styles.texte}>
-        6&nbsp;000 thèmes &amp; 80&nbsp;000 mots-clés font Matcher les projets, associer les
+        6&nbsp;000 thèmes &amp; {milliers}&nbsp;000 mots-clés font Matcher les projets, associer les
         Talents, et permettent aux Comédiens de donner vie à tes personnages.
       </p>
       <p className={styles.texte}>
