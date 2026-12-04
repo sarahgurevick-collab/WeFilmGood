@@ -53,7 +53,6 @@ export default function FicheEnLigne({
   imageComplete,
   bandeau,
   infos,
-  taux,
   etat,
   motsCles,
   moodboard,
@@ -75,7 +74,6 @@ export default function FicheEnLigne({
   bandeau: ReactNode;
   /** Les lignes d'état sous le chapeau (statut, lecture d'archive…), rendues par la page. */
   infos: ReactNode;
-  taux: number;
   etat: { motsCles: number; scenario: boolean; moodboard: number; personnages: number; films: number; storyPitch: boolean };
   /** L'outil des mots-clés et le Moodboard, préparés par la page, dans leur ligne. */
   motsCles: ReactNode;
@@ -256,15 +254,7 @@ export default function FicheEnLigne({
     <div className={s.fiche}>
       {/* ------------------------------------------------ Le chapeau */}
       <section className={s.chapeau} aria-label={`Fiche de ${projet.title}`}>
-        <div className={s.chapeauTete}>
-          <p className={profilStyles.afficheSurtitre}>Ce que voit un talent connecté</p>
-          <p className={s.taux}>
-            Fiche complétée <strong>{taux} %</strong>
-          </p>
-        </div>
-        <div className={profilStyles.jauge} aria-hidden="true">
-          <span style={{ width: `${taux}%` }} />
-        </div>
+        <p className={profilStyles.afficheSurtitre}>Ce que voit un talent connecté</p>
 
         <div className={s.haut}>
           <div className={s.cadreImage}>

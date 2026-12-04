@@ -165,3 +165,23 @@
     animation: none;
   }
 }
+
+/* « Fiche complétée N % » et sa jauge, sous le titre de la page. */
+.remplissage {
+  max-width: 480px;
+  margin-top: 14px;
+}
+
+.remplissage p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dim);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.remplissage strong {
+  margin-left: 6px;
+  font-size: 18px;
+  color: var(--fg);
+}

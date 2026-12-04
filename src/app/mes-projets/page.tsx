@@ -221,6 +221,18 @@ export default async function MesProjetsPage({
         ) : null}
       </div>
 
+      {/* Le remplissage de la fiche, sous le titre (04/12, Sarah) : il n'est
+          pas dans le chapeau, qui montre ce que voit un talent connecté — et
+          un talent ne voit pas cette jauge. */}
+      <div className={styles.remplissage}>
+        <p>
+          Fiche complétée <strong>{etats[0].taux} %</strong>
+        </p>
+        <div className={profilStyles.jauge} aria-hidden="true">
+          <span style={{ width: `${etats[0].taux}%` }} />
+        </div>
+      </div>
+
       {/* Les deux explications grises : une fois la fiche affichée complète
           (100 %), elles se rangent derrière le « ? », comme au profil
           (24/11, Sarah). */}
@@ -240,7 +252,6 @@ export default async function MesProjetsPage({
 
       {projets.map((p, i) => {
         const image = urls.get(p.files.find((f) => f.kind === "vignette")?.storage_path ?? "") ?? null;
-        const { taux } = etats[i];
         return (
           <FicheEnLigne
             // Changer de projet repart d'une fiche neuve (les champs gardent ce qu'on y tape).
@@ -267,7 +278,6 @@ export default async function MesProjetsPage({
             image={image}
             imageComplete={urls.get(p.files.findLast((f) => f.kind === "vignette_origine")?.storage_path ?? "") ?? null}
             bandeau={<Bandeau valeur={p.bandeau} />}
-            taux={taux}
             etat={{
               motsCles: motsCles ?? 0,
               scenario: p.files.some((f) => f.kind === "scenario"),
