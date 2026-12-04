@@ -91,7 +91,7 @@ export default async function ScenarioEnLigne({
   const blocEnvoi =
     peutPayer && (dejaEnvoye || !dejaLu || nouvelleAnalyse) ? (
       <div style={{ marginTop: 8 }}>
-        <h2 className={blocs.sousTitre}>Envoyer à la lecture</h2>
+        {/* Plus de titre « Envoyer à la lecture » : le bouton le dit (04/12, Sarah). */}
         {dejaEnvoye ? (
           <p className={formStyles.hint}>
             Projet envoyé à la lecture
@@ -117,7 +117,7 @@ export default async function ScenarioEnLigne({
             {scenarioAEnvoyer && vignette ? (
               <div style={{ marginTop: 12 }}>
                 <button type="submit" name="envoyer" value="1" className={formStyles.submit}>
-                  Envoyer
+                  Envoyer à la lecture
                 </button>
               </div>
             ) : (
