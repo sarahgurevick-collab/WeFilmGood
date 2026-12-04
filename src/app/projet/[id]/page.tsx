@@ -23,10 +23,9 @@ import AccrocheProjet from "./AccrocheProjet";
 import Surligne from "@/components/Surligne";
 import { motsDeRecherche } from "@/app/galaxies/mot-trouve";
 import EtatDeLecture, { type Etat } from "@/components/EtatDeLecture";
-import { prochaineAction, tauxDeRemplissage } from "@/lib/remplissage";
 import { createClient } from "@/lib/supabase/server";
 import profilStyles from "@/app/profil/profil.module.css";
-import { BLOCS, etatDesBlocs, hrefBloc } from "../blocs";
+import { BLOCS, hrefBloc } from "../blocs";
 import { AUDIENCES, BUDGETS } from "../ChampsFiche";
 import { signerImages } from "./fichiers";
 import { chargerFiches } from "./fiches-donnees";
@@ -245,19 +244,6 @@ export default async function ProjetPage({
   ]);
   const urlVignette = vignette ? (urls.get(vignette.storage_path) ?? null) : null;
 
-  const etatFiche = {
-    titre: project.title,
-    tagline: project.tagline,
-    logline: project.logline,
-    genre: project.genre_slug,
-    format: project.format,
-    aUneVignette: !!vignette,
-    aUnScenario: (fichiers ?? []).some((f) => f.kind === "scenario"),
-    nombrePersonnages: (characters ?? []).length,
-  };
-  const taux = tauxDeRemplissage(etatFiche);
-  const aFaire = prochaineAction(etatFiche);
-  const etatBlocs = isOwner || estAdmin ? await etatDesBlocs(supabase, id) : null;
   // Le scénario depuis la barre Admin (02/11, Sarah : « tellement plus
   // rapide » que de passer par l'écran des membres) : lien signé une heure,
   // ouvert dans un nouvel onglet (pas de téléchargement, son choix).
@@ -287,7 +273,6 @@ export default async function ProjetPage({
   const fiches = isOwner || estAdmin ? await chargerFiches(supabase, id) : [];
   // Les archives de lecture : l'administration seulement, même si elle est l'auteur.
   const nbArchives = estAdmin === true ? await compterArchives(id) : 0;
-  const prochainBloc = etatBlocs ? (BLOCS.find((b) => !etatBlocs.fait[b.cle]) ?? null) : null;
 
   const { data: auteur } = await clientProfils(supabase)
     .from("profiles")
@@ -876,69 +861,9 @@ export default async function ProjetPage({
           );
         })()}
 
-      {(isOwner || estAdmin) && (
-        <div className={formStyles.remplissage}>
-          <div className={formStyles.remplissageEntete}>
-            <strong>Fiche remplie à {taux} %</strong>
-          </div>
-          <div className={formStyles.jauge} role="img" aria-label={`Fiche remplie à ${taux} pour cent`}>
-            <span style={{ width: `${taux}%` }} />
-          </div>
-          {aFaire ? (
-            <p className={formStyles.remplissageTexte}>
-              <strong>Il manque&nbsp;:</strong> {aFaire}
-            </p>
-          ) : (
-            <p className={formStyles.remplissageTexte}>
-              Votre fiche est complète. Rien ne vous garantit pour autant
-              qu&apos;un producteur vous contactera — mais elle est mieux
-              placée dans les Galaxies, et elle donne une bonne image de
-              votre travail.
-            </p>
-          )}
-          {aFaire && (
-            <p className={formStyles.hint} style={{ margin: "8px 0 0" }}>
-              Les fiches complètes apparaissent plus haut dans les Galaxies.
-              C&apos;est une question de visibilité, pas une promesse de
-              résultat.
-            </p>
-          )}
-
-          {/* Les trois blocs de la fiche, comme ceux du profil : chacun
-              s'ouvre et s'enregistre seul. */}
-          <div className={presentation.blocs}>
-            {BLOCS.map((b) => {
-              const estFait = etatBlocs?.fait[b.cle] ?? false;
-              const pourcentBloc = etatBlocs?.pourcent[b.cle] ?? 0;
-              const estProchain = prochainBloc?.cle === b.cle;
-              return (
-                <Link
-                  key={b.cle}
-                  href={hrefBloc(project.id, b.cle)}
-                  className={estProchain ? profilStyles.carteActive : profilStyles.carte}
-                >
-                  <div className={profilStyles.carteEntete}>
-                    <span className={profilStyles.carteTitre}>
-                      <span className={estFait ? profilStyles.numeroFait : profilStyles.numero}>
-                        {estFait ? "✓" : b.numero}
-                      </span>
-                      {b.titre}
-                    </span>
-                    {estFait ? (
-                      <span className={profilStyles.badgeFait}>{pourcentBloc} %</span>
-                    ) : estProchain ? (
-                      <span className={profilStyles.badge}>À faire</span>
-                    ) : (
-                      <span className={formStyles.hint}>{pourcentBloc} %</span>
-                    )}
-                  </div>
-                  <p className={profilStyles.carteTexte}>{b.resume}</p>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {/* Le cadre « Fiche remplie à N % » et ses trois blocs sont retirés
+          (04/12, Sarah : « Oui, retire-le ») : la fiche se remplit sur
+          « Mes projets », qui a sa jauge. */}
 
 
       {isOwner && (

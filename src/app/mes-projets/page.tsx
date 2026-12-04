@@ -157,10 +157,14 @@ export default async function MesProjetsPage({
   // L'état de chaque fiche : ses trois blocs, et le remplissage global.
   const etats = await Promise.all(
     projets.map(async (p) => {
-      const [blocs, { count: personnages }] = await Promise.all([
+      const [blocs, { count: personnages }, { data: scenarioParti }] = await Promise.all([
         etatDesBlocs(supabase, p.id),
         supabase.from("characters").select("id", { count: "exact", head: true }).eq("project_id", p.id),
+        // Le scénario parti en lecture n'est plus montré à son auteur (23/11) :
+        // il compte quand même dans la jauge et pour la coche de sa ligne (04/12).
+        supabase.rpc("scenario_deja_parti_en_lecture", { p_project_id: p.id }),
       ]);
+      const aScenario = p.files.some((f) => f.kind === "scenario") || scenarioParti === true;
       const taux = tauxDeRemplissage({
         titre: p.title,
         tagline: p.tagline,
@@ -168,10 +172,10 @@ export default async function MesProjetsPage({
         genre: p.genre_slug,
         format: p.format,
         aUneVignette: p.files.some((f) => f.kind === "vignette"),
-        aUnScenario: p.files.some((f) => f.kind === "scenario"),
+        aUnScenario: aScenario,
         nombrePersonnages: personnages ?? 0,
       });
-      return { blocs, taux };
+      return { blocs, taux, aScenario };
     }),
   );
 
@@ -291,7 +295,7 @@ export default async function MesProjetsPage({
                 ) &&
                 (p.postures ?? []).length > 0 &&
                 (p.techniques ?? []).length > 0,
-              scenario: p.files.some((f) => f.kind === "scenario"),
+              scenario: etats[0].aScenario,
               moodboard: p.files.filter((f) => f.kind === "moodboard").length,
               personnages: personnagesCourant ?? 0,
               films: filmsCites ?? 0,
