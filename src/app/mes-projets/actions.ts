@@ -171,3 +171,33 @@ export async function enregistrerImage(formData: FormData): Promise<Retour> {
   revalidatePath(`/projet/${id}`);
   return { ok: true };
 }
+
+/** Les mots-clés choisis par l'auteur, enregistrés au fil de la saisie ; le match est recalculé aussitôt. */
+export async function enregistrerMotsCles(projectId: string, mots: string[], themes: string[]): Promise<Retour> {
+  const { supabase } = await chargerProjetAModifier(projectId, "fiche");
+  const { error } = await supabase.rpc("poser_mots_cles_auteur", {
+    p_project: projectId,
+    p_mots: (mots ?? []).map(String).slice(0, 40),
+    p_themes: (themes ?? []).map(String).slice(0, 40),
+  });
+  if (error) return { ok: false, message: error.message };
+  await supabase.rpc("calculer_match", { p_project: projectId });
+  revalidatePath(`/projet/${projectId}`);
+  return { ok: true };
+}
+
+/** Retire une photo du Moodboard, sans quitter la page. Jamais une autre sorte de fichier. */
+export async function retirerPhotoMoodboard(projectId: string, fileId: string): Promise<Retour> {
+  const { supabase } = await chargerProjetAModifier(projectId, "documents");
+  const { data: fichier } = await supabase
+    .from("project_files")
+    .select("id, kind, storage_path")
+    .eq("id", fileId)
+    .eq("project_id", projectId)
+    .maybeSingle<{ id: string; kind: string; storage_path: string }>();
+  if (!fichier || fichier.kind !== "moodboard") return { ok: false };
+  await supabase.from("project_files").delete().eq("id", fichier.id);
+  await retirerImages(supabase, [fichier.storage_path]);
+  revalidatePath(`/projet/${projectId}`);
+  return { ok: true };
+}

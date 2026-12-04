@@ -19,8 +19,9 @@ import s from "./fiche.module.css";
  * chapeau »). En dessous, les lignes du reste de la fiche, qui se
  * déroulent une à une. Chaque champ s'enregistre quand on en sort.
  *
- * Première étape : les mots-clés, le scénario, le Moodboard et les
- * personnages sont des lignes qui ouvrent leur page actuelle.
+ * Les mots-clés et le Moodboard se remplissent dans leur ligne ; le
+ * scénario (paiement, lecture en cours) et les personnages ouvrent encore
+ * leur page.
  */
 type SousGenre = { slug: string; label_fr: string; familles: string[] | null };
 
@@ -53,6 +54,8 @@ export default function FicheEnLigne({
   infos,
   taux,
   etat,
+  motsCles,
+  moodboard,
 }: {
   projet: ProjetEnLigne;
   sousGenresChoisis: string[];
@@ -66,6 +69,9 @@ export default function FicheEnLigne({
   infos: ReactNode;
   taux: number;
   etat: { motsCles: number; scenario: boolean; moodboard: number; personnages: number };
+  /** L'outil des mots-clés et le Moodboard, préparés par la page, dans leur ligne. */
+  motsCles: ReactNode;
+  moodboard: ReactNode;
 }) {
   const router = useRouter();
   const id = projet.id;
@@ -504,7 +510,6 @@ export default function FicheEnLigne({
           />
         </Ligne>
 
-        {/* Les gros morceaux gardent leur page pour l'instant. */}
         <Ligne
           titre="Mots-clés"
           resume={
@@ -513,10 +518,22 @@ export default function FicheEnLigne({
               : "Optimisez la recherche avec des mots-clés adaptés à votre projet pour booster sa visibilité."
           }
           fait={etat.motsCles > 0}
-          href={`/projet/${id}/modifier`}
-        />
+          ouverte={ouverte === "mots"}
+          surClic={() => basculer("mots")}
+        >
+          {motsCles}
+        </Ligne>
+        <Ligne
+          titre="Moodboard"
+          resume=""
+          fait={etat.moodboard > 0}
+          ouverte={ouverte === "moodboard"}
+          surClic={() => basculer("moodboard")}
+        >
+          {moodboard}
+        </Ligne>
+        {/* Le scénario et les personnages gardent leur page pour l'instant. */}
         <Ligne titre="Scénario" resume="" fait={etat.scenario} href={`/projet/${id}/documents`} />
-        <Ligne titre="Moodboard" resume="" fait={etat.moodboard > 0} href={`/projet/${id}/documents`} />
         <Ligne titre="Les personnages" resume="" fait={etat.personnages > 0} href={`/projet/${id}/personnages`} />
       </div>
     </div>

@@ -10,6 +10,11 @@ import { etatDesBlocs } from "@/app/projet/blocs";
 import styles from "./page.module.css";
 import SelecteurProjet from "./SelecteurProjet";
 import FicheEnLigne from "./FicheEnLigne";
+import MotsClesEnLigne from "./MotsClesEnLigne";
+import RetirerPhoto from "./RetirerPhoto";
+import ZoneMoodboard from "@/app/projet/[id]/documents/ZoneMoodboard";
+import { chargerMatch } from "@/app/projet/match";
+import deposerStyles from "@/app/projet/blocs.module.css";
 import Explication from "@/components/Explication";
 import { chargerFiches } from "@/app/projet/[id]/fiches-donnees";
 import type { Etat } from "@/components/EtatDeLecture";
@@ -49,7 +54,7 @@ type Projet = {
   bandeau: string | null;
   created_at: string;
   genre: { label_fr: string } | null;
-  files: { kind: string; storage_path: string }[];
+  files: { id: string; kind: string; storage_path: string }[];
 };
 
 /**
@@ -75,7 +80,7 @@ export default async function MesProjetsPage({
   const { data } = await supabase
     .from("projects")
     .select(
-      "id, title, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, has_awards, awards_detail, status, bandeau, created_at, genre:genres(label_fr), files:project_files(kind, storage_path)",
+      "id, title, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, has_awards, awards_detail, status, bandeau, created_at, genre:genres(label_fr), files:project_files(id, kind, storage_path)",
     )
     .eq("owner_id", user.id)
     .order("created_at", { ascending: false })
@@ -157,6 +162,20 @@ export default async function MesProjetsPage({
         .eq("project_id", courant.id)
         .eq("source", "demande_auteur"),
     ]);
+  // Les mots-clés de l'auteur, leurs nuages et le match : l'outil du formulaire, dans sa ligne.
+  const [{ data: sesMots }, { data: nuages }, match] = await Promise.all([
+    supabase
+      .from("project_keywords")
+      .select("theme_auteur, keyword:keywords(label_fr, label_en)")
+      .eq("project_id", courant.id)
+      .eq("source", "demande_auteur")
+      .returns<{ theme_auteur: string | null; keyword: { label_fr: string; label_en: string | null } | null }[]>(),
+    supabase.rpc("nuages_mots_cles_fiche"),
+    chargerMatch(supabase, courant.id),
+  ]);
+  // Les photos du Moodboard, dans leur ligne.
+  const photos = courant.files.filter((f) => f.kind === "moodboard");
+  const urlsPhotos = await signerImages(supabase, photos.map((f) => f.storage_path));
   const { count: personnagesCourant } = await supabase
     .from("characters")
     .select("id", { count: "exact", head: true })
@@ -237,6 +256,49 @@ export default async function MesProjetsPage({
               moodboard: p.files.filter((f) => f.kind === "moodboard").length,
               personnages: personnagesCourant ?? 0,
             }}
+            motsCles={
+              <MotsClesEnLigne
+                projectId={p.id}
+                initiaux={(sesMots ?? []).flatMap((m) =>
+                  m.keyword ? [{ mot: m.keyword.label_fr, theme: m.theme_auteur, motEn: m.keyword.label_en }] : [],
+                )}
+                nuages={nuages ?? {}}
+                match={match}
+              />
+            }
+            moodboard={
+              <>
+                <p className={formStyles.hint}>
+                  Des images d&apos;ambiance — références de films qui vous ont inspirés, lumières,
+                  lieux, visages — qui donnent le ton de votre film. Le Moodboard peut être consulté par
+                  les lecteurs en validant la case au moment du dépôt du projet à la lecture.
+                </p>
+                <p className={formStyles.hint}>
+                  Une photo par image : évitez les pages de dossier qui en regroupent plusieurs.
+                </p>
+                <p className={formStyles.hint}>
+                  Un Moodboard en images générées par IA vaut mieux que rien, mais nous préférons de
+                  vraies photos : des décors trouvés sur internet ou des images de films qui vous ont
+                  inspiré.
+                </p>
+                {photos.length > 0 && (
+                  <ul className={deposerStyles.grilleImages}>
+                    {photos.map((m) => (
+                      <li key={m.id}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {urlsPhotos.get(m.storage_path) && <img src={urlsPhotos.get(m.storage_path)} alt="" />}
+                        <RetirerPhoto projectId={p.id} fileId={m.id} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className={formStyles.field}>
+                  <span>{photos.length ? "Ajouter des photos" : "Choisir des photos"}</span>
+                  <ZoneMoodboard projectId={p.id} />
+                  <span className={formStyles.hint}>Vous pouvez en glisser ou en choisir plusieurs à la fois.</span>
+                </div>
+              </>
+            }
             infos={
               <>
                 {/* Plus de « Brouillon » (30/11, Sarah : « Je ne pense pas
