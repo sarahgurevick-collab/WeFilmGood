@@ -165,10 +165,11 @@
   }
 }
 
-/* « CinéCrush de la semaine » : en grand, sur deux lignes, avec la même
-   lueur jaune qui respire que le tour du rond (01/12, Sarah). */
+/* « Vote pour le CinéCrush de la semaine » : en grand, sur trois lignes
+   (deux avant le 04/12, d'où la taille un peu réduite : 2,8 → 2,6), avec la
+   même lueur jaune qui respire que le tour du rond (01/12, Sarah). */
 .centreGenre {
-  font-size: max(12px, 2.8cqw);
+  font-size: max(11px, 2.6cqw);
   font-weight: 900;
   line-height: 1.2;
   letter-spacing: 0.04em;

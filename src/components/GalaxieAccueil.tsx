@@ -145,6 +145,8 @@ export default function GalaxieAccueil({
               <span className={styles.centreGenre}>
                 {projet.cinecrush ? (
                   <>
+                    {/* « Vote pour le CinéCrush de la semaine » (04/12, Sarah). */}
+                    <span>Vote pour le</span>
                     <span>CinéCrush</span>
                     <span>de la semaine</span>
                   </>
