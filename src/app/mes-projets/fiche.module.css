@@ -234,6 +234,31 @@
   border-color: var(--fg);
 }
 
+/* Les couleurs des tags de la recherche avancée des Galaxies : format bleu,
+   genre rouge, audience jaune, budget vert. */
+.ovaleFormat {
+  border-color: #3b82f6;
+}
+
+.ovaleGenre {
+  border-color: var(--rouge-wfg);
+}
+
+.ovaleAudience {
+  border-color: #f5c518;
+}
+
+.ovaleBudget {
+  border-color: #22a35a;
+}
+
+.ovaleFormat,
+.ovaleGenre,
+.ovaleAudience,
+.ovaleBudget {
+  border-width: 2px;
+}
+
 .ovaleVide {
   border-style: dashed;
   color: var(--dim) !important;

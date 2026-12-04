@@ -246,8 +246,6 @@ export default function FicheEnLigne({
     .join(" · ");
 
   const sansBudget = SANS_BUDGET_NI_AUDIENCE.includes(format);
-  const libelle = (liste: { value: string; label: string }[], valeur: string) =>
-    liste.find((o) => o.value === valeur)?.label ?? "";
 
   const basculer = (cle: string) => setOuverte((avant) => (avant === cle ? null : cle));
 
@@ -337,7 +335,7 @@ export default function FicheEnLigne({
 
             <div className={s.ovales}>
               <select
-                className={`${s.ovale} ${format ? "" : s.ovaleVide}`}
+                className={`${s.ovale} ${s.ovaleFormat} ${format ? "" : s.ovaleVide}`}
                 aria-label="Format"
                 value={format}
                 onChange={(e) => {
@@ -356,14 +354,54 @@ export default function FicheEnLigne({
               </select>
               <button
                 type="button"
-                className={`${s.ovale} ${resumeGenre ? "" : s.ovaleVide}`}
+                className={`${s.ovale} ${s.ovaleGenre} ${resumeGenre ? "" : s.ovaleVide}`}
                 aria-expanded={genreOuvert}
                 onClick={() => setGenreOuvert((o) => !o)}
               >
                 {resumeGenre || "+ genre"}
               </button>
+              {/* L'audience et le budget (04/12, Sarah : « 4 sélecteurs », les mêmes que la
+                  recherche avancée des Galaxies, avec leurs couleurs) : seulement pour un
+                  long métrage ou une série, comme ils se ferment dans la Galaxie. */}
+              {!sansBudget && (
+                <>
+                  <select
+                    className={`${s.ovale} ${s.ovaleAudience} ${audience ? "" : s.ovaleVide}`}
+                    aria-label="Audience ciblée"
+                    value={audience}
+                    onChange={(e) => {
+                      setAudience(e.target.value);
+                      poser("target_audience", e.target.value);
+                    }}
+                  >
+                    <option value="">Audience ciblée</option>
+                    {AUDIENCES.map((a) => (
+                      <option key={a.value} value={a.value}>
+                        {a.label}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    className={`${s.ovale} ${s.ovaleBudget} ${budget ? "" : s.ovaleVide}`}
+                    aria-label="Budget estimé"
+                    value={budget}
+                    onChange={(e) => {
+                      setBudget(e.target.value);
+                      poser("budget_range", e.target.value);
+                    }}
+                  >
+                    <option value="">Budget estimé</option>
+                    {BUDGETS.map((b) => (
+                      <option key={b.value} value={b.value}>
+                        {b.label}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
               {marque("format")}
               {marque("genre")}
+              {marque("target_audience") ?? marque("budget_range")}
             </div>
 
             {genreOuvert && (
@@ -505,56 +543,6 @@ export default function FicheEnLigne({
             />
           </label>
         </Ligne>
-
-        {!sansBudget && (
-          <Ligne
-            titre="Budget estimé · Audience ciblée"
-            resume={[libelle(BUDGETS, budget), libelle(AUDIENCES, audience)].filter(Boolean).join(" · ")}
-            fait={!!budget && !!audience}
-            ouverte={ouverte === "budget"}
-            surClic={() => basculer("budget")}
-            marque={marque("budget_range") ?? marque("target_audience")}
-          >
-            <div className={s.deux}>
-              <label className={s.sousChamp}>
-                <span>Budget estimé</span>
-                <select
-                  className={s.ovale}
-                  value={budget}
-                  onChange={(e) => {
-                    setBudget(e.target.value);
-                    poser("budget_range", e.target.value);
-                  }}
-                >
-                  <option value="">Non précisé</option>
-                  {BUDGETS.map((b) => (
-                    <option key={b.value} value={b.value}>
-                      {b.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className={s.sousChamp}>
-                <span>Audience ciblée</span>
-                <select
-                  className={s.ovale}
-                  value={audience}
-                  onChange={(e) => {
-                    setAudience(e.target.value);
-                    poser("target_audience", e.target.value);
-                  }}
-                >
-                  <option value="">Non précisé</option>
-                  {AUDIENCES.map((a) => (
-                    <option key={a.value} value={a.value}>
-                      {a.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </Ligne>
-        )}
 
         <Ligne
           titre="Mots-clés"
