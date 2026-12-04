@@ -17,6 +17,11 @@ import styles from "./page.module.css";
  * d'autres. Un clic ouvre la liste de l'appareil (posée, invisible, sur
  * tout l'ovale) — pas de bouton « nouvelle fiche » à part.
  */
+// Une couleur par projet (04/12, Sarah) : celles du logo — rouge, jaune
+// « for Humanity », bleu « for Education », vert « for Planet » — et
+// l'orangé du feu d'artifice.
+const COULEURS = ["#e25a54", "#f2c230", "#3b8ef5", "#35b05e", "#ff8a5c"];
+
 export default function SelecteurProjet({
   projets,
   courant,
@@ -25,22 +30,32 @@ export default function SelecteurProjet({
   courant: string;
 }) {
   const router = useRouter();
-  // Le projet en cours d'abord, puis trois autres au plus : le tour ne
-  // dure jamais plus de deux à trois secondes, même avec seize projets.
-  const enCours = projets.find((p) => p.id === courant) ?? projets[0];
-  const titres = [enCours, ...projets.filter((p) => p.id !== enCours.id).slice(0, 3)];
+  // Le projet en cours d'abord, puis trois autres au plus. Chaque projet
+  // garde sa couleur, d'après sa place dans la liste de l'auteur.
+  const colores = projets.map((p, i) => ({ ...p, couleur: COULEURS[i % COULEURS.length] }));
+  const enCours = colores.find((p) => p.id === courant) ?? colores[0];
+  const titres = [enCours, ...colores.filter((p) => p.id !== enCours.id).slice(0, 3)];
   const nombre = titres.length;
+  // La roue : les titres répétés pour qu'elle compte au moins cinq crans.
+  // Un titre sort par le haut en s'effaçant et revient par le bas sans
+  // qu'on le voie, même avec deux projets.
+  const roue = Array.from({ length: nombre * Math.ceil(5 / nombre) }, (_, i) => titres[i % nombre]);
   const [cran, setCran] = useState(0);
 
   useEffect(() => {
     if (nombre < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Environ trois secondes quel que soit le nombre de projets (04/12,
+    // Sarah) : avec deux ou trois titres, la roue fait plusieurs tours. Le
+    // nombre de crans est un multiple du nombre de titres : elle s'arrête
+    // sur le projet en cours.
+    const crans = nombre * Math.max(1, Math.round(5 / nombre));
     let fait = 0;
     const horloge = window.setInterval(() => {
       fait += 1;
-      setCran(fait % nombre);
-      if (fait >= nombre) window.clearInterval(horloge);
-    }, 650);
+      setCran(fait);
+      if (fait >= crans) window.clearInterval(horloge);
+    }, 3000 / crans);
     return () => window.clearInterval(horloge);
     // Une seule fois, à l'arrivée sur la page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -54,16 +69,19 @@ export default function SelecteurProjet({
           {p.titre}
         </span>
       ))}
-      {titres.map((p, i) => {
-        // À quelle distance du milieu : 0 = en cours, ±1 = voisin estompé.
-        let ecart = (((i - cran) % nombre) + nombre) % nombre;
-        if (ecart > nombre / 2) ecart -= nombre;
+      {roue.map((p, i) => {
+        // À quelle distance du milieu : 0 = en cours, +1 = le suivant (en
+        // dessous), −1 = celui qui vient de passer (au-dessus) ; au-delà,
+        // invisible.
+        let ecart = (((i - cran) % roue.length) + roue.length) % roue.length;
+        if (ecart >= roue.length - 2) ecart -= roue.length;
         return (
           <span
-            key={p.id}
+            key={i}
             className={styles.selecteurTitre}
             aria-hidden="true"
             style={{
+              color: nombre > 1 ? p.couleur : undefined,
               transform: `translateY(${ecart * 24}px) scale(${ecart === 0 ? 1 : 0.8})`,
               opacity: ecart === 0 ? 1 : Math.abs(ecart) === 1 ? 0.35 : 0,
             }}
