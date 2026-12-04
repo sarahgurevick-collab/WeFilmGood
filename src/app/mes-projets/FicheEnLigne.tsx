@@ -619,23 +619,17 @@ export default function FicheEnLigne({
             </label>
           )}
         </Ligne>
+        {/* Le Moodboard et les films ou séries proches, réunis (04/12, Sarah). */}
         <Ligne
-          titre="Mes sources d'inspiration"
+          titre="Moodboard & sources d'inspiration"
           resume={etat.films >= 3 ? "" : "Citez au moins 3 films ou séries qui se rapprochent de votre projet."}
-          fait={etat.films >= 3}
-          ouverte={ouverte === "films"}
-          surClic={() => basculer("films")}
-        >
-          {films}
-        </Ligne>
-        <Ligne
-          titre="Moodboard"
-          resume=""
-          fait={etat.moodboard > 0}
+          fait={etat.moodboard > 0 && etat.films >= 3}
           ouverte={ouverte === "moodboard"}
           surClic={() => basculer("moodboard")}
         >
           {moodboard}
+          <strong className={s.sousTitre}>Mes sources d&apos;inspiration</strong>
+          {films}
         </Ligne>
         <Ligne
           titre="Scénario"

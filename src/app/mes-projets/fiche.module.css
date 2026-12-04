@@ -423,6 +423,15 @@ a.ligne:hover,
   padding-left: 18px;
 }
 
+/* Un second morceau dans la même ligne. */
+.sousTitre {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--fg);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 .gris {
   color: var(--dim);
 }
