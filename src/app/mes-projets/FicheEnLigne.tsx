@@ -24,7 +24,6 @@ import s from "./fiche.module.css";
  * remplissent eux aussi dans leur ligne, avec les outils de leurs anciennes
  * pages.
  */
-type SousGenre = { slug: string; label_fr: string; familles: string[] | null };
 
 export type ProjetEnLigne = {
   id: string;
@@ -48,7 +47,6 @@ export default function FicheEnLigne({
   projet,
   sousGenresChoisis,
   genres,
-  sousGenres,
   selections,
   image,
   imageComplete,
@@ -66,7 +64,6 @@ export default function FicheEnLigne({
   projet: ProjetEnLigne;
   sousGenresChoisis: string[];
   genres: { slug: string; label_fr: string }[];
-  sousGenres: SousGenre[];
   /** Les sélections de la Maison des Scénaristes, posées par l'administration seule. */
   selections: string[];
   image: string | null;
@@ -237,10 +234,8 @@ export default function FicheEnLigne({
       signe("genre", await enregistrerGenre(id, suivant.famille, suivant.sous, suivant.posture, suivant.techniques));
     }, 600);
   };
-  const sousDeLaFamille = sousGenres.filter((g) => !g.familles || g.familles.includes(genre.famille));
   const resumeGenre = [
     genres.find((g) => g.slug === genre.famille)?.label_fr,
-    ...genre.sous.map((slug) => sousGenres.find((g) => g.slug === slug)?.label_fr),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -422,34 +417,11 @@ export default function FicheEnLigne({
                     </button>
                   ))}
                 </div>
-                {genre.famille && (
-                  <div className={s.rangee}>
-                    <span className={s.numero}>2</span>
-                    {sousDeLaFamille.map((g) => {
-                      const pris = genre.sous.includes(g.slug);
-                      const plein = genre.sous.length >= 3 && !pris;
-                      return (
-                        <button
-                          key={g.slug}
-                          type="button"
-                          className={`${pris ? s.choisi : s.choix} ${plein ? s.estompe : ""}`}
-                          aria-pressed={pris}
-                          disabled={plein}
-                          onClick={() =>
-                            choisirGenre({
-                              ...genre,
-                              sous: pris ? genre.sous.filter((x) => x !== g.slug) : [...genre.sous, g.slug],
-                            })
-                          }
-                        >
-                          {g.label_fr}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                {/* Plus de rangée de sous-genres (04/12, Sarah : « perturbant d'avoir ces deux
+                    endroits ») : ils se choisissent dans le thème « Sous-genres & styles » des
+                    mots-clés. Ceux déjà posés sur la fiche restent tant que la famille ne change pas. */}
                 <div className={s.rangee}>
-                  <span className={s.numero}>3</span>
+                  <span className={s.numero}>2</span>
                   {POSTURES.map((p) => (
                     <button
                       key={p.value}
@@ -463,7 +435,7 @@ export default function FicheEnLigne({
                   ))}
                 </div>
                 <div className={s.rangee}>
-                  <span className={s.numero}>4</span>
+                  <span className={s.numero}>3</span>
                   {TECHNIQUES.map((t) => {
                     const pris = genre.techniques.includes(t.value);
                     return (

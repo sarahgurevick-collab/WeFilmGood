@@ -276,7 +276,6 @@ export default async function MesProjetsPage({
             }}
             sousGenresChoisis={(sesSousGenres ?? []).map((g) => g.sous_genre_slug as string)}
             genres={(genres ?? []) as { slug: string; label_fr: string }[]}
-            sousGenres={(sousGenres ?? []) as { slug: string; label_fr: string; familles: string[] | null }[]}
             selections={(selections ?? []).map((sel) => sel.libelle as string)}
             image={image}
             imageComplete={urls.get(p.files.findLast((f) => f.kind === "vignette_origine")?.storage_path ?? "") ?? null}
