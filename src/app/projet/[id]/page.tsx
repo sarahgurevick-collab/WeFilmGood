@@ -26,7 +26,6 @@ import EtatDeLecture, { type Etat } from "@/components/EtatDeLecture";
 import { createClient } from "@/lib/supabase/server";
 import profilStyles from "@/app/profil/profil.module.css";
 import { BLOCS, hrefBloc } from "../blocs";
-import { lignesARemplir } from "@/app/mes-projets/manques";
 import { AUDIENCES, BUDGETS } from "../ChampsFiche";
 import { signerImages } from "./fichiers";
 import { chargerFiches } from "./fiches-donnees";
@@ -272,7 +271,6 @@ export default async function ProjetPage({
   // Les fiches de lecture (héritées et publiées) : la base ne les rend
   // qu'à l'auteur et à l'administration. Un bouton y mène s'il y en a.
   const fiches = isOwner || estAdmin ? await chargerFiches(supabase, id) : [];
-  const manques = isOwner || estAdmin ? await lignesARemplir(supabase, id) : [];
   // Les archives de lecture : l'administration seulement, même si elle est l'auteur.
   const nbArchives = estAdmin === true ? await compterArchives(id) : 0;
 
@@ -865,16 +863,8 @@ export default async function ProjetPage({
 
       {/* Le cadre « Fiche remplie à N % » et ses trois blocs sont retirés
           (04/12, Sarah : « Oui, retire-le ») : la fiche se remplit sur
-          « Mes projets », qui a sa jauge. */}
-      {/* À leur place, ce qui reste à remplir, par le titre des lignes de
-          « Mes projets », où l'on arrive d'un clic (04/12, Sarah : « rien ne
-          me dit que je n'ai pas rempli le reste de ma fiche projet »). */}
-      {manques.length > 0 && (
-        <p className={formStyles.hint} style={{ marginTop: 24 }}>
-          <strong>Il manque&nbsp;:</strong>{" "}
-          <Link href={`/mes-projets?projet=${project.id}`}>{manques.join(" · ")}</Link>
-        </p>
-      )}
+          « Mes projets », qui a sa jauge ; le point rouge de la barre signale
+          une fiche incomplète. */}
 
 
       {isOwner && (
