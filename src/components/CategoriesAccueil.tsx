@@ -52,15 +52,20 @@ const CATEGORIES: Categorie[] = [
 export default function CategoriesAccueil({
   ouvrable,
   motsCles,
+  themes,
 }: {
   ouvrable: boolean;
   /** Mots-clés différents en base ; nul si le compte n'a pas répondu. */
   motsCles: number | null;
+  /** Mots différents posés sur les projets : les « thèmes » de l'adhésion. */
+  themes: number | null;
 }) {
-  // Le nombre suit la base (04/12, Sarah : « les mots différents »),
-  // arrondi au millier du dessous comme dans sa phrase. Le nombre de
-  // thèmes reste celui qu'elle a écrit : rien en base ne lui correspond.
-  const milliers = Math.floor((motsCles ?? 28000) / 1000);
+  // Les deux nombres suivent la base (04/12, Sarah), arrondis au millier
+  // le plus proche comme dans sa phrase : les thèmes sont ceux de la page
+  // de l'adhésion (« 16 000 ? »), les mots-clés sont « les mots différents ».
+  const milliers = (n: number | null, defaut: number) => Math.round((n ?? defaut) / 1000);
+  const milliersThemes = milliers(themes, 16000);
+  const milliersMots = milliers(motsCles, 28000);
   const [ouvertes, setOuvertes] = useState<string[]>([]);
   const basculer = (id: string) =>
     setOuvertes((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
@@ -92,7 +97,7 @@ export default function CategoriesAccueil({
         explore ton nouvel univers propulsé par la Maison des Scénaristes
       </p>
       <p className={styles.texte}>
-        6&nbsp;000 thèmes &amp; {milliers}&nbsp;000 mots-clés font Matcher les projets, associer les
+        {milliersThemes}&nbsp;000 thèmes &amp; {milliersMots}&nbsp;000 mots-clés font Matcher les projets, associer les
         Talents, et permettent aux Comédiens de donner vie à tes personnages.
       </p>
       <p className={styles.texte}>

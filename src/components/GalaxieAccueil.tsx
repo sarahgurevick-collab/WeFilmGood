@@ -63,10 +63,13 @@ function alterner(a: Place[], b: Place[]): Place[] {
 export default function GalaxieAccueil({
   projet,
   motsCles = null,
+  themes = null,
 }: {
   projet: ProjetOrbite | null;
   /** Le nombre de mots-clés différents du site, compté dans la base. */
   motsCles?: number | null;
+  /** Le nombre de thèmes, le même que sur la page de l'adhésion. */
+  themes?: number | null;
 }) {
   const [choix, setChoix] = useState<Place | null>(null);
   const [vedette, setVedette] = useState(0);
@@ -127,7 +130,7 @@ export default function GalaxieAccueil({
         {/* Le texte de Sarah (04/12) remplace le sous-titre « La plateforme
             de rencontres… » et le bouton « Dépose ton projet » : chaque
             catégorie de talents a sa couleur et ouvre sa bande. */}
-        <CategoriesAccueil ouvrable motsCles={motsCles} />
+        <CategoriesAccueil ouvrable motsCles={motsCles} themes={themes} />
       </div>
 
       {projet && (

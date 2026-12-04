@@ -53,3 +53,24 @@ export async function nombreMotsCles(): Promise<number | null> {
   gardeMots = { n: count, a: Date.now() };
   return count;
 }
+
+/**
+ * Le nombre de « thèmes » (04/12/2026, Sarah) : le même que sur la page de
+ * l'adhésion (« recherche et nuage de … thèmes »), c'est-à-dire les mots
+ * différents posés sur au moins un projet (fonction compter_fonds). Gardé
+ * une heure.
+ */
+let gardeThemes: { n: number; a: number } | null = null;
+
+export async function nombreThemes(): Promise<number | null> {
+  if (gardeThemes && Date.now() - gardeThemes.a < DUREE) return gardeThemes.n;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("compter_fonds");
+  const n = ((data ?? [])[0] as { mots_cles: number } | undefined)?.mots_cles;
+  if (error || !n) {
+    if (error) console.error("nombreThemes :", error.message);
+    return gardeThemes?.n ?? null;
+  }
+  gardeThemes = { n, a: Date.now() };
+  return n;
+}
