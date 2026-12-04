@@ -108,16 +108,17 @@ export default async function ListePersonnages({
         </div>
       )}
 
-      {personnagesOrdonnes.length === 0 && (
-        <h2 className={styles.sousTitre} style={{ marginTop: 40 }}>
-          Votre premier personnage
-        </h2>
-      )}
       <AjouterPersonnage
         ouvertDemblee={personnagesOrdonnes.length === 0}
         aDroite={<ToutEnregistrer projectId={id} />}
       >
-        <FormulairePersonnage projectId={id} personnage={null} photo={null} retour={retour} />
+        <FormulairePersonnage
+          projectId={id}
+          personnage={null}
+          photo={null}
+          retour={retour}
+          premier={personnagesOrdonnes.length === 0}
+        />
       </AjouterPersonnage>
     </>
   );
@@ -129,7 +130,10 @@ function FormulairePersonnage({
   photo,
   enregistre = false,
   retour = false,
+  premier = false,
 }: {
+  /** Aucun personnage encore : le champ du nom dit « Nom de votre 1er personnage ». */
+  premier?: boolean;
   projectId: string;
   personnage: Personnage | null;
   photo: string | null;
@@ -163,10 +167,18 @@ function FormulairePersonnage({
       </CasePortrait>
 
       <div className={styles.personnageChamps}>
-        <label className={formStyles.field}>
-          <span>Nom du personnage</span>
-          <input type="text" name="name" required defaultValue={personnage?.name ?? ""} />
-        </label>
+        {/* Le nom s'écrit directement, comme le titre du projet dans le chapeau de
+            Mes projets (04/12, Sarah) : plus d'étiquette au-dessus, le texte gris
+            est dans le champ. */}
+        <input
+          type="text"
+          name="name"
+          required
+          className={styles.nomPersonnage}
+          aria-label="Nom du personnage"
+          placeholder={premier ? "Nom de votre 1er personnage" : "Nom du personnage"}
+          defaultValue={personnage?.name ?? ""}
+        />
 
         <ChercheurPortrait
           nomInitial={personnage?.actor_name ?? ""}

@@ -292,6 +292,40 @@
   gap: 16px;
 }
 
+/* Le nom du personnage : du texte souligné de pointillés là où l'on peut
+   écrire, comme le titre du projet dans le chapeau de Mes projets (04/12). */
+.nomPersonnage {
+  width: 100%;
+  padding: 2px 0 4px;
+  border: none;
+  border-bottom: 1px dashed transparent;
+  border-radius: 0;
+  background: transparent;
+  outline: none;
+  font: inherit;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  line-height: 1.2;
+  color: var(--fg);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.nomPersonnage:hover,
+.nomPersonnage:placeholder-shown {
+  border-bottom-color: var(--bordure-forte);
+}
+
+.nomPersonnage:focus {
+  border-bottom: 1px solid var(--fg);
+}
+
+.nomPersonnage::placeholder {
+  color: var(--dim);
+  font-style: italic;
+  font-weight: 400;
+}
+
 .piedPersonnage {
   display: flex;
   align-items: center;
