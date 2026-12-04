@@ -38,7 +38,8 @@ export default async function StoryPitchEnLigne({ projectId }: { projectId: stri
     <>
       <p className={formStyles.hint}>
         Deux minutes face caméra pour donner envie de lire ton scénario. Une fois validée par
-        l&apos;équipe, ta vidéo s&apos;affiche sur ta fiche projet.
+        l&apos;équipe, ta vidéo s&apos;affiche sur ta fiche projet, pour les membres
+        autorisés à la voir.
       </p>
       {(enLigne?.videopitch_fr || enLigne?.videopitch_en) && (
         <div style={{ maxWidth: 640 }}>
