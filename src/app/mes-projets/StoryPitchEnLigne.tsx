@@ -37,8 +37,8 @@ export default async function StoryPitchEnLigne({ projectId }: { projectId: stri
   return (
     <>
       <p className={formStyles.hint}>
-        Deux minutes face caméra pour donner envie de lire votre scénario. Visible des membres
-        adhérents sur votre fiche, après un regard de l&apos;équipe.
+        Deux minutes face caméra pour donner envie de lire ton scénario. Visible des membres
+        adhérents sur ta fiche, après un regard de l&apos;équipe.
       </p>
       {(enLigne?.videopitch_fr || enLigne?.videopitch_en) && (
         <div style={{ maxWidth: 640 }}>

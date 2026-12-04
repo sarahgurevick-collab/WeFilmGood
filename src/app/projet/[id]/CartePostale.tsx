@@ -8,11 +8,11 @@ const caveat = Caveat({ subsets: ["latin"], weight: ["500", "600"] });
 
 const MESSAGES: Record<string, string> = {
   adresse: "Cette adresse email n'est pas valide.",
-  prenom: "Indiquez le prénom du destinataire.",
-  plafond: "Dix envois par jour au plus : réessayez demain.",
-  lien: "Créez d'abord un lien de partage.",
-  envoi: "L'email n'est pas parti. Réessayez dans un instant.",
-  erreur: "L'envoi a échoué. Réessayez dans un instant.",
+  prenom: "Indique le prénom du destinataire.",
+  plafond: "Dix envois par jour au plus : réessaie demain.",
+  lien: "Crée d'abord un lien de partage.",
+  envoi: "L'email n'est pas parti. Réessaie dans un instant.",
+  erreur: "L'envoi a échoué. Réessaie dans un instant.",
 };
 
 const ADRESSE = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;

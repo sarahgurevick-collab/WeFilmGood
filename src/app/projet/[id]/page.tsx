@@ -874,11 +874,11 @@ export default async function ProjetPage({
           {porteurAdherent && (
             <>
               <h2 style={{ marginTop: 40, fontWeight: 600, fontSize: 15 }}>
-                Qui peut voir votre StoryPitch
+                Qui peut voir ton StoryPitch
               </h2>
               <p className={formStyles.hint}>
-                Par défaut, votre StoryPitch est visible de tous les membres. Vous pouvez le
-                réserver à certains talents en décochant les autres. Votre fiche projet reste
+                Par défaut, ton StoryPitch est visible de tous les membres. Tu peux le
+                réserver à certains talents en décochant les autres. Ta fiche projet reste
                 visible de tous car elle contient très peu d&apos;informations.
               </p>
               <form action={choisirVisibilite} style={{ marginTop: 12 }}>
