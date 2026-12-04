@@ -688,7 +688,14 @@ export default async function ProjetPage({
         <div className={presentation.barreAdmin}>
           <span>Admin :</span>
           {BLOCS.map((b) => (
-            <Link key={b.cle} href={hrefBloc(project.id, b.cle)}>
+            // La fiche se remplit sur « Mes projets » (04/12) : les raccourcis
+            // y mènent, sur la ligne du bloc.
+            <Link
+              key={b.cle}
+              href={`/mes-projets?projet=${project.id}${
+                b.cle === "documents" ? "&ligne=scenario" : b.cle === "personnages" ? "&ligne=personnages" : ""
+              }`}
+            >
               {b.titre}
             </Link>
           ))}

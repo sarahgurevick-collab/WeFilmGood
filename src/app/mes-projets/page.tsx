@@ -81,12 +81,30 @@ export default async function MesProjetsPage({
   } = await supabase.auth.getUser();
   if (!user) redirect("/connexion?next=/mes-projets");
 
+  // L'administration ouvre ici la fiche d'un membre (04/12, Sarah : remplir
+  // la fiche d'un auteur qui « n'y comprenait rien », sans prendre sa place).
+  // Le projet demandé n'est pas le sien : la page se charge pour son auteur.
+  // Les enregistrements passent déjà par chargerProjetAModifier, ouvert à
+  // l'auteur et à l'administration.
+  let auteur = user.id;
+  if (projetChoisi) {
+    const { data: demande } = await supabase
+      .from("projects")
+      .select("owner_id")
+      .eq("id", projetChoisi)
+      .maybeSingle<{ owner_id: string }>();
+    if (demande && demande.owner_id !== user.id) {
+      const { data: estAdmin } = await supabase.rpc("is_admin");
+      if (estAdmin === true) auteur = demande.owner_id;
+    }
+  }
+
   const { data } = await supabase
     .from("projects")
     .select(
       "id, title, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, has_awards, awards_detail, status, bandeau, created_at, genre:genres(label_fr), files:project_files(id, kind, storage_path)",
     )
-    .eq("owner_id", user.id)
+    .eq("owner_id", auteur)
     .order("created_at", { ascending: false })
     .returns<Projet[]>();
   const tous = data ?? [];
