@@ -11,8 +11,9 @@ import { POSTURES, TECHNIQUES } from "./formes";
 import type { Match } from "./match";
 import styles from "./mots-cles-auteur.module.css";
 
-/** Dix mots au plus par thème (07/11/2026, Sarah : « Limite à 10 par catégorie »). */
-export const MAXIMUM_MOTS_AUTEUR = 10;
+// Plus de limite au nombre de mots par thème (05/12/2026, Sarah : « Ne garde
+// pas cette limite. On verra à l'utilisation s'il y a des abus ») ; la règle
+// du 07/11 était dix par thème.
 /** Combien de mots le nuage montre, réglable au − et au +, comme le nuage du Finder. */
 const DEFAUT = 80;
 const PAS = 20;
@@ -118,7 +119,7 @@ export default function MotsClesAuteur({
         : THEMES.some((t) => t.cle === rangé)
           ? (rangé as CleNuage)
           : "sujets";
-      if (depart[cle].length < MAXIMUM_MOTS_AUTEUR) depart[cle].push(trouve ? trouve.mot : mot);
+      depart[cle].push(trouve ? trouve.mot : mot);
     }
     return depart;
   });
@@ -170,7 +171,6 @@ export default function MotsClesAuteur({
     setChoisis((avant) => {
       const liste = avant[cle];
       if (liste.includes(mot)) return { ...avant, [cle]: liste.filter((x) => x !== mot) };
-      if (liste.length >= MAXIMUM_MOTS_AUTEUR) return avant;
       return { ...avant, [cle]: [...liste, mot] };
     });
 
@@ -179,28 +179,22 @@ export default function MotsClesAuteur({
    * Claude lui a donné (keywords.theme) ; le bouton passe sur ce thème pour
    * qu'on voie où il est rangé. Un mot pas encore classé va dans le thème du bouton.
    */
-  /**
-   * Un thème rempli (dix mots) : le bouton passe tout seul au thème suivant
-   * qui a encore de la place, après un court instant pour laisser voir le
-   * « 10/10 » (23/11/2026, Sarah : les auteurs ne voyaient pas qu'il y a
-   * trois thèmes).
-   */
+  /** Le bouton passe tout seul au thème suivant après un court instant (23/11/2026, Sarah). */
   const avance = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (avance.current && clearTimeout(avance.current)), []);
   const choisir = (cle: CleNuage, mot: string) => {
     const avant = choisis[cle];
     const apres = avant.includes(mot) ? avant.length : avant.length + 1;
-    const remplit = !avant.includes(mot) && apres === MAXIMUM_MOTS_AUTEUR;
     // Le thème vient d'avoir ses trois mots (23/11, Sarah : faire comprendre
     // qu'il faut passer à 1/3, 2/3 puis 3/3) : on passe au thème suivant qui
     // n'a pas encore les siens.
     const atteint = !avant.includes(mot) && apres === SEUIL_MATCH;
     basculer(cle, mot);
-    if (!remplit && !atteint) return;
+    if (!atteint) return;
     const depart = THEMES.findIndex((t) => t.cle === cle);
     const suivant = [1, 2]
       .map((n) => THEMES[(depart + n) % THEMES.length].cle)
-      .find((c) => choisis[c].length < (remplit ? MAXIMUM_MOTS_AUTEUR : SEUIL_MATCH));
+      .find((c) => choisis[c].length < SEUIL_MATCH);
     if (!suivant) return;
     if (avance.current) clearTimeout(avance.current);
     avance.current = setTimeout(() => setTheme(suivant), 700);
@@ -267,7 +261,6 @@ export default function MotsClesAuteur({
   // Le nuage du thème : les mots les plus utilisés, plus ceux déjà choisis qui seraient plus loin.
   const mots = nuages[theme] ?? [];
   const liste = choisis[theme];
-  const plein = liste.length >= MAXIMUM_MOTS_AUTEUR;
   const motsNuage = useMemo(() => {
     const premiers = mots.slice(0, combien);
     const loin = mots.slice(combien).filter(([m]) => liste.includes(m));
@@ -388,7 +381,7 @@ export default function MotsClesAuteur({
               +
             </span>
           ))}
-          {!estForme && THEMES.some(({ cle }) => choisis[cle].length < MAXIMUM_MOTS_AUTEUR) && (
+          {!estForme && (
             <input
               type="text"
               className={styles.champModesInput}
@@ -473,8 +466,8 @@ export default function MotsClesAuteur({
         <div className={styles.nuageEntete}>
           {/* « notranslate » : la traduction automatique fige le texte qu'elle a
               traduit, et le compteur restait à 0 en anglais (08/11). */}
-          <span className={`${plein ? styles.plein : ""} notranslate`} translate="no">
-            {liste.length}/{MAXIMUM_MOTS_AUTEUR}
+          <span className="notranslate" translate="no">
+            {liste.length}
             {rang < THEMES.length && (
               <button type="button" className={styles.suivant} onClick={themeSuivant}>
                 {en ? "Next" : "Suivant"} →
@@ -503,7 +496,7 @@ export default function MotsClesAuteur({
             </button>
           </div>
         </div>
-        <NuageDisque mots={motsNuage} choisis={liste} bloque={plein} enAnglais={en} onChoisir={(mot) => choisir(theme, mot)} />
+        <NuageDisque mots={motsNuage} choisis={liste} enAnglais={en} onChoisir={(mot) => choisir(theme, mot)} />
       </div>
       )}
 

@@ -226,8 +226,8 @@ export async function enregistrerMotsCles(projectId: string, mots: string[], the
   const { supabase } = await chargerProjetAModifier(projectId, "fiche");
   const { error } = await supabase.rpc("poser_mots_cles_auteur", {
     p_project: projectId,
-    p_mots: (mots ?? []).map(String).slice(0, 40),
-    p_themes: (themes ?? []).map(String).slice(0, 40),
+    p_mots: (mots ?? []).map(String),
+    p_themes: (themes ?? []).map(String),
   });
   if (error) return { ok: false, message: error.message };
   await supabase.rpc("calculer_match", { p_project: projectId });

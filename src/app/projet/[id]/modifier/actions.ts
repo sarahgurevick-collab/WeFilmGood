@@ -91,8 +91,8 @@ export async function modifierProjet(formData: FormData) {
   // Les mots-clés choisis par l'auteur (07/11) : trois nuages et des mots libres, dix au plus chacun.
   const { error: sansMots } = await supabase.rpc("poser_mots_cles_auteur", {
     p_project: id,
-    p_mots: formData.getAll("mots_cles_auteur").map(String).slice(0, 40),
-    p_themes: formData.getAll("mots_cles_auteur_theme").map(String).slice(0, 40),
+    p_mots: formData.getAll("mots_cles_auteur").map(String),
+    p_themes: formData.getAll("mots_cles_auteur_theme").map(String),
   });
   if (sansMots) console.error("Mots-clés de l'auteur non enregistrés :", sansMots.message);
   // Le match du projet (23/11) : recalculé dès que ses mots-clés changent.
