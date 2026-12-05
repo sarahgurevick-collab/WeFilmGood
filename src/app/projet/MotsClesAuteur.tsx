@@ -458,7 +458,7 @@ export default function MotsClesAuteur({
       {!estForme && (
       <button
         type="button"
-        className={styles.idees}
+        className={`${styles.idees} ${!nuageOuvert && choisis[theme].length === 0 ? styles.ideesLumiere : ""}`}
         aria-expanded={nuageOuvert}
         aria-controls="mots-cles-auteur-nuage"
         onClick={() => setNuageOuvert((o) => !o)}

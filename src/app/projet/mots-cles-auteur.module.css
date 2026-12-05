@@ -294,9 +294,15 @@
 .idees {
   align-self: flex-start;
   margin-top: 8px;
-  border: none;
+  /* Un ovale invisible, qui s'allume quand le thème n'a encore aucun mot (05/12). */
+  margin-left: -14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
   background: none;
-  padding: 0;
+  padding: 6px 14px;
+  transition:
+    box-shadow 0.45s ease,
+    border-color 0.45s ease;
   font: inherit;
   color: var(--dim);
   text-decoration: underline;
@@ -306,4 +312,29 @@
 
 .idees:hover {
   color: var(--fg);
+}
+
+/* La lumière sur « Besoin d'idées ? » tant que le thème n'a aucun mot (05/12,
+   Sarah : « Lumière sur Idées ») : contour rouge et halo qui respire. */
+.ideesLumiere {
+  color: var(--fg);
+  border-color: var(--rouge-wfg);
+  animation: ideesRespire 2.2s ease-in-out infinite;
+}
+
+@keyframes ideesRespire {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(218, 44, 37, 0.1), 0 0 6px rgba(218, 44, 37, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(218, 44, 37, 0.18), 0 0 16px rgba(218, 44, 37, 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ideesLumiere {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(218, 44, 37, 0.18), 0 0 12px rgba(218, 44, 37, 0.45);
+  }
 }
