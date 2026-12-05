@@ -135,11 +135,13 @@ export default function ChampsFiche({
       <label className={`${formStyles.field} ${styles.prix}`}>
         {/* Notre sélection est déjà inscrite au-dessus : la case ne sert qu'aux
             autres prix (Sarah, 25/10). */}
-        <span>{selections.length > 0 ? "Autres prix (facultatif)" : "Lesquels ?"}</span>
+        {/* « Autres prix (facultatif) » s'écrit en gris dans le cadre (Sarah, 05/12). */}
+        {selections.length === 0 && <span>Lesquels ?</span>}
         <textarea
           name="awards_detail"
           rows={3}
-          placeholder="Festival, année, prix obtenu…"
+          aria-label={selections.length > 0 ? "Autres prix (facultatif)" : undefined}
+          placeholder={selections.length > 0 ? "Autres prix (facultatif)" : "Festival, année, prix obtenu…"}
           defaultValue={valeurs?.awards_detail ?? ""}
         />
       </label>

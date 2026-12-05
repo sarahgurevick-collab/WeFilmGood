@@ -493,10 +493,9 @@ export default function FicheEnLigne({
               Fiction ou documentaire et la technique sont deux crans de la roue de l'outil. */}
           {motsCles}
           <label className={deposer.question}>
-            <span>
-              Votre projet a-t-il eu des prix ou des sélections ?{" "}
-              <span className={s.gris}>(hors Sélection Maison des Scénaristes)</span>
-            </span>
+            {/* « (hors Sélection Maison des Scénaristes) » retiré : on ne le comprenait pas
+                (Sarah, 05/12). */}
+            <span>Votre projet a-t-il eu des prix ou des sélections ?</span>
             <span className={deposer.interrupteur}>
               <input
                 type="checkbox"
@@ -527,11 +526,13 @@ export default function FicheEnLigne({
           )}
           {prix && (
             <label className={s.sousChamp}>
-              <span>{selections.length > 0 ? "Autres prix (facultatif)" : "Lesquels ?"}</span>
+              {/* « Autres prix (facultatif) » s'écrit en gris dans le cadre (Sarah, 05/12). */}
+              {selections.length === 0 && <span>Lesquels ?</span>}
               <textarea
                 className={s.champ}
                 rows={3}
-                placeholder="Festival, année, prix obtenu…"
+                aria-label={selections.length > 0 ? "Autres prix (facultatif)" : undefined}
+                placeholder={selections.length > 0 ? "Autres prix (facultatif)" : "Festival, année, prix obtenu…"}
                 value={textes.awards_detail}
                 onChange={ecrire("awards_detail")}
                 onBlur={() => sortir("awards_detail")}
