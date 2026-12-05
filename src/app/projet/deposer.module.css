@@ -74,6 +74,8 @@
   flex-direction: column;
   gap: 4px;
   font-size: 14px;
+  /* En gris : c'est la Maison qui pose cette ligne, pas l'auteur (Sarah, 05/12). */
+  color: var(--dim);
 }
 
 /* Le groupe des quatre menus déroulants — format, genre, budget,
