@@ -89,14 +89,33 @@ async function lireResumes(ids: string[]): Promise<Map<string, string>> {
  * sélectionnés ou à bandeau (« Sélectionnés sans image », 27/11, Sarah :
  * « je préfère travailler avec un onglet en admin » plutôt qu'un export).
  */
-export default async function ListeSansImage({ seulementSelectionnes = false }: { seulementSelectionnes?: boolean }) {
+/** Pour chercher sans tenir compte des accents ni des majuscules. */
+function aPlat(texte: string): string {
+  return texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+export default async function ListeSansImage({
+  seulementSelectionnes = false,
+  q = "",
+}: {
+  seulementSelectionnes?: boolean;
+  q?: string;
+}) {
   const supabase = await createClient();
   const { data: isAdmin } = await supabase.rpc("is_admin");
   if (!isAdmin) redirect("/");
 
   const tous = await toutLire(supabase);
   const estSelectionne = (l: Ligne) => Boolean(l.selections || l.bandeau);
-  const lignes = seulementSelectionnes ? tous.filter(estSelectionne) : tous;
+  const liste = seulementSelectionnes ? tous.filter(estSelectionne) : tous;
+  // Recherche rapide (05/12, Sarah : retrouver vite une fiche absente des
+  // Galaxies) : titre ou auteur, les titres qui correspondent en tête.
+  const cherche = aPlat(q.trim());
+  const parTitre = cherche ? liste.filter((l) => aPlat(l.title ?? "").includes(cherche)) : liste;
+  const parAuteur = cherche
+    ? liste.filter((l) => !parTitre.includes(l) && aPlat(l.auteur ?? "").includes(cherche))
+    : [];
+  const lignes = [...parTitre, ...parAuteur];
   const selectionnes = tous.filter(estSelectionne).length;
   const resumes = await lireResumes(lignes.map((l) => l.id));
 
@@ -115,8 +134,11 @@ export default async function ListeSansImage({ seulementSelectionnes = false }: 
         n&apos;apparaît ni dans les Galaxies ni dans la recherche. Dès que l&apos;image est posée, le
         projet quitte cette liste.
       </p>
+      <form className={formStyles.field} style={{ margin: "12px 0 20px" }}>
+        <input name="q" defaultValue={q} placeholder="Titre ou auteur" style={{ maxWidth: 360 }} />
+      </form>
       {lignes.length === 0 ? (
-        <p className={formStyles.hint}>Tous les projets ont une image.</p>
+        <p className={formStyles.hint}>{cherche ? `Aucun projet trouvé pour « ${q} ».` : "Tous les projets ont une image."}</p>
       ) : (
         <table className={styles.table}>
           <thead>
