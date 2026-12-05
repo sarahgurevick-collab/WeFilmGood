@@ -519,8 +519,10 @@ export default function MotsClesAuteur({
             {ecrit && (
               <MachineAEcrire
                 key={`${theme}-${en}`}
-                phrases={[phraseDuChamp, ...exemples]}
-                premiereRouge={manqueTheme}
+                // Plus de phrase rouge dans l'animation (05/12, Sarah : « inutile. Directement
+                // sur celle en gris ») : seulement les exemples ; elle reste quand on clique dedans.
+                phrases={exemples.length ? exemples : [phraseDuChamp]}
+                premiereRouge={false}
               />
             )}
             </span>
