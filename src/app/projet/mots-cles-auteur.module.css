@@ -320,7 +320,15 @@
 
 /* Le mot tapé n'existe pas sur le site (05/12). */
 .inconnu {
-  margin: 8px 0 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 10px 0 0 14px;
+}
+
+.inconnu p {
+  margin: 0;
   font-size: 14px;
   color: var(--rouge-wfg);
   text-transform: none;

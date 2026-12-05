@@ -42,19 +42,30 @@ export default function BoutonInverse({
   rouge = false,
   rond = false,
   prefetch,
+  onClick,
 }: {
-  href: string;
+  /** Sans lien, un vrai bouton qui fait `onClick` (05/12 : « Trouver des idées » des mots-clés). */
+  href?: string;
+  onClick?: () => void;
   children: ReactNode;
   rouge?: boolean;
   /** En pilule, bouts tout ronds (05/12, Sarah, sur Mes projets). */
   rond?: boolean;
   prefetch?: boolean;
 }) {
+  const classe = [styles.bouton, rouge && styles.rouge, rond && styles.rond].filter(Boolean).join(" ");
+  if (!href)
+    return (
+      <button type="button" className={classe} onClick={onClick}>
+        <Etoiles />
+        {children}
+      </button>
+    );
   return (
     <Link
       href={href}
       prefetch={prefetch}
-      className={[styles.bouton, rouge && styles.rouge, rond && styles.rond].filter(Boolean).join(" ")}
+      className={classe}
       // La gerbe du clic vient de PoussiereBoutons, pour tous les boutons du site.
       onMouseEnter={
         rouge ? undefined : (e: MouseEvent<HTMLAnchorElement>) => poussiere(e.clientX, e.clientY, 12, 0.45)

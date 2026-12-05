@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import BoutonInverse from "@/components/BoutonInverse";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import formStyles from "@/components/form.module.css";
 import NuageDisque from "@/components/NuageDisque";
@@ -479,9 +480,16 @@ export default function MotsClesAuteur({
           )}
         </span>
         {inconnu && saisie.trim().length >= 2 && (
-          <p className={styles.inconnu}>
-            Ce mot n&apos;existe pas encore sur le site. Essaie un mot proche, ou clique sur le nuage pour trouver des idées.
-          </p>
+          <div className={styles.inconnu}>
+            <p>
+              Ce mot n&apos;existe pas encore sur le site. Essaie un mot proche, ou clique sur le nuage pour trouver des
+              idées.
+            </p>
+            {/* Le bouton rouge aux étoiles qui ouvre le nuage (05/12, Sarah). */}
+            <BoutonInverse rouge rond onClick={() => setNuageOuvert(true)}>
+              Trouver des idées
+            </BoutonInverse>
+          </div>
         )}
         {proposees.length > 0 && (
           <ul className={styles.suggestions} role="listbox">
