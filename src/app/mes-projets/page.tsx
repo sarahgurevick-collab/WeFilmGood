@@ -414,8 +414,9 @@ export default async function MesProjetsPage({
                         <LibelleSelection libelle={sel.libelle as string} />
                       </p>
                     ))
-                  : // Plus de « Déposé » non plus (05/12, Sarah : « Enlève-le »).
-                    !["brouillon", "depose"].includes(p.status) && (
+                  : // Plus de « Déposé » ni de « Lu » (05/12, Sarah : « Enlève-le », « idem pour lu,
+                    // cela n'a aucun intérêt »).
+                    !["brouillon", "depose", "lecture_terminee_non_labellise"].includes(p.status) && (
                       <p className={profilStyles.afficheLigne}>{STATUT_LISIBLE[p.status] ?? p.status}</p>
                     )}
                 {luEn && <p className={profilStyles.afficheLigne}>Projet lu et analysé en {luEn}</p>}
