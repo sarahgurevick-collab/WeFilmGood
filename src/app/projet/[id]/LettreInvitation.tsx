@@ -204,7 +204,27 @@ export default function LettreInvitation({ projectId, titre, porteur, adresseRep
     const cadre = carte.getBoundingClientRect();
     const photo = dessinerLettre(carte, cadre, Math.min(2, window.devicePixelRatio || 1));
     setEnVol(true);
-    arret.current = envol(cadre, photo, () => setEnVol(false));
+    // L'avion vole sur fond noir (05/12, Sarah : « l'animation peut se faire sur fond noir ? ») :
+    // un voile noir sous l'avion, qui s'efface quand il est parti.
+    const nuit = document.createElement("div");
+    nuit.style.cssText =
+      "position:fixed;inset:0;z-index:2147482999;background:#000;opacity:0;transition:opacity .35s;pointer-events:none";
+    document.body.appendChild(nuit);
+    requestAnimationFrame(() => {
+      nuit.style.opacity = "1";
+    });
+    const eteindre = () => {
+      nuit.style.opacity = "0";
+      window.setTimeout(() => nuit.remove(), 400);
+    };
+    const arreter = envol(cadre, photo, () => {
+      eteindre();
+      setEnVol(false);
+    });
+    arret.current = () => {
+      arreter();
+      nuit.remove();
+    };
   };
 
   const termine = !enVol && !enAttente;
