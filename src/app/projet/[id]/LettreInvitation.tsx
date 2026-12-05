@@ -249,8 +249,22 @@ export default function LettreInvitation({ projectId, titre, porteur, adresseRep
     );
   }
 
+  // La croix × pour refermer la lettre sans inviter personne (05/12, Sarah :
+  // « si j'ai personne à inviter, je ne peux pas refermer la carte »).
+  const refermer = () => {
+    if (enVol || enAttente) return;
+    setErreur("");
+    if (envoyee) recommencer();
+    setOuverte(false);
+  };
+
   return (
     <div className={styles.cadre}>
+      <div className={styles.haut}>
+        <button type="button" className={styles.fermer} onClick={refermer} aria-label="Fermer">
+          ×
+        </button>
+      </div>
       {envoyee ? (
         <div className={styles.envoyee} role="status">
           <div className={styles.points} aria-hidden>

@@ -314,3 +314,24 @@
   color: #1d2433;
   background: rgba(0, 0, 0, 0.03);
 }
+
+/* La croix × au-dessus de la lettre, pour la refermer (05/12, Sarah). */
+.haut {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.fermer {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--dim);
+}
+
+.fermer:hover {
+  color: var(--fg);
+}
