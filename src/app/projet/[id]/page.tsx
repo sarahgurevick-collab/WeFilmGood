@@ -672,18 +672,9 @@ export default async function ProjetPage({
       {estAdmin === true && !isOwner && (
         <div className={presentation.barreAdmin}>
           <span>Admin :</span>
-          {BLOCS.map((b) => (
-            // La fiche se remplit sur « Mes projets » (04/12) : les raccourcis
-            // y mènent, sur la ligne du bloc.
-            <Link
-              key={b.cle}
-              href={`/mes-projets?projet=${project.id}${
-                b.cle === "documents" ? "&ligne=scenario" : b.cle === "personnages" ? "&ligne=personnages" : ""
-              }`}
-            >
-              {b.titre}
-            </Link>
-          ))}
+          {/* La fiche se remplit sur « Mes projets », en une seule page (04/12) : un seul
+              raccourci, « La fiche » (05/12, Sarah : « il n'y a plus que la fiche »). */}
+          <Link href={`/mes-projets?projet=${project.id}`}>La fiche</Link>
           <form action={prendreLaPlace}>
             <input type="hidden" name="profile_id" value={project.owner_id} />
             <input type="hidden" name="retour" value={`/projet/${project.id}`} />
