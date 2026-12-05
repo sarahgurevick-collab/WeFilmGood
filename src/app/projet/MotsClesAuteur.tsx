@@ -158,15 +158,18 @@ export default function MotsClesAuteur({
   const [cran, setCran] = useState(() => {
     const seuil = match?.seuil ?? 3;
     const etapes = [
-      ...(formes ? [!formes.posture, formes.techniques.length === 0] : []),
       ...THEMES.map(({ cle }) => choisis[cle].length < seuil),
+      ...(formes ? [!formes.posture, formes.techniques.length === 0] : []),
     ];
     const premiere = etapes.indexOf(true);
-    return premiere >= 0 ? premiere : formes ? 2 : 0;
+    return premiere >= 0 ? premiere : 0;
   });
   // Les crans de la roue : les deux formes d'abord quand la page les confie, puis les trois thèmes.
   const avecFormes = !!formes;
-  const CRANS = useMemo(() => (avecFormes ? [...CRANS_FORMES, ...THEMES] : THEMES), [avecFormes]);
+  // Les trois thèmes d'abord, Fiction ou documentaire et la technique à la fin (05/12, Sarah :
+  // « commencer par ces mots-clés et terminer par Fiction documentaire, car c'est un choix à
+  // cliquer et c'est très clair »).
+  const CRANS = useMemo(() => (avecFormes ? [...THEMES, ...CRANS_FORMES] : THEMES), [avecFormes]);
   const cleCran: CleCran = CRANS[cran % CRANS.length].cle;
   const estForme = cleCran === "posture" || cleCran === "technique";
   // Sur un cran de forme, pas de nuage : « theme » ne sert alors à rien, on lui garde une valeur valide.
@@ -244,9 +247,9 @@ export default function MotsClesAuteur({
     basculer(cle, mot);
     if (!atteint) return;
     const depart = THEMES.findIndex((t) => t.cle === cle);
-    const suivant = [1, 2]
-      .map((n) => THEMES[(depart + n) % THEMES.length].cle)
-      .find((c) => choisis[c].length < SEUIL_MATCH);
+    const suivant: CleCran | undefined =
+      [1, 2].map((n) => THEMES[(depart + n) % THEMES.length].cle).find((c) => choisis[c].length < SEUIL_MATCH) ??
+      (formes && !formes.posture ? "posture" : formes && formes.techniques.length === 0 ? "technique" : undefined);
     if (!suivant) return;
     if (avance.current) clearTimeout(avance.current);
     avance.current = setTimeout(() => setTheme(suivant), 700);
@@ -300,9 +303,12 @@ export default function MotsClesAuteur({
     // La première technique choisie : la roue passe au thème suivant, comme un thème qui
     // vient d'avoir ses trois mots (04/12, Sarah : « c'est resté bloqué »). On y revient
     // d'un clic sur la roue pour en ajouter une autre.
-    if (formes.techniques.length === 0 && cleCran === "technique") {
+    // Depuis le 05/12 la technique est la dernière étape : on ne repart vers un thème
+    // que s'il lui manque encore des mots.
+    const themeManquant = THEMES.find(({ cle }) => choisis[cle].length < SEUIL_MATCH)?.cle;
+    if (formes.techniques.length === 0 && cleCran === "technique" && themeManquant) {
       if (avance.current) clearTimeout(avance.current);
-      avance.current = setTimeout(() => setTheme("styles"), 900);
+      avance.current = setTimeout(() => setTheme(themeManquant), 900);
     }
     formes.surChange(
       formes.posture,
@@ -382,27 +388,6 @@ export default function MotsClesAuteur({
           {/* Les mots choisis des trois thèmes, à la suite (23/11, Sarah) : ceux du thème 1
               restent quand on passe au 2 — sinon on croit qu'ils ne sont pas enregistrés.
               Écrits, sans bulle rouge (réservée à l'intitulé), une couleur par thème. */}
-          {/* Fiction ou documentaire et les techniques choisies, écrits comme des mots. */}
-          {formes?.posture && (
-            <button type="button" className={styles.tag} data-theme="formes" onClick={() => setTheme("posture")}>
-              {POSTURES.find((p) => p.value === formes.posture)?.label ?? formes.posture}
-            </button>
-          )}
-          {formes?.techniques.map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={styles.tag}
-              data-theme="formes"
-              onClick={() => basculerTechnique(t)}
-              aria-label={`Retirer ${TECHNIQUES.find((x) => x.value === t)?.label ?? t}`}
-            >
-              {TECHNIQUES.find((x) => x.value === t)?.label ?? t}
-              <span className={styles.tagCroix} aria-hidden="true">
-                ×
-              </span>
-            </button>
-          ))}
           <AnimatePresence initial={false}>
             {THEMES.flatMap(({ cle }) =>
               choisis[cle].map((m) => (
@@ -427,6 +412,27 @@ export default function MotsClesAuteur({
               )),
             )}
           </AnimatePresence>
+          {/* Fiction ou documentaire et les techniques choisies, écrits comme des mots. */}
+          {formes?.posture && (
+            <button type="button" className={styles.tag} data-theme="formes" onClick={() => setTheme("posture")}>
+              {POSTURES.find((p) => p.value === formes.posture)?.label ?? formes.posture}
+            </button>
+          )}
+          {formes?.techniques.map((t) => (
+            <button
+              key={t}
+              type="button"
+              className={styles.tag}
+              data-theme="formes"
+              onClick={() => basculerTechnique(t)}
+              aria-label={`Retirer ${TECHNIQUES.find((x) => x.value === t)?.label ?? t}`}
+            >
+              {TECHNIQUES.find((x) => x.value === t)?.label ?? t}
+              <span className={styles.tagCroix} aria-hidden="true">
+                ×
+              </span>
+            </button>
+          ))}
           {/* L'emplacement encore vide d'un cran de forme. */}
           {Array.from({ length: manquants }, (_, i) => (
             <span key={`vide-${i}`} className={styles.vide} aria-hidden="true">
