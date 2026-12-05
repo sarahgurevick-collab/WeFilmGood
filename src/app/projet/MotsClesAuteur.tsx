@@ -341,7 +341,7 @@ export default function MotsClesAuteur({
     ? `${SEUIL_MATCH} ${(en ? MINIMUM_DU_THEME_EN : MINIMUM_DU_THEME)[theme]} minimum`
     : en
       ? "Type a keyword…"
-      : "Tapez un mot-clé…";
+      : "Tape un mot-clé…";
   const exemples = (nuages[theme] ?? []).slice(0, 3).map(([mot, , motEn]) => (en && motEn) || mot);
   const ecrit = !estForme && !saisie && !dansLeChamp && !sansMouvement;
   const faits = cleCran === "posture" ? (formes?.posture ? 1 : 0) : (formes?.techniques.length ?? 0);
