@@ -396,6 +396,9 @@
 
 .ligneOuverte {
   border-color: var(--bordure-forte);
+  /* Ouverte, la ligne laisse dépasser la liste des propositions de mots-clés
+     (05/12, Sarah : « coincé derrière le cadre », on ne pouvait pas la faire défiler). */
+  overflow: visible;
 }
 
 .ligneTete {
