@@ -59,6 +59,7 @@ export default function FicheEnLigne({
   personnages,
   films,
   storyPitch,
+  equipe,
   ligneOuverte = null,
 }: {
   projet: ProjetEnLigne;
@@ -72,7 +73,7 @@ export default function FicheEnLigne({
   bandeau: ReactNode;
   /** Les lignes d'état sous le chapeau (statut, lecture d'archive…), rendues par la page. */
   infos: ReactNode;
-  etat: { motsCles: number; motsClesComplets: boolean; scenario: boolean; moodboard: number; personnages: number; films: number; storyPitch: boolean };
+  etat: { motsCles: number; motsClesComplets: boolean; scenario: boolean; moodboard: number; personnages: number; films: number; storyPitch: boolean; equipe: number };
   /** L'outil des mots-clés et le Moodboard, préparés par la page, dans leur ligne. */
   motsCles: ReactNode;
   moodboard: ReactNode;
@@ -80,6 +81,8 @@ export default function FicheEnLigne({
   personnages: ReactNode;
   films: ReactNode;
   storyPitch: ReactNode;
+  /** La ligne « Mon équipe » : l'équipe et la lettre d'invitation (05/12). */
+  equipe: ReactNode;
   /** La ligne ouverte à l'arrivée (retour d'un enregistrement du scénario). */
   ligneOuverte?: string | null;
 }) {
@@ -577,6 +580,15 @@ export default function FicheEnLigne({
           large
         >
           {personnages}
+        </Ligne>
+        <Ligne
+          titre="Mon équipe"
+          resume=""
+          fait={etat.equipe > 0}
+          ouverte={ouverte === "equipe"}
+          surClic={() => basculer("equipe")}
+        >
+          {equipe}
         </Ligne>
       </div>
     </div>

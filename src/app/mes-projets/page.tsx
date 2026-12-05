@@ -15,6 +15,7 @@ import MotsClesEnLigne from "./MotsClesEnLigne";
 import ScenarioEnLigne from "./ScenarioEnLigne";
 import FilmsProchesEnLigne from "./FilmsProchesEnLigne";
 import StoryPitchEnLigne from "./StoryPitchEnLigne";
+import EquipeEnLigne, { nombreTalents } from "./EquipeEnLigne";
 import ListePersonnages from "@/app/projet/[id]/personnages/ListePersonnages";
 import RetirerPhoto from "./RetirerPhoto";
 import ZoneMoodboard from "@/app/projet/[id]/documents/ZoneMoodboard";
@@ -253,6 +254,8 @@ export default async function MesProjetsPage({
       .maybeSingle<{ videopitch_fr: string | null; videopitch_en: string | null }>(),
   ]);
 
+  const talentsCourant = await nombreTalents(courant.id);
+
   return (
     // Essai du 04/12 (Sarah : « en blanc on le voit mieux, on ne lit pas du tout
     // les lignes grises ») : la page où l'on écrit sa fiche passe sur fond
@@ -335,6 +338,7 @@ export default async function MesProjetsPage({
               personnages: personnagesCourant ?? 0,
               films: filmsCites ?? 0,
               storyPitch: !!(storyPitchEnLigne?.videopitch_fr || storyPitchEnLigne?.videopitch_en),
+              equipe: talentsCourant,
             }}
             motsCles={
               <MotsClesEnLigne
@@ -384,9 +388,10 @@ export default async function MesProjetsPage({
                 </div>
               </>
             }
-            ligneOuverte={ligne && ["scenario", "personnages", "storypitch"].includes(ligne) ? ligne : null}
+            ligneOuverte={ligne && ["scenario", "personnages", "storypitch", "equipe"].includes(ligne) ? ligne : null}
             films={<FilmsProchesEnLigne projectId={p.id} />}
             storyPitch={<StoryPitchEnLigne projectId={p.id} />}
+            equipe={<EquipeEnLigne projectId={p.id} />}
             scenario={
               <ScenarioEnLigne
                 projectId={p.id}

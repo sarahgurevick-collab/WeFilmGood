@@ -308,3 +308,9 @@
   font-weight: 600;
   line-height: 1.4;
 }
+
+/* Sur une page claire (Mes projets, 05/12) : la carte « Invitation envoyée » s'écrit en sombre. */
+:global(.clair) .envoyee {
+  color: #1d2433;
+  background: rgba(0, 0, 0, 0.03);
+}
