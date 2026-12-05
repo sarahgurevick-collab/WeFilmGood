@@ -233,6 +233,16 @@
   align-self: flex-start;
 }
 
+/* Le bouton rouge WeFilmGood, sur fond clair comme sombre (05/12, Sarah : « Envoyer à la
+   lecture » « plutôt rouge que bleu »). */
+.submit.submitRouge,
+:global(.clair) .submit.submitRouge {
+  --constellation: #da2c25;
+  --constellation-rvb: 218, 44, 37;
+  background: var(--rouge-wfg, #da2c25);
+  color: #ffffff;
+}
+
 /* Action principale des écrans d'authentification : pleine largeur. */
 .submitWide {
   align-self: stretch;

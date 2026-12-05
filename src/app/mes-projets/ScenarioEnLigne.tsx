@@ -109,11 +109,13 @@ export default async function ScenarioEnLigne({
             )}
             {scenarioAEnvoyer && vignette ? (
               <div style={{ marginTop: 12 }}>
-                <button type="submit" name="envoyer" value="1" className={formStyles.submit}>
+                {/* En rouge, et seulement une fois le scénario choisi (05/12, Sarah : « on se doute
+                    que s'il n'y a pas de scénario choisi, rien ne peut être envoyé »). */}
+                <button type="submit" name="envoyer" value="1" className={`${formStyles.submit} ${formStyles.submitRouge}`}>
                   Envoyer à la lecture
                 </button>
               </div>
-            ) : (
+            ) : !scenarioAEnvoyer ? null : (
               <>
               {/* Le bouton reste là, barré, avec sa raison dessous (04/12, Sarah :
                   « il devrait être barré avec la raison »). */}
@@ -128,9 +130,7 @@ export default async function ScenarioEnLigne({
                 </button>
               </div>
               <p className={formStyles.hint}>
-                {!scenarioAEnvoyer
-                  ? "Enregistre d'abord ton scénario (PDF) pour l'envoyer à la lecture."
-                  : "Enregistre d'abord l'image de présentation de ton projet pour l'envoyer à la lecture."}
+                Enregistre d&apos;abord l&apos;image de présentation de ton projet pour l&apos;envoyer à la lecture.
               </p>
               </>
             )}
