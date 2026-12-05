@@ -182,6 +182,15 @@ export default function MotsClesAuteur({
   /** Le bouton passe tout seul au thème suivant après un court instant (23/11/2026, Sarah). */
   const avance = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (avance.current && clearTimeout(avance.current)), []);
+
+  // La lumière qui passe d'un ovale à l'autre tant que rien n'est choisi
+  // (05/12, Sarah : « le halo rouge qui alterne entre fiction ou documentaire »).
+  const [lumiere, setLumiere] = useState(0);
+  useEffect(() => {
+    if (!estForme) return;
+    const t = setInterval(() => setLumiere((n) => n + 1), 1100);
+    return () => clearInterval(t);
+  }, [estForme]);
   const choisir = (cle: CleNuage, mot: string) => {
     const avant = choisis[cle];
     const apres = avant.includes(mot) ? avant.length : avant.length + 1;
@@ -419,32 +428,30 @@ export default function MotsClesAuteur({
       {estForme && formes && (
         <div className={styles.formes}>
           {cleCran === "posture"
-            ? POSTURES.map((p) => (
+            ? POSTURES.map((p, i) => (
                 <button
                   key={p.value}
                   type="button"
-                  className={styles.forme}
+                  className={`${styles.forme} ${!formes.posture && lumiere % POSTURES.length === i ? styles.formeLumiere : ""}`}
                   aria-pressed={formes.posture === p.value}
                   onClick={() => choisirPosture(p.value)}
                 >
                   {p.label}
                 </button>
               ))
-            : TECHNIQUES.map((t) => (
+            : TECHNIQUES.map((t, i) => (
                 <button
                   key={t.value}
                   type="button"
-                  className={styles.forme}
+                  className={`${styles.forme} ${formes.techniques.length === 0 && lumiere % TECHNIQUES.length === i ? styles.formeLumiere : ""}`}
                   aria-pressed={formes.techniques.includes(t.value)}
                   onClick={() => basculerTechnique(t.value)}
                 >
                   {t.label}
                 </button>
               ))}
-          {/* Le même « Suivant → » que dans le nuage : on voit comment continuer. */}
-          <button type="button" className={styles.suivant} onClick={themeSuivant}>
-            {en ? "Next" : "Suivant"} →
-          </button>
+          {/* Plus de « Suivant → » ici (05/12, Sarah : « C'est plus rapide de directement
+              cliquer sur le bon mot clé ») : le choix fait déjà tourner la roue. */}
         </div>
       )}
 
