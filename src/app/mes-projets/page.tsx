@@ -218,7 +218,7 @@ export default async function MesProjetsPage({
         .eq("source", "demande_auteur"),
     ]);
   // Les mots-clés de l'auteur, leurs nuages et le match : l'outil du formulaire, dans sa ligne.
-  const [{ data: sesMots }, { data: nuages }, match] = await Promise.all([
+  const [{ data: sesMots }, { data: nuages }, match, { data: sesDemandes }] = await Promise.all([
     supabase
       .from("project_keywords")
       .select("theme_auteur, keyword:keywords(label_fr, label_en)")
@@ -227,6 +227,13 @@ export default async function MesProjetsPage({
       .returns<{ theme_auteur: string | null; keyword: { label_fr: string; label_en: string | null } | null }[]>(),
     supabase.rpc("nuages_mots_cles_fiche"),
     chargerMatch(supabase, courant.id),
+    // Les mots demandés, en attente de l'admin (05/12) : dans la barre, d'une autre couleur.
+    supabase
+      .from("mots_cles_demandes")
+      .select("label, theme")
+      .eq("project_id", courant.id)
+      .order("demande_le")
+      .returns<{ label: string; theme: string | null }[]>(),
   ]);
   // Les photos du Moodboard, dans leur ligne.
   const photos = courant.files.filter((f) => f.kind === "moodboard");
@@ -331,9 +338,12 @@ export default async function MesProjetsPage({
             motsCles={
               <MotsClesEnLigne
                 projectId={p.id}
-                initiaux={(sesMots ?? []).flatMap((m) =>
-                  m.keyword ? [{ mot: m.keyword.label_fr, theme: m.theme_auteur, motEn: m.keyword.label_en }] : [],
-                )}
+                initiaux={[
+                  ...(sesMots ?? []).flatMap((m) =>
+                    m.keyword ? [{ mot: m.keyword.label_fr, theme: m.theme_auteur, motEn: m.keyword.label_en }] : [],
+                  ),
+                  ...(sesDemandes ?? []).map((d) => ({ mot: d.label, theme: d.theme, enAttente: true })),
+                ]}
                 nuages={nuages ?? {}}
                 match={match}
                 posture={(p.postures ?? [])[0] ?? ""}

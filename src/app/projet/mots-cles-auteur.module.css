@@ -253,6 +253,14 @@
   color: var(--fg);
 }
 
+/* Un mot demandé par l'auteur, en attente de la validation de l'admin (05/12, Sarah :
+   « il aurait une autre couleur ») : gris, souligné de pointillés. */
+.tag.tagAttente {
+  color: var(--dim);
+  text-decoration: underline dashed;
+  text-underline-offset: 4px;
+}
+
 /* Un emplacement encore vide du cran affiché : un ovale en pointillés. */
 .vide {
   display: inline-flex;

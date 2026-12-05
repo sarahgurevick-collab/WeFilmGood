@@ -34,6 +34,13 @@ export default async function ModifierProjetPage({
     .eq("project_id", id)
     .eq("source", "demande_auteur")
     .returns<{ theme_auteur: string | null; keyword: { label_fr: string; label_en: string | null } | null }[]>();
+  // Les mots demandés, en attente de l'admin (05/12) : dans la barre, d'une autre couleur.
+  const { data: sesDemandes } = await supabase
+    .from("mots_cles_demandes")
+    .select("label, theme")
+    .eq("project_id", id)
+    .order("demande_le")
+    .returns<{ label: string; theme: string | null }[]>();
   const { data: nuages } = await supabase.rpc("nuages_mots_cles_fiche");
   const match = await chargerMatch(supabase, id);
   const { data: selections } = await supabase
@@ -58,7 +65,10 @@ export default async function ModifierProjetPage({
           valeurs={{
             ...projet,
             sous_genres: (sesSousGenres ?? []).map((s) => s.sous_genre_slug),
-            mots_cles_auteur: (sesMots ?? []).flatMap((m) => (m.keyword ? [{ mot: m.keyword.label_fr, theme: m.theme_auteur, motEn: m.keyword.label_en }] : [])),
+            mots_cles_auteur: [
+              ...(sesMots ?? []).flatMap((m) => (m.keyword ? [{ mot: m.keyword.label_fr, theme: m.theme_auteur, motEn: m.keyword.label_en }] : [])),
+              ...(sesDemandes ?? []).map((d) => ({ mot: d.label, theme: d.theme, enAttente: true })),
+            ],
           }}
           genres={genres ?? []}
           sousGenres={sousGenres ?? []}

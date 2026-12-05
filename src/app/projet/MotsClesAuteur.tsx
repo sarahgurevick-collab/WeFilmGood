@@ -27,7 +27,7 @@ export type Nuages = Partial<Record<CleNuage, [string, number, (string | null)?]
 /** Un mot proposé pendant la frappe, avec son thème (null s'il n'est pas encore classé) et son anglais. */
 type Suggestion = { label: string; theme: string | null; label_en?: string | null };
 /** Un mot déjà choisi, tel qu'il arrive de la base : le français, son thème, son anglais. */
-export type MotInitial = { mot: string; theme: string | null; motEn?: string | null };
+export type MotInitial = { mot: string; theme: string | null; motEn?: string | null; enAttente?: boolean };
 
 /** Les trois thèmes (07/11/2026, Sarah) ; en anglais quand le globe l'est (08/11). */
 const THEMES: { cle: CleNuage; titre: string; titreEn: string }[] = [
@@ -230,6 +230,12 @@ export default function MotsClesAuteur({
   // La recherche a répondu sans aucun mot : on le dit (05/12, Sarah : « comment puis-je le savoir »).
   const [inconnu, setInconnu] = useState(false);
   const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Les mots demandés par l'auteur, que le site ne connaît pas encore (05/12, Sarah : « laisser
+  // ce mot affiché, comme demandé par l'auteur. Et c'est moi qui valide en admin ») : ils restent
+  // dans la barre, d'une autre couleur, jusqu'à la décision de l'admin (/admin/mots-demandes).
+  const [attente, setAttente] = useState<Set<string>>(
+    () => new Set(initiaux.filter((m) => m.enAttente).map((m) => cleDe(m.mot))),
+  );
 
   const tous = [...choisis.styles, ...choisis.sujets, ...choisis.univers];
   const dejaChoisi = (mot: string) => tous.some((x) => cleDe(x) === cleDe(mot));
@@ -306,6 +312,17 @@ export default function MotsClesAuteur({
     if (!dejaChoisi(suggere)) choisir(cle, trouve ? trouve.mot : suggere);
     setSaisie("");
     setSuggestions([]);
+  };
+
+  /** « Demander ce mot » : le mot tapé entre tout de suite dans le thème affiché, en attente. */
+  const demander = () => {
+    const mot = saisie.trim().replace(/\s+/g, " ").slice(0, 60);
+    if (!mot || dejaChoisi(mot)) return;
+    setAttente((avant) => new Set(avant).add(cleDe(mot)));
+    choisir(theme, mot);
+    setSaisie("");
+    setSuggestions([]);
+    setInconnu(false);
   };
 
   const proposees = suggestions.filter((s) => !dejaChoisi(s.label));
@@ -461,7 +478,7 @@ export default function MotsClesAuteur({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.8 }}
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                  className={styles.tag}
+                  className={`${styles.tag} ${attente.has(cleDe(m)) ? styles.tagAttente : ""}`}
                   data-theme={cle}
                   onClick={() => basculer(cle, m)}
                   aria-label={`Retirer ${montre(m)}`}
@@ -562,6 +579,11 @@ export default function MotsClesAuteur({
             {/* Le bouton rouge aux étoiles qui ouvre le nuage (05/12, Sarah). */}
             <BoutonInverse rouge rond onClick={() => setNuageOuvert(true)}>
               Trouver des idées
+            </BoutonInverse>
+            {/* Le mot reste dans la barre, d'une autre couleur, jusqu'à la validation de l'admin
+                (05/12, Sarah : « ok pour le bouton »). */}
+            <BoutonInverse rond onClick={demander}>
+              Demander ce mot
             </BoutonInverse>
           </div>
         )}

@@ -23,6 +23,7 @@ const PAGES = [
   { href: "/admin/selectionnes-sans-image", libelle: "Sélectionnés sans image" },
   { href: "/admin/projets-sans-image", libelle: "Projets sans image" },
   { href: "/admin/mots-a-corriger", libelle: "Mots à corriger" },
+  { href: "/admin/mots-demandes", libelle: "Mots demandés" },
   { href: "/admin/portraits", libelle: "Portraits" },
   { href: "/admin/bio-sans-photo", libelle: "Bio sans photo" },
   { href: "/admin/logos", libelle: "Logos" },
