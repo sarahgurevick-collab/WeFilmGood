@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import profilStyles from "@/app/profil/profil.module.css";
 import deposer from "@/app/projet/deposer.module.css";
 import { AUDIENCES, BUDGETS, FORMATS } from "@/app/projet/ChampsFiche";
@@ -327,6 +327,14 @@ export default function FicheEnLigne({
                   if (e.key === "Enter") e.currentTarget.blur();
                 }}
               />
+              {/* Un œil à côté du titre ouvre la fiche, à la place du lien
+                  « Voir ma fiche » du bas (05/12, Sarah : « c'est pas beau »). */}
+              <Link href={`/projet/${id}`} className={s.oeil} aria-label="Voir ma fiche" title="Voir ma fiche">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M1.5 12s3.8-7 10.5-7 10.5 7 10.5 7-3.8 7-10.5 7S1.5 12 1.5 12Z" />
+                  <circle cx="12" cy="12" r="3.2" />
+                </svg>
+              </Link>
               {marque("title")}
             </div>
 
@@ -428,9 +436,6 @@ export default function FicheEnLigne({
 
             {marque("image")}
             {infos}
-            <Link href={`/projet/${id}`} className={profilStyles.afficheLien}>
-              Voir ma fiche
-            </Link>
           </div>
         </div>
       </section>
@@ -477,6 +482,7 @@ export default function FicheEnLigne({
               : "Optimisez la recherche avec des mots-clés adaptés à votre projet pour booster sa visibilité."
           }
           fait={etat.motsClesComplets}
+          etincelles
           ouverte={ouverte === "mots"}
           surClic={() => basculer("mots")}
           large
@@ -580,6 +586,18 @@ export default function FicheEnLigne({
 }
 
 /** Une ligne de la fiche : fermée, son nom et ce qu'elle contient ; ouverte, son champ. Avec `href`, elle mène à une page. */
+// La gerbe du point de « Mes projets » (BarreNav), à la taille du « + ».
+const COULEURS_ETINCELLES = ["var(--rouge-wfg)", "#ffd166", "#ff8a5c", "#f0a030"];
+const ETINCELLES = Array.from({ length: 14 }, (_, k) => {
+  const angle = (k / 14) * Math.PI * 2;
+  const rayon = 24 + ((k * 7) % 5) * 2; // la ligne coupe ce qui déborde
+  return {
+    dx: `${Math.round(Math.cos(angle) * rayon)}px`,
+    dy: `${Math.round(Math.sin(angle) * rayon)}px`,
+    couleur: COULEURS_ETINCELLES[k % 4],
+  };
+});
+
 function Ligne({
   titre,
   resume,
@@ -589,6 +607,7 @@ function Ligne({
   href,
   marque,
   large = false,
+  etincelles = false,
   children,
 }: {
   titre: string;
@@ -600,12 +619,19 @@ function Ligne({
   marque?: ReactNode;
   /** Un gros morceau (mots-clés, scénario, personnages) : toute la largeur de la ligne. */
   large?: boolean;
+  /** Le « + » en rouge, avec la gerbe du point de « Mes projets » (05/12, Sarah : les mots-clés). */
+  etincelles?: boolean;
   children?: ReactNode;
 }) {
+  const brille = etincelles && !fait;
   const tete = (
     <>
-      <span className={fait ? s.pastilleFaite : s.pastille} aria-hidden="true">
+      <span className={fait ? s.pastilleFaite : brille ? `${s.pastille} ${s.pastilleBrille}` : s.pastille} aria-hidden="true">
         {fait ? "✓" : "+"}
+        {brille &&
+          ETINCELLES.map((e, i) => (
+            <i key={i} style={{ "--dx": e.dx, "--dy": e.dy, background: e.couleur } as CSSProperties} />
+          ))}
       </span>
       <span className={s.ligneTexte}>
         <strong>{titre}</strong>

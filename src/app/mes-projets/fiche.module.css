@@ -172,6 +172,38 @@
   width: 100%;
 }
 
+/* L'œil à côté du titre : il ouvre la fiche (05/12). */
+.oeil {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 2px;
+  border-radius: 50%;
+  color: #555;
+  background: rgba(0, 0, 0, 0.05);
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.oeil:hover,
+.oeil:focus-visible {
+  color: #ffffff;
+  background: #da2c25;
+}
+
+.oeil svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
 /* Le titre et la tagline : du texte, souligné de pointillés là où l'on
    peut écrire (toujours quand c'est vide, au passage sinon). */
 .titre,
@@ -396,6 +428,45 @@ a.ligne:hover,
   color: var(--dim);
   font-size: 16px;
   font-weight: 800;
+}
+
+/* Le « + » des mots-clés : rouge, il bat et lance sa gerbe quatre fois (05/12). */
+.pastilleBrille {
+  position: relative;
+  background: #da2c25;
+  color: #ffffff;
+  animation: pastilleBat 2.6s ease-out 4;
+}
+
+.pastilleBrille i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: pastilleEtincelle 2.6s ease-out 4;
+}
+
+@keyframes pastilleEtincelle {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  35% { opacity: 1; }
+  55%, 100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; }
+}
+
+@keyframes pastilleBat {
+  0%, 55%, 100% { transform: scale(1); }
+  10% { transform: scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pastilleBrille,
+  .pastilleBrille i {
+    animation: none;
+  }
 }
 
 .pastilleFaite {
