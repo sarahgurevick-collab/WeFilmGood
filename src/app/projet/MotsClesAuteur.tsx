@@ -343,7 +343,6 @@ export default function MotsClesAuteur({
     return () => tours.forEach(clearTimeout);
   }, [enVue, sansMouvement, CRANS]);
   const montre = (mot: string) => (en && anglais.get(mot)) || mot;
-  const rang = THEMES.findIndex((t) => t.cle === theme) + 1;
   const themeSuivant = () => setCran((c) => c + 1);
   // Ce qu'on attend sur le cran affiché (04/12, Sarah : « comment faire comprendre à l'auteur
   // qu'on attend 3 choix »). Pour un thème : la phrase grise « 3 mots minimum » dans le champ,
@@ -638,16 +637,10 @@ export default function MotsClesAuteur({
       {nuageOuvert && !estForme && (
       <div id="mots-cles-auteur-nuage" className={styles.nuage} data-theme={theme}>
         <div className={styles.nuageEntete}>
-          {/* « notranslate » : la traduction automatique fige le texte qu'elle a
-              traduit, et le compteur restait à 0 en anglais (08/11). */}
-          <span className="notranslate" translate="no">
-            {liste.length}
-            {rang < THEMES.length && (
-              <button type="button" className={styles.suivant} onClick={themeSuivant}>
-                {en ? "Next" : "Suivant"} →
-              </button>
-            )}
-          </span>
+          {/* Plus de compteur ni de « Suivant → » au-dessus du nuage (05/12, Sarah : « en
+              cliquant sur suivant, j'ai changé de catégorie. Du coup, les talents vont oublier
+              les 2 autres mots clés ») : la roue passe seule au thème suivant après trois mots. */}
+          <span />
           <div className={styles.reglage}>
             <button
               type="button"
