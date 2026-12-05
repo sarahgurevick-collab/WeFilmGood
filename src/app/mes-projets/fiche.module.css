@@ -55,12 +55,16 @@
   color: var(--fg);
 }
 
+/* Le chapeau centré, comme sur un téléphone (05/12, Sarah : « la photo au milieu, le titre
+   en dessous, les deux boutons centrés », « cela fait plus chapeau ») ; avant, l'image à
+   gauche et les textes à droite. */
 .haut {
   display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 18px;
   margin-top: 16px;
-  align-items: start;
+  text-align: center;
 }
 
 /* L'image : tout l'emplacement est le bouton qui ouvre le choix du fichier. */
@@ -78,6 +82,7 @@
 
 .cadreImage {
   min-width: 0;
+  width: min(100%, 520px);
 }
 
 /* L'image dépasse du cadre : on peut la faire glisser. */
@@ -160,14 +165,16 @@
 .textes {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   min-width: 0;
+  width: 100%;
 }
 
 .rang {
   display: flex;
   align-items: flex-start;
+  justify-content: center;
   gap: 10px;
   width: 100%;
 }
@@ -219,6 +226,7 @@
 }
 
 .titre {
+  text-align: center;
   font-size: 26px !important;
   font-weight: 800 !important;
   letter-spacing: -0.01em !important;
@@ -226,6 +234,7 @@
 }
 
 .tagline {
+  text-align: center;
   font-size: 15px !important;
   line-height: 1.5;
   resize: none;
@@ -254,6 +263,7 @@
 .ovales {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 8px;
 }
@@ -591,10 +601,6 @@ a.ligne:hover,
 }
 
 @media (max-width: 720px) {
-  .haut {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .ligneCorps {
     padding-left: 18px;
   }
