@@ -576,10 +576,8 @@ export default function MotsClesAuteur({
               Ce mot n&apos;existe pas encore sur le site. Essaie un mot proche, ou clique sur le nuage pour trouver des
               idées.
             </p>
-            {/* Le bouton rouge aux étoiles qui ouvre le nuage (05/12, Sarah). */}
-            <BoutonInverse rouge rond onClick={() => setNuageOuvert(true)}>
-              Trouver des idées
-            </BoutonInverse>
+            {/* Plus de bouton « Trouver des idées » (05/12, Sarah : « pour éviter que tout le monde
+                clique sur le nuage avec peu de choix ») : le dessin du nuage reste au bout de la barre. */}
             {/* Le mot reste dans la barre, d'une autre couleur, jusqu'à la validation de l'admin
                 (05/12, Sarah : « ok pour le bouton »). */}
             <BoutonInverse rond onClick={demander}>
