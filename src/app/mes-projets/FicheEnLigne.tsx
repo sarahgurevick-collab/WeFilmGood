@@ -486,16 +486,20 @@ export default function FicheEnLigne({
           ouverte={ouverte === "mots"}
           surClic={() => basculer("mots")}
           large
+        >
+          {motsCles}
+        </Ligne>
+        {/* Les prix et sélections retrouvent leur ligne (05/12, Sarah : dans la ligne Mots-clés,
+            « elle me gêne pour les mots-clés », « il faudrait lui mettre une ligne à part »). */}
+        <Ligne
+          titre="Votre projet a-t-il eu des prix ou des sélections ?"
+          resume={[...selections, textes.awards_detail].filter(Boolean).join(" · ")}
+          fait={prix}
+          ouverte={ouverte === "prix"}
+          surClic={() => basculer("prix")}
           marque={marque("has_awards") ?? marque("awards_detail")}
         >
-          {/* Les prix et sélections n'ont plus leur ligne (04/12, Sarah : « un prix devrait
-              être dans les mots-clés ») : ils se remplissent ici, après l'outil des mots-clés.
-              Fiction ou documentaire et la technique sont deux crans de la roue de l'outil. */}
-          {motsCles}
           <label className={deposer.question}>
-            {/* « (hors Sélection Maison des Scénaristes) » retiré : on ne le comprenait pas
-                (Sarah, 05/12). */}
-            <span>Votre projet a-t-il eu des prix ou des sélections ?</span>
             <span className={deposer.interrupteur}>
               <input
                 type="checkbox"
