@@ -75,6 +75,11 @@
     0 0 44px rgba(218, 44, 37, 0.55);
 }
 
+/* En pilule (05/12, Sarah : « Le bouton devrait être rond ? »). */
+.rond {
+  border-radius: 999px;
+}
+
 .etoiles {
   flex: none;
   width: 24px;

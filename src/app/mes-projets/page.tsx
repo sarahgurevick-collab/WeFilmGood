@@ -236,7 +236,7 @@ export default async function MesProjetsPage({
         {analyses.length > 0 ? (
           // Rouge à étoiles ; un projet labellisé a la nébuleuse, étoiles et
           // paillettes (05/12, Sarah).
-          <BoutonInverse href={`/projet/${courant.id}/fiches`} prefetch={false} rouge={courant.status !== "labellise"}>
+          <BoutonInverse href={`/projet/${courant.id}/fiches`} prefetch={false} rouge={courant.status !== "labellise"} rond>
             {analyses.length > 1 ? `Lire les analyses (${analyses.length})` : "Lire l'analyse"}
           </BoutonInverse>
         ) : null}

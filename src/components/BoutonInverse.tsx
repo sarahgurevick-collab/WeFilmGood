@@ -40,18 +40,21 @@ export default function BoutonInverse({
   href,
   children,
   rouge = false,
+  rond = false,
   prefetch,
 }: {
   href: string;
   children: ReactNode;
   rouge?: boolean;
+  /** En pilule, bouts tout ronds (05/12, Sarah, sur Mes projets). */
+  rond?: boolean;
   prefetch?: boolean;
 }) {
   return (
     <Link
       href={href}
       prefetch={prefetch}
-      className={rouge ? `${styles.bouton} ${styles.rouge}` : styles.bouton}
+      className={[styles.bouton, rouge && styles.rouge, rond && styles.rond].filter(Boolean).join(" ")}
       // La gerbe du clic vient de PoussiereBoutons, pour tous les boutons du site.
       onMouseEnter={
         rouge ? undefined : (e: MouseEvent<HTMLAnchorElement>) => poussiere(e.clientX, e.clientY, 12, 0.45)
