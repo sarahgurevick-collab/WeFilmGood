@@ -393,7 +393,7 @@ export default function MotsClesAuteur({
           {!estForme && (
             <input
               type="text"
-              className={styles.champModesInput}
+              className={`${styles.champModesInput} ${manqueTheme ? styles.champRouge : ""}`}
               placeholder={manqueTheme ? `${SEUIL_MATCH} mots minimum` : "Tapez un mot-clé…"}
               maxLength={60}
               aria-labelledby="mots-cles-auteur-libelle"
@@ -409,6 +409,24 @@ export default function MotsClesAuteur({
                 if (e.key === "Escape") setSuggestions([]);
               }}
             />
+          )}
+          {/* Le dessin du nuage remplace « Besoin d'idées ? » (05/12, Sarah : « ils vont
+              tous mettre les mêmes mots », « tu remets le dessin du nuage, ils iront
+              cliquer dessus ») : on tape d'abord, le nuage reste une aide. */}
+          {!estForme && (
+            <button
+              type="button"
+              className={`${styles.nuageBouton} ${nuageOuvert ? styles.nuageBoutonOuvert : ""}`}
+              aria-expanded={nuageOuvert}
+              aria-controls="mots-cles-auteur-nuage"
+              aria-label={en ? "Need ideas?" : "Besoin d'idées ?"}
+              title={en ? "Need ideas?" : "Besoin d'idées ?"}
+              onClick={() => setNuageOuvert((o) => !o)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z" />
+              </svg>
+            </button>
           )}
         </span>
         {proposees.length > 0 && (
@@ -455,17 +473,6 @@ export default function MotsClesAuteur({
         </div>
       )}
 
-      {!estForme && (
-      <button
-        type="button"
-        className={`${styles.idees} ${!nuageOuvert && choisis[theme].length === 0 ? styles.ideesLumiere : ""}`}
-        aria-expanded={nuageOuvert}
-        aria-controls="mots-cles-auteur-nuage"
-        onClick={() => setNuageOuvert((o) => !o)}
-      >
-        {en ? "Need ideas?" : "Besoin d'idées ?"}
-      </button>
-      )}
 
       {/* Le nuage du thème choisi, celui du Finder. */}
       {nuageOuvert && !estForme && (
