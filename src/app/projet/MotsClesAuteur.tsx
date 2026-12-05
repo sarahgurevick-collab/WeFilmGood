@@ -337,8 +337,15 @@ export default function MotsClesAuteur({
   // la phrase du thème, puis trois mots du nuage de ce thème, les plus utilisés.
   const [dansLeChamp, setDansLeChamp] = useState(false);
   // Globe sur EN : la même phrase en anglais (05/12, Sarah : « si la page est en anglais »).
+  // Dès le premier mot posé, la phrase compte ce qui manque : « encore 1 mot minimum »
+  // (05/12, Sarah : « quand je tape, il remet la même phrase. J'ai déjà mis 2 mots clés »).
+  const restants = manqueTheme ? SEUIL_MATCH - choisis[theme].length : 0;
   const phraseDuChamp = manqueTheme
-    ? `${SEUIL_MATCH} ${(en ? MINIMUM_DU_THEME_EN : MINIMUM_DU_THEME)[theme]} minimum`
+    ? restants < SEUIL_MATCH
+      ? en
+        ? `${restants} more word${restants > 1 ? "s" : ""} minimum`
+        : `encore ${restants} mot${restants > 1 ? "s" : ""} minimum`
+      : `${SEUIL_MATCH} ${(en ? MINIMUM_DU_THEME_EN : MINIMUM_DU_THEME)[theme]} minimum`
     : en
       ? "Type a keyword…"
       : "Tape un mot-clé…";
