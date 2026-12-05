@@ -42,7 +42,7 @@ export async function lignesARemplir(supabase: SupabaseClient, projectId: string
     !projet?.logline?.trim() && "Logline",
     !motsComplets && "Mots-clés",
     !(genres.includes("moodboard") && (films ?? 0) >= 3) && "Moodboard & sources d'inspiration",
-    !(genres.includes("scenario") || parti === true) && "Scénario",
+    !(genres.includes("scenario") || parti === true) && "Scénario & prix",
     !(pitch?.videopitch_fr || pitch?.videopitch_en) && "Le StoryPitch",
     !((personnages ?? 0) > 0) && "Les personnages",
   ].filter((v): v is string => typeof v === "string");

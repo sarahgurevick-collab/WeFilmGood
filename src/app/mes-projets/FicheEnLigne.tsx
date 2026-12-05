@@ -489,17 +489,32 @@ export default function FicheEnLigne({
         >
           {motsCles}
         </Ligne>
-        {/* Les prix et sélections retrouvent leur ligne (05/12, Sarah : dans la ligne Mots-clés,
-            « elle me gêne pour les mots-clés », « il faudrait lui mettre une ligne à part »). */}
+        {/* Le Moodboard et les films ou séries proches, réunis (04/12, Sarah). */}
         <Ligne
-          titre="Votre projet a-t-il eu des prix ou des sélections ?"
+          titre="Moodboard & sources d'inspiration"
+          resume={etat.films >= 3 ? "" : "Citez au moins 3 films ou séries qui se rapprochent de votre projet."}
+          fait={etat.moodboard > 0 && etat.films >= 3}
+          ouverte={ouverte === "moodboard"}
+          surClic={() => basculer("moodboard")}
+        >
+          {moodboard}
+          <strong className={s.sousTitre}>Mes sources d&apos;inspiration</strong>
+          {films}
+        </Ligne>
+        <Ligne
+          titre="Scénario & prix"
           resume={[...selections, textes.awards_detail].filter(Boolean).join(" · ")}
-          fait={prix}
-          ouverte={ouverte === "prix"}
-          surClic={() => basculer("prix")}
+          fait={etat.scenario}
+          ouverte={ouverte === "scenario" || ouverte === "prix"}
+          surClic={() => basculer("scenario")}
+          large
           marque={marque("has_awards") ?? marque("awards_detail")}
         >
+          {scenario}
+          {/* Les prix et sélections, sous le scénario (05/12, Sarah : « il n'y a pas grand-chose
+              dans la case scénario », titre « Scénario & prix ») ; la coche ne dépend que du scénario. */}
           <label className={deposer.question}>
+            <span>Votre projet a-t-il eu des prix ou des sélections ?</span>
             <span className={deposer.interrupteur}>
               <input
                 type="checkbox"
@@ -543,28 +558,6 @@ export default function FicheEnLigne({
               />
             </label>
           )}
-        </Ligne>
-        {/* Le Moodboard et les films ou séries proches, réunis (04/12, Sarah). */}
-        <Ligne
-          titre="Moodboard & sources d'inspiration"
-          resume={etat.films >= 3 ? "" : "Citez au moins 3 films ou séries qui se rapprochent de votre projet."}
-          fait={etat.moodboard > 0 && etat.films >= 3}
-          ouverte={ouverte === "moodboard"}
-          surClic={() => basculer("moodboard")}
-        >
-          {moodboard}
-          <strong className={s.sousTitre}>Mes sources d&apos;inspiration</strong>
-          {films}
-        </Ligne>
-        <Ligne
-          titre="Scénario"
-          resume=""
-          fait={etat.scenario}
-          ouverte={ouverte === "scenario"}
-          surClic={() => basculer("scenario")}
-          large
-        >
-          {scenario}
         </Ligne>
         <Ligne
           titre="Le StoryPitch"
