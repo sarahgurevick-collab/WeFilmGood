@@ -120,12 +120,9 @@ export default async function ScenarioEnLigne({
               {/* Le bouton reste là, barré, avec sa raison dessous (04/12, Sarah :
                   « il devrait être barré avec la raison »). */}
               <div style={{ marginTop: 12 }}>
-                <button
-                  type="button"
-                  disabled
-                  className={formStyles.submit}
-                  style={{ textDecoration: "line-through", cursor: "not-allowed" }}
-                >
+                {/* Impossible d'envoyer : le même rouge, devenu rose clair (05/12, Sarah : « ta ligne
+                    barrée ne se voit pas du tout »). */}
+                <button type="button" disabled className={`${formStyles.submit} ${formStyles.submitRouge}`}>
                   Envoyer à la lecture
                 </button>
               </div>

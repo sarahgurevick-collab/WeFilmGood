@@ -243,6 +243,17 @@
   color: #ffffff;
 }
 
+/* Impossible pour l'instant : le même rouge, en rose clair, sans halo. */
+.submit.submitRouge:disabled,
+:global(.clair) .submit.submitRouge:disabled {
+  background: #f3c3c0;
+  border-color: #f3c3c0;
+  color: #ffffff;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
 /* Action principale des écrans d'authentification : pleine largeur. */
 .submitWide {
   align-self: stretch;
