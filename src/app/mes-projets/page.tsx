@@ -24,6 +24,7 @@ import Explication from "@/components/Explication";
 import { chargerFiches } from "@/app/projet/[id]/fiches-donnees";
 import type { Etat } from "@/components/EtatDeLecture";
 import formStyles from "@/components/form.module.css";
+import LibelleSelection from "@/app/projet/LibelleSelection";
 
 const STATUT_LISIBLE: Record<string, string> = {
   brouillon: "Brouillon",
@@ -405,9 +406,17 @@ export default async function MesProjetsPage({
               <>
                 {/* Plus de « Brouillon » (30/11, Sarah : « Je ne pense pas
                     qu'il faille mettre brouillon ») ; les autres états restent. */}
-                {p.status !== "brouillon" && (
-                  <p className={profilStyles.afficheLigne}>{STATUT_LISIBLE[p.status] ?? p.status}</p>
-                )}
+                {/* Un projet sélectionné par la Maison montre sa sélection plutôt que « Déposé »
+                    (05/12, Sarah : « pourquoi il y a écrit déposé ? », « ici ce serait la sélection »). */}
+                {p.status === "depose" && (selections ?? []).length > 0
+                  ? (selections ?? []).map((sel) => (
+                      <p key={sel.libelle as string} className={profilStyles.afficheLigne}>
+                        <LibelleSelection libelle={sel.libelle as string} />
+                      </p>
+                    ))
+                  : p.status !== "brouillon" && (
+                      <p className={profilStyles.afficheLigne}>{STATUT_LISIBLE[p.status] ?? p.status}</p>
+                    )}
                 {luEn && <p className={profilStyles.afficheLigne}>Projet lu et analysé en {luEn}</p>}
                 {/* Sans photo d'illustration, la fiche n'est pas dans la
                     Galaxie : dit derrière un « ? » (30/11, Sarah, texte exact). */}
