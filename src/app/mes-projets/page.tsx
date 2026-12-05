@@ -117,8 +117,32 @@ export default async function MesProjetsPage({
   // bon projet, avec son bouton « Lire l'analyse ».
   const { data: aLire } = projetChoisi ? { data: null } : await supabase.rpc("mes_analyses_a_lire");
   const enAttente = ((aLire ?? []) as { project_id: string }[])[0]?.project_id;
+  // Sinon, la plus récente dont les mots-clés ne sont pas complets (05/12) :
+  // le point rouge de la barre peut venir d'une ancienne fiche de WFG 1, et
+  // c'est sa ligne « Mots-clés » qui scintille.
+  const { data: motsDeTous } =
+    projetChoisi || enAttente || tous.length < 2
+      ? { data: null }
+      : await supabase
+          .from("project_keywords")
+          .select("project_id, theme_auteur")
+          .in("project_id", tous.map((p) => p.id))
+          .eq("source", "demande_auteur")
+          .returns<{ project_id: string; theme_auteur: string | null }[]>();
+  const motsIncomplets = motsDeTous
+    ? tous.find(
+        (p) =>
+          !(
+            ["styles", "sujets", "univers"].every(
+              (t) => motsDeTous.filter((m) => m.project_id === p.id && (m.theme_auteur ?? "sujets") === t).length >= 3,
+            ) &&
+            (p.postures ?? []).length > 0 &&
+            (p.techniques ?? []).length > 0
+          ),
+      )
+    : undefined;
   const courant =
-    tous.find((p) => p.id === projetChoisi) ?? tous.find((p) => p.id === enAttente) ?? tous[0];
+    tous.find((p) => p.id === projetChoisi) ?? tous.find((p) => p.id === enAttente) ?? motsIncomplets ?? tous[0];
   const projets = [courant];
 
   const urls = await signerImages(

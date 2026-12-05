@@ -114,6 +114,36 @@ export default async function BarreNav({
         }
       }
     }
+    // Les fiches reprises de WFG 1 allument le point pour leurs mots-clés
+    // seulement (05/12, Sarah : « Oui, allume le point rouge pour les
+    // anciennes fiches ») : même règle que la coche de la ligne — trois mots
+    // dans chacun des trois thèmes, fiction ou documentaire, une technique.
+    if (user && !ficheACompleter && matchsNouveaux + analysesALire === 0) {
+      const { data: anciennes } = await supabase
+        .from("projects")
+        .select("id, postures, techniques")
+        .eq("owner_id", user.id)
+        .not("legacy_id", "is", null)
+        .returns<{ id: string; postures: string[] | null; techniques: string[] | null }[]>();
+      if (anciennes?.length) {
+        const { data: mots } = await supabase
+          .from("project_keywords")
+          .select("project_id, theme_auteur")
+          .in("project_id", anciennes.map((a) => a.id))
+          .eq("source", "demande_auteur")
+          .returns<{ project_id: string; theme_auteur: string | null }[]>();
+        ficheACompleter = anciennes.some(
+          (a) =>
+            !(
+              ["styles", "sujets", "univers"].every(
+                (t) => (mots ?? []).filter((m) => m.project_id === a.id && (m.theme_auteur ?? "sujets") === t).length >= 3,
+              ) &&
+              (a.postures ?? []).length > 0 &&
+              (a.techniques ?? []).length > 0
+            ),
+        );
+      }
+    }
     const { data: films } = await supabase.rpc("mes_films_proches_nouveaux");
     filmProche = typeof films === "number" ? films : null;
     estAdmin = admin === true;
