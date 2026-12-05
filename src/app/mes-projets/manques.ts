@@ -41,7 +41,7 @@ export async function lignesARemplir(supabase: SupabaseClient, projectId: string
   return [
     !projet?.logline?.trim() && "Logline",
     !motsComplets && "Mots-clés",
-    !(genres.includes("moodboard") && (films ?? 0) >= 3) && "Moodboard & sources d'inspiration",
+    !(genres.includes("moodboard") && (films ?? 0) >= 3) && "Moodboard & références",
     !(genres.includes("scenario") || parti === true) && "Scénario & prix",
     !(pitch?.videopitch_fr || pitch?.videopitch_en) && "Le StoryPitch",
     !((personnages ?? 0) > 0) && "Les personnages",

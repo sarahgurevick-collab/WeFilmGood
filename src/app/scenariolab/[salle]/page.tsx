@@ -123,8 +123,8 @@ export default async function AtelierPage({
       )}
       {role === "intervenant" && (
         <p className={styles.aide}>
-          Bienvenue {intervenant?.nom}. Autorisez le micro et la caméra quand votre navigateur le
-          demande. Le public vous voit et vous entend ; ses questions vous seront relayées à
+          Bienvenue {intervenant?.nom}. Autorise le micro et la caméra quand ton navigateur le
+          demande. Le public te voit et t&apos;entend ; ses questions te seront relayées à
           l&apos;oral par l&apos;équipe de WeFilmGood.
         </p>
       )}
