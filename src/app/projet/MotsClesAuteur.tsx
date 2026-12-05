@@ -63,6 +63,26 @@ const cleDe = (mot: string) =>
     .replace(/^_+|_+$/g, "");
 
 /**
+ * Une proposition écrite comme les autocomplétions qu'on connaît ailleurs (05/12,
+ * Sarah) : les lettres tapées en noir, le reste du mot en gris. Accents et
+ * majuscules ne comptent pas pour trouver les lettres tapées.
+ */
+const simple = (c: string) => c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function enSurbrillance(mot: string, tape: string) {
+  const q = simple(tape.trim());
+  const i = q ? [...mot].map(simple).join("").indexOf(q) : -1;
+  // Un mot dont une lettre change de longueur en perdant son accent : tout en gris.
+  if (i < 0 || [...mot].map(simple).join("").length !== mot.length) return <span className={styles.reste}>{mot}</span>;
+  return (
+    <>
+      {i > 0 && <span className={styles.reste}>{mot.slice(0, i)}</span>}
+      <span className={styles.tape}>{mot.slice(i, i + q.length)}</span>
+      {i + q.length < mot.length && <span className={styles.reste}>{mot.slice(i + q.length)}</span>}
+    </>
+  );
+}
+
+/**
  * Les mots-clés choisis par l'auteur (07/11/2026, Sarah), présentés comme le
  * Finder. Chaque mot appartient à un des trois thèmes (Sarah : « j'ai besoin
  * d'avoir des mots clés dans ces 3 catégories ») : le bouton passe d'un thème
@@ -445,7 +465,7 @@ export default function MotsClesAuteur({
             {proposees.map((s) => (
               <li key={s.label}>
                 <button type="button" role="option" aria-selected={false} onClick={() => prendre(s)}>
-                  {(en && s.label_en) || s.label}
+                  {enSurbrillance((en && s.label_en) || s.label, saisie)}
                 </button>
               </li>
             ))}

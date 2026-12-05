@@ -285,32 +285,46 @@
   left: 0;
   right: 0;
   z-index: 5;
-  margin: 4px 0 0;
-  padding: 4px 0;
+  margin: 8px 0 0;
+  padding: 8px 0;
   list-style: none;
   background: var(--surface);
   border: 1px solid var(--bordure);
-  border-radius: 10px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  /* Comme les autocomplétions qu'on connaît ailleurs (05/12, Sarah) : grand cadre
+     arrondi, ombre légère, une proposition par ligne. */
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
 }
 
 .suggestions button {
   display: block;
   width: 100%;
-  padding: 7px 12px;
+  padding: 9px 22px;
   border: none;
   background: none;
   color: var(--fg);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 16px;
+  text-transform: none;
+  letter-spacing: normal;
   text-align: left;
   cursor: pointer;
 }
 
 .suggestions button:hover,
 .suggestions button:focus {
-  background: rgba(226, 35, 26, 0.12);
+  background: rgba(226, 35, 26, 0.08);
   outline: none;
+}
+
+/* Les lettres tapées en noir, le reste en gris. */
+.suggestions .tape {
+  color: var(--fg);
+}
+
+.suggestions .reste {
+  color: var(--dim);
 }
 
 /* « Suivant » à côté du compteur du nuage (23/11/2026). */
