@@ -65,8 +65,51 @@
 }
 
 /* Le champ dans la gélule : sans le cadre des autres champs du formulaire. */
-.champModes .champModesInput {
+/* Le champ et la phrase qui s'écrit toute seule par-dessus (05/12). */
+.zoneTape {
+  position: relative;
   flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+}
+
+.machine {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px 0 4px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.machineRouge {
+  color: var(--rouge-wfg);
+}
+
+.curseur {
+  flex: none;
+  display: inline-block;
+  width: 1px;
+  height: 1.1em;
+  margin-left: 3px;
+  background: currentColor;
+  animation: curseurClignote 0.9s steps(1) infinite;
+}
+
+@keyframes curseurClignote {
+  50% {
+    opacity: 0;
+  }
+}
+
+.champModes .champModesInput {
+  flex: 1 1 auto;
+  width: 100%;
   min-width: 0;
   border: none;
   border-radius: 0;

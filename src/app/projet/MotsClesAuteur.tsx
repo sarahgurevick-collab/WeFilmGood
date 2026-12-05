@@ -68,11 +68,53 @@ const cleDe = (mot: string) =>
  * Sarah) : les lettres tapées en noir, le reste du mot en gris. Accents et
  * majuscules ne comptent pas pour trouver les lettres tapées.
  */
+/**
+ * La barre qui écrit toute seule (05/12, Sarah) : chaque phrase s'écrit lettre
+ * par lettre, reste un instant, s'efface, puis la suivante. La première (la
+ * phrase du thème) en rouge quand le thème n'a pas ses trois mots, les
+ * exemples en gris.
+ */
+function MachineAEcrire({ phrases, premiereRouge }: { phrases: string[]; premiereRouge: boolean }) {
+  const [etat, setEtat] = useState({ i: 0, n: 0, sens: 1, pause: 0 });
+  useEffect(() => {
+    const t = setInterval(
+      () =>
+        setEtat(({ i, n, sens, pause }) => {
+          if (pause > 0) return { i, n, sens, pause: pause - 1 };
+          const longueur = phrases[i]?.length ?? 0;
+          const suite = n + sens;
+          if (suite >= longueur) return { i, n: longueur, sens: -1, pause: i === 0 ? 28 : 18 };
+          if (suite <= 0) return { i: (i + 1) % phrases.length, n: 0, sens: 1, pause: 3 };
+          return { i, n: suite, sens, pause: 0 };
+        }),
+      55,
+    );
+    return () => clearInterval(t);
+  }, [phrases.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const phrase = phrases[etat.i] ?? "";
+  return (
+    <span
+      className={`${styles.machine} ${etat.i === 0 && premiereRouge ? styles.machineRouge : ""} notranslate`}
+      translate="no"
+      aria-hidden="true"
+    >
+      {phrase.slice(0, etat.n)}
+      <span className={styles.curseur} />
+    </span>
+  );
+}
+
 /** « 3 sous-genres ou styles minimum » : la phrase nomme le thème en cours (05/12, Sarah). */
 const MINIMUM_DU_THEME: Record<"styles" | "sujets" | "univers", string> = {
   styles: "sous-genres ou styles",
   sujets: "sujets ou personnages",
   univers: "univers ou lieux",
+};
+
+const MINIMUM_DU_THEME_EN: Record<"styles" | "sujets" | "univers", string> = {
+  styles: "subgenres or styles",
+  sujets: "subjects or characters",
+  univers: "worlds or places",
 };
 
 const simple = (c: string) => c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -290,6 +332,18 @@ export default function MotsClesAuteur({
   // « cette phrase ne s'inscrit pas pour le choix 1 et 2 »). Pour fiction ou documentaire et la
   // technique : un emplacement vide en pointillés tant que rien n'est choisi.
   const manqueTheme = !estForme && choisis[theme].length < SEUIL_MATCH;
+  // La barre écrit toute seule tant qu'elle est vide et qu'on n'y est pas (05/12, Sarah, d'après
+  // « suggestive search » de 21st.dev : « cela fait comprendre qu'il faut taper quelque chose ») :
+  // la phrase du thème, puis trois mots du nuage de ce thème, les plus utilisés.
+  const [dansLeChamp, setDansLeChamp] = useState(false);
+  // Globe sur EN : la même phrase en anglais (05/12, Sarah : « si la page est en anglais »).
+  const phraseDuChamp = manqueTheme
+    ? `${SEUIL_MATCH} ${(en ? MINIMUM_DU_THEME_EN : MINIMUM_DU_THEME)[theme]} minimum`
+    : en
+      ? "Type a keyword…"
+      : "Tapez un mot-clé…";
+  const exemples = (nuages[theme] ?? []).slice(0, 3).map(([mot, , motEn]) => (en && motEn) || mot);
+  const ecrit = !estForme && !saisie && !dansLeChamp && !sansMouvement;
   const faits = cleCran === "posture" ? (formes?.posture ? 1 : 0) : (formes?.techniques.length ?? 0);
   const manquants = estForme && faits === 0 ? 1 : 0;
   // Fiction ou documentaire : un seul choix, puis la roue passe au cran suivant.
@@ -441,14 +495,17 @@ export default function MotsClesAuteur({
             </span>
           ))}
           {!estForme && (
+            <span className={styles.zoneTape}>
             <input
               type="text"
               className={`${styles.champModesInput} ${manqueTheme ? styles.champRouge : ""}`}
-              placeholder={manqueTheme ? `${SEUIL_MATCH} ${MINIMUM_DU_THEME[theme]} minimum` : "Tapez un mot-clé…"}
+              placeholder={ecrit ? "" : phraseDuChamp}
               maxLength={60}
               aria-labelledby="mots-cles-auteur-libelle"
               autoComplete="off"
               value={saisie}
+              onFocus={() => setDansLeChamp(true)}
+              onBlur={() => setDansLeChamp(false)}
               onChange={(e) => setSaisie(e.target.value)}
               onKeyDown={(e) => {
                 // Entrée prend la première suggestion au lieu d'envoyer le formulaire.
@@ -459,6 +516,14 @@ export default function MotsClesAuteur({
                 if (e.key === "Escape") setSuggestions([]);
               }}
             />
+            {ecrit && (
+              <MachineAEcrire
+                key={`${theme}-${en}`}
+                phrases={[phraseDuChamp, ...exemples]}
+                premiereRouge={manqueTheme}
+              />
+            )}
+            </span>
           )}
           {/* Le dessin du nuage remplace « Besoin d'idées ? » (05/12, Sarah : « ils vont
               tous mettre les mêmes mots », « tu remets le dessin du nuage, ils iront
