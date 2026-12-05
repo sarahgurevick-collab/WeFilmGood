@@ -125,7 +125,18 @@ export default function MotsClesAuteur({
   });
   // La roulette des thèmes (essai du 01/12/2026) ne tourne que dans un sens : on
   // compte les crans, le thème est le cran modulo trois.
-  const [cran, setCran] = useState(0);
+  // Elle s'ouvre sur la première étape pas encore remplie (05/12, Sarah : « oui, ouvre
+  // directement ») : Fiction ou documentaire, la technique, puis le premier thème qui
+  // n'a pas ses trois mots ; tout est rempli, elle s'ouvre sur le premier thème.
+  const [cran, setCran] = useState(() => {
+    const seuil = match?.seuil ?? 3;
+    const etapes = [
+      ...(formes ? [!formes.posture, formes.techniques.length === 0] : []),
+      ...THEMES.map(({ cle }) => choisis[cle].length < seuil),
+    ];
+    const premiere = etapes.indexOf(true);
+    return premiere >= 0 ? premiere : formes ? 2 : 0;
+  });
   // Les crans de la roue : les deux formes d'abord quand la page les confie, puis les trois thèmes.
   const avecFormes = !!formes;
   const CRANS = useMemo(() => (avecFormes ? [...CRANS_FORMES, ...THEMES] : THEMES), [avecFormes]);
