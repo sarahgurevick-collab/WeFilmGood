@@ -67,6 +67,13 @@ const cleDe = (mot: string) =>
  * Sarah) : les lettres tapées en noir, le reste du mot en gris. Accents et
  * majuscules ne comptent pas pour trouver les lettres tapées.
  */
+/** « 3 sous-genres ou styles minimum » : la phrase nomme le thème en cours (05/12, Sarah). */
+const MINIMUM_DU_THEME: Record<"styles" | "sujets" | "univers", string> = {
+  styles: "sous-genres ou styles",
+  sujets: "sujets ou personnages",
+  univers: "univers ou lieux",
+};
+
 const simple = (c: string) => c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function enSurbrillance(mot: string, tape: string) {
   const q = simple(tape.trim());
@@ -174,6 +181,8 @@ export default function MotsClesAuteur({
   const [nuageOuvert, setNuageOuvert] = useState(false);
   const [saisie, setSaisie] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  // La recherche a répondu sans aucun mot : on le dit (05/12, Sarah : « comment puis-je le savoir »).
+  const [inconnu, setInconnu] = useState(false);
   const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const tous = [...choisis.styles, ...choisis.sujets, ...choisis.univers];
@@ -183,6 +192,7 @@ export default function MotsClesAuteur({
   useEffect(() => {
     if (minuteur.current) clearTimeout(minuteur.current);
     const q = saisie.trim();
+    setInconnu(false);
     if (q.length < 2) {
       setSuggestions([]);
       return;
@@ -190,7 +200,9 @@ export default function MotsClesAuteur({
     let annule = false;
     minuteur.current = setTimeout(async () => {
       const { data } = await createClient().rpc("suggerer_mots_cles", { q, p_limite: 8 });
-      if (!annule) setSuggestions((data ?? []) as Suggestion[]);
+      if (annule) return;
+      setSuggestions((data ?? []) as Suggestion[]);
+      setInconnu(!data || data.length === 0);
     }, 200);
     return () => {
       annule = true;
@@ -425,7 +437,7 @@ export default function MotsClesAuteur({
             <input
               type="text"
               className={`${styles.champModesInput} ${manqueTheme ? styles.champRouge : ""}`}
-              placeholder={manqueTheme ? `${SEUIL_MATCH} mots minimum` : "Tapez un mot-clé…"}
+              placeholder={manqueTheme ? `${SEUIL_MATCH} ${MINIMUM_DU_THEME[theme]} minimum` : "Tapez un mot-clé…"}
               maxLength={60}
               aria-labelledby="mots-cles-auteur-libelle"
               autoComplete="off"
@@ -460,6 +472,11 @@ export default function MotsClesAuteur({
             </button>
           )}
         </span>
+        {inconnu && saisie.trim().length >= 2 && (
+          <p className={styles.inconnu}>
+            Ce mot n&apos;existe pas encore sur le site. Essaie un mot proche, ou clique sur le nuage pour trouver des idées.
+          </p>
+        )}
         {proposees.length > 0 && (
           <ul className={styles.suggestions} role="listbox">
             {proposees.map((s) => (

@@ -318,6 +318,15 @@
   outline: none;
 }
 
+/* Le mot tapé n'existe pas sur le site (05/12). */
+.inconnu {
+  margin: 8px 0 0 14px;
+  font-size: 14px;
+  color: var(--rouge-wfg);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 /* Les lettres tapées en noir, le reste en gris. */
 .suggestions .tape {
   color: var(--fg);
