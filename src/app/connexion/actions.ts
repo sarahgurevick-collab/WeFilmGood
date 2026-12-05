@@ -14,7 +14,7 @@ export async function continuer(formData: FormData) {
 
   if (!email) {
     redirect(
-      `/connexion?erreur=${encodeURIComponent("Indiquez votre adresse email.")}&next=${encodeURIComponent(next)}`,
+      `/connexion?erreur=${encodeURIComponent("Indique ton adresse email.")}&next=${encodeURIComponent(next)}`,
     );
   }
 

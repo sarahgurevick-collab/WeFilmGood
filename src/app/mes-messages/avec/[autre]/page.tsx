@@ -120,7 +120,7 @@ export default async function ConversationPage({
         <input type="hidden" name="recipient_id" value={autre} />
         <input type="hidden" name="retour" value="conversation" />
         <label className={formStyles.field}>
-          <span>Votre message</span>
+          <span>Ton message</span>
           <textarea name="body" rows={4} required />
         </label>
         <button type="submit" className={formStyles.submit}>

@@ -4,13 +4,13 @@
  */
 export const TEXTES = {
   titre: "Témoignages",
-  enLigne: "Votre témoignage en ligne",
-  enAttente: "Votre témoignage attend d'être validé.",
-  champ: "Votre témoignage",
-  champRemplacer: "Votre nouveau témoignage",
+  enLigne: "Ton témoignage en ligne",
+  enAttente: "Ton témoignage attend d'être validé.",
+  champ: "Ton témoignage",
+  champRemplacer: "Ton nouveau témoignage",
   aide: "Il sera publié après validation.",
-  aideRemplacer: "Vous n'avez qu'un témoignage : une fois validé, celui-ci remplacera l'ancien.",
+  aideRemplacer: "Tu n'as qu'un témoignage : une fois validé, celui-ci remplacera l'ancien.",
   envoyer: "Envoyer",
   remplacer: "Remplacer mon témoignage",
-  envoye: "Merci ! Votre témoignage a bien été envoyé.",
+  envoye: "Merci ! Ton témoignage a bien été envoyé.",
 } as const;

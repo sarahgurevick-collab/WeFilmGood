@@ -161,7 +161,7 @@ export default function AfficheProjet({
 
       <p className={styles.titre}>{v.title.trim() || manque("Titre du projet")}</p>
 
-      <p className={styles.tagline}>{v.tagline.trim() || manque("+ votre tagline")}</p>
+      <p className={styles.tagline}>{v.tagline.trim() || manque("+ ta tagline")}</p>
 
       <div className={styles.pastilles}>
         {pastilles.map((p) => (
@@ -173,11 +173,11 @@ export default function AfficheProjet({
         {!v.genre_slug && <span className={`${styles.pastille} ${styles.pastilleVide}`}>+ genre</span>}
       </div>
 
-      <p className={styles.logline}>{v.logline.trim() || manque("+ votre logline, l'histoire en quelques phrases")}</p>
+      <p className={styles.logline}>{v.logline.trim() || manque("+ ta logline, l'histoire en quelques phrases")}</p>
 
       {avertir && (
         <p className={styles.avantZoom} role="alert">
-          Enregistrez vos modifications avant d&apos;ouvrir la fiche complète.
+          Enregistre tes modifications avant d&apos;ouvrir la fiche complète.
         </p>
       )}
     </section>

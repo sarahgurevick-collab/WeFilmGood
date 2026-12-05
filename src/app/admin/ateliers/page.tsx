@@ -32,7 +32,7 @@ export default async function AteliersAdminPage({
       <p className={formStyles.hint}>
         Chaque atelier a sa salle de visio. Les intervenants (5 au plus) reçoivent un lien
         personnel par email ; le public, réservé aux membres connectés, regarde et pose ses
-        questions par écrit. Vous les voyez arriver dans la régie.
+        questions par écrit. Tu les vois arriver dans la régie.
       </p>
 
       <form className={formStyles.form} action={creerAtelier} style={{ marginTop: 32 }}>
@@ -40,7 +40,7 @@ export default async function AteliersAdminPage({
           <p className={formStyles.error}>Il faut au moins un titre et une date.</p>
         )}
         {erreur === "enregistrement" && (
-          <p className={formStyles.error}>L&apos;atelier n&apos;a pas pu être créé. Réessayez.</p>
+          <p className={formStyles.error}>L&apos;atelier n&apos;a pas pu être créé. Réessaie.</p>
         )}
         <label className={formStyles.field}>
           <span>Titre</span>

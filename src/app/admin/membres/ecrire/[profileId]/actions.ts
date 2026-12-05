@@ -50,6 +50,6 @@ export async function ecrireAuMembre(formData: FormData) {
     replyTo: { email: replyTo, name: "WeFilmGood" },
   });
 
-  if (!ok) redirect(`${base}?erreur=${encodeURIComponent("L'email n'a pas pu partir. Réessayez dans un instant.")}`);
+  if (!ok) redirect(`${base}?erreur=${encodeURIComponent("L'email n'a pas pu partir. Réessaie dans un instant.")}`);
   redirect(`${base}?envoye=1`);
 }

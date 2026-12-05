@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   if (corps.genre === "musicpitch") return ouvrirMusicPitch(corps as { project_id: string; nom?: string; taille?: number; type?: string });
 
   const acces = await peutDeposer(corps.project_id);
-  if (!acces) return Response.json({ erreur: "Vous ne pouvez pas déposer de StoryPitch sur ce projet." }, { status: 403 });
+  if (!acces) return Response.json({ erreur: "Tu ne peux pas déposer de StoryPitch sur ce projet." }, { status: 403 });
   const admin = createAdminClient();
   if (!admin) return Response.json({ erreur: "Indisponible." }, { status: 500 });
 
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   const langue = corps.langue === "en" ? "en" : "fr";
   const taille = Number(corps.taille ?? 0);
   if (!extension(corps.nom)) {
-    return Response.json({ erreur: "Ce format de vidéo n'est pas reconnu. Envoyez un MP4, MOV, AVI, MKV ou WEBM." }, { status: 400 });
+    return Response.json({ erreur: "Ce format de vidéo n'est pas reconnu. Envoie un MP4, MOV, AVI, MKV ou WEBM." }, { status: 400 });
   }
   if (!Number.isFinite(taille) || taille <= 0) return Response.json({ erreur: "Fichier vide." }, { status: 400 });
   if (taille > TAILLE_MAX) return Response.json({ erreur: "La vidéo dépasse 2 Go." }, { status: 400 });
@@ -87,17 +87,17 @@ export async function POST(req: Request) {
  */
 async function ouvrirComedyPitch(corps: { personnage_id: string; nom?: string; taille?: number; type?: string }) {
   const u = await utilisateur();
-  if (!u) return Response.json({ erreur: "Connectez-vous." }, { status: 401 });
+  if (!u) return Response.json({ erreur: "Connecte-toi." }, { status: 401 });
   const acces = await peutDeposerComedyPitch(u.supabase, u.id, u.estAdmin, corps.personnage_id);
   // Une vidéo refusée ou illisible se renvoie toujours, même quand le dépôt est refermé.
   const projetId = acces?.projet.id ?? (await peutRenvoyerComedyPitch(u.id, corps.personnage_id));
-  if (!projetId) return Response.json({ erreur: "Vous ne pouvez pas déposer de ComedyPitch pour ce personnage." }, { status: 403 });
+  if (!projetId) return Response.json({ erreur: "Tu ne peux pas déposer de ComedyPitch pour ce personnage." }, { status: 403 });
   const admin = createAdminClient();
   if (!admin) return Response.json({ erreur: "Indisponible." }, { status: 500 });
 
   const taille = Number(corps.taille ?? 0);
   if (!extension(corps.nom)) {
-    return Response.json({ erreur: "Ce format de vidéo n'est pas reconnu. Envoyez un MP4, MOV, AVI, MKV ou WEBM." }, { status: 400 });
+    return Response.json({ erreur: "Ce format de vidéo n'est pas reconnu. Envoie un MP4, MOV, AVI, MKV ou WEBM." }, { status: 400 });
   }
   if (!Number.isFinite(taille) || taille <= 0) return Response.json({ erreur: "Fichier vide." }, { status: 400 });
   if (taille > TAILLE_MAX) return Response.json({ erreur: "La vidéo dépasse 2 Go." }, { status: 400 });
@@ -142,17 +142,17 @@ async function ouvrirComedyPitch(corps: { personnage_id: string; nom?: string; t
  */
 async function ouvrirMusicPitch(corps: { project_id: string; nom?: string; taille?: number; type?: string }) {
   const u = await utilisateur();
-  if (!u) return Response.json({ erreur: "Connectez-vous." }, { status: 401 });
+  if (!u) return Response.json({ erreur: "Connecte-toi." }, { status: 401 });
   const acces = await peutDeposerMusicPitch(u.supabase, u.id, u.estAdmin, corps.project_id);
   if (!acces && !seRenvoie((await dernierMusicPitch(u.id, corps.project_id))?.etat)) {
-    return Response.json({ erreur: "Vous ne pouvez pas déposer de MusicPitch pour ce projet." }, { status: 403 });
+    return Response.json({ erreur: "Tu ne peux pas déposer de MusicPitch pour ce projet." }, { status: 403 });
   }
   const admin = createAdminClient();
   if (!admin) return Response.json({ erreur: "Indisponible." }, { status: 500 });
 
   const taille = Number(corps.taille ?? 0);
   if (!extensionSon(corps.nom)) {
-    return Response.json({ erreur: "Ce format de fichier son n'est pas reconnu. Envoyez un MP3, WAV, M4A, AAC, FLAC ou OGG." }, { status: 400 });
+    return Response.json({ erreur: "Ce format de fichier son n'est pas reconnu. Envoie un MP3, WAV, M4A, AAC, FLAC ou OGG." }, { status: 400 });
   }
   if (!Number.isFinite(taille) || taille <= 0) return Response.json({ erreur: "Fichier vide." }, { status: 400 });
   if (taille > TAILLE_MAX_SON) return Response.json({ erreur: "Le fichier dépasse 500 Mo." }, { status: 400 });

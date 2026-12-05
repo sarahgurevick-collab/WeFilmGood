@@ -153,18 +153,18 @@ export async function inviterIntervenants(formData: FormData) {
   for (const i of intervenants ?? []) {
     const ok = await envoyerEmail({
       to: [{ email: i.email, name: i.nom }],
-      subject: `Votre lien d'intervenant — ${atelier.titre}`,
+      subject: `Ton lien d'intervenant — ${atelier.titre}`,
       htmlContent: gabarit(
         `Bonjour ${echapper(i.nom)},`,
-        `<p>Vous intervenez dans l'atelier WeFilmGood <strong>« ${echapper(atelier.titre)} »</strong>,
+        `<p>Tu interviens dans l'atelier WeFilmGood <strong>« ${echapper(atelier.titre)} »</strong>,
          le <strong>${dateAtelier(atelier.debut)}</strong> (heure de Paris).</p>
-         <p>Le jour venu, cliquez sur le bouton ci-dessous : vous entrerez directement dans
-         la salle, avec votre micro et votre caméra. Pas besoin de compte ni de logiciel,
+         <p>Le jour venu, clique sur le bouton ci-dessous : tu entreras directement dans
+         la salle, avec ton micro et ta caméra. Pas besoin de compte ni de logiciel,
          un navigateur récent suffit (Chrome ou Firefox de préférence).
          La salle ouvre 30 minutes avant le début.</p>`,
         `${SITE}/scenariolab/${atelier.salle}?cle=${i.cle}`,
         "Rejoindre l'atelier",
-        "Ce lien vous est personnel : merci de ne pas le transférer.",
+        "Ce lien t'est personnel : merci de ne pas le transférer.",
       ),
     });
     if (ok) {
@@ -224,7 +224,7 @@ export async function envoyerRediffusion(formData: FormData) {
         nom ? `Bonjour ${echapper(nom)},` : "Bonjour,",
         `<p>Merci d'avoir participé à l'atelier WeFilmGood
          <strong>« ${echapper(atelier.titre)} »</strong>.
-         L'enregistrement est en ligne : vous pouvez le revoir quand vous voulez.</p>`,
+         L'enregistrement est en ligne : tu peux le revoir quand tu veux.</p>`,
         lien,
         "Voir la rediffusion",
         "La rediffusion est réservée aux membres de WeFilmGood.",

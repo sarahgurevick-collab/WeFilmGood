@@ -88,7 +88,7 @@ export default function CadreGlissant({
           onLoad={(e) => setNatif({ l: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
         />
       </div>
-      {axe && <p className={formStyles.hint}>Glissez l&apos;image pour choisir ce qui s&apos;affiche.</p>}
+      {axe && <p className={formStyles.hint}>Glisse l&apos;image pour choisir ce qui s&apos;affiche.</p>}
       {bouge && (
         <>
           <input type="hidden" name="photo_x" value={Math.round(x)} />

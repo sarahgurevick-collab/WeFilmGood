@@ -51,7 +51,7 @@ export default function ChoixJauge({
     <span
       className={[styles.choix, surDisque && styles.surDisque, montre && styles.choisi].filter(Boolean).join(" ")}
       role={envoiDirect ? "group" : "radiogroup"}
-      aria-label="Notez cette analyse"
+      aria-label="Note cette analyse"
     >
       <svg className={styles.jauge} viewBox="0 0 120 120" width={taille} height={taille} aria-hidden="true">
         <circle className={styles.piste} cx={60} cy={60} r={RAYON} />

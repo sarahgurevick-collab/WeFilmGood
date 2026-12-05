@@ -131,7 +131,7 @@ export default async function FicheAdminPage({
       </p>
 
       <p className={formStyles.hint} style={{ marginTop: 16 }}>
-        Vos corrections ne sont pas visibles par le lecteur : il voit sa version
+        Tes corrections ne sont pas visibles par le lecteur : il voit sa version
         et le fait que le projet a été validé, rien d&apos;autre.
       </p>
 
@@ -173,7 +173,7 @@ export default async function FicheAdminPage({
           <ChampNote depart={score} />
         </label>
 
-        {enregistre === "0" && <p className={formStyles.hint}>L&apos;enregistrement a échoué : rien n&apos;a été gardé. Réessayez.</p>}
+        {enregistre === "0" && <p className={formStyles.hint}>L&apos;enregistrement a échoué : rien n&apos;a été gardé. Réessaie.</p>}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
           {/* Deux coches quand ce qui est à l'écran est bien enregistré (02/12, Sarah). */}
           <BoutonEnregistrer

@@ -79,13 +79,13 @@ export async function verifierAdhesion(membershipId: string): Promise<"active" |
     if (email) {
       await envoyerEmail({
         to: [{ email }],
-        subject: "Votre adhésion WeFilmGood est active",
+        subject: "Ton adhésion WeFilmGood est active",
         htmlContent: `
           <p>Bonjour,</p>
-          <p>Votre paiement est bien reçu : votre adhésion WeFilmGood est active pour un an, jusqu'au ${fin.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.</p>
+          <p>Ton paiement est bien reçu : ton adhésion WeFilmGood est active pour un an, jusqu'au ${fin.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.</p>
           ${m.plan_slug === ADHESION_AU_MOIS.slug ? `<p>Les 7 € suivants seront prélevés chaque mois par HelloAsso, pendant 11 mois.</p>` : ""}
-          ${factureEmise ? `<p>Votre facture est disponible sur WeFilmGood, dans <a href="https://app.wefilmgood.com/profil/compte">Réglages du compte</a>.</p>` : ""}
-          <p>Merci de votre soutien.</p>
+          ${factureEmise ? `<p>Ta facture est disponible sur WeFilmGood, dans <a href="https://app.wefilmgood.com/profil/compte">Réglages du compte</a>.</p>` : ""}
+          <p>Merci de ton soutien.</p>
         `,
       });
     }

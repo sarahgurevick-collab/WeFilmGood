@@ -45,7 +45,7 @@ export default async function ExportsPage() {
           <>
             <p className={formStyles.hint} style={{ margin: "0 0 12px" }}>
               Prise le {dateFr(sauvegarde.date)} · {(sauvegarde.taille / 1e9).toFixed(1).replace(".", ",")} Go. À enregistrer
-              chaque semaine sur votre disque, chiffré, en attendant une sauvegarde hors du serveur.
+              chaque semaine sur ton disque, chiffré, en attendant une sauvegarde hors du serveur.
             </p>
             <a href="/admin/sauvegarde" download className={formStyles.submit} style={{ display: "inline-block" }}>
               Télécharger la dernière sauvegarde
@@ -57,7 +57,7 @@ export default async function ExportsPage() {
             </p>
           </>
         ) : (
-          <p className={formStyles.hint}>Aucune sauvegarde trouvée sur le serveur : prévenez Claude.</p>
+          <p className={formStyles.hint}>Aucune sauvegarde trouvée sur le serveur : préviens Claude.</p>
         )}
       </section>
 

@@ -110,16 +110,16 @@ async function enregistrer(formData: FormData) {
   let photoPath: string | null = null;
   if (photo && photo.size > 0) {
     photoPath = await deposerImage(supabase, projet.owner_id, id, photo, "personnage");
-    if (!photoPath) echec("Le portrait n'a pas pu être enregistré. Réessayez, ou écrivez-nous.");
+    if (!photoPath) echec("Le portrait n'a pas pu être enregistré. Réessaie, ou écris-nous.");
   } else {
     // Un portrait choisi sur internet (28/09) : copié sur le site, allégé,
     // comme un portrait déposé — un lien extérieur pourrait mourir.
     const photoUrl = ((formData.get("photo_url") as string) ?? "").trim();
     if (/^https:\/\//.test(photoUrl)) {
       const fichier = await telechargerImage(photoUrl);
-      if (!fichier) echec("Le portrait choisi n'a pas pu être récupéré. Essayez-en un autre.");
+      if (!fichier) echec("Le portrait choisi n'a pas pu être récupéré. Essaies-en un autre.");
       photoPath = await deposerImage(supabase, projet.owner_id, id, fichier, "personnage");
-      if (!photoPath) echec("Le portrait n'a pas pu être enregistré. Réessayez, ou écrivez-nous.");
+      if (!photoPath) echec("Le portrait n'a pas pu être enregistré. Réessaie, ou écris-nous.");
     }
   }
 

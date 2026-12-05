@@ -72,11 +72,11 @@ export default async function FicheLecturePage({
         <FicheContent html={report.content} />
       </div>
 
-      <h2 className={styles.subhead}>Votre satisfaction</h2>
+      <h2 className={styles.subhead}>Ta satisfaction</h2>
 
       {rating ? (
         <p className={formStyles.hint}>
-          Vous avez attribué{" "}
+          Tu as attribué{" "}
           <JaugeSatisfaction position={rating.stars} taille={36} />{" "}
           à cette fiche de lecture.
         </p>
@@ -85,7 +85,7 @@ export default async function FicheLecturePage({
           <input type="hidden" name="report_id" value={report.report_id} />
           <input type="hidden" name="project_id" value={id} />
           <div className={formStyles.field}>
-            <span>Notez cette analyse</span>
+            <span>Note cette analyse</span>
             {/* Un cercle à quatre positions, aux couleurs du logo, à la place des
                 cinq emojis (21/11, Sarah) ; la note va de 1 à 4. */}
             <div>

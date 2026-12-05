@@ -25,11 +25,11 @@ export default async function InvitationPage({ params }: { params: Promise<{ id:
   return (
     <PageShell eyebrow="WeFilmGood" title="Invitation" connecte>
       {inv.statut === "refuse" ? (
-        <p className={formStyles.hint}>Vous avez refusé cette invitation.</p>
+        <p className={formStyles.hint}>Tu as refusé cette invitation.</p>
       ) : (
         <>
           <p>
-            {inv.porteur} vous invite à rejoindre le projet « {inv.titre} »
+            {inv.porteur} t&apos;invite à rejoindre le projet « {inv.titre} »
             {inv.metier ? ` en tant que ${inv.metier.charAt(0).toLowerCase()}${inv.metier.slice(1)}` : ""}.
           </p>
           <form action={repondre} style={{ display: "flex", gap: 12, marginTop: 20 }}>

@@ -20,13 +20,13 @@ export async function trancherNomProche(
   const { data: isAdmin } = await supabase.rpc("is_admin");
   if (isAdmin !== true) return { erreur: "Réservé à l'administration." };
   const admin = createAdminClient();
-  if (!admin || !cle || !profileId) return { erreur: "L'enregistrement a échoué. Réessayez dans un instant." };
+  if (!admin || !cle || !profileId) return { erreur: "L'enregistrement a échoué. Réessaie dans un instant." };
   const { error } = await admin
     .from("selections_noms_rapproches")
     .upsert({ cle, nom, profile_id: profileId, decision, decide_le: new Date().toISOString() }, { onConflict: "cle,profile_id" });
   if (error) {
     console.error("Nom proche : échec", error.message);
-    return { erreur: "L'enregistrement a échoué. Réessayez dans un instant." };
+    return { erreur: "L'enregistrement a échoué. Réessaie dans un instant." };
   }
   revalidatePath("/admin/noms-proches");
   revalidatePath("/admin/auteurs-selectionnes");

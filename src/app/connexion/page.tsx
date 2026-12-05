@@ -37,18 +37,18 @@ export default async function ConnexionPage({
     return (
       <AuthCard active="inscription" carteClaire sansOnglets>
         <p className={formStyles.hint}>
-          Un email vient d&apos;être envoyé à <strong>{envoye}</strong>. Cliquez
-          sur le lien qu&apos;il contient : votre profil sera activé et vous
-          serez connecté.
+          Un email vient d&apos;être envoyé à <strong>{envoye}</strong>. Clique
+          sur le lien qu&apos;il contient : ton profil sera activé et tu
+          seras connecté.
         </p>
         <p className={formStyles.hint}>
-          Il vous suffit d&apos;ajouter ce lien à l&apos;écran d&apos;accueil de votre
+          Il te suffit d&apos;ajouter ce lien à l&apos;écran d&apos;accueil de ton
           téléphone pour accéder au site comme une app, bien plus pratique pour
           les messages et regarder les StoryPitchs n&apos;importe où.
         </p>
         <p className={formStyles.hint}>
-          Rien reçu après quelques minutes ? Regardez dans les indésirables, ou{" "}
-          <Link href="/connexion">recommencez</Link>.
+          Rien reçu après quelques minutes ? Regarde dans les indésirables, ou{" "}
+          <Link href="/connexion">recommence</Link>.
         </p>
       </AuthCard>
     );
@@ -59,11 +59,11 @@ export default async function ConnexionPage({
       <AuthCard active="connexion" carteClaire sansOnglets>
         <p className={formStyles.hint}>
           Un lien de connexion vient d&apos;être envoyé à <strong>{envoye}</strong>.
-          Ouvrez votre boîte mail et cliquez sur le lien : vous serez connecté.
+          Ouvre ta boîte mail et clique sur le lien : tu seras connecté.
         </p>
         <p className={formStyles.hint}>
-          Rien reçu après quelques minutes ? Regardez dans les indésirables, ou{" "}
-          <Link href="/connexion">recommencez</Link>.
+          Rien reçu après quelques minutes ? Regarde dans les indésirables, ou{" "}
+          <Link href="/connexion">recommence</Link>.
         </p>
       </AuthCard>
     );
@@ -78,8 +78,8 @@ export default async function ConnexionPage({
           <p className={formStyles.accroche}>Bienvenue&nbsp;!</p>
           <p className={formStyles.hint}>
             Aucun profil n&apos;existe encore pour <strong>{nouveau}</strong>.
-            Vérifiez l&apos;adresse : si elle est fausse,{" "}
-            <Link href={`/connexion?next=${encodeURIComponent(nextPath)}`}>corrigez-la</Link>.
+            Vérifie l&apos;adresse : si elle est fausse,{" "}
+            <Link href={`/connexion?next=${encodeURIComponent(nextPath)}`}>corrige-la</Link>.
           </p>
         </div>
 
@@ -100,14 +100,14 @@ export default async function ConnexionPage({
           </div>
 
           <p className={formStyles.mentionCgu}>
-            En vous connectant à WeFilmGood, vous acceptez nos{" "}
-            <Link href="/cguv">conditions d&apos;utilisation</Link> et reconnaissez avoir pris
+            En te connectant à WeFilmGood, tu acceptes nos{" "}
+            <Link href="/cguv">conditions d&apos;utilisation</Link> et reconnais avoir pris
             connaissance de notre politique de confidentialité.
           </p>
 
           <div className={formStyles.pied}>
             <p className={formStyles.hint} style={{ textAlign: "center" }}>
-              Pas de mot de passe : vous recevrez un lien par email pour activer votre profil.
+              Pas de mot de passe : tu recevras un lien par email pour activer ton profil.
             </p>
             <div data-visite="creer">
               <BoutonFeuArtifice className={`${formStyles.submitWide} ${formStyles.rouge}`}>
@@ -130,7 +130,7 @@ export default async function ConnexionPage({
       <div style={{ marginBottom: 10 }}>
         <p className={formStyles.accroche}>WeFilmGood a 10 ans&nbsp;!</p>
         <p className={formStyles.hint}>
-          Merci de votre confiance
+          Merci de ta confiance
           <br />
           Cliquer pour souffler les bougies&nbsp;!
         </p>
@@ -150,19 +150,19 @@ export default async function ConnexionPage({
             name="email"
             required
             autoComplete="email"
-            placeholder="vous@exemple.com"
+            placeholder="toi@exemple.com"
           />
         </label>
 
         <p className={formStyles.mentionCgu}>
-          En vous connectant à WeFilmGood, vous acceptez nos{" "}
-          <Link href="/cguv">conditions d&apos;utilisation</Link> et reconnaissez avoir pris
+          En te connectant à WeFilmGood, tu acceptes nos{" "}
+          <Link href="/cguv">conditions d&apos;utilisation</Link> et reconnais avoir pris
           connaissance de notre politique de confidentialité.
         </p>
 
         <div className={formStyles.pied}>
           <p className={formStyles.hint} style={{ textAlign: "center" }}>
-            Pas de mot de passe : vous recevrez un lien par email pour vous connecter.
+            Pas de mot de passe : tu recevras un lien par email pour te connecter.
           </p>
           <BoutonFeuArtifice className={`${formStyles.submitWide} ${formStyles.rouge}`}>
             Continuer

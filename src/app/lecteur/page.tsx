@@ -88,7 +88,7 @@ export default async function LecteurPage() {
     <PageShell title="Mes lectures" nav="lectures" theme="clair">
       {coordonneesIncompletes && (
         <p className={styles.rappelCoordonnees}>
-          <Link href="/lecteur/profil#coordonnees">Complétez vos coordonnées dans Mon profil</Link>{" "}
+          <Link href="/lecteur/profil#coordonnees">Complète tes coordonnées dans Mon profil</Link>{" "}
           (adresse).
         </p>
       )}
@@ -102,7 +102,7 @@ export default async function LecteurPage() {
             En cours de lecture
           </p>
           <span className={formStyles.hint}>
-            Vous pourrez de nouveau recevoir des lectures dès que vous aurez rendu votre fiche.
+            Tu pourras de nouveau recevoir des lectures dès que tu auras rendu ta fiche.
           </span>
         </div>
       ) : (
@@ -130,7 +130,7 @@ export default async function LecteurPage() {
       {(assignments ?? []).length === 0 ? (
         <p className={formStyles.hint}>
           Aucun projet en attente. Un membre de l&apos;équipe de la Maison des
-          Scénaristes/WeFilmGood vous en attribuera un lorsque vous aurez
+          Scénaristes/WeFilmGood t'en attribuera un lorsque tu auras
           accepté de recevoir des nouvelles lectures.
         </p>
       ) : (

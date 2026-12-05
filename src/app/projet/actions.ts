@@ -73,7 +73,7 @@ export async function createProject(formData: FormData) {
       if (Date.now() - Date.parse(semblable.created_at) < 10 * 60 * 1000) {
         redirect(arrivee(semblable.id));
       }
-      echec(`Vous avez déjà une fiche « ${semblable.title} ».`);
+      echec(`Tu as déjà une fiche « ${semblable.title} ».`);
     }
   }
   if (!tagline) echec("La tagline est obligatoire.");
@@ -81,8 +81,8 @@ export async function createProject(formData: FormData) {
   if (!genreSlug) echec("Le genre principal est obligatoire.");
   // Fiction ou documentaire et la technique : la roue des mots-clés de
   // « Mes projets » les demande, pas la page blanche de création.
-  if (!enLigne && postures.length === 0) echec("Indiquez s'il s'agit d'une fiction ou d'un documentaire.");
-  if (!enLigne && techniques.length === 0) echec("Indiquez la technique : prise de vues réelles, animation, contenu IA, contenus hybrides ou formats immersifs.");
+  if (!enLigne && postures.length === 0) echec("Indique s'il s'agit d'une fiction ou d'un documentaire.");
+  if (!enLigne && techniques.length === 0) echec("Indique la technique : prise de vues réelles, animation, contenu IA, contenus hybrides ou formats immersifs.");
   if (!FORMATS.includes(format)) echec("Format de projet invalide.");
   if (budgetRange && !VALEURS_BUDGET.includes(budgetRange)) echec("Budget estimé invalide.");
   if (targetAudience && !VALEURS_AUDIENCE.includes(targetAudience)) echec("Audience ciblée invalide.");
@@ -120,7 +120,7 @@ export async function createProject(formData: FormData) {
     .single();
 
   if (error || !project) {
-    echec(error?.message ?? "Une erreur est survenue, réessayez.");
+    echec(error?.message ?? "Une erreur est survenue, réessaie.");
   }
 
   // Les sous-genres (04/11) : la base ne garde que ceux de la famille, trois au plus.
@@ -156,10 +156,10 @@ export async function createProject(formData: FormData) {
   if (user.email) {
     await envoyerEmail({
       to: [{ email: user.email }],
-      subject: `Votre fiche projet « ${title} » est créée`,
+      subject: `Ta fiche projet « ${title} » est créée`,
       htmlContent: `
         <p>Bonjour,</p>
-        <p>Votre fiche projet <strong>${echapper(title)}</strong> est créée sur WeFilmGood. Vous pouvez la compléter ou la modifier à tout moment depuis la page de votre projet : ses documents, ses personnages.</p>
+        <p>Ta fiche projet <strong>${echapper(title)}</strong> est créée sur WeFilmGood. Tu peux la compléter ou la modifier à tout moment depuis la page de ton projet : ses documents, ses personnages.</p>
       `,
     });
   }

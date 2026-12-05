@@ -128,7 +128,7 @@ export function gabarit(titre: string, texte: string, lien: string, bouton: stri
       ${apres ? `<p>${apres}</p>` : ""}
       <p style="font-size: 13px; color: #666;">
         Ce lien ne sert qu'une fois et expire au bout de 24 heures.
-        Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email.
+        Si tu n'es pas à l'origine de cette demande, ignore simplement cet email.
       </p>
       <p style="font-size: 13px; color: #666;">— WeFilmGood</p>
     </div>
@@ -164,10 +164,10 @@ export async function envoyerLienDeConnexion(email: string, next: string) {
 
   await envoyerEmail({
     to: [{ email }],
-    subject: "Votre lien de connexion à WeFilmGood",
+    subject: "Ton lien de connexion à WeFilmGood",
     htmlContent: gabarit(
       "Bonjour,",
-      "Voici votre lien pour vous connecter à WeFilmGood.",
+      "Voici ton lien pour te connecter à WeFilmGood.",
       await lienVers(data.properties.hashed_token, "magiclink", next),
       "Me connecter",
     ),
@@ -209,17 +209,17 @@ export async function envoyerLienDInscription(
       return { ok: false, erreur: "Cette adresse email n'est pas valide." };
     }
     console.error("Lien magique : échec de l'inscription", error.message);
-    return { ok: false, erreur: "L'inscription a échoué. Réessayez dans un instant." };
+    return { ok: false, erreur: "L'inscription a échoué. Réessaie dans un instant." };
   }
 
   if (tropTot(email)) return { ok: true };
 
   await envoyerEmail({
     to: [{ email, name: nom || undefined }],
-    subject: "Bienvenue sur WeFilmGood — activez votre profil",
+    subject: "Bienvenue sur WeFilmGood — active ton profil",
     htmlContent: gabarit(
       nom ? `Bonjour ${echapper(nom)},` : "Bonjour,",
-      "Bienvenue sur WeFilmGood ! Il ne reste qu'un clic pour activer votre profil.",
+      "Bienvenue sur WeFilmGood ! Il ne reste qu'un clic pour activer ton profil.",
       await lienVers(data.properties.hashed_token, "invite", next),
       "Activer mon profil",
     ),
@@ -258,10 +258,10 @@ export async function preparerInvitation(
     if (error) {
       if (/valid.*email|email.*invalid/i.test(error.message)) return { ok: false, erreur: "Cette adresse email n'est pas valide." };
       console.error("Lien magique : échec de l'invitation", error.message);
-      return { ok: false, erreur: "L'invitation a échoué. Réessayez dans un instant." };
+      return { ok: false, erreur: "L'invitation a échoué. Réessaie dans un instant." };
     }
   }
-  if (!data?.properties?.hashed_token || !data.user) return { ok: false, erreur: "L'invitation a échoué. Réessayez dans un instant." };
+  if (!data?.properties?.hashed_token || !data.user) return { ok: false, erreur: "L'invitation a échoué. Réessaie dans un instant." };
   return { ok: true, profileId: data.user.id, tokenHash: data.properties.hashed_token, nouveau };
 }
 
@@ -282,15 +282,15 @@ export async function envoyerInvitationEquipe(p: {
   const metier = p.metier.charAt(0).toLowerCase() + p.metier.slice(1);
   return envoyerEmail({
     to: [{ email: p.email, name: p.prenom ?? undefined }],
-    subject: `Connaissez-vous le projet « ${p.titreProjet} » ?`,
+    subject: `Connais-tu le projet « ${p.titreProjet} » ?`,
     htmlContent: gabarit(
       p.prenom ? `Bonjour ${echapper(p.prenom)},` : "Bonjour,",
-      `Connaissez-vous le projet « ${echapper(p.titreProjet)} » de ${echapper(p.porteur)} ?<br><br>` +
-        `Ce projet est maintenant sur WeFilmGood, et nous vous invitons à le rejoindre afin de vous identifier en tant que ${echapper(metier)} du projet.<br><br>` +
-        "Vous pouvez vous inscrire en cliquant sur le lien magique suivant, valable 24h. Vous n'aurez plus besoin de vous reconnecter.",
+      `Connais-tu le projet « ${echapper(p.titreProjet)} » de ${echapper(p.porteur)} ?<br><br>` +
+        `Ce projet est maintenant sur WeFilmGood, et nous t'invitons à le rejoindre afin de t'identifier en tant que ${echapper(metier)} du projet.<br><br>` +
+        "Tu peux t'inscrire en cliquant sur le lien magique suivant, valable 24h. Tu n'auras plus besoin de te reconnecter.",
       lien,
       "Rejoindre le projet",
-      "Vous êtes attendu !",
+      "Tu es attendu !",
     ),
     replyTo: p.reponse ? { email: p.reponse, name: p.porteur } : undefined,
   });
@@ -315,17 +315,17 @@ export async function envoyerCartePartage(p: {
   const mot = p.mot ? echapper(p.mot).replace(/\r?\n/g, "<br>") : "";
   return envoyerEmail({
     to: [{ email: p.email, name: p.prenom }],
-    subject: `${p.porteur} vous présente son projet « ${p.titreProjet} »`,
+    subject: `${p.porteur} te présente son projet « ${p.titreProjet} »`,
     htmlContent: `
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px;">
       <p style="font-size: 17px; font-weight: 600;">Bonjour ${echapper(p.prenom)},</p>
-      <p>${echapper(p.porteur)} vous invite à découvrir son projet « ${echapper(p.titreProjet)} » sur WeFilmGood.</p>
+      <p>${echapper(p.porteur)} t'invite à découvrir son projet « ${echapper(p.titreProjet)} » sur WeFilmGood.</p>
       ${mot ? `<p>Son message :</p><p style="margin: 0 0 0 4px; padding: 4px 0 4px 14px; border-left: 3px solid #DA2C25; font-style: italic;">« ${mot} »</p>` : ""}
       ${p.image ? `<p style="margin: 24px 0 0;"><a href="${p.lien}"><img src="${p.image}" alt="${echapper(p.titreProjet)}" width="520" style="display: block; width: 100%; max-width: 520px; height: auto; border: 8px solid #fff; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.18); box-sizing: border-box;"></a></p>` : ""}
       <p style="margin: 28px 0;">
         <a href="${p.lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Découvrir le projet</a>
       </p>
-      ${p.reponse ? "<p>Pour lui répondre, répondez simplement à cet email.</p>" : ""}
+      ${p.reponse ? "<p>Pour lui répondre, réponds simplement à cet email.</p>" : ""}
       <p style="font-size: 13px; color: #666;">— WeFilmGood</p>
     </div>
   `,

@@ -133,18 +133,18 @@ export default async function ProfilPage({
       <h1 className={styles.titre}>
         {/* « Bienvenue Prénom » est revenu dans la barre, à côté du logo
             (02/12, Sarah) : la page reprend son titre. */}
-        {bienvenue ? `Bienvenue${prenom ? ` ${prenom}` : ""}, votre compte est activé.` : "Mon profil"}
+        {bienvenue ? `Bienvenue${prenom ? ` ${prenom}` : ""}, ton compte est activé.` : "Mon profil"}
       </h1>
       <p className={styles.chapeau}>
         {pourcent === 100
-          ? "Votre profil est complet. Vous pouvez le modifier quand vous voulez."
-          : "Complétez votre profil quand vous voulez : chaque bloc prend deux minutes."}
+          ? "Ton profil est complet. Tu peux le modifier quand tu veux."
+          : "Complète ton profil quand tu veux : chaque bloc prend deux minutes."}
       </p>
 
       <div className={styles.scene}>
         {/* L'affiche : la fiche telle que la voient les producteurs. Ce qui
             manque y apparaît en pointillés, et mène au bloc qui le remplit. */}
-        <section className={styles.affiche} aria-label="Votre fiche">
+        <section className={styles.affiche} aria-label="Ta fiche">
           <p className={styles.afficheSurtitre}>Ce que voit un talent connecté</p>
           <div className={styles.affichePhoto} aria-hidden="true">
             {fiche?.avatar_url ? (
@@ -163,7 +163,7 @@ export default async function ProfilPage({
           </p>
           <p className={styles.afficheLigne}>
             {lieu || (
-              <Link href="/profil/identite" className={styles.manque}>+ votre ville</Link>
+              <Link href="/profil/identite" className={styles.manque}>+ ta ville</Link>
             )}
           </p>
           {profil?.validation_status === "en_attente" && (
@@ -176,7 +176,7 @@ export default async function ProfilPage({
             ))}
             {listeGenres.length === 0 && (
               <Link href="/profil/parcours" className={`${styles.pastille} ${styles.manque}`}>
-                + vos genres
+                + tes genres
               </Link>
             )}
           </div>
@@ -199,7 +199,7 @@ export default async function ProfilPage({
                 taille={36}
               />
               <span>
-                Votre match du jour : <strong>{cinematch.match.pourcentage} %</strong>
+                Ton match du jour : <strong>{cinematch.match.pourcentage} %</strong>
                 {cinematch.nom
                   ? ` · ${cinematch.nom}`
                   : [cinematch.match.metier, cinematch.match.pays].filter(Boolean).length > 0
@@ -236,7 +236,7 @@ export default async function ProfilPage({
                 key={b.cle}
                 href={`/profil/${b.cle}`}
                 className={incomplet ? styles.etapeIncomplete : styles.etapeComplete}
-                title={incomplet ? "Cliquez pour compléter ce bloc" : "Cliquez pour modifier ce bloc"}
+                title={incomplet ? "Clique pour compléter ce bloc" : "Clique pour modifier ce bloc"}
               >
                 <span className={estFait ? styles.etapeFaite : styles.etapeNumero}>
                   {estFait ? "✓" : b.numero}

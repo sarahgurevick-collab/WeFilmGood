@@ -40,31 +40,31 @@ export function criteres(f: EtatFiche): Critere[] {
       cle: "tagline",
       poids: 20,
       rempli: (f.tagline ?? "").trim().length > 0,
-      manque: "Votre tagline — la phrase d'accroche qui donne envie de lire la suite.",
+      manque: "Ta tagline — la phrase d'accroche qui donne envie de lire la suite.",
     },
     {
       cle: "logline",
       poids: 20,
       rempli: (f.logline ?? "").trim().length > 0,
-      manque: "Votre logline — le petit résumé de l'histoire, en quelques phrases.",
+      manque: "Ta logline — le petit résumé de l'histoire, en quelques phrases.",
     },
     {
       cle: "vignette",
       poids: 20,
       rempli: f.aUneVignette,
-      manque: "Une image de présentation. Sans elle, votre projet passe inaperçu dans la liste.",
+      manque: "Une image de présentation. Sans elle, ton projet passe inaperçu dans la liste.",
     },
     {
       cle: "scenario",
       poids: 20,
       rempli: f.aUnScenario,
-      manque: "Votre scénario en PDF. Il reste confidentiel : seuls vous, le lecteur chargé de votre projet et l'équipe de la Maison des Scénaristes/WeFilmGood y ont accès.",
+      manque: "Ton scénario en PDF. Il reste confidentiel : seuls toi, le lecteur chargé de ton projet et l'équipe de la Maison des Scénaristes/WeFilmGood y ont accès.",
     },
     {
       cle: "genre",
       poids: 10,
       rempli: (f.genre ?? "").trim().length > 0,
-      manque: "Le genre de votre film.",
+      manque: "Le genre de ton film.",
     },
     {
       cle: "format",
@@ -76,7 +76,7 @@ export function criteres(f: EtatFiche): Critere[] {
       cle: "personnages",
       poids: 10,
       rempli: f.nombrePersonnages > 0,
-      manque: "Vos personnages — c'est par eux qu'un producteur imagine le film.",
+      manque: "Tes personnages — c'est par eux qu'un producteur imagine le film.",
     },
   ];
 }

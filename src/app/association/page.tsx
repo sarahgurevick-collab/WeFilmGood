@@ -192,7 +192,7 @@ export default async function AssociationPage() {
               </Link>
             </li>
             <li>
-              Suivez nous !{" "}
+              Suis-nous !{" "}
               <a href={CONTACT.facebook} target="_blank" rel="noopener noreferrer" className={styles.lien}>
                 Facebook
               </a>

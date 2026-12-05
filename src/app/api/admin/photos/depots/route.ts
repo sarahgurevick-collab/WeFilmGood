@@ -5,7 +5,7 @@ export async function POST(req: Request) {
   if (!(await estAdmin())) return Response.json({ erreur: "Réservé à l'administration." }, { status: 403 });
   const corps = (await req.json().catch(() => null)) as { source?: string; nom?: string; taille?: number } | null;
   const source = corps?.source === "wefilmgood" ? "wefilmgood" : corps?.source === "mds" ? "mds" : null;
-  if (!source) return Response.json({ erreur: "Choisissez la page Facebook." }, { status: 400 });
+  if (!source) return Response.json({ erreur: "Choisis la page Facebook." }, { status: 400 });
   if (!(corps?.nom ?? "").toLowerCase().endsWith(".zip")) {
     return Response.json({ erreur: "Le fichier de Facebook se termine par .zip." }, { status: 400 });
   }

@@ -124,7 +124,7 @@ export default function ZoneMoodboard({ projectId }: { projectId: string }) {
           background: survol ? "rgba(218,44,37,0.08)" : "transparent",
         }}
       >
-        {lecture ? "Lecture du PDF…" : enCours ? `Envoi des photos : ${fait} sur ${total}…` : "Glissez vos photos ici, ou cliquez pour les choisir (JPG, PNG, WebP, AVIF ou PDF)"}
+        {lecture ? "Lecture du PDF…" : enCours ? `Envoi des photos : ${fait} sur ${total}…` : "Glisse tes photos ici, ou clique pour les choisir (JPG, PNG, WebP, AVIF ou PDF)"}
       </div>
       <input
         ref={champ}

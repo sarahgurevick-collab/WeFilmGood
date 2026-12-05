@@ -23,10 +23,10 @@ const VALIDITE = 24 * 60 * 60_000;
 
 export const ERREURS = {
   invalide: "Cette adresse email n'est pas valide.",
-  memeAdresse: "C'est déjà votre adresse.",
+  memeAdresse: "C'est déjà ton adresse.",
   dejaUtilisee: "Cette adresse est déjà utilisée par un autre compte.",
   indisponible: "Le changement d'adresse est momentanément indisponible.",
-  lienPerime: "Ce lien a expiré ou a déjà servi. Refaites la demande depuis votre profil.",
+  lienPerime: "Ce lien a expiré ou a déjà servi. Refais la demande depuis ton profil.",
 };
 
 export function adresseValide(email: string) {
@@ -103,10 +103,10 @@ export async function demanderChangementAdresse(
   const lien = `${await origineDuSite()}/profil/adresse/confirmer?jeton=${jeton}`;
   const envoye = await envoyerEmail({
     to: [{ email, name: prenom ?? undefined }],
-    subject: "Confirmez votre nouvelle adresse WeFilmGood",
+    subject: "Confirme ta nouvelle adresse WeFilmGood",
     htmlContent: gabarit(
       prenom ? `Bonjour ${echapper(prenom)},` : "Bonjour,",
-      "Vous avez demandé à utiliser cette adresse pour votre compte WeFilmGood. Un clic pour confirmer.",
+      "Tu as demandé à utiliser cette adresse pour ton compte WeFilmGood. Un clic pour confirmer.",
       lien,
       "Confirmer ma nouvelle adresse",
     ),

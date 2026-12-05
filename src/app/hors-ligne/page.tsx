@@ -24,7 +24,7 @@ export default function HorsLignePage() {
       <img src="/icone-192.png" alt="WeFilmGood" width={96} height={96} />
       <h1 style={{ margin: 0, fontSize: 22 }}>Pas de connexion</h1>
       <p style={{ margin: 0, maxWidth: 320, lineHeight: 1.5, color: "#9a9a9a" }}>
-        WeFilmGood a besoin d&apos;internet. Dès que le réseau revient, rechargez la page.
+        WeFilmGood a besoin d&apos;internet. Dès que le réseau revient, recharge la page.
       </p>
     </main>
   );

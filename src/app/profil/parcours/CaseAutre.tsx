@@ -39,7 +39,7 @@ export default function CaseAutre({
           type="text"
           name={nomTexte}
           defaultValue={texte}
-          placeholder="Précisez si vous le souhaitez"
+          placeholder="Précise si tu le souhaites"
           style={{ flexBasis: "100%" }}
         />
       )}

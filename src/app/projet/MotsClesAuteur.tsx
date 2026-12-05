@@ -408,7 +408,7 @@ export default function MotsClesAuteur({
   return (
     <div className={formStyles.field} data-visite="mots-cles">
       <span id="mots-cles-auteur-libelle">
-        Optimisez la recherche avec des mots-clés adaptés à votre projet pour booster sa visibilité.
+        Optimise la recherche avec des mots-clés adaptés à ton projet pour booster sa visibilité.
       </span>
       {THEMES.flatMap(({ cle }) =>
         choisis[cle].map((m) => (

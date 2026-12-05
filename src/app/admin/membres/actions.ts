@@ -138,7 +138,7 @@ export async function supprimerMembre(profileId: string): Promise<string | null>
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user || user.id === profileId) return "Vous ne pouvez pas supprimer votre propre compte.";
+  if (!user || user.id === profileId) return "Tu ne peux pas supprimer ton propre compte.";
 
   const admin = createAdminClient();
   if (!admin) return "Suppression momentanément indisponible.";
@@ -185,7 +185,7 @@ export async function supprimerMembre(profileId: string): Promise<string | null>
   const { error: errProfil } = await admin.from("profiles").delete().eq("id", profileId);
   if (errProfil) {
     console.error("Suppression du membre refusée :", errProfil.message);
-    return "Le profil est encore relié à d'autres éléments du site : demandez à Claude.";
+    return "Le profil est encore relié à d'autres éléments du site : demande à Claude.";
   }
   const { error: errCompte } = await admin.auth.admin.deleteUser(profileId);
   if (errCompte) console.error("Compte de connexion non supprimé :", errCompte.message);
@@ -235,7 +235,7 @@ export async function changerTelephoneMembre(profileId: string, brut: string, se
   const { error } = await admin
     .from("profile_private_details")
     .upsert({ profile_id: profileId, [second ? "phone_2" : "phone"]: phone, updated_at: new Date().toISOString() }, { onConflict: "profile_id" });
-  if (error) return "Le téléphone n'a pas pu être enregistré. Réessayez dans un instant.";
+  if (error) return "Le téléphone n'a pas pu être enregistré. Réessaie dans un instant.";
   revalidatePath(`/membres/${profileId}`);
   revalidatePath("/admin/membres");
   return null;

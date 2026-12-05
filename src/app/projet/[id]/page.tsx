@@ -708,13 +708,13 @@ export default async function ProjetPage({
 
       {nouveauxComedyPitchs.map((n) => (
         <p key={n.id} className={formStyles.hint} style={{ color: "inherit" }}>
-          {n.prenom} a déposé un ComedyPitch pour votre personnage {(characters ?? []).find((c) => c.id === n.personnageId)?.name ?? ""}.{" "}
+          {n.prenom} a déposé un ComedyPitch pour ton personnage {(characters ?? []).find((c) => c.id === n.personnageId)?.name ?? ""}.{" "}
           <Link href={`/projet/${project.id}?personnage=${n.personnageId}#personnages`}>Le regarder</Link>
         </p>
       ))}
       {nouveauxMusicPitchs.map((n) => (
         <p key={n.id} className={formStyles.hint} style={{ color: "inherit" }}>
-          {n.prenom} a déposé un MusicPitch pour votre projet. <a href="#musicpitch">L&apos;écouter</a>
+          {n.prenom} a déposé un MusicPitch pour ton projet. <a href="#musicpitch">L&apos;écouter</a>
         </p>
       ))}
       {gravity && <BarreGravity projetId={project.id} gravity={gravity} favori={favori} />}

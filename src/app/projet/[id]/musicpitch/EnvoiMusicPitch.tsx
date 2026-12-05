@@ -36,7 +36,7 @@ export default function EnvoiMusicPitch({ projectId, remplace }: { projectId: st
     const fichier = champ.current?.files?.[0];
     if (!fichier) return;
     if (fichier.size > TAILLE_MAX) {
-      setErreur("Le fichier dépasse 500 Mo. Exportez-le en plus petit avant de l'envoyer.");
+      setErreur("Le fichier dépasse 500 Mo. Exporte-le en plus petit avant de l'envoyer.");
       return;
     }
     setErreur(null);
@@ -48,7 +48,7 @@ export default function EnvoiMusicPitch({ projectId, remplace }: { projectId: st
       router.refresh();
     } catch (e) {
       setPhase("repos");
-      setErreur(e instanceof Error ? e.message : "L'envoi a échoué. Réessayez.");
+      setErreur(e instanceof Error ? e.message : "L'envoi a échoué. Réessaie.");
     }
   }
 
@@ -91,7 +91,7 @@ export default function EnvoiMusicPitch({ projectId, remplace }: { projectId: st
             <div style={{ width: `${Math.round(progres * 100)}%`, height: "100%", background: "#DA2C25", transition: "width .3s" }} />
           </div>
           <p className={formStyles.hint} style={{ marginTop: 6 }}>
-            Envoi de {nom ?? "votre fichier"} : {Math.round(progres * 100)} %. Ne fermez pas cette page.
+            Envoi de {nom ?? "ton fichier"} : {Math.round(progres * 100)} %. Ne ferme pas cette page.
           </p>
         </div>
       ) : (

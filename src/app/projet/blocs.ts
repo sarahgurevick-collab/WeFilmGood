@@ -23,14 +23,14 @@ export const BLOCS: { cle: Bloc; numero: number; titre: string; resume: string; 
     numero: 2,
     titre: "Documents",
     resume:
-      "L'image de présentation, celle qui représente votre projet dans les Galaxies · le Moodboard, visible sur la fiche seulement · le scénario en PDF.",
+      "L'image de présentation, celle qui représente ton projet dans les Galaxies · le Moodboard, visible sur la fiche seulement · le scénario en PDF.",
     duree: "3 minutes",
   },
   {
     cle: "personnages",
     numero: 3,
     titre: "Les personnages",
-    resume: "Vos personnages, principaux et secondaires : un nom, un portrait, quelques lignes.",
+    resume: "Tes personnages, principaux et secondaires : un nom, un portrait, quelques lignes.",
     duree: "5 minutes",
   },
 ];

@@ -98,7 +98,7 @@ export default async function LogosPage({ searchParams }: { searchParams: Promis
                 {societe && <p className={styles.projet}>{societe}</p>}
                 {/* Site deviné d'après le nom de la société (18/10) : à vérifier de plus près. */}
                 {l.note === "site deviné d'après le nom de la société" && (
-                  <p className={styles.note}>Site deviné d&apos;après le nom de la société : vérifiez que c&apos;est bien la sienne.</p>
+                  <p className={styles.note}>Site deviné d&apos;après le nom de la société : vérifie que c&apos;est bien la sienne.</p>
                 )}
                 {l.note === "logo d'un collègue de la même société" && (
                   <p className={styles.lot}>Même logo qu&apos;un collègue de sa société</p>

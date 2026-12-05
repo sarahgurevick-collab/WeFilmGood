@@ -67,7 +67,7 @@ export default async function AnciensLecteurs({ satisfaction }: { satisfaction: 
       <h2 className={adminStyles.subhead}>Anciens lecteurs</h2>
       <p className={formStyles.hint}>
         {lecteurs.length} lecteurs de l&apos;ancien site, sans compte sur le nouveau. Leurs fiches sont
-        toutes reprises. Du plus récemment actif au plus ancien ; ouvrez une fiche pour réactiver le
+        toutes reprises. Du plus récemment actif au plus ancien ; ouvre une fiche pour réactiver le
         lecteur.
       </p>
       <div className={adminStyles.tableWrap}>

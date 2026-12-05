@@ -58,7 +58,7 @@ export async function saveIdentite(formData: FormData) {
     redirect("/profil/identite?erreur=" + encodeURIComponent("Le prénom et le nom sont obligatoires."));
   }
   if (!category || !CATEGORIES.includes(category)) {
-    redirect("/profil/identite?erreur=" + encodeURIComponent("Choisissez qui vous êtes."));
+    redirect("/profil/identite?erreur=" + encodeURIComponent("Choisis qui tu es."));
   }
   if (!city) {
     redirect("/profil/identite?erreur=" + encodeURIComponent("La ville est obligatoire."));
@@ -74,7 +74,7 @@ export async function saveIdentite(formData: FormData) {
   const languages = formData.getAll("languages").map(String);
   if (!languages.length) {
     redirect(
-      "/profil/identite?erreur=" + encodeURIComponent("Indiquez au moins une langue parlée."),
+      "/profil/identite?erreur=" + encodeURIComponent("Indique au moins une langue parlée."),
     );
   }
 
@@ -367,7 +367,7 @@ export async function savePhoto(formData: FormData) {
     redirect(`${page}?erreur=` + encodeURIComponent(message));
 
   const fichier = formData.get("photo");
-  if (!(fichier instanceof File) || fichier.size === 0) retour("Choisissez une photo.");
+  if (!(fichier instanceof File) || fichier.size === 0) retour("Choisis une photo.");
   const photo = fichier as File;
   if (photo.type && !PHOTOS.includes(photo.type)) {
     retour("Cette photo n'est pas dans un format accepté (JPEG, PNG ou WebP).");
@@ -399,7 +399,7 @@ export async function savePhoto(formData: FormData) {
     x = centre(info.attentionX, width) ?? 50;
     y = centre(info.attentionY, height) ?? PORTRAIT_Y_DEFAUT;
   } catch {
-    return retour("Cette photo n'a pas pu être lue. Essayez avec une autre image.");
+    return retour("Cette photo n'a pas pu être lue. Essaie avec une autre image.");
   }
 
   const horodatage = Date.now();
@@ -413,7 +413,7 @@ export async function savePhoto(formData: FormData) {
     : await supabase.storage.from(BUCKET_PHOTOS).upload(chemin, carre, { contentType: "image/jpeg" });
   if (error) {
     console.error("Dépôt de photo refusé :", error.message);
-    retour("La photo n'a pas pu être enregistrée. Réessayez dans un instant.");
+    retour("La photo n'a pas pu être enregistrée. Réessaie dans un instant.");
   }
 
   const {
@@ -449,17 +449,17 @@ export async function cadrerPhoto(formData: FormData) {
     .select("avatar_original_path")
     .eq("id", cible)
     .maybeSingle<{ avatar_original_path: string | null }>();
-  if (!profil?.avatar_original_path) retour("Cette photo ne peut pas être recadrée : renvoyez-la.");
+  if (!profil?.avatar_original_path) retour("Cette photo ne peut pas être recadrée : renvoie-la.");
   const cheminOriginal = profil!.avatar_original_path!;
 
   const telechargement = await supabase.storage.from(BUCKET_PHOTOS).download(cheminOriginal);
-  if (telechargement.error || !telechargement.data) retour("La photo entière n'a pas été retrouvée : renvoyez-la.");
+  if (telechargement.error || !telechargement.data) retour("La photo entière n'a pas été retrouvée : renvoie-la.");
 
   let carre: Buffer;
   try {
     carre = await carreDePhoto(Buffer.from(await telechargement.data!.arrayBuffer()), x, y);
   } catch {
-    return retour("Cette photo n'a pas pu être recadrée. Essayez de la renvoyer.");
+    return retour("Cette photo n'a pas pu être recadrée. Essaie de la renvoyer.");
   }
 
   const chemin = `${cible}/avatar-${Date.now()}.jpg`;
@@ -468,7 +468,7 @@ export async function cadrerPhoto(formData: FormData) {
     .upload(chemin, carre, { contentType: "image/jpeg" });
   if (error) {
     console.error("Dépôt du cadrage refusé :", error.message);
-    retour("Le cadrage n'a pas pu être enregistré. Réessayez dans un instant.");
+    retour("Le cadrage n'a pas pu être enregistré. Réessaie dans un instant.");
   }
 
   const {

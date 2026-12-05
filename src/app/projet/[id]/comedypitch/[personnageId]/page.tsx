@@ -62,11 +62,11 @@ export default async function ComedyPitchPage({
       case "preparation":
         return "Vidéo reçue. Nous la préparons pour la lecture en ligne : cela prend quelques minutes.";
       case "a_valider":
-        return "Votre ComedyPitch est visionné par l'équipe avant d'être mis en ligne.";
+        return "Ton ComedyPitch est visionné par l'équipe avant d'être mis en ligne.";
       case "refuse":
-        return `Votre ComedyPitch n'a pas été retenu${dernier.motif_refus ? ` : ${dernier.motif_refus}` : ""}. Vous pouvez en envoyer un autre.`;
+        return `Ton ComedyPitch n'a pas été retenu${dernier.motif_refus ? ` : ${dernier.motif_refus}` : ""}. Tu peux en envoyer un autre.`;
       case "echec":
-        return "Nous n'avons pas réussi à lire cette vidéo. Réessayez avec un autre fichier, en MP4 de préférence.";
+        return "Nous n'avons pas réussi à lire cette vidéo. Réessaie avec un autre fichier, en MP4 de préférence.";
       default:
         return null;
     }
@@ -74,12 +74,12 @@ export default async function ComedyPitchPage({
   const enAttente = dernier?.etat === "recu" || dernier?.etat === "preparation" || dernier?.etat === "a_valider";
 
   return (
-    <PageShell title={`Votre ComedyPitch pour ${personnage.name}`} connecte nav="pitchotheque" theme="clair">
-      <p style={{ margin: "0 0 14px" }}>Interprétez ce personnage face caméra, puis envoyez votre vidéo.</p>
+    <PageShell title={`Ton ComedyPitch pour ${personnage.name}`} connecte nav="pitchotheque" theme="clair">
+      <p style={{ margin: "0 0 14px" }}>Interprète ce personnage face caméra, puis envoie ta vidéo.</p>
 
       {dernier?.etat === "valide" && (
         <p className={formStyles.hint} style={{ color: "#1a1a1a" }}>
-          ✓ Votre ComedyPitch est visible sur la fiche du personnage. <Link href={fiche}>Le voir</Link>
+          ✓ Ton ComedyPitch est visible sur la fiche du personnage. <Link href={fiche}>Le voir</Link>
         </p>
       )}
       {suivi && (

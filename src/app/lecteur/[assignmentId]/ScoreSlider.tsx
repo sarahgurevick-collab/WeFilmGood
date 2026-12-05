@@ -75,7 +75,7 @@ export default function ScoreSlider({
             id="label_motivation"
             name="label_motivation"
             rows={3}
-            placeholder="Trois lignes suffisent : ce qui vous a plu, ce qui distingue ce texte."
+            placeholder="Trois lignes suffisent : ce qui t'a plu, ce qui distingue ce texte."
           />
         </div>
       )}

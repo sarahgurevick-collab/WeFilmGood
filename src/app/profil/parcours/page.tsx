@@ -80,7 +80,7 @@ export default async function ParcoursPage({
         {erreur && <p className={formStyles.error}>{erreur}</p>}
 
         <label className={formStyles.field}>
-          <span>Votre parcours</span>
+          <span>Ton parcours</span>
           <textarea
             name="biofilmo"
             rows={6}
@@ -88,7 +88,7 @@ export default async function ParcoursPage({
             defaultValue={profil?.biofilmo ?? ""}
             placeholder={
               profil?.category === "auteur"
-                ? "Pas d'expérience dans le cinéma ?\nC'est votre imagination qui prime.\nCe qui a de la valeur, c'est votre expérience de la vie."
+                ? "Pas d'expérience dans le cinéma ?\nC'est ton imagination qui prime.\nCe qui a de la valeur, c'est ton expérience de la vie."
                 : " "
             }
           />
@@ -125,8 +125,8 @@ export default async function ParcoursPage({
           </div>
         ) : (
           <p className={formStyles.hint}>
-            Choisissez d&apos;abord votre catégorie dans le bloc{" "}
-            <Link href="/profil/identite">Qui êtes-vous ?</Link> pour voir vos métiers
+            Choisis d&apos;abord ta catégorie dans le bloc{" "}
+            <Link href="/profil/identite">Qui es-tu ?</Link> pour voir tes métiers
             proposés ici.
           </p>
         )}
@@ -152,7 +152,7 @@ export default async function ParcoursPage({
 
         {profil?.category === "auteur" && (
           <OuiNon
-            question="Avez-vous un site internet ?"
+            question="As-tu un site internet ?"
             nom="site_reponse"
             initial={profil?.site_reponse ?? !!profil?.website}
           >
@@ -162,12 +162,12 @@ export default async function ParcoursPage({
 
         {questionAgentConcernee(profil?.category, rolesMembre) && (
           <OuiNon
-            question="Avez-vous un agent ?"
+            question="As-tu un agent ?"
             nom="agent_reponse"
             initial={profil?.agent_reponse === true}
           >
             <input
-              placeholder="Nom de votre agent"
+              placeholder="Nom de ton agent"
               type="text"
               name="agent_name"
               defaultValue={profil?.agent_name ?? ""}
@@ -176,7 +176,7 @@ export default async function ParcoursPage({
         )}
 
         <OuiNon
-          question="Avez-vous des réseaux ou des sites professionnels ?"
+          question="As-tu des réseaux ou des sites professionnels ?"
           nom="reseaux_reponse"
           initial={profil?.reseaux_reponse ?? Object.keys(valeursReseaux).length > 0}
         >

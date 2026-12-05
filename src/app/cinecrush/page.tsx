@@ -59,7 +59,7 @@ export default async function CineCrushPage({
       <PageShell title="CinéCrush" enTeteAnime connecte={false}>
         <p className={styles.intro}>{ACCROCHE}</p>
         <p className={formStyles.hint}>
-          <Link href="/connexion?next=/cinecrush">Connectez-vous</Link> pour découvrir le CinéCrush de la
+          <Link href="/connexion?next=/cinecrush">Connecte-toi</Link> pour découvrir le CinéCrush de la
           semaine.
         </p>
       </PageShell>

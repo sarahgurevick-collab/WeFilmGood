@@ -454,7 +454,7 @@ export default async function TableauFichesPage({
             <SelecteurAnnees annees={annees} cochees={cochees} />
           </div>
           <p className={formStyles.hint} style={{ marginTop: 16 }}>
-            Cochez une ou plusieurs années.
+            Coche une ou plusieurs années.
           </p>
         </>
       ) : (

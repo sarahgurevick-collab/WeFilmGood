@@ -30,12 +30,12 @@ export async function prevenirLecteurMission(readerId: string, projectId: string
 
   await envoyerEmail({
     to: [{ email }],
-    subject: "Un projet vous est proposé à la lecture",
+    subject: "Un projet t'est proposé à la lecture",
     htmlContent: `
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px;">
       <p style="font-size: 17px; font-weight: 600;">Bonjour${prenom ? ` ${echapper(prenom)}` : ""},</p>
-      <p>Le projet « ${echapper(projet.title)} » vous est proposé à la lecture.</p>
-      <p>Connectez-vous à votre espace lecteur pour l'accepter ou le refuser.</p>
+      <p>Le projet « ${echapper(projet.title)} » t'est proposé à la lecture.</p>
+      <p>Connecte-toi à ton espace lecteur pour l'accepter ou le refuser.</p>
       <p style="margin: 28px 0;">
         <a href="${site}/lecteur" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Voir le projet</a>
       </p>

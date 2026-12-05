@@ -55,8 +55,8 @@ export async function modifierProjet(formData: FormData) {
   if (!tagline) echec("La tagline est obligatoire.");
   if (!format) echec("Le format est obligatoire.");
   if (!genreSlug) echec("Le genre principal est obligatoire.");
-  if (postures.length === 0) echec("Indiquez s'il s'agit d'une fiction ou d'un documentaire.");
-  if (techniques.length === 0) echec("Indiquez la technique : prise de vues réelles, animation, contenu IA, contenus hybrides ou formats immersifs.");
+  if (postures.length === 0) echec("Indique s'il s'agit d'une fiction ou d'un documentaire.");
+  if (techniques.length === 0) echec("Indique la technique : prise de vues réelles, animation, contenu IA, contenus hybrides ou formats immersifs.");
   if (!FORMATS.includes(format)) echec("Format de projet invalide.");
   if (budgetRange && !VALEURS_BUDGET.includes(budgetRange)) echec("Budget estimé invalide.");
   if (targetAudience && !VALEURS_AUDIENCE.includes(targetAudience)) echec("Audience ciblée invalide.");

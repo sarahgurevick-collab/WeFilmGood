@@ -13,7 +13,7 @@ export default function BandeauIncarnation() {
   return (
     <div className={styles.bandeau} role="status">
       <span>
-        Vous agissez à la place d&apos;un membre. Tout ce que vous faites est
+        Tu agis à la place d&apos;un membre. Tout ce que tu fais est
         enregistré en son nom.
       </span>
       <form action={revenirAMonCompte}>

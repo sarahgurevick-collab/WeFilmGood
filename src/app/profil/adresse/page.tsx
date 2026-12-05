@@ -30,8 +30,8 @@ export default async function AdressePage({
       {envoye ? (
         <>
           <p>
-            Un lien de confirmation vient de partir à <strong>{envoye}</strong>. Ouvrez-le pour
-            terminer le changement. Jusque-là, votre adresse reste {user.email}.
+            Un lien de confirmation vient de partir à <strong>{envoye}</strong>. Ouvre-le pour
+            terminer le changement. Jusque-là, ton adresse reste {user.email}.
           </p>
           <p style={{ marginTop: 24 }}>
             <Link href="/profil/identite">Retour à mon profil</Link>
@@ -40,8 +40,8 @@ export default async function AdressePage({
       ) : (
         <>
           <p className={formStyles.hint}>
-            Votre adresse actuelle : <strong>{user.email}</strong>. Un lien de confirmation sera
-            envoyé à la nouvelle adresse. Rien ne change tant que vous n&apos;avez pas cliqué dessus.
+            Ton adresse actuelle : <strong>{user.email}</strong>. Un lien de confirmation sera
+            envoyé à la nouvelle adresse. Rien ne change tant que tu n&apos;as pas cliqué dessus.
           </p>
           <form className={formStyles.form} action={demanderAdresse} style={{ marginTop: 24 }}>
             {erreur && <p className={formStyles.error}>{erreur}</p>}

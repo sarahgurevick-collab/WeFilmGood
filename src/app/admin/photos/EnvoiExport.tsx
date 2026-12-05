@@ -88,7 +88,7 @@ export default function EnvoiExport({ depots: initiaux }: { depots: EtatDepot[] 
       setNom(null);
       if (champ.current) champ.current.value = "";
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : "L'envoi a échoué. Réessayez.");
+      setErreur(e instanceof Error ? e.message : "L'envoi a échoué. Réessaie.");
     } finally {
       setEnvoi(false);
     }
@@ -105,7 +105,7 @@ export default function EnvoiExport({ depots: initiaux }: { depots: EtatDepot[] 
       case "fini":
         return `terminé : ${d.importees ?? 0} photos rangées${d.ignorees ? `, ${d.ignorees} déjà là` : ""}${d.echecs ? `, ${d.echecs} illisibles` : ""}`;
       case "echec":
-        return `échec (${d.erreur ?? "erreur inconnue"}) — prévenez Claude`;
+        return `échec (${d.erreur ?? "erreur inconnue"}) — préviens Claude`;
     }
   };
 
@@ -113,7 +113,7 @@ export default function EnvoiExport({ depots: initiaux }: { depots: EtatDepot[] 
     <section style={{ border: "1px solid #ddd", borderRadius: 14, padding: "16px 18px", marginBottom: 28 }}>
       <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>Déposer un export Facebook</h2>
       <p className={formStyles.hint} style={{ margin: "0 0 12px" }}>
-        Le fichier .zip téléchargé depuis Facebook, tel quel. S&apos;il y en a plusieurs, déposez-les l&apos;un après l&apos;autre.
+        Le fichier .zip téléchargé depuis Facebook, tel quel. S&apos;il y en a plusieurs, dépose-les l&apos;un après l&apos;autre.
       </p>
       <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: 14, marginBottom: 10 }}>
         {(["mds", "wefilmgood"] as Source[]).map((s) => (
@@ -140,7 +140,7 @@ export default function EnvoiExport({ depots: initiaux }: { depots: EtatDepot[] 
             <div style={{ width: `${Math.round(progres * 100)}%`, height: "100%", background: "#DA2C25", transition: "width .3s" }} />
           </div>
           <p className={formStyles.hint} style={{ marginTop: 6 }}>
-            Envoi de {nom} : {Math.round(progres * 100)} %. Ne fermez pas cette page.
+            Envoi de {nom} : {Math.round(progres * 100)} %. Ne ferme pas cette page.
           </p>
         </div>
       ) : (

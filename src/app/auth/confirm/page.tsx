@@ -41,7 +41,7 @@ export default async function ConfirmPage({
     redirect(
       "/connexion?erreur=" +
         encodeURIComponent(
-          "Ce lien a déjà servi, ou un lien plus récent l'a remplacé. Utilisez le dernier email reçu, ou demandez-en un nouveau ci-dessous.",
+          "Ce lien a déjà servi, ou un lien plus récent l'a remplacé. Utilise le dernier email reçu, ou demandes-en un nouveau ci-dessous.",
         ),
     );
   }
@@ -70,10 +70,10 @@ export default async function ConfirmPage({
           </p>
           <p className={styles.consigne}>
             {inscription ? (
-              "Un dernier clic pour activer votre profil."
+              "Un dernier clic pour activer ton profil."
             ) : (
               <>
-                Installez-vous confortablement !
+                Installe-toi confortablement !
                 <br />
                 Le pop-corn est prêt
               </>
@@ -88,7 +88,7 @@ export default async function ConfirmPage({
         {/* Le malentendu le plus courant : croire qu'il faudra un lien à
             chaque visite. Le dire ici, au moment où l'on se connecte. */}
         <p className={styles.rappel}>
-          Sur cet appareil, vous resterez connecté·e : pas besoin de lien la prochaine fois.
+          Sur cet appareil, tu resteras connecté·e : pas besoin de lien la prochaine fois.
         </p>
       </form>
     </AuthCard>

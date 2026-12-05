@@ -194,7 +194,7 @@ export default function RichTextEditor({
                 hour: "2-digit",
                 minute: "2-digit",
               })}`
-            : "Votre texte est enregistré automatiquement pendant que vous écrivez."}
+            : "Ton texte est enregistré automatiquement pendant que tu écris."}
         </p>
       )}
     </div>

@@ -124,7 +124,7 @@ export default async function QuestionnaireCineMatch({
               <ChampLibre
                 name={`q_${q.key}_autre`}
                 defaultValue={reponseLibre(q.key)}
-                placeholder={q.kind === "libre" ? "Réel ou imaginaire, qui inviteriez-vous ?" : "ou autre chose…"}
+                placeholder={q.kind === "libre" ? "Réel ou imaginaire, qui inviterais-tu ?" : "ou autre chose…"}
                 suggestions={suggestionsDe(q.key)}
                 disabled={verrouillee(q.key)}
               />

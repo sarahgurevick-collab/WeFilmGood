@@ -13,11 +13,11 @@ const ROUGE = "#da2c25";
 /** Les messages du formulaire d'invitation (libellés du 20/10 et du 25/11). */
 const MESSAGES: Record<string, string> = {
   adresse: "Cette adresse email n'est pas valide.",
-  metier: "Choisissez un métier.",
+  metier: "Choisis un métier.",
   deja: "Cette personne est déjà dans l'équipe, ou déjà invitée.",
-  plafond: "Dix invitations par jour au plus : réessayez demain.",
-  envoi: "L'invitation est enregistrée, mais l'email n'est pas parti. Réessayez dans un instant.",
-  erreur: "L'invitation a échoué. Réessayez dans un instant.",
+  plafond: "Dix invitations par jour au plus : réessaie demain.",
+  envoi: "L'invitation est enregistrée, mais l'email n'est pas parti. Réessaie dans un instant.",
+  erreur: "L'invitation a échoué. Réessaie dans un instant.",
 };
 
 const ADRESSE = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;

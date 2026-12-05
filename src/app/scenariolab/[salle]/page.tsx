@@ -116,9 +116,9 @@ export default async function AtelierPage({
 
       {role === "regie" && (
         <p className={styles.aide}>
-          <Link href={`/admin/ateliers/${atelier.id}`}>← Fiche de l&apos;atelier</Link> · Vous êtes
-          en régie : le public ne vous voit que si vous ouvrez votre caméra. Les questions arrivent
-          à droite ; cliquez « Relayée » après les avoir posées aux intervenants.
+          <Link href={`/admin/ateliers/${atelier.id}`}>← Fiche de l&apos;atelier</Link> · Tu es
+          en régie : le public ne te voit que si tu ouvres ta caméra. Les questions arrivent
+          à droite ; clique « Relayée » après les avoir posées aux intervenants.
         </p>
       )}
       {role === "intervenant" && (
@@ -139,7 +139,7 @@ export default async function AtelierPage({
         <div className={styles.attente}>
           <p>La salle ouvrira 30 minutes avant le début.</p>
           <p className={styles.aide}>
-            Revenez sur cette page le jour venu : pas besoin de logiciel, votre navigateur suffit.
+            Reviens sur cette page le jour venu : pas besoin de logiciel, ton navigateur suffit.
           </p>
         </div>
       ) : atelier.rediffusion_fichier ? (

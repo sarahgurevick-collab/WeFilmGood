@@ -57,10 +57,10 @@ export async function programmerCineCrush(formData: FormData) {
       .eq("is_public", true)
       .limit(2);
     if (!trouves || trouves.length === 0) return retour(`Aucun projet visible ne s'appelle « ${titre} ».`);
-    if (trouves.length > 1) retour(`Deux projets s'appellent « ${titre} » : choisissez-le dans la liste.`);
+    if (trouves.length > 1) retour(`Deux projets s'appellent « ${titre} » : choisis-le dans la liste.`);
     projectId = trouves[0].id;
   }
-  if (!projectId) retour("Choisissez un projet.");
+  if (!projectId) retour("Choisis un projet.");
 
   const { data: projet } = await admin
     .from("projects")
@@ -84,11 +84,11 @@ export async function programmerCineCrush(formData: FormData) {
     const date = new Date(semaine! + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
     await envoyerEmail({
       to: [{ email, name: projet!.owner?.full_name ?? undefined }],
-      subject: `Votre projet « ${projet!.title} » sera le CinéCrush de la semaine du ${date}`,
+      subject: `Ton projet « ${projet!.title} » sera le CinéCrush de la semaine du ${date}`,
       htmlContent: `<p>Bonjour,</p>
-<p>Votre projet <strong>${echapper(projet!.title)}</strong> a été choisi comme <strong>CinéCrush</strong> de WeFilmGood pour la semaine du ${date} (du dimanche minuit au dimanche minuit).</p>
-<p>Pendant cette semaine, votre StoryPitch est mis en avant sur la page CinéCrush et visible de tous les membres, qui peuvent laisser leurs avis en commentaires. Vous pourrez leur répondre.</p>
-<p>D'ici là, c'est une surprise pour les membres : rien n'est annoncé sur le site avant le dimanche. Mais vous, vous pouvez prévenir votre entourage : c'est vous qui ferez venir du monde.</p>
+<p>Ton projet <strong>${echapper(projet!.title)}</strong> a été choisi comme <strong>CinéCrush</strong> de WeFilmGood pour la semaine du ${date} (du dimanche minuit au dimanche minuit).</p>
+<p>Pendant cette semaine, ton StoryPitch est mis en avant sur la page CinéCrush et visible de tous les membres, qui peuvent laisser leurs avis en commentaires. Tu pourras leur répondre.</p>
+<p>D'ici là, c'est une surprise pour les membres : rien n'est annoncé sur le site avant le dimanche. Mais toi, tu peux prévenir ton entourage : c'est toi qui feras venir du monde.</p>
 <p><a href="https://app.wefilmgood.com/cinecrush">https://app.wefilmgood.com/cinecrush</a></p>
 <p>L'équipe WeFilmGood</p>`,
     });

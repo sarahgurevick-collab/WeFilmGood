@@ -20,13 +20,13 @@ import { enregistrerMailing, reprendreEnvoi, supprimerBrouillon } from "../actio
 
 const MESSAGES: Record<string, string> = {
   enregistre: "Le brouillon est enregistré.",
-  essai: "L'essai est parti : regardez votre boîte de réception.",
+  essai: "L'essai est parti : regarde ta boîte de réception.",
 };
 const ERREURS: Record<string, string> = {
-  enregistrement: "L'enregistrement n'a pas abouti. Réessayez.",
+  enregistrement: "L'enregistrement n'a pas abouti. Réessaie.",
   vide: "Il faut un objet et un message.",
   essai: "L'essai n'a pas pu partir : Brevo a refusé l'envoi.",
-  confirmation: "Cochez la case de confirmation avant d'envoyer.",
+  confirmation: "Coche la case de confirmation avant d'envoyer.",
   personne: "Personne ne correspond à ce choix de destinataires.",
   credits: "Il n'y a pas assez d'emails disponibles chez Brevo pour ce nombre de destinataires.",
 };
@@ -169,7 +169,7 @@ export default async function MailingPage({
           {nb.toLocaleString("fr-FR")} destinataire{nb > 1 ? "s" : ""}
         </p>
         <p className={formStyles.hint}>
-          Ce nombre correspond au dernier enregistrement : après avoir changé les cases, cliquez sur
+          Ce nombre correspond au dernier enregistrement : après avoir changé les cases, clique sur
           « Enregistrer » pour le recalculer.
           {credits !== null && ` Emails disponibles chez Brevo : ${credits.toLocaleString("fr-FR")}.`}
         </p>
@@ -201,7 +201,7 @@ export default async function MailingPage({
           <span>Message</span>
           <RichTextEditor name="corps" defaultValue={m.corps} />
           <p className={formStyles.hint}>
-            Écrivez {"{prénom}"} là où le prénom de la personne doit apparaître (« Bonjour {"{prénom}"}, »).
+            Écris {"{prénom}"} là où le prénom de la personne doit apparaître (« Bonjour {"{prénom}"}, »).
             Une adresse écrite en entier (https://…) devient un lien.
           </p>
         </div>

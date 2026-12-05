@@ -71,10 +71,10 @@ export async function ecrire(formData: FormData) {
 
     await envoyerEmail({
       to: [{ email: destinataire }],
-      subject: "Vous avez reçu un message sur WeFilmGood",
+      subject: "Tu as reçu un message sur WeFilmGood",
       htmlContent: `
         <p>Bonjour,</p>
-        <p>Vous avez reçu un message sur WeFilmGood.</p>
+        <p>Tu as reçu un message sur WeFilmGood.</p>
         <p><a href="${origine}/mes-messages">Le consulter</a></p>
       `,
     });

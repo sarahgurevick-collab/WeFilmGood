@@ -32,7 +32,7 @@ export default function VerifierAvantEnvoi() {
       let premier: HTMLElement | null = null;
 
       const langues = form.querySelectorAll<HTMLInputElement>('input[name="languages"]:checked').length;
-      message("languages", langues ? null : "Indiquez au moins une langue parlée.");
+      message("languages", langues ? null : "Indique au moins une langue parlée.");
       if (!langues) premier ??= form.querySelector<HTMLElement>('[data-erreur="languages"]');
 
       const categorie = form.querySelector<HTMLInputElement>('input[name="category"]:checked')?.value;

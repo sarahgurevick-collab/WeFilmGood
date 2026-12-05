@@ -461,7 +461,7 @@ export default function AscenseurMaison({ etages }: { etages: EtageMaison[] }) {
                   </p>
                 ))}
                 <p className={styles.phrase}>
-                  Retrouvez-nous « online » sur la plateforme{" "}
+                  Retrouve-nous « online » sur la plateforme{" "}
                   <Link href="/" className={styles.marque}>
                     <span className={styles.rouge}>We</span>Film<span className={styles.rouge}>Good</span>
                   </Link>

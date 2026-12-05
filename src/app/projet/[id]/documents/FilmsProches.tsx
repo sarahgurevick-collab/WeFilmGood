@@ -135,7 +135,7 @@ export default function FilmsProches({ projectId, films }: { projectId: string; 
       {films.length < MINIMUM && (
         <p className={formStyles.hint}>
           {films.length === 0
-            ? "Citez-en au moins 3."
+            ? "Cites-en au moins 3."
             : `Encore ${MINIMUM - films.length} pour arriver à 3.`}
         </p>
       )}

@@ -104,7 +104,7 @@ export async function poserPhoto(formData: FormData) {
   const photo = formData.get("photo") as File | null;
   const retour = (m?: string) =>
     redirect(`/admin/portraits?avis=sans${m ? `&erreur=${encodeURIComponent(m)}` : ""}`);
-  if (!id || !photo || photo.size === 0) retour("Choisissez d’abord une photo.");
+  if (!id || !photo || photo.size === 0) retour("Choisis d’abord une photo.");
   if (!IMAGES.includes(photo!.type)) retour("La photo doit être une image JPG, PNG, WebP ou AVIF.");
 
   const a = await clientAidant();
@@ -120,7 +120,7 @@ export async function poserPhoto(formData: FormData) {
   }
 
   const chemin = await deposerImage(a, perso!.project!.owner_id, perso!.project_id, photo!, "personnage");
-  if (!chemin) retour("La photo n’a pas pu être enregistrée. Réessayez avec une autre image.");
+  if (!chemin) retour("La photo n’a pas pu être enregistrée. Réessaie avec une autre image.");
 
   const { error } = await a
     .from("characters")
@@ -129,7 +129,7 @@ export async function poserPhoto(formData: FormData) {
     .is("photo_path", null);
   if (error) {
     await retirerImages(a, [chemin!]);
-    retour("La photo n’a pas pu être enregistrée. Réessayez.");
+    retour("La photo n’a pas pu être enregistrée. Réessaie.");
   }
 
   const jour = new Date().toISOString().slice(0, 10);

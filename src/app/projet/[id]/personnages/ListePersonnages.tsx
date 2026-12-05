@@ -176,7 +176,7 @@ function FormulairePersonnage({
           required
           className={styles.nomPersonnage}
           aria-label="Nom du personnage"
-          placeholder={premier ? "Nom de votre 1er personnage" : "Nom du personnage"}
+          placeholder={premier ? "Nom de ton 1er personnage" : "Nom du personnage"}
           defaultValue={personnage?.name ?? ""}
         />
 
@@ -347,7 +347,7 @@ function FormulairePersonnage({
           <textarea
             name="biography"
             rows={4}
-            placeholder="Qui est-il ? Que veut-il ? Qu'est-ce qui l'en empêche ? Si vous pensez à un·e comédien·ne pour ce rôle, nommez-le·la ici (« dans l'esprit de Juliette Binoche ») : les producteurs et directeurs de casting le retrouveront dans les Galaxies."
+            placeholder="Qui est-il ? Que veut-il ? Qu'est-ce qui l'en empêche ? Si tu penses à un·e comédien·ne pour ce rôle, nomme-le·la ici (« dans l'esprit de Juliette Binoche ») : les producteurs et directeurs de casting le retrouveront dans les Galaxies."
             defaultValue={personnage?.biography ?? ""}
           />
         </label>

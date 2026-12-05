@@ -94,7 +94,7 @@ export default async function IdentitePage({
         </div>
         <Explication repliee={rempli} style={{ marginTop: -14 }}>
           <p className={formStyles.hint} style={{ marginTop: -14 }}>
-            C&apos;est le nom que les autres membres voient. Si vous signez sous un nom de plume,
+            C&apos;est le nom que les autres membres voient. Si tu signes sous un nom de plume,
             c&apos;est lui qu&apos;il faut mettre ici.
           </p>
         </Explication>
@@ -120,7 +120,7 @@ export default async function IdentitePage({
 
         {/* Masqué par CSS quand « Auteur » est coché : un auteur n'a rien à prouver. */}
         <label className={`${formStyles.field} ${styles.reference}`}>
-          <span>Votre référence professionnelle</span>
+          <span>Ta référence professionnelle</span>
           {/* Texte libre, pas « url » : le navigateur refusait « imdb.com/name/… »
               sans https:// par une bulle discrète, et rien ne s'enregistrait
               (10/10). Le serveur ajoute https:// s'il manque. */}
@@ -129,14 +129,14 @@ export default async function IdentitePage({
             inputMode="url"
             name="website"
             defaultValue={profil?.website ?? ""}
-            placeholder="www.votresite.com (ou page IMDb)"
+            placeholder="www.tonsite.com (ou page IMDb)"
           />
           <Explication repliee={rempli}>
           <span className={formStyles.hint}>
-            Obligatoire pour un producteur ou un autre talent : votre site (ou votre page
+            Obligatoire pour un producteur ou un autre talent : ton site (ou ta page
             IMDb, Unifrance) — de quoi montrer au moins une expérience sur un film, un court
             métrage ou un clip. C&apos;est sur cette référence que l&apos;administration
-            valide votre profil.
+            valide ton profil.
           </span>
           </Explication>
           <span className={formStyles.error} data-erreur="website" hidden />
@@ -159,7 +159,7 @@ export default async function IdentitePage({
           <Explication repliee={rempli}>
           <p className={formStyles.hint}>
             Les informations ci-dessous sont réservées uniquement à l&apos;équipe de la Maison des
-            Scénaristes/WeFilmGood afin de vous joindre. Aucun talent connecté à la plateforme ne
+            Scénaristes/WeFilmGood afin de te joindre. Aucun talent connecté à la plateforme ne
             peut les voir.
           </p>
           </Explication>
@@ -168,7 +168,7 @@ export default async function IdentitePage({
             <div className={formStyles.field}>
               <span>Adresse email</span>
               <p className={styles.valeurFixe}>{user.email}</p>
-              {adresse && <span className={styles.ok}>Votre adresse a été changée.</span>}
+              {adresse && <span className={styles.ok}>Ton adresse a été changée.</span>}
               <Link href="/profil/adresse" className={formStyles.hint} style={{ textDecoration: "underline" }}>
                 Changer d&apos;adresse
               </Link>

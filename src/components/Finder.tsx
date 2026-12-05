@@ -457,7 +457,7 @@ export default function Finder({
                   {nombre === 0 ? (
                     <p className={styles.indice}>
                       {/* Phrase de Sarah (30/09) ; le nuage s'ouvre d'un clic pour les adhérents. */}
-                      Aucun résultat. Utilisez le{" "}
+                      Aucun résultat. Utilise le{" "}
                       {adherent ? (
                         <button
                           type="button"

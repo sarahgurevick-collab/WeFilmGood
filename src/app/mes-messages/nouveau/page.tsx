@@ -87,11 +87,11 @@ export default async function NouveauMessagePage({
         <p className={formStyles.hint}>
           À propos de «{" "}
           <Link href={`/projet/${projet.id}`}>{projet.title}</Link> ». L&apos;auteur est prévenu
-          par email et vient lire votre message sur la plateforme.
+          par email et vient lire ton message sur la plateforme.
         </p>
       ) : (
         <p className={formStyles.hint}>
-          {prenom} est prévenu·e par email et vient lire votre message sur la plateforme.
+          {prenom} est prévenu·e par email et vient lire ton message sur la plateforme.
         </p>
       )}
 
@@ -102,7 +102,7 @@ export default async function NouveauMessagePage({
       )}
       {message === "objet" && (
         <p className={formStyles.hint} style={{ color: "#b3261e" }}>
-          Indiquez l&apos;objet de votre message.
+          Indique l&apos;objet de ton message.
         </p>
       )}
 
@@ -113,11 +113,11 @@ export default async function NouveauMessagePage({
         {!projet && (
           <label className={formStyles.field}>
             <span>Objet</span>
-            <input type="text" name="objet" required maxLength={120} placeholder="Le titre de votre projet" autoFocus />
+            <input type="text" name="objet" required maxLength={120} placeholder="Le titre de ton projet" autoFocus />
           </label>
         )}
         <label className={formStyles.field}>
-          <span>Votre message</span>
+          <span>Ton message</span>
           <textarea name="body" rows={6} required autoFocus={Boolean(projet)} />
         </label>
         <button type="submit" className={formStyles.submit}>

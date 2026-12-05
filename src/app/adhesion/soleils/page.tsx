@@ -43,10 +43,10 @@ export default async function RetourSoleilsPage({
 
   if (etat === "payee") {
     return (
-      <PageShell eyebrow="Pack Soleils" title="Merci, vos soleils sont arrivés" connecte>
+      <PageShell eyebrow="Pack Soleils" title="Merci, tes soleils sont arrivés" connecte>
         <p className={formStyles.hint}>
-          {achat.nombre} soleils ont été ajoutés. Il vous en reste {restants ?? achat.nombre} pour ouvrir
-          les projets de votre choix.
+          {achat.nombre} soleils ont été ajoutés. Il t&apos;en reste {restants ?? achat.nombre} pour ouvrir
+          les projets de ton choix.
         </p>
         <p style={{ marginTop: 24 }}>
           <Link href="/galaxies" className={formStyles.submit}>
@@ -61,8 +61,8 @@ export default async function RetourSoleilsPage({
     <PageShell eyebrow="Pack Soleils" title="Paiement en cours de vérification" connecte>
       <p className={formStyles.hint}>
         {erreur
-          ? "Le paiement n’a pas abouti. Rien n’a été débité. Vous pouvez réessayer depuis la page d’adhésion."
-          : "HelloAsso ne nous a pas encore confirmé votre paiement. Cela prend parfois quelques minutes : vos soleils seront ajoutés tout seuls."}
+          ? "Le paiement n’a pas abouti. Rien n’a été débité. Tu peux réessayer depuis la page d’adhésion."
+          : "HelloAsso ne nous a pas encore confirmé ton paiement. Cela prend parfois quelques minutes : tes soleils seront ajoutés tout seuls."}
       </p>
       <p className={formStyles.linkRow} style={{ marginTop: 24 }}>
         <Link href="/adhesion">Retour à l’adhésion</Link>

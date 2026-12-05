@@ -24,7 +24,7 @@ export default async function DesinscriptionPage({
     <PageShell title="Emails de WeFilmGood" theme="clair" connecte={false}>
       {fait ? (
         <p className={formStyles.hint}>
-          C&apos;est noté : vous ne recevrez plus nos envois d&apos;information. Les emails liés à votre
+          C&apos;est noté : tu ne recevras plus nos envois d&apos;information. Les emails liés à ton
           compte (lien de connexion, messages reçus) continuent d&apos;arriver.
         </p>
       ) : valide ? (
@@ -32,7 +32,7 @@ export default async function DesinscriptionPage({
           <input type="hidden" name="p" value={p} />
           <input type="hidden" name="j" value={j} />
           <p className={formStyles.hint}>
-            Vous ne souhaitez plus recevoir nos envois d&apos;information ? Les emails liés à votre compte
+            Tu ne souhaites plus recevoir nos envois d&apos;information ? Les emails liés à ton compte
             (lien de connexion, messages reçus) continueront d&apos;arriver.
           </p>
           <div className={formStyles.pied}>

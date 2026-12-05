@@ -41,10 +41,10 @@ export default async function EssaiEtoilePage() {
   return (
     <PageShell nav="admin" avantTitre={<NavAdmin />} title="Essai : l'étoile des spectateurs" theme="clair">
       <p style={{ margin: "0 0 22px" }}>
-        Page d&apos;essai, visible de vous seule. Les nombres sont des exemples, rien n&apos;est enregistré.
+        Page d&apos;essai, visible de toi seule. Les nombres sont des exemples, rien n&apos;est enregistré.
       </p>
 
-      <Bloc titre="Nouveau (13/11). Le soleil à côté de l'étoile : cliquez">
+      <Bloc titre="Nouveau (13/11). Le soleil à côté de l'étoile : clique">
         <p style={legende}>
           Même famille (rayons arrondis, longs et courts, même mouvement), mais le soleil a douze rayons, un disque plein
           et il est jaune d&apos;or.
@@ -76,7 +76,7 @@ export default async function EssaiEtoilePage() {
         </div>
       </Bloc>
 
-      <Bloc titre="1. Donner une étoile : cliquez">
+      <Bloc titre="1. Donner une étoile : clique">
         <p style={legende}>Au repos l&apos;étoile ne bouge pas. Chaque clic lance la vague et ajoute un.</p>
         <div style={rangee}>
           <EtoileSpark nombre={0} taille={120} cliquable />

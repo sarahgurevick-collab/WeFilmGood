@@ -110,7 +110,7 @@ export function composerEmail(
       ${corps}
       ${bouton}
       <p style="font-size: 12px; color: #666; margin-top: 36px; border-top: 1px solid #ddd; padding-top: 12px;">
-        Vous recevez cet email parce que vous êtes inscrit sur WeFilmGood.
+        Tu reçois cet email parce que tu es inscrit sur WeFilmGood.
         <a href="${lienDesinscription(destinataire.profileId)}" style="color: #666;">Ne plus recevoir ces emails</a>
       </p>
     </div>

@@ -91,7 +91,7 @@ export default function ImagePresentation({
           />
         </div>
       )}
-      {url && axe && <p className={formStyles.hint}>Glissez l&apos;image pour choisir ce qui s&apos;affiche.</p>}
+      {url && axe && <p className={formStyles.hint}>Glisse l&apos;image pour choisir ce qui s&apos;affiche.</p>}
       <label className={formStyles.field}>
         <span>{aUneImage ? "Remplacer l'image" : "Choisir une image"}</span>
         <ChampFichier

@@ -66,10 +66,10 @@ export default async function RetourPaiementPage({
           </div>
           <p className={styles.eyebrow}>Adhésion</p>
           <h1 className={styles.titre}>
-            Merci, votre adhésion est <span className={styles.rouge}>active</span>
+            Merci, ton adhésion est <span className={styles.rouge}>active</span>
           </h1>
           <p className={styles.texte}>
-            Votre paiement est bien reçu. Un email de confirmation vous a été envoyé.
+            Ton paiement est bien reçu. Un email de confirmation t&apos;a été envoyé.
           </p>
           {(offre || echeance) && (
             <dl className={styles.carte}>
@@ -99,13 +99,13 @@ export default async function RetourPaiementPage({
     <PageShell eyebrow="Adhésion" title="Paiement en cours de vérification" theme="clair" connecte>
       {erreur ? (
         <p className={formStyles.hint}>
-          Le paiement n&apos;a pas abouti. Rien n&apos;a été débité. Vous pouvez réessayer depuis
+          Le paiement n&apos;a pas abouti. Rien n&apos;a été débité. Tu peux réessayer depuis
           la page d&apos;adhésion.
         </p>
       ) : (
         <p className={formStyles.hint}>
-          HelloAsso ne nous a pas encore confirmé votre paiement. Cela prend parfois quelques
-          minutes : votre adhésion s&apos;activera toute seule, et vous recevrez un email.
+          HelloAsso ne nous a pas encore confirmé ton paiement. Cela prend parfois quelques
+          minutes : ton adhésion s&apos;activera toute seule, et tu recevras un email.
         </p>
       )}
       <p className={formStyles.linkRow} style={{ marginTop: 24 }}>

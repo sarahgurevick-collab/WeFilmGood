@@ -127,8 +127,8 @@ export default async function FicheAnciennePage({
         <>
           <p className={adminStyles.motivation}>
             <strong>Fiche de l&apos;ancien site, pas encore validée</strong>
-            L&apos;auteur ne la voit pas. Relisez, corrigez le texte au besoin,
-            posez la note, puis validez : elle devient visible de l&apos;auteur,
+            L&apos;auteur ne la voit pas. Relis, corrige le texte au besoin,
+            pose la note, puis valide : elle devient visible de l&apos;auteur,
             et le projet est labellisé si la note dépasse 150.
           </p>
 
@@ -162,7 +162,7 @@ export default async function FicheAnciennePage({
               }
             />
             {enregistre === "1" && <p className={formStyles.hint}>Enregistré.</p>}
-            {enregistre === "0" && <p className={formStyles.hint}>L&apos;enregistrement a échoué : rien n&apos;a été gardé. Réessayez.</p>}
+            {enregistre === "0" && <p className={formStyles.hint}>L&apos;enregistrement a échoué : rien n&apos;a été gardé. Réessaie.</p>}
           </form>
         </>
       ) : (

@@ -72,7 +72,7 @@ export async function enregistrerDocuments(formData: FormData) {
     if (nouvelle) {
       cheminOrigine = await deposerImage(supabase, projet.owner_id, id, vignette, "vignette");
       if (!cheminOrigine) {
-        echec("L'image de présentation n'a pas pu être enregistrée. Réessayez, ou écrivez-nous.");
+        echec("L'image de présentation n'a pas pu être enregistrée. Réessaie, ou écris-nous.");
       }
     } else {
       cheminOrigine = origineActuelle?.storage_path ?? vignetteActuelle?.storage_path ?? null;
@@ -81,7 +81,7 @@ export async function enregistrerDocuments(formData: FormData) {
     if (cheminOrigine) {
       const copie = await recadrerEn16x9(supabase, projet.owner_id, id, cheminOrigine, posX, posY);
       if (!copie) {
-        echec("L'image de présentation n'a pas pu être recadrée. Réessayez, ou écrivez-nous.");
+        echec("L'image de présentation n'a pas pu être recadrée. Réessaie, ou écris-nous.");
       }
       await supabase.from("project_files").insert([
         { project_id: id, storage_path: copie, kind: "vignette", original_name: vignette?.name || "vignette" },
@@ -103,7 +103,7 @@ export async function enregistrerDocuments(formData: FormData) {
   for (const image of moodboard) {
     const chemin = await deposerImage(supabase, projet.owner_id, id, image, "moodboard");
     if (!chemin) {
-      echec("Une photo du Moodboard n'a pas pu être enregistrée. Réessayez, ou écrivez-nous.");
+      echec("Une photo du Moodboard n'a pas pu être enregistrée. Réessaie, ou écris-nous.");
     }
     await supabase.from("project_files").insert({
       project_id: id,
@@ -121,7 +121,7 @@ export async function enregistrerDocuments(formData: FormData) {
     const { data: enLecture } = await supabase.rpc("scenario_en_lecture", { p_project_id: id });
     if (enLecture === true) redirect(retour ?? `/projet/${id}/documents`);
     const depose = await deposerScenario(supabase, projet.owner_id, id, scenario);
-    if (!depose) echec("Le scénario n'a pas pu être enregistré. Réessayez, ou écrivez-nous.");
+    if (!depose) echec("Le scénario n'a pas pu être enregistré. Réessaie, ou écris-nous.");
   }
 
   revalidatePath(`/projet/${id}`);

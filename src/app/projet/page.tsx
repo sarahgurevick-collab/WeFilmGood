@@ -87,7 +87,7 @@ export default async function NouvelleFichePage({
                 className={s.tagline}
                 name="tagline"
                 aria-label="Tagline"
-                placeholder="+ votre tagline"
+                placeholder="+ ta tagline"
                 rows={2}
                 maxLength={300}
                 required

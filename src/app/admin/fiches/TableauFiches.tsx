@@ -355,7 +355,7 @@ export default function TableauFiches({
                             placeholder="+ Cannes 2026"
                             maxLength={80}
                             className={styles.selectionSaisie}
-                            title="Ajouter une sélection : tapez, puis Entrée"
+                            title="Ajouter une sélection : tape, puis Entrée"
                           />
                         </form>
                       </>

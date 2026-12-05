@@ -76,7 +76,7 @@ export default function BoutonContact({
 
           {etat === "envoye" ? (
             <p className={styles.confirmation}>
-              Message envoyé, merci ! On vous répond par email.
+              Message envoyé, merci ! On te répond par email.
             </p>
           ) : (
             <form onSubmit={envoyer} className={styles.formulaire}>
@@ -97,12 +97,12 @@ export default function BoutonContact({
                 aria-hidden="true"
               />
 
-              <input type="text" name="nom" placeholder="Votre nom (facultatif)" defaultValue={nom} key={`nom-${nom}`} />
-              <input type="email" name="email" placeholder="Votre email" required defaultValue={email} key={`email-${email}`} />
+              <input type="text" name="nom" placeholder="Ton nom (facultatif)" defaultValue={nom} key={`nom-${nom}`} />
+              <input type="email" name="email" placeholder="Ton email" required defaultValue={email} key={`email-${email}`} />
               <textarea
                 key={prerempli}
                 name="message"
-                placeholder="Votre message"
+                placeholder="Ton message"
                 rows={4}
                 required
                 defaultValue={prerempli}
@@ -111,7 +111,7 @@ export default function BoutonContact({
 
               {etat === "erreur" && (
                 <p className={styles.erreur}>
-                  L&apos;envoi a échoué, réessayez dans un instant.
+                  L&apos;envoi a échoué, réessaie dans un instant.
                 </p>
               )}
 

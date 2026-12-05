@@ -27,7 +27,7 @@ export async function continuerAvecGoogle(formData: FormData) {
 
   if (error || !data.url) {
     redirect(
-      `${depuis}?erreur=${encodeURIComponent("La connexion avec Google est momentanément indisponible. Utilisez votre adresse email.")}&next=${encodeURIComponent(next)}`,
+      `${depuis}?erreur=${encodeURIComponent("La connexion avec Google est momentanément indisponible. Utilise ton adresse email.")}&next=${encodeURIComponent(next)}`,
     );
   }
   redirect(data.url);

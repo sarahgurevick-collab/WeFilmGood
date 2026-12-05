@@ -131,7 +131,7 @@ export default async function FichesDuProjetPage({
               )}
               {noteDe.has(f.cle) ? (
                 <p className={formStyles.hint} style={{ marginTop: 24 }}>
-                  Vous avez attribué <JaugeSatisfaction position={noteDe.get(f.cle)!} taille={36} /> à cette
+                  Tu as attribué <JaugeSatisfaction position={noteDe.get(f.cle)!} taille={36} /> à cette
                   fiche de lecture.
                 </p>
               ) : estAuteur ? (
@@ -143,7 +143,7 @@ export default async function FichesDuProjetPage({
                   <input type="hidden" name="project_id" value={id} />
                   <input type="hidden" name="retour" value={`/projet/${id}/fiches`} />
                   <div className={formStyles.field}>
-                    <span>Notez cette analyse</span>
+                    <span>Note cette analyse</span>
                     <div>
                       <ChoixJauge taille={132} envoiDirect />
                     </div>

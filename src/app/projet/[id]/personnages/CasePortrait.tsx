@@ -198,7 +198,7 @@ export default function CasePortrait({
         )}
       </div>
       {children}
-      {image && axe && <p className={formStyles.hint}>Glissez l&apos;image pour choisir ce qui s&apos;affiche.</p>}
+      {image && axe && <p className={formStyles.hint}>Glisse l&apos;image pour choisir ce qui s&apos;affiche.</p>}
       {proposee && !choisi && photo && <p className={styles.portraitPropose}>Proposée par WeFilmGood</p>}
       {/* Envoyée seulement si l'auteur a déplacé la photo : sinon, rien ne change. */}
       {bouge && (

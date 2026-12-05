@@ -60,11 +60,11 @@ export default function EnvoiVideopitch({
   async function envoyer() {
     const fichier = champ.current?.files?.[0];
     if (!fichier) {
-      setErreur("Choisissez d'abord une vidéo.");
+      setErreur("Choisis d'abord une vidéo.");
       return;
     }
     if (fichier.size > TAILLE_MAX) {
-      setErreur("La vidéo dépasse 2 Go. Exportez-la en plus petit avant de l'envoyer.");
+      setErreur("La vidéo dépasse 2 Go. Exporte-la en plus petit avant de l'envoyer.");
       return;
     }
     setErreur(null);
@@ -114,23 +114,23 @@ export default function EnvoiVideopitch({
       router.refresh();
     } catch (e) {
       setPhase("repos");
-      setErreur(e instanceof Error ? e.message : "L'envoi a échoué. Réessayez.");
+      setErreur(e instanceof Error ? e.message : "L'envoi a échoué. Réessaie.");
     }
   }
 
   const etatLisible = (d: DepotAffiche) => {
     switch (d.etat) {
       case "envoi":
-        return "Envoi interrompu avant la fin. Vous pouvez recommencer.";
+        return "Envoi interrompu avant la fin. Tu peux recommencer.";
       case "recu":
       case "preparation":
         return "Vidéo reçue. Nous la préparons pour la lecture en ligne : cela prend quelques minutes.";
       case "a_valider":
-        return "Votre StoryPitch est entre les mains de l'équipe, qui le regarde avant de le mettre en ligne.";
+        return "Ton StoryPitch est entre les mains de l'équipe, qui le regarde avant de le mettre en ligne.";
       case "refuse":
-        return `Votre StoryPitch n'a pas été retenu${d.motif_refus ? ` : ${d.motif_refus}` : "."} Vous pouvez en envoyer un autre.`;
+        return `Ton StoryPitch n'a pas été retenu${d.motif_refus ? ` : ${d.motif_refus}` : "."} Tu peux en envoyer un autre.`;
       case "echec":
-        return "Nous n'avons pas réussi à lire cette vidéo. Réessayez avec un autre fichier, en MP4 de préférence.";
+        return "Nous n'avons pas réussi à lire cette vidéo. Réessaie avec un autre fichier, en MP4 de préférence.";
       default:
         return null;
     }
@@ -145,7 +145,7 @@ export default function EnvoiVideopitch({
         if (enLigne[l] && (!d || d.etat === "valide")) {
           return (
             <p key={l} className={formStyles.hint} style={{ color: "#1a1a1a" }}>
-              ✓ Votre StoryPitch {libelleLangue(l)} est en ligne sur votre fiche.{" "}
+              ✓ Ton StoryPitch {libelleLangue(l)} est en ligne sur ta fiche.{" "}
               <Link href={`/projet/${projectId}`}>Le voir</Link>
             </p>
           );
@@ -223,7 +223,7 @@ export default function EnvoiVideopitch({
                 <div style={{ width: `${Math.round(progres * 100)}%`, height: "100%", background: "#DA2C25", transition: "width .3s" }} />
               </div>
               <p className={formStyles.hint} style={{ marginTop: 6 }}>
-                Envoi de {nom ?? "la vidéo"} : {Math.round(progres * 100)} %. Ne fermez pas cette page.
+                Envoi de {nom ?? "la vidéo"} : {Math.round(progres * 100)} %. Ne ferme pas cette page.
               </p>
             </div>
           ) : (

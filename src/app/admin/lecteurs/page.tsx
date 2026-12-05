@@ -184,9 +184,9 @@ export default async function LecteursPage() {
     <PageShell nav="admin" avantTitre={<NavAdmin />} title="Lecteurs" theme="clair">
       <p className={formStyles.hint}>
         {lecteurs.length} lecteurs. Leur profil n&apos;est visible que
-        d&apos;eux-mêmes : « Voir son espace » vous met à la place du lecteur,
+        d&apos;eux-mêmes : « Voir son espace » te met à la place du lecteur,
         tel qu&apos;il se voit. Un bandeau en haut de page permet de revenir à
-        votre compte.
+        ton compte.
       </p>
 
       <h2 className={adminStyles.subhead}>Lecteurs actifs</h2>
@@ -234,7 +234,7 @@ export default async function LecteursPage() {
       <p className={formStyles.hint}>
         {anciensLecteurs.length} lecteurs de l&apos;ancien site, sans compte sur
         le nouveau. Leurs fiches sont toutes reprises. Du plus récemment actif
-        au plus ancien ; ouvrez une fiche pour réactiver le lecteur.
+        au plus ancien ; ouvre une fiche pour réactiver le lecteur.
       </p>
       <table className={adminStyles.table}>
         <thead>

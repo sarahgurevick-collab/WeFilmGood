@@ -148,7 +148,7 @@ export default async function FactureAdhesionPage({
             <textarea name="note" rows={2} defaultValue={facture.note ?? ""} />
           </label>
           <span className={formStyles.hint}>
-            Enregistrez avant d&apos;imprimer : ces informations figureront sur la facture.
+            Enregistre avant d&apos;imprimer : ces informations figureront sur la facture.
           </span>
           <button type="submit" className={formStyles.submit}>
             Enregistrer
@@ -156,7 +156,7 @@ export default async function FactureAdhesionPage({
         </form>
 
         <p className={formStyles.hint} style={{ marginTop: 20 }}>
-          Pour obtenir le PDF : imprimez cette page et choisissez
+          Pour obtenir le PDF : imprime cette page et choisis
           «&nbsp;Enregistrer au format PDF&nbsp;» comme destination.
         </p>
       </div>

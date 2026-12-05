@@ -47,7 +47,7 @@ export default async function TchatAdminPage({
     <PageShell nav="admin" avantTitre={<NavAdmin />} title="Ce que sait le tchat" theme="clair">
       <p className={formStyles.hint}>
         Le tchat répond aux questions des visiteurs et des membres à partir de ce texte, et de
-        rien d&apos;autre. Écrivez simplement, comme vous l&apos;expliqueriez à quelqu&apos;un :
+        rien d&apos;autre. Écris simplement, comme tu l&apos;expliquerais à quelqu&apos;un :
         une information par ligne, regroupées par thème. Ce que le tchat ne trouve pas ici, il
         répond qu&apos;il ne sait pas et propose de transmettre à l&apos;équipe.
       </p>

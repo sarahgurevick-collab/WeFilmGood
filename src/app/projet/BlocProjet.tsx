@@ -120,7 +120,7 @@ export default async function BlocProjet({
           {children}
           <p className={profilStyles.menuNote} style={{ marginTop: 28 }}>
             {projet
-              ? "Chaque étape s'enregistre séparément : pensez à cliquer sur Enregistrer avant de quitter la page."
+              ? "Chaque étape s'enregistre séparément : pense à cliquer sur Enregistrer avant de quitter la page."
               : "Les documents et les personnages s'ouvrent dès que la fiche est créée."}
           </p>
         </div>

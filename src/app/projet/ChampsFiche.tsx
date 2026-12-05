@@ -109,7 +109,7 @@ export default function ChampsFiche({
 
       {/* Les prix sous le titre (07/11, Sarah) : sous le nuage des mots-clés, on ne voyait plus la question. */}
       <label className={styles.question}>
-        <span>Votre projet a-t-il eu des prix ou des sélections ?</span>
+        <span>Ton projet a-t-il eu des prix ou des sélections ?</span>
         <span className={styles.interrupteur}>
           {selections.length > 0 ? (
             <>
@@ -206,8 +206,8 @@ export default function ChampsFiche({
         libelle="Tagline"
         indication={
           valeurs?.tagline_proposee
-            ? "Proposée par WeFilmGood — vous pouvez la modifier"
-            : "Votre phrase d'accroche — une ou deux phrases courtes"
+            ? "Proposée par WeFilmGood — tu peux la modifier"
+            : "Ta phrase d'accroche — une ou deux phrases courtes"
         }
         limite={300}
         lignes={3}

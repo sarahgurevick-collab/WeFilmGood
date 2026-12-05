@@ -117,11 +117,11 @@ export default function InviterInstallation() {
         <img src="/icone-192.png" alt="" width={56} height={56} className={styles.icone} />
         <div>
           <p id="installer-titre" className={styles.titre}>
-            Installez WeFilmGood
+            Installe WeFilmGood
           </p>
           <p className={styles.texte}>
-            Sur votre écran d&apos;accueil, comme une application : un geste pour retrouver
-            les Galaxies, vos projets et vos messages.
+            Sur ton écran d&apos;accueil, comme une application : un geste pour retrouver
+            les Galaxies, tes projets et tes messages.
           </p>
         </div>
       </div>
@@ -139,7 +139,7 @@ export default function InviterInstallation() {
         <>
           <ol className={styles.etapes}>
             <li>
-              Touchez
+              Touche
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label="le bouton Partager">
                 <path d="M12 3v12" />
                 <polyline points="8 7 12 3 16 7" />
@@ -148,7 +148,7 @@ export default function InviterInstallation() {
               en bas de l&apos;écran (Partager).
             </li>
             <li>
-              Choisissez <strong>« Sur l&apos;écran d&apos;accueil »</strong>.
+              Choisis <strong>« Sur l&apos;écran d&apos;accueil »</strong>.
             </li>
           </ol>
           <div className={styles.actions}>

@@ -160,11 +160,11 @@ export async function enregistrerImage(formData: FormData): Promise<Retour> {
 
   const origine = await deposerImage(supabase, projet.owner_id, id, image, "vignette");
   if (!origine) {
-    return { ok: false, message: "L'image de présentation n'a pas pu être enregistrée. Réessayez, ou écrivez-nous." };
+    return { ok: false, message: "L'image de présentation n'a pas pu être enregistrée. Réessaie, ou écris-nous." };
   }
   const copie = await recadrerEn16x9(supabase, projet.owner_id, id, origine, 50, 50);
   if (!copie) {
-    return { ok: false, message: "L'image de présentation n'a pas pu être recadrée. Réessayez, ou écrivez-nous." };
+    return { ok: false, message: "L'image de présentation n'a pas pu être recadrée. Réessaie, ou écris-nous." };
   }
 
   await supabase.from("project_files").insert([
@@ -205,7 +205,7 @@ export async function recadrerImage(projectId: string, x: number, y: number): Pr
 
   const copie = await recadrerEn16x9(supabase, projet.owner_id, projectId, source, borne(x), borne(y));
   if (!copie) {
-    return { ok: false, message: "L'image de présentation n'a pas pu être recadrée. Réessayez, ou écrivez-nous." };
+    return { ok: false, message: "L'image de présentation n'a pas pu être recadrée. Réessaie, ou écris-nous." };
   }
   await supabase.from("project_files").insert([
     { project_id: projectId, storage_path: copie, kind: "vignette", original_name: "vignette" },

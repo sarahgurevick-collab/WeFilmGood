@@ -108,7 +108,7 @@ export default async function TemoignagesAdminPage({ searchParams }: { searchPar
                     <form action={validerTemoignage} className={formStyles.form}>
                       <input type="hidden" name="profile_id" value={l.profile_id} />
                       <label className={formStyles.field}>
-                        <span>Témoignage (vous pouvez le corriger avant de valider)</span>
+                        <span>Témoignage (tu peux le corriger avant de valider)</span>
                         <textarea name="texte" rows={7} maxLength={2000} required defaultValue={l.texte} />
                       </label>
                       <div className={styles.actions}>

@@ -130,7 +130,7 @@ export default async function RedactionFichePage({
             brouillon={sanitizeFiche(assignment.draft_content ?? "")}
           />
           <span className={formStyles.hint}>
-            Vous pouvez rédiger sous Word et coller ici : la mise en forme
+            Tu peux rédiger sous Word et coller ici : la mise en forme
             est conservée.
           </span>
         </div>

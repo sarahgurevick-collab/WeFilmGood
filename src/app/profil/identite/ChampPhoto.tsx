@@ -104,10 +104,10 @@ export default function ChampPhoto({
         {!(membre && !photo) && (
         <p className={styles.champPhotoAide}>
           {photo && original
-            ? "Glissez la photo dans le rond pour choisir ce qui s'affiche, puis enregistrez le cadrage."
+            ? "Glisse la photo dans le rond pour choisir ce qui s'affiche, puis enregistre le cadrage."
             : photo
-              ? "Pour déplacer le cadre, retirez la photo et renvoyez-la."
-              : "Une photo de vous, bien éclairée. Elle sera recadrée en rond."}
+              ? "Pour déplacer le cadre, retire la photo et renvoie-la."
+              : "Une photo de toi, bien éclairée. Elle sera recadrée en rond."}
         </p>
         )}
       </div>

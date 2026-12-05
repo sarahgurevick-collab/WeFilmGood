@@ -36,7 +36,7 @@ export default function EnvoiComedyPitch({ personnageId, remplace }: { personnag
     const fichier = champ.current?.files?.[0];
     if (!fichier) return;
     if (fichier.size > TAILLE_MAX) {
-      setErreur("La vidéo dépasse 2 Go. Exportez-la en plus petit avant de l'envoyer.");
+      setErreur("La vidéo dépasse 2 Go. Exporte-la en plus petit avant de l'envoyer.");
       return;
     }
     setErreur(null);
@@ -48,7 +48,7 @@ export default function EnvoiComedyPitch({ personnageId, remplace }: { personnag
       router.refresh();
     } catch (e) {
       setPhase("repos");
-      setErreur(e instanceof Error ? e.message : "L'envoi a échoué. Réessayez.");
+      setErreur(e instanceof Error ? e.message : "L'envoi a échoué. Réessaie.");
     }
   }
 
@@ -91,7 +91,7 @@ export default function EnvoiComedyPitch({ personnageId, remplace }: { personnag
             <div style={{ width: `${Math.round(progres * 100)}%`, height: "100%", background: "#DA2C25", transition: "width .3s" }} />
           </div>
           <p className={formStyles.hint} style={{ marginTop: 6 }}>
-            Envoi de {nom ?? "la vidéo"} : {Math.round(progres * 100)} %. Ne fermez pas cette page.
+            Envoi de {nom ?? "la vidéo"} : {Math.round(progres * 100)} %. Ne ferme pas cette page.
           </p>
         </div>
       ) : (

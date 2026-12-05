@@ -44,7 +44,7 @@ export async function phraseAdherent(supabase: SupabaseClient, profileId: string
   const a = await adhesionEnCours(supabase, profileId);
   if (!a) return null;
   const prix = (centimes: number) => `${centimes / 100} €`;
-  return `Vous êtes adhérent·e${a.annuelle ? " annuel·le" : ""}${a.fin ? ` jusqu’au ${a.fin}` : ""} : la lecture de votre scénario est à ${prix(
+  return `Tu es adhérent·e${a.annuelle ? " annuel·le" : ""}${a.fin ? ` jusqu’au ${a.fin}` : ""} : la lecture de ton scénario est à ${prix(
     PRIX_LECTURE_ADHERENT_CENTIMES
   )} au lieu de ${prix(PRIX_LECTURE_CENTIMES)}.`;
 }

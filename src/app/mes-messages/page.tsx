@@ -121,7 +121,7 @@ export default async function MesMessagesPage() {
                     </p>
                   )}
                   <p className={`${styles.apercu} ${c.non_lus > 0 ? styles.apercuNonLu : ""}`}>
-                    {c.dernier_de_moi && <span className={styles.vous}>Vous : </span>}
+                    {c.dernier_de_moi && <span className={styles.vous}>Toi : </span>}
                     {c.dernier_corps}
                   </p>
                 </div>
@@ -144,7 +144,7 @@ export default async function MesMessagesPage() {
               </div>
               <div className={styles.verrouille}>
                 <p className={styles.verrouilleTexte}>
-                  Un membre vous a écrit. Votre adhésion doit être active pour lire ce message.
+                  Un membre t'a écrit. Ton adhésion doit être active pour lire ce message.
                 </p>
                 <Link href="/adhesion" className={styles.verrouilleBouton}>
                   Réactiver mon adhésion

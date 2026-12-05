@@ -98,7 +98,7 @@ export default function SpherePhotos({
   freinage = 0.95,
   vitesseMax = 5,
   vitesseAuto = 0.2,
-  indice = "Faites tourner la sphère avec la souris, ou cliquez sur une photo pour lire le témoignage.",
+  indice = "Fais tourner la sphère avec la souris, ou clique sur une photo pour lire le témoignage.",
   vedettes,
   dureeVedette = DUREE_VEDETTE,
   pauseVedette = PAUSE_VEDETTE,

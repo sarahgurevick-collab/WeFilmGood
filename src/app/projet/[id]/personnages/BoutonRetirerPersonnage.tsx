@@ -40,7 +40,7 @@ export default function BoutonRetirerPersonnage() {
           // Une redirection de Next passe par ici : elle n'est pas une erreur.
           if (erreur && typeof erreur === "object" && "digest" in erreur && String(erreur.digest).startsWith("NEXT_REDIRECT")) throw erreur;
           // Avant le 13/11, un échec ici ne disait rien : le bouton restait grisé.
-          window.alert("Le personnage n'a pas pu être retiré. Réessayez, ou écrivez-nous.");
+          window.alert("Le personnage n'a pas pu être retiré. Réessaie, ou écris-nous.");
           setEnvoi(false);
         }
       }}

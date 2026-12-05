@@ -36,7 +36,7 @@ export default async function ConfirmerAdressePage({
           <p style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>{prenom ? `Bonjour ${prenom} !` : "Bonjour !"}</p>
           <p style={{ marginTop: 10 }}>
             Un clic pour que <strong>{demande.nouvelle_adresse}</strong> devienne l&apos;adresse de
-            votre compte.
+            ton compte.
           </p>
           <BoutonFeuArtifice className={`${formStyles.submitWide} ${formStyles.rouge}`}>
             Confirmer ma nouvelle adresse

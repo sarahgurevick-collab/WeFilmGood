@@ -28,23 +28,23 @@ const ETAPES: { cle: Etat; titre: string; texte: string }[] = [
   {
     cle: "attribution",
     titre: "Projet reçu",
-    texte: "Votre projet est enregistré. Un lecteur va en être chargé.",
+    texte: "Ton projet est enregistré. Un lecteur va en être chargé.",
   },
   {
     cle: "premiere_lecture",
     titre: "Lecture en cours",
-    texte: "Un lecteur professionnel lit votre scénario et rédige son analyse.",
+    texte: "Un lecteur professionnel lit ton scénario et rédige son analyse.",
   },
   {
     cle: "relecture",
     titre: "Relecture et validation",
     texte:
-      "Votre scénario est relu, puis la fiche définitive est arrêtée par la Maison des Scénaristes.",
+      "Ton scénario est relu, puis la fiche définitive est arrêtée par la Maison des Scénaristes.",
   },
   {
     cle: "disponible",
     titre: "Analyse disponible",
-    texte: "Votre analyse est prête.",
+    texte: "Ton analyse est prête.",
   },
 ];
 

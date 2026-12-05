@@ -40,23 +40,23 @@ function TexteAppel() {
           <h3>Modalités de candidature</h3>
           <ol>
             <li>
-              <strong>Écrire un scénario</strong> : créez un scénario de
+              <strong>Écrire un scénario</strong> : crée un scénario de
               court métrage original, en français ou en anglais, sans
               restriction de sujet.
             </li>
             <li>
-              <strong>Déposer sur la plateforme</strong> : inscrivez-vous
-              sur WeFilmGood.com et déposez votre scénario sous forme de
-              continuité dialoguée. Vous pouvez joindre une note
+              <strong>Déposer sur la plateforme</strong> : inscris-toi
+              sur WeFilmGood.com et dépose ton scénario sous forme de
+              continuité dialoguée. Tu peux joindre une note
               d&apos;intention ou un moodboard. Tous les documents doivent
               être des PDF anonymes et seront répartis aléatoirement entre
               les lecteurs pour une double évaluation minimum.
             </li>
             <li>
-              <strong>Pitch vidéo</strong> : envoyez un pitch vidéo d&apos;1
+              <strong>Pitch vidéo</strong> : envoie un pitch vidéo d&apos;1
               minute 30 maximum, en français et/ou en anglais (moins de
               100 Mo). Il doit s&apos;agir d&apos;un plan unique, sans
-              montage ni effets spéciaux, où vous présentez votre projet
+              montage ni effets spéciaux, où tu présentes ton projet
               face caméra. À envoyer à contact@wefilmgood.com.
             </li>
           </ol>
@@ -71,7 +71,7 @@ function TexteAppel() {
             producteurs en ligne sur la plateforme.
           </p>
 
-          <h3>Ce que la plateforme vous apporte</h3>
+          <h3>Ce que la plateforme t&apos;apporte</h3>
           <p>
             Accès à près de 2 000 producteurs internationaux, retour de
             lecture constructif sous 15 jours, visibilité du projet pendant
@@ -109,28 +109,28 @@ function TexteAppel() {
           <h3>Modalités de candidature</h3>
           <ol>
             <li>
-              <strong>Dossier du projet</strong> : rédigez un traitement de
+              <strong>Dossier du projet</strong> : rédige un traitement de
               long métrage de 8 à 10 pages ainsi que les 5 premières pages
               du scénario (note d&apos;intention recommandée). Sujet libre,
               en français ou en anglais : fiction, animation ou
               documentaire.
             </li>
             <li>
-              <strong>Inscription sur la plateforme</strong> : créez ou
-              utilisez votre compte WeFilmGood.com pour déposer votre
-              traitement. Le document doit être un PDF anonyme ; vous
-              pouvez y ajouter une note d&apos;intention et/ou un
+              <strong>Inscription sur la plateforme</strong> : crée ou
+              utilise ton compte WeFilmGood.com pour déposer ton
+              traitement. Le document doit être un PDF anonyme ; tu
+              peux y ajouter une note d&apos;intention et/ou un
               moodboard. Chaque candidature fait l&apos;objet d&apos;une
-              double lecture minimum. Une fois le projet déposé, cliquez
+              double lecture minimum. Une fois le projet déposé, clique
               sur &laquo;&nbsp;Soumettre à la sélection et aux appels à
               projets&nbsp;&raquo; pour participer automatiquement à
               l&apos;appel à projets en cours.
             </li>
             <li>
-              <strong>Pitch vidéo</strong> : envoyez un pitch vidéo en
+              <strong>Pitch vidéo</strong> : envoie un pitch vidéo en
               français et/ou en anglais (2 minutes 30 maximum, moins de
               100 Mo). Il doit s&apos;agir d&apos;un plan unique, sans
-              montage ni effets spéciaux, où vous présentez votre projet
+              montage ni effets spéciaux, où tu présentes ton projet
               face caméra. À envoyer à contact@wefilmgood.com.
             </li>
           </ol>
@@ -146,7 +146,7 @@ function TexteAppel() {
             producteurs en ligne sur la plateforme.
           </p>
 
-          <h3>Ce que la plateforme vous apporte</h3>
+          <h3>Ce que la plateforme t&apos;apporte</h3>
           <p>
             Accès à près de 2 000 producteurs internationaux, retour de
             lecture constructif sous 15 jours, visibilité du projet pendant

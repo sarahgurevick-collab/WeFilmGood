@@ -282,7 +282,7 @@ async function destinataire(depot: Pick<Depot, "deposant_id" | "project_id" | "p
   return {
     email,
     prenom,
-    titre: projet?.title ?? "votre projet",
+    titre: projet?.title ?? "ton projet",
     personnage: (personnage as { name: string } | null)?.name ?? "ce personnage",
   };
 }
@@ -314,11 +314,11 @@ async function prevenirRecu(depot: Depot) {
   if (depot.genre === "comedypitch") {
     await envoyerEmail({
       to: [{ email: d.email, name: d.prenom ?? undefined }],
-      subject: `Votre ComedyPitch pour ${d.personnage} est bien arrivé`,
+      subject: `Ton ComedyPitch pour ${d.personnage} est bien arrivé`,
       htmlContent: gabarit(
         d.prenom,
         [
-          `Nous avons bien reçu votre ComedyPitch pour ${echapper(d.personnage)}, dans « ${echapper(d.titre)} ». L'équipe le regarde avant de le mettre en ligne.`,
+          `Nous avons bien reçu ton ComedyPitch pour ${echapper(d.personnage)}, dans « ${echapper(d.titre)} ». L'équipe le regarde avant de le mettre en ligne.`,
         ],
         { href: pageComedyPitch(depot), texte: "Suivre mon ComedyPitch" },
       ),
@@ -329,10 +329,10 @@ async function prevenirRecu(depot: Depot) {
   if (depot.genre === "musicpitch") {
     await envoyerEmail({
       to: [{ email: d.email, name: d.prenom ?? undefined }],
-      subject: `Votre MusicPitch pour « ${d.titre} » est bien arrivé`,
+      subject: `Ton MusicPitch pour « ${d.titre} » est bien arrivé`,
       htmlContent: gabarit(
         d.prenom,
-        [`Nous avons bien reçu votre MusicPitch pour « ${echapper(d.titre)} ». L'équipe l'écoute avant de le mettre en ligne.`],
+        [`Nous avons bien reçu ton MusicPitch pour « ${echapper(d.titre)} ». L'équipe l'écoute avant de le mettre en ligne.`],
         { href: pageMusicPitch(depot), texte: "Suivre mon MusicPitch" },
       ),
     });
@@ -340,10 +340,10 @@ async function prevenirRecu(depot: Depot) {
   }
   await envoyerEmail({
     to: [{ email: d.email, name: d.prenom ?? undefined }],
-    subject: `Votre StoryPitch pour « ${d.titre} » est bien arrivé`,
+    subject: `Ton StoryPitch pour « ${d.titre} » est bien arrivé`,
     htmlContent: gabarit(d.prenom, [
       `Nous avons bien reçu le StoryPitch de « ${echapper(d.titre)} »${depot.langue === "en" ? " (version anglaise)" : ""}. Il a été préparé pour la lecture en ligne.`,
-      "L'équipe le regarde avant de le mettre en ligne sur votre fiche projet.",
+      "L'équipe le regarde avant de le mettre en ligne sur ta fiche projet.",
     ], { href: `${SITE}/projet/${depot.project_id}/documents`, texte: "Suivre mon StoryPitch" }),
   });
 }
@@ -354,11 +354,11 @@ async function prevenirEchec(depot: Depot) {
   if (depot.genre === "comedypitch") {
     await envoyerEmail({
       to: [{ email: d.email, name: d.prenom ?? undefined }],
-      subject: `Votre ComedyPitch pour ${d.personnage} n'a pas pu être lu`,
+      subject: `Ton ComedyPitch pour ${d.personnage} n'a pas pu être lu`,
       htmlContent: gabarit(
         d.prenom,
         [
-          `Nous n'avons pas réussi à lire la vidéo envoyée pour ${echapper(d.personnage)}. Le fichier est peut-être abîmé, ou dans un format que nous ne connaissons pas. Vous pouvez la renvoyer, de préférence en MP4.`,
+          `Nous n'avons pas réussi à lire la vidéo envoyée pour ${echapper(d.personnage)}. Le fichier est peut-être abîmé, ou dans un format que nous ne connaissons pas. Tu peux la renvoyer, de préférence en MP4.`,
         ],
         { href: pageComedyPitch(depot), texte: "Renvoyer ma vidéo" },
       ),
@@ -368,11 +368,11 @@ async function prevenirEchec(depot: Depot) {
   if (depot.genre === "musicpitch") {
     await envoyerEmail({
       to: [{ email: d.email, name: d.prenom ?? undefined }],
-      subject: `Votre MusicPitch pour « ${d.titre} » n'a pas pu être lu`,
+      subject: `Ton MusicPitch pour « ${d.titre} » n'a pas pu être lu`,
       htmlContent: gabarit(
         d.prenom,
         [
-          `Nous n'avons pas réussi à lire le fichier son envoyé pour « ${echapper(d.titre)} ». Le fichier est peut-être abîmé, ou dans un format que nous ne connaissons pas. Vous pouvez le renvoyer, de préférence en MP3.`,
+          `Nous n'avons pas réussi à lire le fichier son envoyé pour « ${echapper(d.titre)} ». Le fichier est peut-être abîmé, ou dans un format que nous ne connaissons pas. Tu peux le renvoyer, de préférence en MP3.`,
         ],
         { href: pageMusicPitch(depot), texte: "Renvoyer mon fichier" },
       ),
@@ -381,12 +381,12 @@ async function prevenirEchec(depot: Depot) {
   }
   await envoyerEmail({
     to: [{ email: d.email, name: d.prenom ?? undefined }],
-    subject: `Votre StoryPitch pour « ${d.titre} » n'a pas pu être lu`,
+    subject: `Ton StoryPitch pour « ${d.titre} » n'a pas pu être lu`,
     htmlContent: gabarit(
       d.prenom,
       [
         `Nous n'avons pas réussi à lire la vidéo envoyée pour « ${echapper(d.titre)} »${depot.nom_origine ? ` (${echapper(depot.nom_origine)})` : ""}. Le fichier est peut-être abîmé, ou dans un format que nous ne connaissons pas.`,
-        "Vous pouvez la renvoyer depuis votre fiche projet, bloc Documents, de préférence en MP4.",
+        "Tu peux la renvoyer depuis ta fiche projet, bloc Documents, de préférence en MP4.",
       ],
       { href: `${SITE}/projet/${depot.project_id}/documents`, texte: "Renvoyer ma vidéo" },
     ),
@@ -403,11 +403,11 @@ export async function prevenirRefuse(depot: Depot, motif: string) {
   if (depot.genre === "comedypitch") {
     await envoyerEmail({
       to: [{ email: d.email, name: d.prenom ?? undefined }],
-      subject: `Votre ComedyPitch pour ${d.personnage} n'a pas été retenu`,
+      subject: `Ton ComedyPitch pour ${d.personnage} n'a pas été retenu`,
       htmlContent: gabarit(
         d.prenom,
         [
-          `Nous avons regardé votre ComedyPitch pour ${echapper(d.personnage)}, et nous ne le mettons pas en ligne tel quel.`,
+          `Nous avons regardé ton ComedyPitch pour ${echapper(d.personnage)}, et nous ne le mettons pas en ligne tel quel.`,
           `<em>${echapper(motif)}</em>`,
         ],
         { href: pageComedyPitch(depot), texte: "Envoyer un autre ComedyPitch" },
@@ -418,11 +418,11 @@ export async function prevenirRefuse(depot: Depot, motif: string) {
   if (depot.genre === "musicpitch") {
     await envoyerEmail({
       to: [{ email: d.email, name: d.prenom ?? undefined }],
-      subject: `Votre MusicPitch pour « ${d.titre} » n'a pas été retenu`,
+      subject: `Ton MusicPitch pour « ${d.titre} » n'a pas été retenu`,
       htmlContent: gabarit(
         d.prenom,
         [
-          `Nous avons écouté votre MusicPitch pour « ${echapper(d.titre)} », et nous ne le mettons pas en ligne tel quel.`,
+          `Nous avons écouté ton MusicPitch pour « ${echapper(d.titre)} », et nous ne le mettons pas en ligne tel quel.`,
           `<em>${echapper(motif)}</em>`,
         ],
         { href: pageMusicPitch(depot), texte: "Envoyer un autre MusicPitch" },
@@ -432,13 +432,13 @@ export async function prevenirRefuse(depot: Depot, motif: string) {
   }
   await envoyerEmail({
     to: [{ email: d.email, name: d.prenom ?? undefined }],
-    subject: `Votre StoryPitch pour « ${d.titre} » n'a pas été retenu`,
+    subject: `Ton StoryPitch pour « ${d.titre} » n'a pas été retenu`,
     htmlContent: gabarit(
       d.prenom,
       [
         `Nous avons regardé le StoryPitch envoyé pour « ${echapper(d.titre)} », et nous ne le mettons pas en ligne tel quel.`,
         `<em>${echapper(motif)}</em>`,
-        "Vous pouvez en envoyer un autre depuis votre fiche projet, bloc Documents.",
+        "Tu peux en envoyer un autre depuis ta fiche projet, bloc Documents.",
       ],
       { href: `${SITE}/projet/${depot.project_id}/documents`, texte: "Envoyer un autre StoryPitch" },
     ),

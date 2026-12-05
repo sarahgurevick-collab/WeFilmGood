@@ -310,7 +310,7 @@ export default async function FilmsProchesPage({
           <p className={formStyles.hint}>
             {motsProjet.length
               ? `Ses mots-clés : ${motsProjet.join(", ")}`
-              : "Ce projet n'a pas encore de mots-clés : cherchez par thèmes."}
+              : "Ce projet n'a pas encore de mots-clés : cherche par thèmes."}
           </p>
         </section>
       )}

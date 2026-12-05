@@ -156,7 +156,7 @@ export default async function FichesDuLecteur({
           </div>
 
           <p className={formStyles.hint} style={{ marginTop: 16 }}>
-            Cochez les fiches à facturer. Celles qui portent déjà un numéro ont
+            Coche les fiches à facturer. Celles qui portent déjà un numéro ont
             été facturées : elles ne peuvent pas l&apos;être une seconde fois.
           </p>
           <button type="submit" className={formStyles.submit}>

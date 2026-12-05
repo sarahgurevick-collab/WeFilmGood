@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
   const echec = () =>
     vers(
       "/connexion?erreur=" +
-        encodeURIComponent("La connexion avec Google n'a pas abouti. Réessayez, ou utilisez votre adresse email."),
+        encodeURIComponent("La connexion avec Google n'a pas abouti. Réessaie, ou utilise ton adresse email."),
     );
 
   if (!code) return echec();

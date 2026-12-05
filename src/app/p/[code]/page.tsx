@@ -129,9 +129,9 @@ export default async function ProjetPartagePage({
 
         <section className={styles.invitation}>
           <LogoComplet hauteur={34} />
-          <h2>Ce projet vous intéresse&nbsp;?</h2>
+          <h2>Ce projet t&apos;intéresse&nbsp;?</h2>
           <p>
-            Créez votre profil pour contacter {projet.author_name ?? "l'auteur"}
+            Crée ton profil pour contacter {projet.author_name ?? "l'auteur"}
             {nombreProjets > 1
               ? ` et découvrir les ${nombreProjets} projets des Galaxies.`
               : " et découvrir les Galaxies."}

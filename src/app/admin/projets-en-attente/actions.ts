@@ -26,7 +26,7 @@ export async function attribuerLecteur(_etat: EtatAttribution, formData: FormDat
 
   const projectId = formData.get("project_id") as string;
   const readerId = formData.get("reader_id") as string;
-  if (!projectId || !readerId) return { message: "Choisissez d'abord un lecteur.", erreur: true };
+  if (!projectId || !readerId) return { message: "Choisis d'abord un lecteur.", erreur: true };
 
   const { data: lecteur } = await supabase.from("profiles").select("full_name").eq("id", readerId).maybeSingle<{ full_name: string | null }>();
   const nom = lecteur?.full_name ?? "ce lecteur";
@@ -46,7 +46,7 @@ export async function attribuerLecteur(_etat: EtatAttribution, formData: FormDat
     p_project_id: projectId,
     p_reader_id: readerId,
   });
-  if (error) return { message: "L'assignation a échoué. Réessayez.", erreur: true };
+  if (error) return { message: "L'assignation a échoué. Réessaie.", erreur: true };
 
   await prevenirLecteurMission(readerId, projectId);
 
@@ -85,7 +85,7 @@ export async function enregistrerMemo(_etat: EtatAttribution, formData: FormData
         .from("projet_memos_admin")
         .upsert({ project_id: projectId, memo, updated_at: new Date().toISOString() })
     : await supabase.from("projet_memos_admin").delete().eq("project_id", projectId);
-  if (error) return { message: "Le mémo n'a pas été enregistré. Réessayez.", erreur: true };
+  if (error) return { message: "Le mémo n'a pas été enregistré. Réessaie.", erreur: true };
 
   revalidatePath("/admin/projets-en-attente");
   return { message: memo ? "Mémo enregistré." : "Mémo effacé." };

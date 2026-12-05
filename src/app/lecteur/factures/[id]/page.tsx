@@ -184,7 +184,7 @@ export default async function FacturePage({
             <span>Complément d&apos;information (facultatif)</span>
             <textarea name="note" rows={3} defaultValue={facture.note ?? ""} />
             <span className={formStyles.hint}>
-              Ce texte figurera sur la facture. Enregistrez-le avant de
+              Ce texte figurera sur la facture. Enregistre-le avant de
               l&apos;imprimer ou de l&apos;enregistrer en PDF.
             </span>
           </label>
@@ -194,7 +194,7 @@ export default async function FacturePage({
         </form>
 
         <p className={formStyles.hint} style={{ marginTop: 20 }}>
-          Pour obtenir le PDF : imprimez cette page et choisissez
+          Pour obtenir le PDF : imprime cette page et choisis
           «&nbsp;Enregistrer au format PDF&nbsp;» comme destination.
         </p>
       </div>

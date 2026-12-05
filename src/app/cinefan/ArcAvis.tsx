@@ -128,7 +128,7 @@ export default function ArcAvis({
           </figcaption>
         </figure>
       ) : (
-        <p className={styles.sansAvis}>Pas encore d&apos;avis : le premier est à vous.</p>
+        <p className={styles.sansAvis}>Pas encore d&apos;avis : le premier est à toi.</p>
       )}
     </div>
   );

@@ -274,7 +274,7 @@ export default async function MesProjetsPage({
         ) : null}
         {analyses.length > 0 && aNoter ? (
           <Link href={`/projet/${courant.id}/fiches`} prefetch={false} className={styles.rappelNote}>
-            Notez cette analyse
+            Note cette analyse
           </Link>
         ) : analyses.length > 0 ? null : etatLecture && ETAT_LECTURE_LISIBLE[etatLecture] ? (
           <span className={styles.etatLecture}>{ETAT_LECTURE_LISIBLE[etatLecture]}</span>
@@ -354,16 +354,16 @@ export default async function MesProjetsPage({
             moodboard={
               <>
                 <p className={formStyles.hint}>
-                  Des images d&apos;ambiance — références de films qui vous ont inspirés, lumières,
-                  lieux, visages — qui donnent le ton de votre film. Le Moodboard peut être consulté par
+                  Des images d&apos;ambiance — références de films qui t&apos;ont inspiré, lumières,
+                  lieux, visages — qui donnent le ton de ton film. Le Moodboard peut être consulté par
                   les lecteurs en validant la case au moment du dépôt du projet à la lecture.
                 </p>
                 <p className={formStyles.hint}>
-                  Une photo par image : évitez les pages de dossier qui en regroupent plusieurs.
+                  Une photo par image : évite les pages de dossier qui en regroupent plusieurs.
                 </p>
                 <p className={formStyles.hint}>
                   Un Moodboard en images générées par IA vaut mieux que rien, mais nous préférons de
-                  vraies photos : des décors trouvés sur internet ou des images de films qui vous ont
+                  vraies photos : des décors trouvés sur internet ou des images de films qui t&apos;ont
                   inspiré.
                 </p>
                 {photos.length > 0 && (
@@ -380,7 +380,7 @@ export default async function MesProjetsPage({
                 <div className={formStyles.field}>
                   <span>{photos.length ? "Ajouter des photos" : "Choisir des photos"}</span>
                   <ZoneMoodboard projectId={p.id} />
-                  <span className={formStyles.hint}>Vous pouvez en glisser ou en choisir plusieurs à la fois.</span>
+                  <span className={formStyles.hint}>Tu peux en glisser ou en choisir plusieurs à la fois.</span>
                 </div>
               </>
             }

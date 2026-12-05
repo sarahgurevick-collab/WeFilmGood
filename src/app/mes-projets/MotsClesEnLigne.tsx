@@ -46,7 +46,7 @@ export default function MotsClesEnLigne({
         window.setTimeout(() => setSigne((avant) => (avant === "ok" ? "" : avant)), 2200);
         router.refresh();
       } else {
-        setSigne(retour.message || "Non enregistré. Réessayez.");
+        setSigne(retour.message || "Non enregistré. Réessaie.");
       }
     }, 600);
   };
@@ -73,7 +73,7 @@ export default function MotsClesEnLigne({
           window.setTimeout(() => setSigne((avant) => (avant === "ok" ? "" : avant)), 2200);
           router.refresh();
         } else {
-          setSigne(retour.message || "Non enregistré. Réessayez.");
+          setSigne(retour.message || "Non enregistré. Réessaie.");
         }
       }, 900);
     });

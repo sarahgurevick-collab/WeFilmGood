@@ -42,9 +42,9 @@ export function QuestionsPublic({ salle }: { salle: string }) {
 
   return (
     <aside className={styles.panneau}>
-      <h2 className={styles.titre}>Vos questions</h2>
+      <h2 className={styles.titre}>Tes questions</h2>
       <p className={styles.aide}>
-        Écrivez votre question : l&apos;équipe de WeFilmGood la relaiera aux intervenants.
+        Écris ta question : l&apos;équipe de WeFilmGood la relaiera aux intervenants.
       </p>
       <form
         className={styles.formulaire}
@@ -64,13 +64,13 @@ export function QuestionsPublic({ salle }: { salle: string }) {
           onChange={(e) => setTexte(e.target.value)}
           maxLength={1000}
           rows={3}
-          placeholder="Votre question…"
+          placeholder="Ta question…"
           className={styles.zone}
         />
         <button type="submit" className={styles.envoyer} disabled={envoi || !texte.trim()}>
           {envoi ? "Envoi…" : "Envoyer"}
         </button>
-        {erreur && <p className={styles.erreur}>La question n&apos;est pas partie. Réessayez.</p>}
+        {erreur && <p className={styles.erreur}>La question n&apos;est pas partie. Réessaie.</p>}
       </form>
       <ul className={styles.liste}>
         {[...questions].reverse().map((q) => (

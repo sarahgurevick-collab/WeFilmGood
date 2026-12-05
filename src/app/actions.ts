@@ -27,7 +27,7 @@ export async function envoyerMessageContact(formData: FormData) {
   });
 
   if (error) {
-    return { ok: false, erreur: "L'envoi a échoué, réessayez dans un instant." };
+    return { ok: false, erreur: "L'envoi a échoué, réessaie dans un instant." };
   }
 
   await envoyerEmail({

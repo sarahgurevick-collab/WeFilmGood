@@ -144,8 +144,8 @@ export default function SalleVisio({
       )}
       {erreur ? (
         <p className={styles.erreur}>
-          La visio ne répond pas. Rechargez la page dans un instant ; si le problème continue,
-          prévenez WeFilmGood.
+          La visio ne répond pas. Recharge la page dans un instant ; si le problème continue,
+          préviens WeFilmGood.
         </p>
       ) : (
         <div ref={conteneur} className={styles.ecran} />

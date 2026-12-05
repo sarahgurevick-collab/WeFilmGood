@@ -46,8 +46,8 @@ export default async function BlocProfil({
             </Link>
           ))}
           <p className={styles.menuNote}>
-            Tout est enregistré au fur et à mesure. Vous pouvez partir et revenir quand vous
-            voulez.
+            Tout est enregistré au fur et à mesure. Tu peux partir et revenir quand tu
+            veux.
           </p>
         </aside>
 

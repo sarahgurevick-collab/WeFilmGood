@@ -100,7 +100,7 @@ export default function ContactEnveloppe({
       </button>
       {/* Phrase validée par Sarah : rien d'autre, pas un mot sur la validation. */}
       <span className={`${styles.bulle} ${ouverte ? styles.bulleOuverte : ""}`} role="status">
-        {gravityRequis ? GRAVITY.enveloppe : <Link href="/adhesion">Pour contacter cet auteur, vous avez besoin d&apos;une adhésion.</Link>}
+        {gravityRequis ? GRAVITY.enveloppe : <Link href="/adhesion">Pour contacter cet auteur, tu as besoin d&apos;une adhésion.</Link>}
       </span>
     </span>
   );

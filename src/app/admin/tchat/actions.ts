@@ -37,7 +37,7 @@ export async function enregistrerConnaissances(formData: FormData) {
     modifie_par: userId,
   });
   if (error) {
-    redirect("/admin/tchat?erreur=" + encodeURIComponent("L'enregistrement a échoué. Réessayez."));
+    redirect("/admin/tchat?erreur=" + encodeURIComponent("L'enregistrement a échoué. Réessaie."));
   }
   redirect("/admin/tchat?enregistre=1");
 }

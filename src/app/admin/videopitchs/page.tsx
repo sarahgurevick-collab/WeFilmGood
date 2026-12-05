@@ -85,8 +85,8 @@ export default async function VideopitchsAdminPage({
     <PageShell nav="admin" avantTitre={<NavAdmin />} title={`StoryPitchs à valider${aValider?.length ? ` (${aValider.length})` : ""}`} theme="clair">
       {erreur && <p className={formStyles.error}>{erreur}</p>}
       <p className={formStyles.hint}>
-        Chaque vidéo a été allégée par le serveur (720p, moins de 100 Mo). Regardez-la ici, puis
-        téléchargez-la et déposez-la sur Vimeo ; collez enfin le lien Vimeo pour la mettre en ligne
+        Chaque vidéo a été allégée par le serveur (720p, moins de 100 Mo). Regarde-la ici, puis
+        télécharge-la et dépose-la sur Vimeo ; colle enfin le lien Vimeo pour la mettre en ligne
         sur la fiche. L&apos;auteur reçoit un e-mail en cas de refus seulement. Les ComedyPitchs des
         comédiens arrivent ici aussi : ils portent le nom du personnage. Les MusicPitchs des
         compositeurs aussi : un fichier son à écouter ici, qui se met en ligne d&apos;un clic, sans Vimeo.

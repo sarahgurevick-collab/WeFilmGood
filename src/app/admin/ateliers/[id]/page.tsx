@@ -26,7 +26,7 @@ const ERREURS: Record<string, string> = {
   champs: "Il faut au moins un titre et une date.",
   intervenant: "Il faut un nom et une adresse email valide.",
   complet: "Il y a déjà 5 intervenants : c'est le maximum.",
-  rediffusion: "Choisissez d'abord l'enregistrement à envoyer.",
+  rediffusion: "Choisis d'abord l'enregistrement à envoyer.",
 };
 
 function taille(octets: number) {
@@ -167,7 +167,7 @@ export default async function AtelierAdminPage({
       <h2 className={adminStyles.subhead}>Enregistrement et rediffusion</h2>
       {enregistrements.length === 0 ? (
         <p className={formStyles.hint}>
-          Aucun enregistrement pour cette salle. Pendant l&apos;atelier, lancez-le depuis la régie
+          Aucun enregistrement pour cette salle. Pendant l&apos;atelier, lance-le depuis la régie
           (bouton « Démarrer l&apos;enregistrement ») ; le fichier apparaît ici quelques minutes
           après l&apos;arrêt.
         </p>
@@ -196,7 +196,7 @@ export default async function AtelierAdminPage({
       {atelier.rediffusion_fichier && (
         <>
           <p className={formStyles.hint} style={{ marginTop: 16 }}>
-            Rediffusion choisie. Vérifiez-la sur{" "}
+            Rediffusion choisie. Vérifie-la sur{" "}
             <Link href={`/scenariolab/${atelier.salle}`}>la page de l&apos;atelier</Link> avant de
             l&apos;envoyer.
             {atelier.rediffusion_envoyee_le &&

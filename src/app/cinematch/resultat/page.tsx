@@ -51,8 +51,8 @@ export default async function ResultatCineMatchPage({
 
   const mentionCgu = (
     <p className={formStyles.mentionCgu}>
-      En vous connectant à WeFilmGood, vous acceptez nos{" "}
-      <Link href="/cguv">conditions d&apos;utilisation</Link> et reconnaissez avoir pris
+      En te connectant à WeFilmGood, tu acceptes nos{" "}
+      <Link href="/cguv">conditions d&apos;utilisation</Link> et reconnais avoir pris
       connaissance de notre politique de confidentialité.
     </p>
   );

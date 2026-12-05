@@ -126,7 +126,7 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
                 {choisi.nom} <span style={{ fontWeight: 400, fontSize: 14 }}>· page {NOM_SOURCE[choisi.source]} · {choisi.n} photos</span>
               </h2>
             )}
-            {!vueCochees && !choisi && <p className={formStyles.hint}>Choisissez un album.</p>}
+            {!vueCochees && !choisi && <p className={formStyles.hint}>Choisis un album.</p>}
             {photos.length > 0 && <GrillePhotos key={choisi?.cle ?? "cochees"} photos={photos} />}
           </div>
         </>

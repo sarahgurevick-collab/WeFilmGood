@@ -49,12 +49,12 @@ export default async function ComptePage({
         <>
           <h2 className={styles.section}>Ma messagerie</h2>
           <p className={formStyles.hint}>
-            Si vous recevez beaucoup de messages, vous pouvez fermer votre messagerie
-            momentanément. Vous pouvez toujours écrire, et les personnes à qui vous avez
-            écrit peuvent vous répondre.
+            Si tu reçois beaucoup de messages, tu peux fermer ta messagerie
+            momentanément. Tu peux toujours écrire, et les personnes à qui tu as
+            écrit peuvent te répondre.
           </p>
           <p style={{ marginTop: 12 }}>
-            Votre messagerie est {ouverte ? "ouverte" : "fermée"}.
+            Ta messagerie est {ouverte ? "ouverte" : "fermée"}.
             {messagerie && <span className={styles.ok}> Enregistré.</span>}
           </p>
           <form action={reglerMessagerie} style={{ marginTop: 12, marginBottom: 40 }}>
@@ -84,9 +84,9 @@ export default async function ComptePage({
 
       <h2 className={styles.section}>Se déconnecter</h2>
       <p className={formStyles.hint}>
-        Inutile sur votre propre ordinateur ou téléphone : vous y restez connecté·e, sans
-        redemander de lien. Déconnectez-vous seulement d&apos;un appareil prêté ou partagé.
-        Il vous faudra ensuite un nouveau lien pour revenir.
+        Inutile sur ton propre ordinateur ou téléphone : tu y restes connecté·e, sans
+        redemander de lien. Déconnecte-toi seulement d&apos;un appareil prêté ou partagé.
+        Il te faudra ensuite un nouveau lien pour revenir.
       </p>
       <form action="/deconnexion" method="post" style={{ marginTop: 12 }}>
         <button type="submit" className={formStyles.submit}>
@@ -99,21 +99,21 @@ export default async function ComptePage({
           Quitter la plateforme
         </h2>
         <p className={formStyles.hint}>
-          Ce bouton ne supprime pas votre compte. Il ferme votre accès et retire votre
-          profil de l&apos;annuaire : plus personne ne peut vous contacter. Vos projets
-          restent en ligne et gardent votre nom — c&apos;est ce qui permet à WeFilmGood de
-          vous prévenir si un producteur s&apos;y intéresse. Pour revenir, il suffit de vous
+          Ce bouton ne supprime pas ton compte. Il ferme ton accès et retire ton
+          profil de l&apos;annuaire : plus personne ne peut te contacter. Tes projets
+          restent en ligne et gardent ton nom — c&apos;est ce qui permet à WeFilmGood de
+          te prévenir si un producteur s&apos;y intéresse. Pour revenir, il suffit de te
           reconnecter.
         </p>
         <p className={formStyles.hint} style={{ marginTop: 12 }}>
-          Pour un effacement définitif de vos données personnelles,{" "}
-          <Link href="/cguv">écrivez-nous</Link> : nous ne pourrons alors plus vous
-          joindre, même si un producteur cherche à vous parler.
+          Pour un effacement définitif de tes données personnelles,{" "}
+          <Link href="/cguv">écris-nous</Link> : nous ne pourrons alors plus te
+          joindre, même si un producteur cherche à te parler.
         </p>
 
         <form action={quitterLaPlateforme} className={formStyles.form} style={{ marginTop: 20 }}>
           <label className={formStyles.field}>
-            <span>Pourquoi partez-vous ? (facultatif)</span>
+            <span>Pourquoi pars-tu ? (facultatif)</span>
             <textarea name="reason" rows={3} />
           </label>
           {/* Plus de gros bouton (16/11, Sarah : « il peut se confondre avec

@@ -28,7 +28,7 @@ const PAUSE_ENTRE_DEUX = 500;
  * laisse la place ; elle reprend s'il le quitte sans rien avoir écrit.
  */
 export default function RechercheAccueil({
-  placeholder = "Trouvez des projets, des talents, des personnages",
+  placeholder = "Trouve des projets, des talents, des personnages",
   sombre = false,
   centre = false,
 }: {

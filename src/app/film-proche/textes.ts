@@ -12,7 +12,7 @@ export const TEXTES = {
   motsEnCommun: "Mots en commun",
   nouveau: "Nouveau",
   serie: "série",
-  conseille: "Nous vous conseillons ce film",
+  conseille: "Nous te conseillons ce film",
   aucunFilm: "Ce projet n'a pas encore de mots-clés : aucun film ne peut lui être rapproché.",
   /** Sans adhésion : « 14 films proches de ce projet ». */
   filmsProches: (n: number) => `${n} film${n > 1 ? "s" : ""} proche${n > 1 ? "s" : ""} de ce projet`,

@@ -21,7 +21,7 @@ export default function ChampTitre({ existants }: { existants: { id: string; tit
       <input type="text" name="title" required value={titre} onChange={(e) => setTitre(e.target.value)} />
       {semblable && (
         <span className={formStyles.hint} style={{ color: "#b3261e" }}>
-          Vous avez déjà une fiche « {semblable.title} ».{" "}
+          Tu as déjà une fiche « {semblable.title} ».{" "}
           <Link href={`/projet/${semblable.id}`}>Voir cette fiche</Link>
         </span>
       )}

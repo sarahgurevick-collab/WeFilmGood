@@ -51,8 +51,8 @@ export default async function AdhesionPage({
       {rappelAdherent && <p style={{ textAlign: "center", marginBottom: 16 }}>{rappelAdherent}</p>}
       {paiement === "erreur" && (
         <p className={formStyles.error}>
-          Le paiement n&apos;a pas pu démarrer. Réessayez dans un instant, ou
-          écrivez-nous.
+          Le paiement n&apos;a pas pu démarrer. Réessaie dans un instant, ou
+          écris-nous.
         </p>
       )}
       {paiement === "bientot" && (

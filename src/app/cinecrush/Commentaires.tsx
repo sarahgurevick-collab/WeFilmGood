@@ -47,8 +47,8 @@ export default function Commentaires({
         name="contenu"
         maxLength={2000}
         required
-        placeholder={parentId ? "Votre réponse" : "Votre avis sur ce StoryPitch"}
-        aria-label={parentId ? "Votre réponse" : "Votre avis"}
+        placeholder={parentId ? "Ta réponse" : "Ton avis sur ce StoryPitch"}
+        aria-label={parentId ? "Ta réponse" : "Ton avis"}
       />
       <button type="submit" className={styles.envoyer}>
         {parentId ? "Répondre" : "Publier mon avis"}
@@ -67,7 +67,7 @@ export default function Commentaires({
         <p className={styles.qui}>
           <strong>{a.auteur?.full_name ?? "Un membre"}</strong>
           {estAuteurProjet ? " · l'auteur du projet" : ""} · {quand(a.cree_le)}
-          {enAttente ? " · en attente de relecture, visible de vous seul" : ""}
+          {enAttente ? " · en attente de relecture, visible de toi seul" : ""}
         </p>
         <p className={styles.texte}>{a.contenu}</p>
         <div className={styles.gestes}>
@@ -98,18 +98,18 @@ export default function Commentaires({
   return (
     <section id="commentaires" className={styles.commentaires}>
       <h2>Les avis{racines.length ? ` (${avis.filter((a) => a.statut === "publie").length})` : ""}</h2>
-      {erreur === "vide" && <p className={formStyles.error}>Écrivez quelque chose avant de publier.</p>}
+      {erreur === "vide" && <p className={formStyles.error}>Écris quelque chose avant de publier.</p>}
       {erreur === "semaine" && (
         <p className={formStyles.error}>Ce CinéCrush n&apos;est plus celui de la semaine : les avis sont fermés.</p>
       )}
       {attente && (
         <p className={formStyles.hint}>
-          Votre avis a été mis de côté pour relecture par l&apos;équipe ; il paraîtra une fois relu.
+          Ton avis a été mis de côté pour relecture par l&apos;équipe ; il paraîtra une fois relu.
         </p>
       )}
       <Formulaire />
       {racines.length === 0 ? (
-        <p className={formStyles.hint}>Pas encore d&apos;avis : le premier est à vous.</p>
+        <p className={formStyles.hint}>Pas encore d&apos;avis : le premier est à toi.</p>
       ) : (
         <ul className={styles.liste}>
           {racines.map((a) => (

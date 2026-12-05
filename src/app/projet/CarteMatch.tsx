@@ -47,7 +47,7 @@ export default function CarteMatch({
     <section className={styles.carte} aria-labelledby="match-titre">
       <div className={styles.entete}>
         <h3 id="match-titre" className={styles.titre}>
-          Le match de votre projet
+          Le match de ton projet
         </h3>
       </div>
 
@@ -97,7 +97,7 @@ export default function CarteMatch({
                 </div>
               ) : (
                 <>
-                  <p className={styles.texte}>Adhérez pour découvrir ce projet et écrire à son auteur.</p>
+                  <p className={styles.texte}>Adhère pour découvrir ce projet et écrire à son auteur.</p>
                   <div className={styles.boutons}>
                     <Link href="/adhesion" className={styles.boutonPlein} {...cible}>
                       Adhérer

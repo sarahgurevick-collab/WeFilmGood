@@ -100,7 +100,7 @@ export default async function ProjetsPage({
           </p>
         ) : (
         <p className={formStyles.hint}>
-          {`${voir === "personnages" ? "Personnages" : "Talents"} ${((page - 1) * parPage + 1).toLocaleString("fr-FR")} à ${((page - 1) * parPage + affiches).toLocaleString("fr-FR")} sur ${totalGalaxie.toLocaleString("fr-FR")} ${nbFiltresPersonnages > 0 ? "correspondant à vos filtres" : "dans les Galaxies"}.`}
+          {`${voir === "personnages" ? "Personnages" : "Talents"} ${((page - 1) * parPage + 1).toLocaleString("fr-FR")} à ${((page - 1) * parPage + affiches).toLocaleString("fr-FR")} sur ${totalGalaxie.toLocaleString("fr-FR")} ${nbFiltresPersonnages > 0 ? "correspondant à tes filtres" : "dans les Galaxies"}.`}
         </p>
         )}
         {voir === "personnages" ? (
@@ -188,7 +188,7 @@ export default async function ProjetsPage({
             {nombre > 0 && (
               <GrandNombre
                 valeur={total}
-                legende={`projet${total > 1 ? "s" : ""} ${nbFiltres > 0 ? "correspondant à vos filtres" : "dans les Galaxies"}`}
+                legende={`projet${total > 1 ? "s" : ""} ${nbFiltres > 0 ? "correspondant à tes filtres" : "dans les Galaxies"}`}
                 anime={page === 1}
               />
             )}
@@ -208,7 +208,7 @@ export default async function ProjetsPage({
           ) : (
             <>
               Aucun projet public pour l&apos;instant.{" "}
-              <Link href="/projet">Déposez le vôtre</Link>.
+              <Link href="/projet">Dépose le tien</Link>.
             </>
           )}
         </p>

@@ -249,8 +249,8 @@ export default async function FicheLecteurPage({
       <h2 className={adminStyles.subhead}>Factures</h2>
       <p className={formStyles.hint}>
         Le lecteur coche lui-même, dans son espace, les fiches qu&apos;il veut
-        se faire payer, puis établit sa facture. Elle apparaît ici : ouvrez-la,
-        réglez-la, puis « Marquer payée ».
+        se faire payer, puis établit sa facture. Elle apparaît ici : ouvre-la,
+        règle-la, puis « Marquer payée ».
       </p>
       <Factures
         factures={versFactures(facturesBrutes)}

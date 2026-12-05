@@ -144,7 +144,7 @@ export async function enregistrerCoordonneesLecteur(formData: FormData) {
 
   // Le téléphone reste facultatif, comme pour les membres (04/11, Sarah).
   if (!prenom || !nom || !address || !postal || !city || !country) {
-    redirect("/lecteur/profil?erreur=" + encodeURIComponent("Tous les champs de vos coordonnées sont obligatoires, sauf le téléphone.") + "#coordonnees");
+    redirect("/lecteur/profil?erreur=" + encodeURIComponent("Tous les champs de tes coordonnées sont obligatoires, sauf le téléphone.") + "#coordonnees");
   }
 
   const { error } = await supabase
@@ -156,7 +156,7 @@ export async function enregistrerCoordonneesLecteur(formData: FormData) {
     .upsert({ profile_id: user.id, phone: phone || null, address, postal_code: postal, updated_at: new Date().toISOString() });
   if (error || erreurPrive) {
     console.error("Coordonnées du lecteur refusées :", error?.message ?? erreurPrive?.message);
-    redirect("/lecteur/profil?erreur=" + encodeURIComponent("Vos coordonnées n'ont pas pu être enregistrées. Réessayez dans un instant.") + "#coordonnees");
+    redirect("/lecteur/profil?erreur=" + encodeURIComponent("Tes coordonnées n'ont pas pu être enregistrées. Réessaie dans un instant.") + "#coordonnees");
   }
 
   revalidatePath("/lecteur");

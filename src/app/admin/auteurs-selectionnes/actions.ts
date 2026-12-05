@@ -64,7 +64,7 @@ export async function creerProfilAuteur(champs: {
   const fiches = champs.fiches
     .filter((f) => f.titre.trim())
     .map((f) => ({ ...f, numero: f.vimeo.trim() ? numeroVimeo(f.vimeo) : null }));
-  if (fiches.some((f) => f.vimeo.trim() && !f.numero)) return { erreur: "Collez le lien Vimeo de la vidéo (vimeo.com/123456789)." };
+  if (fiches.some((f) => f.vimeo.trim() && !f.numero)) return { erreur: "Colle le lien Vimeo de la vidéo (vimeo.com/123456789)." };
 
   const id = randomUUID();
   const { error } = await admin.auth.admin.createUser({
@@ -174,11 +174,11 @@ export async function poserPhotoAuteur(formData: FormData): Promise<{ url: strin
   const { data: isAdmin } = await supabase.rpc("is_admin");
   if (isAdmin !== true) return { erreur: "Réservé à l'administration." };
   const admin = createAdminClient();
-  if (!admin) return { erreur: "La photo n'a pas pu être enregistrée. Réessayez dans un instant." };
+  if (!admin) return { erreur: "La photo n'a pas pu être enregistrée. Réessaie dans un instant." };
 
   const id = String(formData.get("profile_id") ?? "");
   const fichier = formData.get("photo");
-  if (!id || !(fichier instanceof File) || fichier.size === 0) return { erreur: "Choisissez une photo." };
+  if (!id || !(fichier instanceof File) || fichier.size === 0) return { erreur: "Choisis une photo." };
   if (fichier.type && !PHOTOS.includes(fichier.type)) {
     return { erreur: "Cette photo n'est pas dans un format accepté (JPEG, PNG ou WebP)." };
   }
@@ -190,14 +190,14 @@ export async function poserPhotoAuteur(formData: FormData): Promise<{ url: strin
       .jpeg({ quality: 84, mozjpeg: true })
       .toBuffer();
   } catch {
-    return { erreur: "Cette photo n'a pas pu être lue. Essayez avec une autre image." };
+    return { erreur: "Cette photo n'a pas pu être lue. Essaie avec une autre image." };
   }
 
   const chemin = `${id}/avatar-${Date.now()}.jpg`;
   const { error } = await admin.storage.from("avatars").upload(chemin, donnees, { contentType: "image/jpeg" });
   if (error) {
     console.error("Photo d'auteur sélectionné refusée :", error.message);
-    return { erreur: "La photo n'a pas pu être enregistrée. Réessayez dans un instant." };
+    return { erreur: "La photo n'a pas pu être enregistrée. Réessaie dans un instant." };
   }
   const {
     data: { publicUrl },

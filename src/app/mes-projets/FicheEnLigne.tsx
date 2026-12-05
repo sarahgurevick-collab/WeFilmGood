@@ -106,7 +106,7 @@ export default function FicheEnLigne({
   const [ouverte, setOuverte] = useState<string | null>(ligneOuverte);
 
   const signe = (cle: string, retour: Retour) => {
-    setSignes((avant) => ({ ...avant, [cle]: retour.ok ? "ok" : retour.message || "Non enregistré. Réessayez." }));
+    setSignes((avant) => ({ ...avant, [cle]: retour.ok ? "ok" : retour.message || "Non enregistré. Réessaie." }));
     if (retour.ok) {
       window.setTimeout(() => setSignes((avant) => (avant[cle] === "ok" ? { ...avant, [cle]: "" } : avant)), 2200);
       router.refresh();
@@ -282,7 +282,7 @@ export default function FicheEnLigne({
               ) : (
                 <span className={s.imageVideTexte}>
                   <IconeDeposer taille={26} />
-                  <span>+ votre image de présentation</span>
+                  <span>+ ton image de présentation</span>
                 </span>
               )}
               <input
@@ -310,7 +310,7 @@ export default function FicheEnLigne({
                 onLoad={(e) => setNatif({ l: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
               />
             )}
-            {axe && <p className={s.aideImage}>Glissez l&apos;image pour choisir ce qui s&apos;affiche.</p>}
+            {axe && <p className={s.aideImage}>Glisse l&apos;image pour choisir ce qui s&apos;affiche.</p>}
           </div>
 
           <div className={s.textes}>
@@ -424,7 +424,7 @@ export default function FicheEnLigne({
               <textarea
                 className={s.tagline}
                 aria-label="Tagline"
-                placeholder="+ votre tagline"
+                placeholder="+ ta tagline"
                 rows={2}
                 maxLength={300}
                 value={textes.tagline}
@@ -479,7 +479,7 @@ export default function FicheEnLigne({
           resume={
             etat.motsCles > 0
               ? resumeFormes
-              : "Optimisez la recherche avec des mots-clés adaptés à votre projet pour booster sa visibilité."
+              : "Optimise la recherche avec des mots-clés adaptés à ton projet pour booster sa visibilité."
           }
           fait={etat.motsClesComplets}
           etincelles
@@ -492,7 +492,7 @@ export default function FicheEnLigne({
         {/* Le Moodboard et les films ou séries proches, réunis (04/12, Sarah). */}
         <Ligne
           titre="Moodboard & sources d'inspiration"
-          resume={etat.films >= 3 ? "" : "Citez au moins 3 films ou séries qui se rapprochent de votre projet."}
+          resume={etat.films >= 3 ? "" : "Cite au moins 3 films ou séries qui se rapprochent de ton projet."}
           fait={etat.moodboard > 0 && etat.films >= 3}
           ouverte={ouverte === "moodboard"}
           surClic={() => basculer("moodboard")}
@@ -514,11 +514,11 @@ export default function FicheEnLigne({
           {/* Les prix et sélections, sous le scénario (05/12, Sarah : « il n'y a pas grand-chose
               dans la case scénario », titre « Scénario & prix ») ; la coche ne dépend que du scénario. */}
           <label className={deposer.question}>
-            <span>Votre projet a-t-il eu des prix ou des sélections ?</span>
+            <span>Ton projet a-t-il eu des prix ou des sélections ?</span>
             <span className={deposer.interrupteur}>
               <input
                 type="checkbox"
-                aria-label="Votre projet a-t-il eu des prix ou des sélections ?"
+                aria-label="Ton projet a-t-il eu des prix ou des sélections ?"
                 checked={prix}
                 // Une sélection de la Maison des Scénaristes : l'interrupteur reste sur OUI.
                 disabled={selections.length > 0}
@@ -561,7 +561,7 @@ export default function FicheEnLigne({
         </Ligne>
         <Ligne
           titre="Le StoryPitch"
-          resume={etat.storyPitch ? "" : "Deux minutes face caméra pour donner envie de lire votre scénario."}
+          resume={etat.storyPitch ? "" : "Deux minutes face caméra pour donner envie de lire ton scénario."}
           fait={etat.storyPitch}
           ouverte={ouverte === "storypitch"}
           surClic={() => basculer("storypitch")}

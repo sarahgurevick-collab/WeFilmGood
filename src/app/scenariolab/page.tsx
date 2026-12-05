@@ -30,8 +30,8 @@ export default async function AteliersPage() {
   return (
     <PageShell eyebrow="WeFilmGood" title="Ateliers" enTeteAnime connecte>
       <p className={styles.intro}>
-        Des ateliers en direct, en visio, avec des professionnels du cinéma. Vous regardez depuis
-        votre navigateur et posez vos questions par écrit ; nous les relayons aux intervenants.
+        Des ateliers en direct, en visio, avec des professionnels du cinéma. Tu regardes depuis
+        ton navigateur et poses tes questions par écrit ; nous les relayons aux intervenants.
       </p>
 
       <h2 className={styles.sousTitre}>Prochains ateliers</h2>

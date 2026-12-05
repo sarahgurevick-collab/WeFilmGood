@@ -35,7 +35,7 @@ export async function GET(req: Request) {
   try {
     nom = (await readdir(DOSSIER)).filter((n) => /^wefilmgood-sauvegarde-\d{8}\.tar$/.test(n)).sort().pop();
   } catch {}
-  if (!nom) return new Response("La sauvegarde n'est pas encore prête. Réessayez dans une heure, ou prévenez Claude.", { status: 404 });
+  if (!nom) return new Response("La sauvegarde n'est pas encore prête. Réessaie dans une heure, ou préviens Claude.", { status: 404 });
 
   const chemin = `${DOSSIER}/${nom}`;
   const info = await stat(chemin);

@@ -18,11 +18,11 @@ export async function poserPhotoProfil(formData: FormData): Promise<{ url: strin
   if (isAdmin !== true) return { erreur: "Réservé à l'administration." };
   const admin = createAdminClient();
   const id = String(formData.get("profile_id") ?? "");
-  if (!admin || !id) return { erreur: "La photo n'a pas pu être enregistrée. Réessayez dans un instant." };
+  if (!admin || !id) return { erreur: "La photo n'a pas pu être enregistrée. Réessaie dans un instant." };
 
   const { data: profil } = await admin.from("profiles").select("avatar_url").eq("id", id).maybeSingle();
   if (!profil) return { erreur: "Ce profil n'existe plus." };
-  if (profil.avatar_url) return { erreur: "Ce profil a déjà une photo : rechargez la page." };
+  if (profil.avatar_url) return { erreur: "Ce profil a déjà une photo : recharge la page." };
 
   const r = await poserPhotoAuteur(formData);
   // Le dossier des photos est fermé : on rend l'adresse signée, la seule qui s'affiche.

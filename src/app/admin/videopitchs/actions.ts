@@ -37,7 +37,7 @@ export async function validerVideopitch(formData: FormData) {
   const { user, admin } = await adminConnecte();
   const id = String(formData.get("depot_id") ?? "");
   const numero = numeroVimeo(String(formData.get("lien") ?? ""));
-  if (!numero) retour("Collez le lien Vimeo de la vidéo (vimeo.com/123456789).");
+  if (!numero) retour("Colle le lien Vimeo de la vidéo (vimeo.com/123456789).");
   const depot = await depotAValider(admin, id);
 
   // ComedyPitch (13/11) : le numéro reste sur le dépôt, qui devient le
@@ -136,7 +136,7 @@ export async function refuserVideopitch(formData: FormData) {
   const { user, admin } = await adminConnecte();
   const id = String(formData.get("depot_id") ?? "");
   const motif = String(formData.get("motif") ?? "").trim();
-  if (!motif) retour("Écrivez le motif du refus : l'auteur le recevra.");
+  if (!motif) retour("Écris le motif du refus : l'auteur le recevra.");
   const depot = await depotAValider(admin, id);
 
   await admin

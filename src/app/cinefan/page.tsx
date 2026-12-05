@@ -70,7 +70,7 @@ export default async function CineFanPage({
       <PageShell title="CinéFan" enTeteAnime connecte={false}>
         <p className={styles.intro}>{ACCROCHE}</p>
         <p className={formStyles.hint}>
-          <Link href="/connexion?next=/cinefan">Connectez-vous</Link> pour découvrir le CinéCrush de la
+          <Link href="/connexion?next=/cinefan">Connecte-toi</Link> pour découvrir le CinéCrush de la
           semaine.
         </p>
       </PageShell>
@@ -147,7 +147,7 @@ export default async function CineFanPage({
       <p className={styles.intro}>{ACCROCHE}</p>
 
       {modeExemple && (
-        <p className={styles.exemple}>Exemple : ces avis sont fictifs, vous seule les voyez.</p>
+        <p className={styles.exemple}>Exemple : ces avis sont fictifs, toi seule les vois.</p>
       )}
 
       <div className={styles.bloc}>

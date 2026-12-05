@@ -201,15 +201,15 @@ export default async function DocumentsPage({
                   {rappelAdherent && <p style={{ marginBottom: 8 }}>{rappelAdherent}</p>}
                   <p className={formStyles.hint}>
                     {nouvelleAnalyse
-                      ? "Nouvelle lecture et analyse de votre scénario retravaillé"
-                      : "Lecture et analyse de votre scénario"}
+                      ? "Nouvelle lecture et analyse de ton scénario retravaillé"
+                      : "Lecture et analyse de ton scénario"}
                     {enReserve
                       ? "."
                       : ` : ${adherent === true ? "50 €" : "60 €"}. Le paiement passe par HelloAsso.`}
                   </p>
                   {paiement === "erreur" && (
                     <p className={formStyles.error}>
-                      Le paiement n&apos;a pas pu démarrer. Réessayez dans un instant, ou écrivez-nous.
+                      Le paiement n&apos;a pas pu démarrer. Réessaie dans un instant, ou écris-nous.
                     </p>
                   )}
                   {scenarioAEnvoyer && vignette ? (
@@ -221,8 +221,8 @@ export default async function DocumentsPage({
                   ) : (
                     <p className={formStyles.hint}>
                       {!scenarioAEnvoyer
-                        ? "Enregistrez d'abord votre scénario (PDF) pour l'envoyer à la lecture."
-                        : "Enregistrez d'abord l'image de présentation de votre projet pour l'envoyer à la lecture."}
+                        ? "Enregistre d'abord ton scénario (PDF) pour l'envoyer à la lecture."
+                        : "Enregistre d'abord l'image de présentation de ton projet pour l'envoyer à la lecture."}
                     </p>
                   )}
                   {test && (
@@ -240,8 +240,8 @@ export default async function DocumentsPage({
     <BlocProjet actif="documents" projet={projet}>
       {cree && (
         <p className={profilStyles.ok}>
-          Votre fiche « {projet.title} » est créée. Passons aux documents — ou plus tard, si vous
-          préférez : tout est déjà enregistré.
+          Ta fiche « {projet.title} » est créée. Passons aux documents — ou plus tard, si tu
+          préfères : tout est déjà enregistré.
         </p>
       )}
       {enregistre && <p className={profilStyles.ok}>Documents enregistrés.</p>}
@@ -257,8 +257,8 @@ export default async function DocumentsPage({
 
         <h2 className={styles.sousTitre}>L&apos;image de présentation</h2>
         <p className={formStyles.hint}>
-          C&apos;est elle qui représente votre projet dans les Galaxies, et en haut de votre
-          fiche. Format 16/9 (paysage), JPG, PNG, WebP ou AVIF. N&apos;y faites figurer ni votre nom ni le
+          C&apos;est elle qui représente ton projet dans les Galaxies, et en haut de ta
+          fiche. Format 16/9 (paysage), JPG, PNG, WebP ou AVIF. N&apos;y fais figurer ni ton nom ni le
           titre.
         </p>
         <ImagePresentation
@@ -269,18 +269,18 @@ export default async function DocumentsPage({
 
         <h2 className={styles.sousTitre}>Moodboard</h2>
         <p className={formStyles.hint}>
-          Des images d&apos;ambiance — références de films qui vous ont inspirés, lumières,
-          lieux, visages — qui donnent le ton de votre film. Le Moodboard peut être consulté par
+          Des images d&apos;ambiance — références de films qui t&apos;ont inspiré, lumières,
+          lieux, visages — qui donnent le ton de ton film. Le Moodboard peut être consulté par
           les lecteurs en validant la case au moment du dépôt du projet à la lecture.
         </p>
         {/* Phrase validée par Sarah le 22/11 : le cadre est fait pour des photos isolées. */}
         <p className={formStyles.hint}>
-          Une photo par image : évitez les pages de dossier qui en regroupent plusieurs.
+          Une photo par image : évite les pages de dossier qui en regroupent plusieurs.
         </p>
         {/* Demande de Sarah du 23/11 : les auteurs déposent des images IA. */}
         <p className={formStyles.hint}>
           Un Moodboard en images générées par IA vaut mieux que rien, mais nous préférons de
-          vraies photos : des décors trouvés sur internet ou des images de films qui vous ont
+          vraies photos : des décors trouvés sur internet ou des images de films qui t&apos;ont
           inspiré.
         </p>
         {moodboard.length > 0 && (
@@ -297,14 +297,14 @@ export default async function DocumentsPage({
         <div className={formStyles.field}>
           <span>{moodboard.length ? "Ajouter des photos" : "Choisir des photos"}</span>
           <ZoneMoodboard projectId={projet.id} />
-          <span className={formStyles.hint}>Vous pouvez en glisser ou en choisir plusieurs à la fois.</span>
+          <span className={formStyles.hint}>Tu peux en glisser ou en choisir plusieurs à la fois.</span>
         </div>
 
         <h2 className={styles.sousTitre}>Mes sources d&apos;inspiration</h2>
         <p className={formStyles.hint}>
-          Citez au moins 3 films ou séries qui se rapprochent de votre projet. Tapez un titre :
-          s&apos;il est dans notre base, choisissez-le dans la liste ; sinon, ajoutez-le tel que
-          vous l&apos;avez écrit.
+          Cite au moins 3 films ou séries qui se rapprochent de ton projet. Tape un titre :
+          s&apos;il est dans notre base, choisis-le dans la liste ; sinon, ajoute-le tel que
+          tu l&apos;as écrit.
         </p>
         <FilmsProches projectId={projet.id} films={filmsCites} />
 
@@ -333,7 +333,7 @@ export default async function DocumentsPage({
               <span>{scenario && scenarioVisible ? "Remplacer le scénario (PDF)" : "Scénario (PDF)"}</span>
               <ChampFichier name="scenario" accept="application/pdf" />
               <span className={formStyles.hint}>
-                Confidentiel : seuls vous, les lecteurs qui en seront chargés et
+                Confidentiel : seuls toi, les lecteurs qui en seront chargés et
                 l&apos;équipe de la Maison des Scénaristes/WeFilmGood y auront accès.
               </span>
             </label>
@@ -361,8 +361,8 @@ export default async function DocumentsPage({
           morceaux dès le clic, sans passer par « Enregistrer ». */}
       <h2 className={styles.sousTitre} style={{ marginTop: 32 }}>Le StoryPitch</h2>
       <p className={formStyles.hint}>
-        Deux minutes face caméra pour donner envie de lire votre scénario. Visible des membres
-        adhérents sur votre fiche, après un regard de l&apos;équipe.
+        Deux minutes face caméra pour donner envie de lire ton scénario. Visible des membres
+        adhérents sur ta fiche, après un regard de l&apos;équipe.
       </p>
       {(videopitchEnLigne?.videopitch_fr || videopitchEnLigne?.videopitch_en) && (
         <div style={{ maxWidth: 640, margin: "12px 0" }}>

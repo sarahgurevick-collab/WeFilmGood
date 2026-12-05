@@ -46,11 +46,11 @@ export default async function MusicPitchPage({ params }: { params: Promise<{ id:
       case "preparation":
         return "Fichier reçu. Nous le préparons pour l'écoute en ligne : cela prend quelques minutes.";
       case "a_valider":
-        return "Votre MusicPitch est écouté par l'équipe avant d'être mis en ligne.";
+        return "Ton MusicPitch est écouté par l'équipe avant d'être mis en ligne.";
       case "refuse":
-        return `Votre MusicPitch n'a pas été retenu${dernier.motif_refus ? ` : ${dernier.motif_refus}` : ""}. Vous pouvez en envoyer un autre.`;
+        return `Ton MusicPitch n'a pas été retenu${dernier.motif_refus ? ` : ${dernier.motif_refus}` : ""}. Tu peux en envoyer un autre.`;
       case "echec":
-        return "Nous n'avons pas réussi à lire ce fichier. Réessayez avec un autre fichier, en MP3 de préférence.";
+        return "Nous n'avons pas réussi à lire ce fichier. Réessaie avec un autre fichier, en MP3 de préférence.";
       default:
         return null;
     }
@@ -58,12 +58,12 @@ export default async function MusicPitchPage({ params }: { params: Promise<{ id:
   const enAttente = dernier?.etat === "recu" || dernier?.etat === "preparation" || dernier?.etat === "a_valider";
 
   return (
-    <PageShell title={`Votre MusicPitch pour « ${projet.title} »`} connecte nav="pitchotheque" theme="clair">
-      <p style={{ margin: "0 0 14px" }}>Composez un thème ou une chanson pour ce projet, puis envoyez votre fichier son.</p>
+    <PageShell title={`Ton MusicPitch pour « ${projet.title} »`} connecte nav="pitchotheque" theme="clair">
+      <p style={{ margin: "0 0 14px" }}>Compose un thème ou une chanson pour ce projet, puis envoie ton fichier son.</p>
 
       {dernier?.etat === "valide" && (
         <p className={formStyles.hint} style={{ color: "#1a1a1a" }}>
-          ✓ Votre MusicPitch est en ligne sur la fiche du projet. <Link href={fiche}>L&apos;écouter</Link>
+          ✓ Ton MusicPitch est en ligne sur la fiche du projet. <Link href={fiche}>L&apos;écouter</Link>
         </p>
       )}
       {suivi && (

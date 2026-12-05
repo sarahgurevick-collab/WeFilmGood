@@ -117,7 +117,7 @@ const ADHESION: Noeud[] = [
     tutoriel: [
       "Ouvre le « Menu » et choisis « CinéCrush ».",
       "Regarde le StoryPitch de la semaine.",
-      "Écris ton avis dans « Votre avis sur ce StoryPitch », puis clique sur « Publier mon avis ».",
+      "Écris ton avis dans « Ton avis sur ce StoryPitch », puis clique sur « Publier mon avis ».",
       "Pour écrire à l’équipe, clique sur le titre du projet, puis sur le portrait d’un talent et sur l’enveloppe.",
     ],
   },

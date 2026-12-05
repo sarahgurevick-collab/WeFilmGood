@@ -70,7 +70,7 @@ export default async function ProfilLecteurPage({
           <legend>Mes coordonnées</legend>
           <p className={formStyles.hint}>
             Les informations ci-dessous sont réservées uniquement à l&apos;équipe de la Maison des
-            Scénaristes/WeFilmGood afin de vous joindre. Aucun talent connecté à la plateforme ne
+            Scénaristes/WeFilmGood afin de te joindre. Aucun talent connecté à la plateforme ne
             peut les voir.
           </p>
           <div className={styles.coordonnees}>

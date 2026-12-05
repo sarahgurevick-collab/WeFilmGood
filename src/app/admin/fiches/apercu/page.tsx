@@ -28,7 +28,7 @@ export default async function ApercuRelecturePage() {
       </p>
 
       <p className={formStyles.hint} style={{ marginTop: 16 }}>
-        Vos corrections ne sont pas visibles par le lecteur : il voit sa version
+        Tes corrections ne sont pas visibles par le lecteur : il voit sa version
         et le fait que le projet a été validé, rien d&apos;autre.
       </p>
 
