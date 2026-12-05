@@ -14,7 +14,7 @@ import EnvoiVideopitch, { type DepotAffiche } from "@/app/projet/[id]/documents/
 export default async function StoryPitchEnLigne({ projectId }: { projectId: string }) {
   const id = projectId;
   const { supabase, projet } = await chargerProjetAModifier(id, "documents");
-  const [{ data: enLigne }, { data: depots }, { data: adherent }, { data: estAdmin }, { data: autorisation }, { data: enCoursLe }] =
+  const [{ data: enLigne }, { data: depots }, { data: adherent }, { data: estAdmin }, { data: autorisation }, { data: enCoursLe }, { count: images }] =
     await Promise.all([
       supabase.from("project_videopitchs").select("videopitch_fr, videopitch_en").eq("project_id", id).maybeSingle(),
       supabase
@@ -28,6 +28,7 @@ export default async function StoryPitchEnLigne({ projectId }: { projectId: stri
       supabase.rpc("is_admin"),
       supabase.from("storypitch_autorises").select("project_id").eq("project_id", id).maybeSingle(),
       supabase.rpc("lecture_demande_en_cours", { p_project_id: id }),
+      supabase.from("project_files").select("id", { count: "exact", head: true }).eq("project_id", id).eq("kind", "vignette"),
     ]);
   const peutDeposer = !!enCoursLe || adherent === true || estAdmin === true || !!autorisation;
   const dernierParLangue = (["fr", "en"] as const)
@@ -51,6 +52,7 @@ export default async function StoryPitchEnLigne({ projectId }: { projectId: stri
           projectId={id}
           enLigne={{ fr: !!enLigne?.videopitch_fr, en: !!enLigne?.videopitch_en }}
           depots={dernierParLangue}
+          sansImage={!images && estAdmin !== true}
         />
       ) : (
         <p className={formStyles.hint}>

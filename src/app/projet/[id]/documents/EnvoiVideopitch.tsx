@@ -29,8 +29,11 @@ export default function EnvoiVideopitch({
   projectId,
   enLigne,
   depots,
+  sansImage = false,
 }: {
   projectId: string;
+  /** Pas encore d'image de présentation : le bouton reste rose, l'envoi est bloqué (05/12, Sarah). */
+  sansImage?: boolean;
   /** Les versions déjà en ligne sur la fiche (Vimeo). */
   enLigne: { fr: boolean; en: boolean };
   /** Les dépôts en cours ou terminés, un par langue au plus. */
@@ -224,9 +227,26 @@ export default function EnvoiVideopitch({
               </p>
             </div>
           ) : (
-            <button type="button" className={formStyles.submit} style={{ marginTop: 12 }} onClick={envoyer} disabled={!nom}>
-              Envoyer la vidéo
-            </button>
+            // Le bouton n'apparaît qu'une fois la vidéo choisie, en rouge (05/12, Sarah : « plutôt
+            // en rouge car c'est la couleur du logo ») ; rose clair et bloqué sans image de présentation.
+            nom && (
+              <>
+                <button
+                  type="button"
+                  className={`${formStyles.submit} ${formStyles.submitRouge}`}
+                  style={{ marginTop: 12 }}
+                  onClick={envoyer}
+                  disabled={sansImage}
+                >
+                  Envoyer la vidéo
+                </button>
+                {sansImage && (
+                  <p className={formStyles.hint}>
+                    Enregistre d&apos;abord l&apos;image de présentation de ton projet pour envoyer ta vidéo.
+                  </p>
+                )}
+              </>
+            )
           )}
         </>
       )}

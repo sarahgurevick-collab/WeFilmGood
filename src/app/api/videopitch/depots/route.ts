@@ -24,6 +24,22 @@ export async function POST(req: Request) {
   const admin = createAdminClient();
   if (!admin) return Response.json({ erreur: "Indisponible." }, { status: 500 });
 
+  // Pas d'image de présentation, pas de StoryPitch (05/12, Sarah : « bloquer si pas de photo
+  // d'illustration ») ; l'administration garde la main.
+  if (!acces.estAdmin) {
+    const { count: images } = await admin
+      .from("project_files")
+      .select("id", { count: "exact", head: true })
+      .eq("project_id", corps.project_id)
+      .eq("kind", "vignette");
+    if (!images) {
+      return Response.json(
+        { erreur: "Enregistre d'abord l'image de présentation de ton projet pour envoyer ta vidéo." },
+        { status: 400 },
+      );
+    }
+  }
+
   const langue = corps.langue === "en" ? "en" : "fr";
   const taille = Number(corps.taille ?? 0);
   if (!extension(corps.nom)) {
