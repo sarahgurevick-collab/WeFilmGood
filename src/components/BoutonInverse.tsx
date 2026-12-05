@@ -31,13 +31,31 @@ function Etoiles() {
   );
 }
 
-export default function BoutonInverse({ href, children }: { href: string; children: ReactNode }) {
+/**
+ * `rouge` (05/12, Sarah) : le même bouton, plein rouge WeFilmGood, avec ses
+ * trois étoiles mais sans paillettes à l'arrivée de la souris. Il sert à
+ * « Lire l'analyse » sur Mes projets ; un projet labellisé garde la nébuleuse.
+ */
+export default function BoutonInverse({
+  href,
+  children,
+  rouge = false,
+  prefetch,
+}: {
+  href: string;
+  children: ReactNode;
+  rouge?: boolean;
+  prefetch?: boolean;
+}) {
   return (
     <Link
       href={href}
-      className={styles.bouton}
+      prefetch={prefetch}
+      className={rouge ? `${styles.bouton} ${styles.rouge}` : styles.bouton}
       // La gerbe du clic vient de PoussiereBoutons, pour tous les boutons du site.
-      onMouseEnter={(e: MouseEvent<HTMLAnchorElement>) => poussiere(e.clientX, e.clientY, 12, 0.45)}
+      onMouseEnter={
+        rouge ? undefined : (e: MouseEvent<HTMLAnchorElement>) => poussiere(e.clientX, e.clientY, 12, 0.45)
+      }
     >
       <Etoiles />
       {children}

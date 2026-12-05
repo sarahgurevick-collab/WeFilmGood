@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BoutonInverse from "@/components/BoutonInverse";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import Bandeau from "@/components/Bandeau";
@@ -233,9 +234,11 @@ export default async function MesProjetsPage({
         <h1 className={profilStyles.titre}>Mes projets</h1>
         <SelecteurProjet projets={tous.map((p) => ({ id: p.id, titre: p.title }))} courant={courant.id} />
         {analyses.length > 0 ? (
-          <Link href={`/projet/${courant.id}/fiches`} prefetch={false} className={formStyles.submit} style={{ display: "inline-block" }}>
+          // Rouge à étoiles ; un projet labellisé a la nébuleuse, étoiles et
+          // paillettes (05/12, Sarah).
+          <BoutonInverse href={`/projet/${courant.id}/fiches`} prefetch={false} rouge={courant.status !== "labellise"}>
             {analyses.length > 1 ? `Lire les analyses (${analyses.length})` : "Lire l'analyse"}
-          </Link>
+          </BoutonInverse>
         ) : null}
         {analyses.length > 0 && aNoter ? (
           <Link href={`/projet/${courant.id}/fiches`} prefetch={false} className={styles.rappelNote}>

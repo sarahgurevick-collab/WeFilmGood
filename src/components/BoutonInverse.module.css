@@ -53,6 +53,28 @@
   transform: scale(0.97);
 }
 
+/* La variante rouge (05/12) : rouge WeFilmGood, même verre, halo rouge. */
+.rouge {
+  background: #da2c25;
+  animation: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.12),
+    0 0 0 5px rgba(218, 44, 37, 0.08),
+    0 0 0 6px rgba(218, 44, 37, 0.28),
+    0 0 30px rgba(218, 44, 37, 0.4);
+}
+
+.rouge:hover,
+.rouge:focus-visible {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.12),
+    0 0 0 5px rgba(218, 44, 37, 0.12),
+    0 0 0 6px rgba(218, 44, 37, 0.4),
+    0 0 44px rgba(218, 44, 37, 0.55);
+}
+
 .etoiles {
   flex: none;
   width: 24px;
