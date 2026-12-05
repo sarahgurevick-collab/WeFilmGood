@@ -16,7 +16,9 @@ import styles from "./mots-cles-auteur.module.css";
 // pas cette limite. On verra à l'utilisation s'il y a des abus ») ; la règle
 // du 07/11 était dix par thème.
 /** Combien de mots le nuage montre, réglable au − et au +, comme le nuage du Finder. */
-const DEFAUT = 80;
+// Le nuage s'ouvre avec le plus de mots (05/12, Sarah : « par défaut en ++++ et laisser
+// l'auteur faire − s'il ne voit rien ») ; c'était 80.
+const DEFAUT = 200;
 const PAS = 20;
 const MIN = 20;
 const MAX = 200;
@@ -557,7 +559,9 @@ export default function MotsClesAuteur({
           {!estForme && (
             <button
               type="button"
-              className={`${styles.nuageBouton} ${nuageOuvert ? styles.nuageBoutonOuvert : ""}`}
+              className={`${styles.nuageBouton} ${nuageOuvert ? styles.nuageBoutonOuvert : ""} ${
+                inconnu && !nuageOuvert && saisie.trim().length >= 2 ? styles.nuageBoutonAllume : ""
+              }`}
               aria-expanded={nuageOuvert}
               aria-controls="mots-cles-auteur-nuage"
               aria-label={en ? "Need ideas?" : "Besoin d'idées ?"}

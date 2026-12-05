@@ -149,6 +149,23 @@
   background: var(--rouge-wfg);
 }
 
+/* Le mot tapé n'existe pas (05/12, Sarah : « le rouge qui s'allume quand l'auteur ne trouve
+   pas un mot, car il va peut-être trouver un mot similaire ») : le nuage s'allume et bat. */
+.nuageBoutonAllume {
+  color: #ffffff;
+  background: var(--rouge-wfg);
+  animation: nuageBat 1.2s ease-in-out infinite;
+}
+
+@keyframes nuageBat {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(218, 44, 37, 0.55); }
+  50% { box-shadow: 0 0 0 9px rgba(218, 44, 37, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nuageBoutonAllume { animation: none; }
+}
+
 .nuageBouton svg {
   width: 24px;
   height: 24px;
