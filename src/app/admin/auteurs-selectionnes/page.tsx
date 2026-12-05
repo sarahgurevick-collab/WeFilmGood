@@ -20,7 +20,7 @@ type Candidat = {
 /* Le libellé de la sélection sur une fiche projet (project_selections). */
 const LIBELLE_SELECTION: Record<string, string> = {
   cannes: "Cannes",
-  "clermont-ferrand": "Clermont",
+  "clermont-ferrand": "Clermont-Ferrand",
   pcdv: "PCDV",
   "serie-mania": "SerieMania",
   "satis-vr": "Satis",
