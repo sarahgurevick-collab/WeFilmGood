@@ -110,3 +110,16 @@
   font-size: 15px;
   line-height: 1.6;
 }
+
+/* Les projets centrés sous le chapeau (06/12, Sarah : « il faudrait centrer
+   les projets »), quel que soit leur nombre : des cartes de taille fixe. */
+.projets.projets {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 260px));
+  justify-content: center;
+}
+
+@media (max-width: 460px) {
+  .projets.projets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

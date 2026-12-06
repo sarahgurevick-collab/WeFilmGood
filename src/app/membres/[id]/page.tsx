@@ -407,10 +407,10 @@ export default async function ProfilMembrePage({
 
       {projets.length > 0 && (
         <>
-          <h2 style={{ marginTop: 40 }}>
+          <h2 style={{ marginTop: 40, textAlign: "center" }}>
             {projets.length > 1 ? `Ses ${projets.length} projets` : "Son projet"}
           </h2>
-          <ul className={projetsStyles.grille} style={{ marginTop: 16 }}>
+          <ul className={`${projetsStyles.grille} ${styles.projets}`} style={{ marginTop: 16 }}>
             {projets.map((p) => {
               const vignette = urlDe.get(vignetteChemin(p) as string);
               return (
