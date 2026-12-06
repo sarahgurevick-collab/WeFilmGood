@@ -302,6 +302,7 @@ export default function ProfilEnLigne({
               placeholder="Prénom"
               autoComplete="given-name"
               {...champTexte("first_name")}
+              style={{ width: `${Math.max(5, (textes["first_name"] ?? "").length + 1)}ch` }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur();
               }}
@@ -313,6 +314,7 @@ export default function ProfilEnLigne({
               placeholder="Nom"
               autoComplete="family-name"
               {...champTexte("last_name")}
+              style={{ width: `${Math.max(5, (textes["last_name"] ?? "").length + 1)}ch` }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur();
               }}

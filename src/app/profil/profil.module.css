@@ -774,7 +774,7 @@ a.manque:hover {
   flex-shrink: 0;
 }
 
-.cadrePhoto > div:first-child {
+.cadrePhoto > div:first-of-type {
   border-radius: 50%;
 }
 

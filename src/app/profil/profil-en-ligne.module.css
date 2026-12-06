@@ -27,19 +27,32 @@
   text-align: center;
 }
 
+/* La photo en rond, de taille fixe, centrée (06/12, Sarah : « La photo
+   devrait s'afficher en rond »). */
+.photo form {
+  width: 150px;
+  align-items: center;
+}
+
+.photo form > div:first-of-type {
+  width: 150px;
+  border-radius: 50%;
+}
+
 /* Le prénom et le nom, écrits dans le chapeau comme le titre d'un projet. */
 .noms {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px 12px;
+  gap: 4px 10px;
   flex: 1;
   min-width: 0;
 }
 
-.nom {
-  flex: 1 1 140px;
+.noms .nom {
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 100%;
 }
 
 .infos {
