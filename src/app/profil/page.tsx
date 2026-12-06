@@ -1,50 +1,39 @@
 import Link from "next/link";
+import formStyles from "@/components/form.module.css";
 import BandeauEnregistre from "@/components/BandeauEnregistre";
 import { redirect } from "next/navigation";
 import AvatarMembre from "@/components/AvatarMembre";
 import PageShell from "@/components/PageShell";
 import { resultatCineMatch } from "@/lib/cinematch";
-import { joliLibelle } from "@/lib/cinematch-constantes";
 import { lettreDuMetier } from "@/lib/lettre-metier";
 import { createClient } from "@/lib/supabase/server";
-import { BLOCS, calculerCompletion } from "./completion";
+import { calculerCompletion } from "./completion";
+import { questionsDuTambour } from "./cinematch/QuestionnaireCineMatch";
+import ChampPhoto from "./identite/ChampPhoto";
+import { urlOriginal } from "./identite/original";
+import { METIERS_TOUS } from "./metiers";
+import ProfilEnLigne from "./ProfilEnLigne";
+import { prenomEtNomProposes } from "@/lib/noms";
+import p from "./profil-en-ligne.module.css";
 import styles from "./profil.module.css";
 import { photoNette } from "@/lib/photo";
-
-const CATEGORIES: Record<string, string> = {
-  auteur: "Auteur",
-  producteur: "Producteur",
-  talent: "Autre Talent",
-  cinephile: "CinéFan",
-};
-
-/** Les pays repris de WFG 1 sont parfois des codes (« FR ») : on les écrit en toutes lettres. */
-const nomsDePays = new Intl.DisplayNames(["fr"], { type: "region" });
-const pays = (p: string | null) => {
-  if (!p) return null;
-  if (/^[A-Z]{2}$/.test(p)) {
-    try {
-      return nomsDePays.of(p) ?? p;
-    } catch {
-      return p;
-    }
-  }
-  return p;
-};
 
 const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /**
- * Sommaire de l'étape 2. On y arrive juste après avoir activé son compte,
- * puis chaque fois qu'on ouvre « Mon profil » : quatre blocs à compléter
- * quand on veut, une jauge, et en bas le lien discret vers les réglages du compte.
+ * « Mon profil » sur une seule page (06/12/2026, Sarah : « plus simple et
+ * surtout mieux sur téléphone », le modèle de « Mes projets »). En haut, la
+ * jauge et ce qui manque ; puis le chapeau (ce que voit un talent connecté,
+ * où l'on écrit son nom) et les lignes qui se déroulent. Les anciennes
+ * pages des blocs (/profil/identite, /profil/parcours, /profil/cinematch)
+ * existent toujours.
  */
 export default async function ProfilPage({
   searchParams,
 }: {
-  searchParams: Promise<{ enregistre?: string; bienvenue?: string }>;
+  searchParams: Promise<{ enregistre?: string; bienvenue?: string; ligne?: string; photo?: string; cadrage?: string; erreur?: string }>;
 }) {
-  const { enregistre, bienvenue } = await searchParams;
+  const { enregistre, bienvenue, ligne, photo, cadrage, erreur } = await searchParams;
 
   const supabase = await createClient();
   const {
@@ -53,80 +42,60 @@ export default async function ProfilPage({
   if (!user) redirect("/connexion?next=/profil");
 
   const [
-    { pourcent, pourcentBloc, fait, profil },
+    { pourcent, manquants, fait, profil },
     { data: fiche },
+    { data: prive },
+    { data: liens },
     { data: metiers },
-    { data: genres },
-    { data: questions },
-    { data: options },
+    { data: libelles },
+    { data: langues },
+    { data: toutesLangues },
+    questions,
   ] = await Promise.all([
     calculerCompletion(supabase, user.id),
     supabase
       .from("profiles")
-      .select("avatar_url, city, country, personality_answers")
+      .select(
+        "first_name, last_name, full_name, category, validation_status, website, biofilmo, societe, agent_name, agent_reponse, site_reponse, reseaux_reponse, city, country, avatar_url, avatar_original_path, photo_x, photo_y, personality_answers",
+      )
       .eq("id", user.id)
       .maybeSingle(),
-    supabase
-      .from("profile_roles")
-      .select("roles(label_fr, position)")
-      .eq("profile_id", user.id)
-      .neq("role_slug", "lecteur"),
-    supabase.from("profile_genres").select("genres(label_fr, position)").eq("profile_id", user.id),
-    supabase.from("personality_questions").select("key, label_fr").order("position"),
-    supabase.from("personality_options").select("question_key, option_slug, label_fr"),
+    supabase.from("profile_private_details").select("phone").eq("profile_id", user.id).maybeSingle(),
+    supabase.from("profile_social_links").select("network, url").eq("profile_id", user.id),
+    // Les métiers du membre : ceux cochés ici, sinon ceux repris de WFG 1 (11/10).
+    supabase.rpc("metiers_du_membre", { uid: user.id }),
+    supabase.from("roles").select("slug, label_fr").in("slug", METIERS_TOUS),
+    supabase.from("profile_languages").select("language_code").eq("profile_id", user.id),
+    supabase.from("languages").select("code, label_fr").order("position"),
+    questionsDuTambour(supabase, user.id),
   ]);
 
-  // Le match du jour (21/10, Sarah) : dans l'affiche, avec un lien vers CinéMatch.
+  // Le match du jour (21/10, Sarah) : dans le chapeau, avec un lien vers CinéMatch.
   const cinematch = await resultatCineMatch(supabase, user.id);
 
   const prenom = profil?.first_name ?? profil?.full_name?.split(" ")[0] ?? null;
-  const nom = profil?.full_name ?? prenom ?? "Mon profil";
-
-
-  type Libelle = { label_fr: string; position: number };
-  const libelles = (lignes: unknown, champ: "roles" | "genres") =>
-    ((lignes ?? []) as Record<string, Libelle | Libelle[] | null>[])
-      .flatMap((l) => l[champ] ?? [])
-      .sort((a, b) => a.position - b.position)
-      .map((l) => l.label_fr);
-  const listeMetiers = libelles(metiers, "roles");
-  const listeGenres = libelles(genres, "genres");
-
-  const lieu = [fiche?.city ? majuscule(fiche.city) : null, pays(fiche?.country ?? null)]
-    .filter(Boolean)
-    .join(", ");
+  const noms = prenomEtNomProposes(fiche);
 
   // Une réplique du portrait chinois, la première à laquelle on a répondu.
   const reponses = (fiche?.personality_answers ?? {}) as Record<string, string>;
-  const question = ((questions ?? []) as { key: string; label_fr: string }[]).find(
-    (q) => reponses[q.key],
-  );
+  const question = questions.find((q) => reponses[q.key]);
   // Une réponse libre s'affiche avec son libellé (« L'Incompris »), jamais
   // sous sa forme de comparaison (« incompris ») — 21/10, Sarah.
-  const texteLibre =
-    question && reponses[question.key].startsWith("autre:") ? reponses[question.key].slice("autre:".length) : null;
-  const { data: libellePose } =
-    question && texteLibre
-      ? await supabase
-          .from("personality_libre_libelles")
-          .select("libelle")
-          .eq("question_key", question.key)
-          .eq("texte", texteLibre)
-          .maybeSingle()
-      : { data: null };
   const replique = question
     ? {
-        question: question.label_fr,
-        reponse: texteLibre
-          ? (libellePose?.libelle ?? joliLibelle(texteLibre))
-          : (((options ?? []) as { question_key: string; option_slug: string; label_fr: string }[]).find(
-              (o) => o.question_key === question.key && o.option_slug === reponses[question.key],
-            )?.label_fr ?? reponses[question.key]),
+        question: question.label,
+        // texteLibre porte déjà le libellé posé (questionsDuTambour).
+        reponse:
+          question.texteLibre ||
+          (question.options.find((o) => o.slug === reponses[question.key])?.label ?? reponses[question.key]),
       }
     : null;
 
+  const libellesMetiers = Object.fromEntries(((libelles ?? []) as { slug: string; label_fr: string }[]).map((r) => [r.slug, r.label_fr]));
+
   return (
-    <PageShell nav="profil" connecte>
+    // Fond blanc, comme « Mes projets » (04/12, Sarah : « en blanc on le voit mieux »).
+    <PageShell nav="profil" connecte theme="clair" barreSombre>
       {enregistre && <BandeauEnregistre />}
 
       {bienvenue && <p className={styles.surtitre}>Étape 2 sur 2</p>}
@@ -135,63 +104,70 @@ export default async function ProfilPage({
             (02/12, Sarah) : la page reprend son titre. */}
         {bienvenue ? `Bienvenue${prenom ? ` ${prenom}` : ""}, ton compte est activé.` : "Mon profil"}
       </h1>
-      <p className={styles.chapeau}>
-        {pourcent === 100
-          ? "Ton profil est complet. Tu peux le modifier quand tu veux."
-          : "Complète ton profil quand tu veux : chaque bloc prend deux minutes."}
-      </p>
 
-      <div className={styles.scene}>
-        {/* L'affiche : la fiche telle que la voient les producteurs. Ce qui
-            manque y apparaît en pointillés, et mène au bloc qui le remplit. */}
-        <section className={styles.affiche} aria-label="Ta fiche">
-          <p className={styles.afficheSurtitre}>Ce que voit un talent connecté</p>
-          <div className={styles.affichePhoto} aria-hidden="true">
-            {fiche?.avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={photoNette(fiche.avatar_url) ?? undefined} alt="" />
-            ) : (
-              <span>{nom.trim().charAt(0).toUpperCase()}</span>
-            )}
-          </div>
-          <p className={styles.afficheNom}>{nom}</p>
-          <p className={styles.afficheLigne}>
-            {profil?.category ? CATEGORIES[profil.category] : (
-              <Link href="/profil/identite" className={styles.manque}>+ auteur, producteur ou talent</Link>
-            )}
-            {listeMetiers.length > 0 && ` · ${listeMetiers.slice(0, 3).join(", ")}`}
-          </p>
-          <p className={styles.afficheLigne}>
-            {lieu || (
-              <Link href="/profil/identite" className={styles.manque}>+ ta ville</Link>
-            )}
-          </p>
-          {profil?.validation_status === "en_attente" && (
-            <p className={styles.afficheAttente}>En attente de validation par l&apos;équipe de la Maison des Scénaristes/WeFilmGood</p>
-          )}
+      {/* Le remplissage, sous le titre, comme sur « Mes projets » : un talent
+          ne voit pas cette jauge, elle n'est donc pas dans le chapeau. */}
+      <div className={p.remplissage}>
+        <p>
+          Profil complété <strong>{pourcent} %</strong>
+        </p>
+        <div className={styles.jauge} aria-hidden="true">
+          <span style={{ width: `${pourcent}%` }} />
+        </div>
+      </div>
+      {manquants.length > 0 && <p className={p.manque}>Il manque : {manquants.join(", ")}</p>}
 
-          <div className={styles.pastilles}>
-            {listeGenres.slice(0, 4).map((g) => (
-              <span key={g} className={styles.pastille}>{g}</span>
-            ))}
-            {listeGenres.length === 0 && (
-              <Link href="/profil/parcours" className={`${styles.pastille} ${styles.manque}`}>
-                + tes genres
-              </Link>
-            )}
-          </div>
+      {photo && <p className={styles.ok}>Photo enregistrée.</p>}
+      {cadrage && <p className={styles.ok}>Cadrage enregistré.</p>}
+      {erreur && <p className={formStyles.error}>{erreur}</p>}
 
-          {replique ? (
+      <ProfilEnLigne
+        donnees={{
+          id: user.id,
+          email: user.email ?? "",
+          first_name: noms.prenom,
+          last_name: noms.nom,
+          category: fiche?.category ?? null,
+          validation_status: fiche?.validation_status ?? null,
+          website: fiche?.website ?? null,
+          biofilmo: fiche?.biofilmo ?? null,
+          societe: fiche?.societe ?? null,
+          agent_name: fiche?.agent_name ?? null,
+          agent_reponse: fiche?.agent_reponse ?? null,
+          site_reponse: fiche?.site_reponse ?? null,
+          reseaux_reponse: fiche?.reseaux_reponse ?? null,
+          city: fiche?.city ? majuscule(fiche.city) : null,
+          country: fiche?.country ?? null,
+          telephone: prive?.phone ?? null,
+          linkedin: (liens ?? []).find((l) => l.network === "linkedin")?.url ?? null,
+          metiers: ((metiers as string[] | null) ?? []).filter((m) => METIERS_TOUS.includes(m)),
+          langues: (langues ?? []).map((l) => l.language_code as string),
+        }}
+        libellesMetiers={libellesMetiers}
+        toutesLangues={(toutesLangues ?? []).map((l) => ({ code: l.code as string, label: l.label_fr as string }))}
+        questions={questions}
+        nbReponses={Object.keys(reponses).length}
+        rempli={{ identite: fait.identite, parcours: fait.parcours }}
+        ligneOuverte={ligne ?? null}
+        photo={
+          <ChampPhoto
+            photo={photoNette(fiche?.avatar_url)}
+            original={urlOriginal(supabase, fiche?.avatar_original_path)}
+            x={fiche?.photo_x ?? 50}
+            y={fiche?.photo_y ?? 20}
+            initiale={(noms.prenom || profil?.full_name || "?").trim().charAt(0).toUpperCase()}
+            retour="/profil"
+          />
+        }
+        replique={
+          replique ? (
             <p className={styles.replique}>
               {replique.question} <em>{replique.reponse}</em>
             </p>
-          ) : (
-            <Link href="/profil/cinematch" className={`${styles.replique} ${styles.manque}`}>
-              « Si j&apos;étais un film… » à compléter
-            </Link>
-          )}
-
-          {cinematch.match && (
+          ) : null
+        }
+        matchDuJour={
+          cinematch.match ? (
             <Link href="/cinematch" className={styles.matchDuJour}>
               <AvatarMembre
                 src={cinematch.photo}
@@ -207,50 +183,9 @@ export default async function ProfilPage({
                     : ""}
               </span>
             </Link>
-          )}
-
-          <Link href={`/membres/${user.id}`} className={styles.afficheLien}>
-            Voir ma fiche
-          </Link>
-        </section>
-
-        {/* Les trois blocs ; les incomplets se signalent. */}
-        <section className={styles.generique} aria-label="Compléter mon profil">
-          <div className={styles.generiqueEntete}>
-            <h2 className={styles.generiqueTitre}>Profil complété</h2>
-            <strong className={styles.generiqueCompte}>{pourcent} %</strong>
-          </div>
-          <div className={styles.jauge} aria-hidden="true">
-            <span style={{ width: `${pourcent}%` }} />
-          </div>
-
-          {BLOCS.map((b) => {
-            const estFait = fait[b.cle];
-            const pourcentDuBloc = pourcentBloc[b.cle];
-            // Bloc complet : cadre rouge. Bloc pas complet à 100 % : cadre
-            // aux couleurs des engagements et pourcentage en haut à droite —
-            // utile à qui a été interrompu en plein remplissage.
-            const incomplet = pourcentDuBloc < 100;
-            return (
-              <Link
-                key={b.cle}
-                href={`/profil/${b.cle}`}
-                className={incomplet ? styles.etapeIncomplete : styles.etapeComplete}
-                title={incomplet ? "Clique pour compléter ce bloc" : "Clique pour modifier ce bloc"}
-              >
-                <span className={estFait ? styles.etapeFaite : styles.etapeNumero}>
-                  {estFait ? "✓" : b.numero}
-                </span>
-                <span className={styles.etapeTexte}>
-                  <strong>{b.titre}</strong>
-                  <span>{incomplet ? b.duree : "Complet · modifier"}</span>
-                </span>
-                {incomplet && <span className={styles.etapePourcent}>{pourcentDuBloc} %</span>}
-              </Link>
-            );
-          })}
-        </section>
-      </div>
+          ) : null
+        }
+      />
 
       {/* Se déconnecter et quitter la plateforme sont rangés à part : on
           reste connecté avec le lien magique, un gros bouton faisait

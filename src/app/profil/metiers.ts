@@ -35,9 +35,28 @@ export const METIERS_AUTRES = [
   "distributeur",
 ];
 
+/**
+ * Une seule liste pour tout le monde depuis le 06/12/2026 (Sarah : « un
+ * auteur peut aussi être réalisateur, monteur », « les 15 pour tout le
+ * monde »). Les six métiers principaux d'abord, visibles ; les neuf autres
+ * se déroulent sous « Un autre métier ».
+ */
+export const METIERS_PRINCIPAUX = ["scenariste", "romancier", "realisateur", "producteur", "compositeur", "comedien"];
+export const METIERS_SECONDAIRES = [
+  "auteur_theatre",
+  "auteur_bd",
+  "sound_designer",
+  "monteur",
+  "directeur_photo",
+  "chef_decorateur",
+  "sfx_digitaux",
+  "animateur_2d_3d",
+  "distributeur",
+];
+export const METIERS_TOUS = [...METIERS_PRINCIPAUX, ...METIERS_SECONDAIRES];
+
 export function metiersPourCategorie(category: string | null | undefined): string[] {
-  if (category === "auteur") return METIERS_AUTEUR;
-  if (category === "producteur" || category === "talent") return METIERS_AUTRES;
+  if (category === "auteur" || category === "producteur" || category === "talent") return METIERS_TOUS;
   return [];
 }
 

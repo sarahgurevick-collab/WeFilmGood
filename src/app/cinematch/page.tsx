@@ -66,7 +66,13 @@ export default async function CineMatchPage({
       if (!dejaRepondu && reponses && typeof reponses === "object") {
         await admin
           .from("profiles")
-          .update({ personality_answers: reponses, updated_at: new Date().toISOString() })
+          .update({
+            personality_answers: reponses,
+            // Le visiteur a fini ses questions avant d'avoir un compte : le
+            // verrou se pose comme à la fermeture (06/12).
+            ...(Object.keys(reponses).length >= MIN_REPONSES ? { personality_locked_at: new Date().toISOString() } : {}),
+            updated_at: new Date().toISOString(),
+          })
           .eq("id", user.id);
       }
     } catch {

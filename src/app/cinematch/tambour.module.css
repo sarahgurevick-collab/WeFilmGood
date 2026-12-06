@@ -1,0 +1,196 @@
+/* CinéMatch en tambour (06/12/2026) : la question en cours entre deux
+   traits, ses voisines floues, et dessous la réponse de cette question. */
+
+.tambour {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+/* Les vingt crans : rouge la question en cours, vert celles répondues. */
+.crans {
+  display: flex;
+  gap: 4px;
+}
+
+.cran,
+.cranFait,
+.cranCourant {
+  flex: 1;
+  height: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bordure-douce);
+  cursor: pointer;
+}
+
+.cranFait {
+  background: var(--succes);
+}
+
+.cranCourant {
+  background: var(--rouge-wfg);
+}
+
+/* Trois lignes de haut : la précédente, celle en cours, la suivante. */
+.fenetre {
+  position: relative;
+  height: 168px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  outline: none;
+  border-radius: 12px;
+}
+
+.fenetre:active {
+  cursor: grabbing;
+}
+
+.fenetre:focus-visible {
+  box-shadow: 0 0 0 2px var(--fg);
+}
+
+.trait {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--bordure-forte);
+  pointer-events: none;
+}
+
+.question,
+.questionCourante {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease,
+    filter 0.35s ease;
+}
+
+.question {
+  filter: blur(2.5px);
+}
+
+/* La réponse de la question en cours. */
+.reponse {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reponse[hidden] {
+  display: none;
+}
+
+.reponse select,
+.reponse input[type="text"] {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+}
+
+.reponse select:focus,
+.reponse input[type="text"]:focus {
+  outline: none;
+  border-color: var(--fg);
+}
+
+/* Le même rose des champs remplis que le questionnaire d'avant. */
+.reponse select:has(option:checked:not([value=""])),
+.reponse input[type="text"]:not(:placeholder-shown) {
+  border-color: var(--rouge-wfg);
+  background: rgba(218, 44, 37, 0.08);
+}
+
+.reponse select:disabled,
+.reponse input[type="text"]:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.refus {
+  margin: 0;
+  font-size: 13px;
+  color: var(--erreur);
+}
+
+/* Les flèches, en bas, petites et grises : « c'est du dépannage ». */
+.fleches {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.fleche {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-actif);
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.fleche:hover:not(:disabled) {
+  color: var(--fg);
+}
+
+.fleche:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.fleche svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question,
+  .questionCourante {
+    transition: none;
+  }
+}

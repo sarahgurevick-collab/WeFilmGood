@@ -8,6 +8,18 @@
 export const MIN_REPONSES = 12;
 
 /**
+ * Les réponses déjà données ne se changent plus une fois le CinéMatch
+ * refermé avec au moins 12 réponses (06/12/2026, Sarah : « Oui, à la
+ * fermeture »), sauf déverrouillage par l'administration.
+ */
+export function reponsesVerrouillees(p: {
+  personality_locked_at?: string | null;
+  personality_unlocked_at?: string | null;
+} | null | undefined): boolean {
+  return !!p?.personality_locked_at && !p?.personality_unlocked_at;
+}
+
+/**
  * Une réponse libre est stockée sous sa forme de comparaison (« etranger -
  * albert camus »). Sans libellé posé (table personality_libre_libelles), on
  * l'écrit au moins avec une majuscule au début, et une à chaque mot après le

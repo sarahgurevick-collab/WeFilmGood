@@ -1,0 +1,642 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import TambourCineMatch, { type QuestionTambour } from "@/app/cinematch/TambourCineMatch";
+import { Ligne } from "@/app/mes-projets/FicheEnLigne";
+import s from "@/app/mes-projets/fiche.module.css";
+import deposer from "@/app/projet/deposer.module.css";
+import Explication from "@/components/Explication";
+import formStyles from "@/components/form.module.css";
+import { PAYS } from "@/lib/pays";
+import {
+  basculerLangue,
+  basculerMetier,
+  enregistrerCategorie,
+  enregistrerChampProfil,
+  enregistrerOuiNon,
+  type ChampProfil,
+  type Retour,
+} from "./actions-en-ligne";
+import { METIERS_PRINCIPAUX, METIERS_SECONDAIRES, questionAgentConcernee } from "./metiers";
+import p from "./profil-en-ligne.module.css";
+import profilStyles from "./profil.module.css";
+
+/**
+ * « Mon profil » rempli sur place (06/12/2026, Sarah : « plus simple et
+ * surtout mieux sur téléphone », sur le modèle de « Mes projets »). En haut,
+ * le chapeau : ce que voit un talent connecté, où l'on change sa photo et
+ * où l'on écrit son prénom et son nom. En dessous, les lignes qui se
+ * déroulent. Chaque champ s'enregistre quand on en sort ; seul « Je suis… »
+ * garde un bouton pour un producteur ou un autre talent (validation par
+ * l'équipe : « c'est le cœur de la plateforme »).
+ */
+
+export type ProfilDonnees = {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  category: string | null;
+  validation_status: string | null;
+  website: string | null;
+  biofilmo: string | null;
+  societe: string | null;
+  agent_name: string | null;
+  agent_reponse: boolean | null;
+  site_reponse: boolean | null;
+  reseaux_reponse: boolean | null;
+  city: string | null;
+  country: string | null;
+  telephone: string | null;
+  linkedin: string | null;
+  metiers: string[];
+  langues: string[];
+};
+
+const CATEGORIES = [
+  { value: "auteur", label: "Auteur", hint: "J'écris. Profil actif immédiatement." },
+  { value: "producteur", label: "Producteur", hint: "Validation par l'équipe de la Maison des Scénaristes/WeFilmGood." },
+  {
+    value: "talent",
+    label: "Autre talent",
+    hint: "Réalisateur, compositeur, comédien, directeur photo, monteur… Validation par l'équipe de la Maison des Scénaristes/WeFilmGood.",
+  },
+];
+
+const LANGUES_PRINCIPALES = ["fr", "en"];
+
+export default function ProfilEnLigne({
+  donnees,
+  libellesMetiers,
+  toutesLangues,
+  questions,
+  nbReponses,
+  photo,
+  replique,
+  matchDuJour,
+  rempli,
+  ligneOuverte = null,
+}: {
+  donnees: ProfilDonnees;
+  libellesMetiers: Record<string, string>;
+  toutesLangues: { code: string; label: string }[];
+  questions: QuestionTambour[];
+  nbReponses: number;
+  /** La photo ronde (ChampPhoto), préparée par la page. */
+  photo: ReactNode;
+  /** Une réplique du portrait chinois, et le match du jour : rendus par la page. */
+  replique: ReactNode;
+  matchDuJour: ReactNode;
+  /** Bloc rempli : les phrases grises se rangent derrière un « ? » (24/11). */
+  rempli: { identite: boolean; parcours: boolean };
+  ligneOuverte?: string | null;
+}) {
+  const router = useRouter();
+
+  // ---- Les champs de texte : ce qui est enregistré, et ce qui est affiché.
+  const initiaux: Record<ChampProfil, string> = {
+    first_name: donnees.first_name,
+    last_name: donnees.last_name,
+    biofilmo: donnees.biofilmo ?? "",
+    societe: donnees.societe ?? "",
+    city: donnees.city ?? "",
+    country: donnees.country?.toUpperCase() ?? "",
+    phone: donnees.telephone ?? "",
+    agent_name: donnees.agent_name ?? "",
+    site: donnees.category === "auteur" ? (donnees.website ?? "") : "",
+    linkedin: donnees.linkedin ?? "",
+  };
+  const [enregistres, setEnregistres] = useState<Record<string, string>>(initiaux);
+  const [textes, setTextes] = useState<Record<string, string>>(initiaux);
+  const [signes, setSignes] = useState<Record<string, string>>({});
+  const [ouverte, setOuverte] = useState<string | null>(ligneOuverte);
+
+  const signe = (cle: string, retour: Retour) => {
+    setSignes((avant) => ({ ...avant, [cle]: retour.ok ? "ok" : retour.message || "Non enregistré. Réessaie." }));
+    if (retour.ok) {
+      window.setTimeout(() => setSignes((avant) => (avant[cle] === "ok" ? { ...avant, [cle]: "" } : avant)), 2200);
+      router.refresh();
+    }
+  };
+
+  const marque = (cle: string) =>
+    signes[cle] === "ok" ? (
+      <span className={s.ok} role="status" aria-label="Enregistré">
+        ✓
+      </span>
+    ) : signes[cle] ? (
+      <span className={s.refus} role="alert">
+        {signes[cle]}
+      </span>
+    ) : null;
+
+  /** Un champ de texte : enregistré à la sortie, s'il a changé. */
+  const sortir = async (champ: ChampProfil) => {
+    const valeur = (textes[champ] ?? "").trim();
+    if (valeur === (enregistres[champ] ?? "").trim()) return;
+    let retour: Retour;
+    try {
+      retour = await enregistrerChampProfil(champ, valeur);
+    } catch {
+      retour = { ok: false };
+    }
+    if (retour.ok) setEnregistres((avant) => ({ ...avant, [champ]: valeur }));
+    // Le parcours écrit vaut « non » aux questions laissées sans réponse,
+    // comme l'envoi de l'ancien formulaire : sinon « Site internet »
+    // resterait dans « Il manque » sans qu'on puisse répondre non.
+    if (retour.ok && champ === "biofilmo") {
+      if (categorie === "auteur" && donnees.site_reponse === null && !ouiNon.site_reponse) {
+        enregistrerOuiNon("site_reponse", false).catch(() => undefined);
+      }
+      if (donnees.reseaux_reponse === null && !ouiNon.reseaux_reponse) {
+        enregistrerOuiNon("reseaux_reponse", false).catch(() => undefined);
+      }
+    }
+    // Refusé (champ obligatoire vidé) : l'ancienne valeur revient.
+    else setTextes((avant) => ({ ...avant, [champ]: enregistres[champ] ?? "" }));
+    signe(champ, retour);
+  };
+  const ecrire = (champ: ChampProfil) => (e: { target: { value: string } }) =>
+    setTextes((avant) => ({ ...avant, [champ]: e.target.value }));
+  const champTexte = (champ: ChampProfil) => ({
+    value: textes[champ] ?? "",
+    onChange: ecrire(champ),
+    onBlur: () => sortir(champ),
+  });
+
+  // ---- Je suis…
+  const [categorie, setCategorie] = useState(donnees.category);
+  const [choix, setChoix] = useState(donnees.category ?? "");
+  const [reference, setReference] = useState(donnees.category !== "auteur" ? (donnees.website ?? "") : "");
+  const [envoiCategorie, setEnvoiCategorie] = useState(false);
+  const proChoisi = choix === "producteur" || choix === "talent";
+  const confirmerCategorie = async () => {
+    setEnvoiCategorie(true);
+    let retour: Retour;
+    try {
+      retour = await enregistrerCategorie(choix, reference);
+    } catch {
+      retour = { ok: false };
+    }
+    setEnvoiCategorie(false);
+    if (retour.ok) setCategorie(choix);
+    signe("categorie", retour);
+  };
+  // Un auteur sans catégorie encore choisie : actif tout de suite, sans
+  // bouton. Un producteur ou un autre talent déjà validé qui toucherait
+  // « Auteur » par erreur perdrait sa validation : il confirme d'un bouton.
+  const choisir = (valeur: string) => {
+    setChoix(valeur);
+    setSignes((avant) => ({ ...avant, categorie: "" }));
+    if (valeur === "auteur" && !categorie) {
+      enregistrerCategorie("auteur", "")
+        .then((retour) => {
+          if (retour.ok) setCategorie("auteur");
+          signe("categorie", retour);
+        })
+        .catch(() => signe("categorie", { ok: false }));
+    }
+  };
+  const boutonCategorie = choix && (choix !== categorie || (proChoisi && reference.trim() !== (donnees.website ?? "").trim()));
+
+  // ---- Les oui/non de « Ton parcours ».
+  const [ouiNon, setOuiNon] = useState({
+    agent_reponse: donnees.agent_reponse === true,
+    site_reponse: donnees.site_reponse ?? !!(donnees.category === "auteur" && donnees.website),
+    reseaux_reponse: donnees.reseaux_reponse ?? !!donnees.linkedin,
+  });
+  const basculerOuiNon = async (question: keyof typeof ouiNon, oui: boolean) => {
+    setOuiNon((avant) => ({ ...avant, [question]: oui }));
+    if (!oui) {
+      const lie: Record<string, ChampProfil> = { agent_reponse: "agent_name", site_reponse: "site", reseaux_reponse: "linkedin" };
+      setEnregistres((avant) => ({ ...avant, [lie[question]]: "" }));
+      setTextes((avant) => ({ ...avant, [lie[question]]: "" }));
+    }
+    let retour: Retour;
+    try {
+      retour = await enregistrerOuiNon(question, oui);
+    } catch {
+      retour = { ok: false };
+    }
+    signe(question, retour);
+  };
+  const interrupteur = (question: keyof typeof ouiNon, libelle: string) => (
+    <label className={deposer.question}>
+      <span>{libelle}</span>
+      <span className={deposer.interrupteur}>
+        <input
+          type="checkbox"
+          aria-label={libelle}
+          checked={ouiNon[question]}
+          onChange={(e) => basculerOuiNon(question, e.target.checked)}
+        />
+        <span className={deposer.rond} aria-hidden="true" />
+      </span>
+    </label>
+  );
+
+  // ---- Métiers et langues : un ovale touché s'enregistre aussitôt.
+  const [metiers, setMetiers] = useState<string[]>(donnees.metiers);
+  const [autresMetiers, setAutresMetiers] = useState(donnees.metiers.some((m) => METIERS_SECONDAIRES.includes(m)));
+  const toucherMetier = async (slug: string) => {
+    const coche = !metiers.includes(slug);
+    setMetiers((avant) => (coche ? [...avant, slug] : avant.filter((m) => m !== slug)));
+    let retour: Retour;
+    try {
+      retour = await basculerMetier(slug, coche);
+    } catch {
+      retour = { ok: false };
+    }
+    if (!retour.ok) setMetiers((avant) => (coche ? avant.filter((m) => m !== slug) : [...avant, slug]));
+    signe("metiers", retour);
+  };
+
+  const [langues, setLangues] = useState<string[]>(donnees.langues);
+  const [autresLangues, setAutresLangues] = useState(donnees.langues.some((l) => !LANGUES_PRINCIPALES.includes(l)));
+  const toucherLangue = async (code: string) => {
+    const coche = !langues.includes(code);
+    setLangues((avant) => (coche ? [...avant, code] : avant.filter((l) => l !== code)));
+    let retour: Retour;
+    try {
+      retour = await basculerLangue(code, coche);
+    } catch {
+      retour = { ok: false };
+    }
+    if (!retour.ok) setLangues((avant) => (coche ? avant.filter((l) => l !== code) : [...avant, code]));
+    signe("langues", retour);
+  };
+
+  const ovale = (actif: boolean, libelle: string, surClic: () => void, cle: string) => (
+    <button key={cle} type="button" className={actif ? s.choisi : s.choix} aria-pressed={actif} onClick={surClic}>
+      {libelle}
+    </button>
+  );
+
+  const basculer = (cle: string) => setOuverte((avant) => (avant === cle ? null : cle));
+
+  // ---- Ce que montre le chapeau, à jour de ce qu'on vient de choisir.
+  const libelleCategorie = CATEGORIES.find((c) => c.value === categorie)?.label;
+  const metiersRanges = [...METIERS_PRINCIPAUX, ...METIERS_SECONDAIRES].filter((m) => metiers.includes(m));
+  // Un pays repris de WFG 1 en toutes lettres (« France ») reste affiché tel quel.
+  const nomPays =
+    PAYS.find((x) => x.code === textes.country)?.nom ??
+    (textes.country === (donnees.country?.toUpperCase() ?? "") ? (donnees.country ?? "") : "");
+  const lieu = [textes.city.trim(), nomPays].filter(Boolean).join(", ");
+  const nomsLangues = toutesLangues.filter((l) => langues.includes(l.code)).map((l) => l.label);
+
+  return (
+    <div className={s.fiche}>
+      {/* ------------------------------------------------ Le chapeau */}
+      <section className={`${s.chapeau} ${p.chapeau}`} aria-label="Ton profil">
+        <p className={profilStyles.afficheSurtitre}>Ce que voit un talent connecté</p>
+        <div className={p.photo}>{photo}</div>
+
+        <div className={s.rang}>
+          <div className={p.noms}>
+            <input
+              className={`${s.titre} ${p.nom}`}
+              type="text"
+              aria-label="Prénom"
+              placeholder="Prénom"
+              autoComplete="given-name"
+              {...champTexte("first_name")}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
+            />
+            <input
+              className={`${s.titre} ${p.nom}`}
+              type="text"
+              aria-label="Nom"
+              placeholder="Nom"
+              autoComplete="family-name"
+              {...champTexte("last_name")}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
+            />
+          </div>
+          {/* L'œil ouvre la fiche, comme sur « Mes projets » (05/12). */}
+          <Link href={`/membres/${donnees.id}`} className={s.oeil} aria-label="Voir ma fiche" title="Voir ma fiche">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M1.5 12s3.8-7 10.5-7 10.5 7 10.5 7-3.8 7-10.5 7S1.5 12 1.5 12Z" />
+              <circle cx="12" cy="12" r="3.2" />
+            </svg>
+          </Link>
+        </div>
+        {marque("first_name") ?? marque("last_name")}
+        <Explication repliee={rempli.identite}>
+          <p className={p.gris}>
+            C&apos;est le nom que les autres membres voient. Si tu signes sous un nom de plume,
+            c&apos;est lui qu&apos;il faut mettre ici.
+          </p>
+        </Explication>
+
+        <div className={p.infos}>
+          {(libelleCategorie || metiersRanges.length > 0) && (
+            <p className={profilStyles.afficheLigne}>
+              {[libelleCategorie, metiersRanges.slice(0, 3).map((m) => libellesMetiers[m]).join(", ")]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+          {lieu && <p className={profilStyles.afficheLigne}>{lieu}</p>}
+          {donnees.validation_status === "en_attente" && (
+            <p className={profilStyles.afficheAttente}>
+              En attente de validation par l&apos;équipe de la Maison des Scénaristes/WeFilmGood
+            </p>
+          )}
+          {replique}
+          {matchDuJour}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ Les lignes */}
+      <div className={s.lignes}>
+        <Ligne
+          titre="Je suis…"
+          resume={libelleCategorie ?? ""}
+          fait={!!categorie}
+          ouverte={ouverte === "categorie"}
+          surClic={() => basculer("categorie")}
+          marque={ouverte === "categorie" ? null : marque("categorie")}
+        >
+          <div className={p.ovales}>
+            {CATEGORIES.map((c) => ovale(choix === c.value, c.label, () => choisir(c.value), c.value))}
+          </div>
+          {choix && <p className={p.gris}>{CATEGORIES.find((c) => c.value === choix)?.hint}</p>}
+          {proChoisi && (
+            <label className={s.sousChamp}>
+              <span>Ta référence professionnelle</span>
+              {/* Texte libre, pas « url » : le serveur ajoute https:// s'il manque (10/10). */}
+              <input
+                className={s.champ}
+                type="text"
+                inputMode="url"
+                value={reference}
+                onChange={(e) => {
+                  setReference(e.target.value);
+                  setSignes((avant) => ({ ...avant, categorie: "" }));
+                }}
+                placeholder="www.tonsite.com (ou page IMDb)"
+              />
+              <Explication repliee={rempli.identite}>
+                <span className={p.gris}>
+                  Obligatoire pour un producteur ou un autre talent : ton site (ou ta page
+                  IMDb, Unifrance) — de quoi montrer au moins une expérience sur un film, un court
+                  métrage ou un clip. C&apos;est sur cette référence que l&apos;administration
+                  valide ton profil.
+                </span>
+              </Explication>
+            </label>
+          )}
+          {boutonCategorie && (proChoisi || categorie) ? (
+            <div className={p.pied}>
+              <button
+                type="button"
+                className={`${formStyles.submit} ${p.bouton}`}
+                disabled={envoiCategorie}
+                onClick={confirmerCategorie}
+              >
+                Enregistrer
+              </button>
+            </div>
+          ) : null}
+          {marque("categorie")}
+        </Ligne>
+
+        <Ligne
+          titre="Ton parcours"
+          resume={textes.biofilmo.trim() || "3 minutes · Raconte-nous ton parcours"}
+          fait={!!textes.biofilmo.trim()}
+          ouverte={ouverte === "parcours"}
+          surClic={() => basculer("parcours")}
+          marque={
+            ouverte === "parcours"
+              ? null
+              : (marque("biofilmo") ?? marque("societe") ?? marque("site") ?? marque("agent_name") ?? marque("linkedin"))
+          }
+        >
+          <Explication repliee={rempli.parcours}>
+            <p className={p.gris}>Visible par les membres connectés.</p>
+          </Explication>
+          <textarea
+            className={s.champ}
+            aria-label="Ton parcours"
+            rows={6}
+            placeholder={
+              categorie === "auteur"
+                ? "Pas d'expérience dans le cinéma ?\nC'est ton imagination qui prime.\nCe qui a de la valeur, c'est ton expérience de la vie."
+                : undefined
+            }
+            {...champTexte("biofilmo")}
+          />
+          {marque("biofilmo")}
+
+          {/* La société du producteur (14/11). */}
+          {categorie === "producteur" && (
+            <label className={s.sousChamp}>
+              <span>Société</span>
+              <input className={s.champ} type="text" maxLength={200} {...champTexte("societe")} />
+              {marque("societe")}
+            </label>
+          )}
+
+          {categorie === "auteur" && (
+            <div className={p.question}>
+              {interrupteur("site_reponse", "As-tu un site internet ?")}
+              {ouiNon.site_reponse && (
+                <input className={s.champ} type="text" inputMode="url" placeholder="https://" aria-label="Site internet" {...champTexte("site")} />
+              )}
+              {marque("site_reponse") ?? marque("site")}
+            </div>
+          )}
+
+          {questionAgentConcernee(categorie, metiers.map((role_slug) => ({ role_slug }))) && (
+            <div className={p.question}>
+              {interrupteur("agent_reponse", "As-tu un agent ?")}
+              {ouiNon.agent_reponse && (
+                <input className={s.champ} type="text" placeholder="Nom de ton agent" aria-label="Nom de ton agent" {...champTexte("agent_name")} />
+              )}
+              {marque("agent_reponse") ?? marque("agent_name")}
+            </div>
+          )}
+
+          <div className={p.question}>
+            {interrupteur("reseaux_reponse", "As-tu des réseaux ou des sites professionnels ?")}
+            {ouiNon.reseaux_reponse && (
+              <label className={s.sousChamp}>
+                <span>LinkedIn</span>
+                <input
+                  className={s.champ}
+                  type="text"
+                  inputMode="url"
+                  placeholder="https://www.linkedin.com/in/…"
+                  {...champTexte("linkedin")}
+                />
+              </label>
+            )}
+            {marque("reseaux_reponse") ?? marque("linkedin")}
+          </div>
+        </Ligne>
+
+        <Ligne
+          titre="Mes autres compétences"
+          resume={metiersRanges.map((m) => libellesMetiers[m]).join(", ")}
+          fait={metiers.length > 0}
+          ouverte={ouverte === "metiers"}
+          surClic={() => basculer("metiers")}
+          marque={ouverte === "metiers" ? null : marque("metiers")}
+        >
+          <div className={p.ovales}>
+            {METIERS_PRINCIPAUX.map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), m))}
+            <button
+              type="button"
+              className={autresMetiers ? p.autreOuvert : s.choix}
+              aria-expanded={autresMetiers}
+              onClick={() => setAutresMetiers((v) => !v)}
+            >
+              Un autre métier
+            </button>
+          </div>
+          {autresMetiers && (
+            <div className={p.ovales}>
+              {METIERS_SECONDAIRES.map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), m))}
+            </div>
+          )}
+          {marque("metiers")}
+        </Ligne>
+
+        <Ligne
+          titre="Langues parlées"
+          resume={nomsLangues.join(", ")}
+          fait={langues.length > 0}
+          ouverte={ouverte === "langues"}
+          surClic={() => basculer("langues")}
+          marque={ouverte === "langues" ? null : marque("langues")}
+        >
+          <div className={p.ovales}>
+            {toutesLangues
+              .filter((l) => LANGUES_PRINCIPALES.includes(l.code))
+              .map((l) => ovale(langues.includes(l.code), l.label, () => toucherLangue(l.code), l.code))}
+            <button
+              type="button"
+              className={autresLangues ? p.autreOuvert : s.choix}
+              aria-expanded={autresLangues}
+              onClick={() => setAutresLangues((v) => !v)}
+            >
+              Une autre langue…
+            </button>
+          </div>
+          {autresLangues && (
+            <div className={p.ovales}>
+              {toutesLangues
+                .filter((l) => !LANGUES_PRINCIPALES.includes(l.code))
+                .map((l) => ovale(langues.includes(l.code), l.label, () => toucherLangue(l.code), l.code))}
+            </div>
+          )}
+          {marque("langues")}
+        </Ligne>
+
+        <Ligne
+          titre="CinéMatch"
+          resume={nbReponses >= 10 ? "" : "5 minutes · facultatif"}
+          fait={nbReponses >= 10}
+          ouverte={ouverte === "cinematch"}
+          surClic={() => basculer("cinematch")}
+          large
+        >
+          {/* Refermer la ligne (ou quitter la page) pose le verrou des
+              réponses (06/12, Sarah : « Oui, à la fermeture »). */}
+          <TambourCineMatch questions={questions} auto apresFermeture={() => router.refresh()} />
+        </Ligne>
+
+        <Ligne
+          titre="Réservé à l'administration"
+          resume={lieu}
+          fait={!!textes.city.trim() && !!textes.country}
+          ouverte={ouverte === "admin"}
+          surClic={() => basculer("admin")}
+          marque={
+            ouverte === "admin" ? null : (marque("city") ?? marque("country") ?? marque("phone"))
+          }
+        >
+          <Explication repliee={rempli.identite}>
+            <p className={p.gris}>
+              Les informations ci-dessous sont réservées uniquement à l&apos;équipe de la Maison des
+              Scénaristes/WeFilmGood afin de te joindre. Aucun talent connecté à la plateforme ne
+              peut les voir.
+            </p>
+          </Explication>
+
+          <div className={s.sousChamp}>
+            <span>Adresse email</span>
+            <p className={p.valeur}>{donnees.email}</p>
+            <Link href="/profil/adresse" className={p.lien}>
+              Changer d&apos;adresse
+            </Link>
+          </div>
+
+          <label className={s.sousChamp}>
+            <span>Téléphone (avec indicatif)</span>
+            <input
+              className={s.champ}
+              type="tel"
+              placeholder="+33 6 12 34 56 78"
+              autoComplete="tel"
+              {...champTexte("phone")}
+            />
+            {/* Texte de Sarah (18/10). */}
+            <Explication repliee={rempli.identite}>
+              <span className={p.gris}>
+                Numéro réservé à l&apos;équipe de la Maison des Scénaristes. Utilisation
+                exceptionnelle, le contact par email est prioritaire.
+              </span>
+            </Explication>
+            {marque("phone")}
+          </label>
+
+          <label className={s.sousChamp}>
+            <span>Ville</span>
+            <input className={s.champ} type="text" autoComplete="off" {...champTexte("city")} />
+            {marque("city")}
+          </label>
+
+          <label className={s.sousChamp}>
+            <span>Pays</span>
+            <select
+              className={s.champ}
+              value={textes.country}
+              aria-label={nomPays || "Pays"}
+              onChange={async (e) => {
+                const valeur = e.target.value;
+                setTextes((avant) => ({ ...avant, country: valeur }));
+                let retour: Retour;
+                try {
+                  retour = await enregistrerChampProfil("country", valeur);
+                } catch {
+                  retour = { ok: false };
+                }
+                if (retour.ok) setEnregistres((avant) => ({ ...avant, country: valeur }));
+                else setTextes((avant) => ({ ...avant, country: enregistres.country ?? "" }));
+                signe("country", retour);
+              }}
+            >
+              <option value="" disabled>
+                Choisir un pays
+              </option>
+              {PAYS.map((x) => (
+                <option key={x.code} value={x.code}>
+                  {x.nom}
+                </option>
+              ))}
+            </select>
+            {marque("country")}
+          </label>
+        </Ligne>
+      </div>
+    </div>
+  );
+}

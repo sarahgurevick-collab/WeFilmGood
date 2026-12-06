@@ -18,12 +18,15 @@ export default function ChampLibre({
   placeholder,
   suggestions,
   disabled = false,
+  surEntree,
 }: {
   name: string;
   defaultValue: string;
   placeholder: string;
   suggestions: string[];
   disabled?: boolean;
+  /** Le tambour (06/12) : « Entrée » passe à la question suivante au lieu d'envoyer le formulaire. */
+  surEntree?: () => void;
 }) {
   const [valeur, setValeur] = useState(defaultValue);
   const [ouverte, setOuverte] = useState(false);
@@ -71,6 +74,11 @@ export default function ChampLibre({
         onBlur={() => setTimeout(() => setOuverte(false), 150)}
         onKeyDown={(e) => {
           if (e.key === "Escape") setOuverte(false);
+          if (e.key === "Enter" && surEntree) {
+            e.preventDefault();
+            setOuverte(false);
+            surEntree();
+          }
         }}
         placeholder={placeholder}
         autoComplete="off"

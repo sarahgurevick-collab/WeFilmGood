@@ -33,8 +33,8 @@ export default function ChampPhoto({
   x?: number;
   y?: number;
   initiale: string;
-  /** La page où revenir après l'envoi (le profil du lecteur) ; par défaut l'identité. */
-  retour?: "/lecteur/profil";
+  /** La page où revenir après l'envoi (le profil du lecteur, « Mon profil ») ; par défaut l'identité. */
+  retour?: "/lecteur/profil" | "/profil";
   /** Pour l'administration, sur le profil d'un talent (05/11) : la photo de ce talent. */
   membre?: string;
 }) {

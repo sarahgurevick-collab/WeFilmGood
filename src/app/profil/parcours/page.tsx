@@ -8,7 +8,6 @@ import { calculerCompletion } from "../completion";
 import { saveParcours } from "../actions";
 import { metiersPourCategorie, questionAgentConcernee } from "../metiers";
 import styles from "../profil.module.css";
-import CaseAutre from "./CaseAutre";
 import OuiNon from "./OuiNon";
 import ReseauxSociaux from "./ReseauxSociaux";
 
@@ -30,7 +29,7 @@ export default async function ParcoursPage({
   } = await supabase.auth.getUser();
   if (!user) redirect("/connexion?next=/profil/parcours");
 
-  const [{ data: profil }, { data: liens }, { data: metiers }, { data: genresChoisis }, { data: tousGenres }] =
+  const [{ data: profil }, { data: liens }, { data: metiers }] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -44,10 +43,7 @@ export default async function ParcoursPage({
       // (professions complémentaires comprises), pour qu'ils apparaissent
       // cochés et soient conservés à l'enregistrement (11/10, Sarah).
       supabase.rpc("metiers_du_membre", { uid: user.id }),
-      supabase.from("profile_genres").select("genre_slug").eq("profile_id", user.id),
-      supabase.from("genres").select("slug, label_fr").order("position"),
     ]);
-  const aGenre = (slug: string) => (genresChoisis ?? []).some((g) => g.genre_slug === slug);
   const valeursReseaux = Object.fromEntries((liens ?? []).map((l) => [l.network, l.url]));
   // Les métiers proposés dépendent de la catégorie choisie en bloc 1 :
   // quatre métiers d'écriture pour un auteur, les métiers du plateau et
@@ -114,13 +110,6 @@ export default async function ParcoursPage({
                   {m.label}
                 </label>
               ))}
-              <CaseAutre
-                libelle="Un autre métier…"
-                nomCase="autre_metier_actif"
-                nomTexte="autre_metier"
-                actif={!!profil?.autre_metier_actif}
-                texte={profil?.autre_metier ?? ""}
-              />
             </div>
           </div>
         ) : (
@@ -130,25 +119,6 @@ export default async function ParcoursPage({
             proposés ici.
           </p>
         )}
-
-        <div className={formStyles.field}>
-          <span>Mes genres de prédilection</span>
-          <div className={formStyles.roles}>
-            {(tousGenres ?? []).map((g) => (
-              <label key={g.slug} className={formStyles.role}>
-                <input type="checkbox" name="genres" value={g.slug} defaultChecked={aGenre(g.slug)} />
-                {g.label_fr}
-              </label>
-            ))}
-            <CaseAutre
-              libelle="Un autre genre…"
-              nomCase="autre_genre_actif"
-              nomTexte="autre_genre"
-              actif={!!profil?.autre_genre_actif}
-              texte={profil?.autre_genre ?? ""}
-            />
-          </div>
-        </div>
 
         {profil?.category === "auteur" && (
           <OuiNon

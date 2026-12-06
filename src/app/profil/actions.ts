@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { MIN_REPONSES, reponsesDuFormulaire } from "@/lib/cinematch";
+import { reponsesVerrouillees } from "@/lib/cinematch-constantes";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import sharp from "sharp";
@@ -168,10 +169,8 @@ export async function saveParcours(formData: FormData) {
         : {}),
       // La société : seul le producteur la saisit (14/11).
       ...(profil?.category === "producteur" ? { societe: texte(formData, "societe")?.slice(0, 200) ?? null } : {}),
-      autre_metier_actif: formData.get("autre_metier_actif") === "1",
-      autre_metier: formData.get("autre_metier_actif") === "1" ? texte(formData, "autre_metier") : null,
-      autre_genre_actif: formData.get("autre_genre_actif") === "1",
-      autre_genre: formData.get("autre_genre_actif") === "1" ? texte(formData, "autre_genre") : null,
+      // Plus de champ libre « Un autre métier… » (06/12/2026, Sarah : « cela
+      // devient trop spécifique ») : les textes déjà écrits restent en base.
       updated_at: new Date().toISOString(),
     })
     .eq("id", user.id);
@@ -195,13 +194,8 @@ export async function saveParcours(formData: FormData) {
     }
   }
 
-  const genres = formData.getAll("genres").map(String);
-  await supabase.from("profile_genres").delete().eq("profile_id", user.id);
-  if (genres.length) {
-    await supabase
-      .from("profile_genres")
-      .insert(genres.map((genre_slug) => ({ profile_id: user.id, genre_slug })));
-  }
+  // Les genres de prédilection ne se demandent plus (06/12/2026) : les
+  // réponses déjà données restent en base, intactes.
 
   for (const reseau of RESEAUX) {
     // « imdb.com/name/… » vaut « https://imdb.com/name/… » : on complète.
@@ -232,9 +226,13 @@ export async function saveParcours(formData: FormData) {
 export async function saveGouts(formData: FormData) {
   const { supabase, user } = await requireUser("/profil/cinematch");
 
-  const [{ data: questions }, { data: fiche }] = await Promise.all([
+  const [{ data: questions }, { data: fiche, error: erreurFiche }] = await Promise.all([
     supabase.from("personality_questions").select("key"),
-    supabase.from("profiles").select("personality_answers, personality_unlocked_at").eq("id", user.id).maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("personality_answers, personality_locked_at, personality_unlocked_at")
+      .eq("id", user.id)
+      .maybeSingle(),
   ]);
   const nouvelles = reponsesDuFormulaire(
     formData,
@@ -243,19 +241,23 @@ export async function saveGouts(formData: FormData) {
 
   // Les réponses déjà données sont verrouillées (20/10/2026) : on ne peut
   // que répondre aux questions restées vides, sauf si l'administration a
-  // déverrouillé ce membre (une seule sauvegarde). Le verrou ne vient qu'une
-  // fois assez de réponses enregistrées pour qu'un match existe (21/10) : qui
-  // sauvegarde 4 réponses en chemin peut encore les changer.
-  const deverrouille = !!fiche?.personality_unlocked_at;
+  // déverrouillé ce membre. Le verrou se pose quand on a fini (06/12 :
+  // l'envoi du formulaire vaut fermeture), à partir de 12 réponses.
+  // Une lecture ratée ne doit pas effacer les réponses déjà données.
+  if (erreurFiche) {
+    console.error("Réponses CinéMatch illisibles :", erreurFiche.message);
+    redirect("/profil?erreur=" + encodeURIComponent("Non enregistré. Réessaie."));
+  }
   const anciennes = (fiche?.personality_answers ?? {}) as Record<string, string>;
-  const verrouille = !deverrouille && Object.keys(anciennes).length >= MIN_REPONSES;
+  const verrouille = reponsesVerrouillees(fiche);
   const reponses = verrouille ? { ...nouvelles, ...anciennes } : nouvelles;
+  const assez = Object.keys(reponses).length >= MIN_REPONSES;
 
   await supabase
     .from("profiles")
     .update({
       personality_answers: reponses,
-      personality_unlocked_at: null,
+      ...(assez ? { personality_locked_at: new Date().toISOString(), personality_unlocked_at: null } : {}),
       updated_at: new Date().toISOString(),
     })
     .eq("id", user.id);
@@ -290,7 +292,10 @@ const BUCKET_PHOTOS = "avatars";
  * (qui n'a pas accès à /profil). Une liste fermée, jamais une adresse libre.
  */
 function pageDeRetourPhoto(formData: FormData) {
-  return formData.get("retour") === "/lecteur/profil" ? "/lecteur/profil" : "/profil/identite";
+  const retour = formData.get("retour");
+  // « Mon profil » en lignes (06/12) : la photo est dans le chapeau de /profil.
+  if (retour === "/profil") return "/profil";
+  return retour === "/lecteur/profil" ? "/lecteur/profil" : "/profil/identite";
 }
 
 /**

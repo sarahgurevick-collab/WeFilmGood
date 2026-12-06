@@ -608,7 +608,7 @@ const ETINCELLES = Array.from({ length: 14 }, (_, k) => {
   };
 });
 
-function Ligne({
+export function Ligne({
   titre,
   resume,
   fait,

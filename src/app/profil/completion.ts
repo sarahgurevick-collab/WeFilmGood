@@ -15,7 +15,7 @@ export const BLOCS: { cle: Bloc; numero: number; titre: string; resume: string; 
     numero: 2,
     titre: "Ton parcours",
     resume:
-      "Ton parcours · tes autres compétences · tes genres de prédilection · ton agent · tes réseaux.",
+      "Ton parcours · tes autres compétences · ton agent · tes réseaux.",
     duree: "3 minutes · Raconte-nous ton parcours",
   },
   {
@@ -53,7 +53,7 @@ const arrondi = (n: number, total: number) => (total === 0 ? 0 : Math.round((n /
  *    référence professionnelle — seulement pour un producteur ou un
  *    autre talent, à qui elle est demandée ;
  *  - votre parcours : biofilmographie, au moins un métier, au moins un
- *    genre, un agent, au moins un réseau social ;
+ *    réseau social (les genres ne comptent plus depuis le 06/12/2026) ;
  *  - mieux vous connaître : le portrait chinois, question par question,
  *    sur le nombre réel de questions posées.
  */
@@ -65,7 +65,6 @@ export async function calculerCompletion(
     { data: profil },
     { count: metiers },
     { count: langues },
-    { count: genres },
     { count: reseaux },
     { count: questionsPortrait },
   ] = await Promise.all([
@@ -86,10 +85,6 @@ export async function calculerCompletion(
       .select("language_code", { count: "exact", head: true })
       .eq("profile_id", userId),
     supabase
-      .from("profile_genres")
-      .select("genre_slug", { count: "exact", head: true })
-      .eq("profile_id", userId),
-    supabase
       .from("profile_social_links")
       .select("network", { count: "exact", head: true })
       .eq("profile_id", userId),
@@ -104,7 +99,9 @@ export async function calculerCompletion(
   // compte pas : avoir un agent n'est pas obligatoire, et le compter
   // poussait les talents à mettre leur propre nom (Sarah, 09/10/2026).
   const metierRenseigne = (metiers ?? 0) > 0 || !!profil?.autre_metier_actif;
-  const genreRenseigne = (genres ?? 0) > 0 || !!profil?.autre_genre_actif;
+  // Les genres de prédilection ne comptent plus (06/12/2026, Sarah : « cela
+  // ne sert à rien », « redondant avec le CinéMatch ») : la ligne est
+  // retirée de « Mon profil », les réponses restent en base.
   const reseauxRenseignes = profil?.reseaux_reponse === false || (reseaux ?? 0) > 0;
 
   // Un auteur n'a pas de référence à fournir : son site est une question
@@ -125,7 +122,6 @@ export async function calculerCompletion(
     [siteRenseigne, profil?.category === "auteur" ? "Site internet" : "Ta référence professionnelle"],
     [metierRenseigne, "Mes autres compétences"],
     [(langues ?? 0) > 0, "Langues parlées"],
-    [genreRenseigne, "Mes genres de prédilection"],
     [portrait >= 10, "CinéMatch"],
   ];
   const manquants = reperes.filter(([fait]) => !fait).map(([, intitule]) => intitule);
@@ -148,7 +144,6 @@ export async function calculerCompletion(
     !!profil?.biofilmo,
     ...(profil?.category === "auteur" ? [siteRenseigne] : []),
     metierRenseigne,
-    genreRenseigne,
     reseauxRenseignes,
   ];
 
@@ -162,7 +157,7 @@ export async function calculerCompletion(
     },
     fait: {
       identite: !!profil?.category,
-      parcours: !!profil?.biofilmo || !!profil?.website || metierRenseigne || genreRenseigne,
+      parcours: !!profil?.biofilmo || !!profil?.website || metierRenseigne,
       cinematch: portrait > 0,
     },
     profil: profil

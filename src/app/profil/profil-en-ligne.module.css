@@ -1,0 +1,138 @@
+/* « Mon profil » rempli sur place (06/12/2026) : le chapeau et les lignes
+   reprennent ceux de « Mes projets » (mes-projets/fiche.module.css) ; ici,
+   seulement ce qui est propre au profil. */
+
+.chapeau {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+/* La photo ronde, au milieu. */
+.photo {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.photo > div {
+  flex-direction: column;
+  margin-top: 4px;
+}
+
+.photo > div > div:last-child {
+  align-items: center;
+  text-align: center;
+}
+
+/* Le prénom et le nom, écrits dans le chapeau comme le titre d'un projet. */
+.noms {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.nom {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.infos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.infos > * {
+  text-align: center;
+}
+
+.gris {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dim);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.ovales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* « Un autre métier », « Une autre langue… » ouverts : le contour seul. */
+.autreOuvert {
+  padding: 6px 14px;
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13px !important;
+  cursor: pointer;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.pied {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.bouton {
+  text-transform: none;
+}
+
+.valeur {
+  margin: 0;
+  font-size: 15px;
+  color: var(--fg);
+  word-break: break-all;
+}
+
+.lien {
+  align-self: flex-start;
+  font-size: 13px;
+  color: var(--dim);
+  text-decoration: underline;
+}
+
+/* Le haut de la page : la jauge sous le titre, comme sur « Mes projets ». */
+.remplissage {
+  max-width: 260px;
+  margin-top: 12px;
+}
+
+.remplissage p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--dim);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.remplissage strong {
+  margin-left: 4px;
+  font-size: 13px;
+  color: var(--fg);
+}
+
+.manque {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--rouge-wfg);
+  text-transform: none;
+  letter-spacing: normal;
+}

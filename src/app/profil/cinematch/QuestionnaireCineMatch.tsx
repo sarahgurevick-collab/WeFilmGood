@@ -3,15 +3,88 @@ import { createClient } from "@/lib/supabase/server";
 import { apercuCineMatch } from "@/app/cinematch/actions";
 import BoutonEnregistrer from "@/app/cinematch/BoutonEnregistrer";
 import BrouillonCineMatch from "@/app/cinematch/BrouillonCineMatch";
-import ChampLibre from "@/app/cinematch/ChampLibre";
-import { TEXTES } from "@/app/cinematch/textes";
-import { MIN_REPONSES } from "@/lib/cinematch";
-import { joliLibelle } from "@/lib/cinematch-constantes";
+import TambourCineMatch, { type QuestionTambour } from "@/app/cinematch/TambourCineMatch";
+import { joliLibelle, reponsesVerrouillees } from "@/lib/cinematch-constantes";
 import { saveGouts } from "../actions";
 import styles from "../profil.module.css";
 
 type Question = { key: string; label_fr: string; kind: string; position: number };
 type Option = { question_key: string; option_slug: string; label_fr: string; position: number };
+
+/**
+ * Les vingt questions prêtes pour le tambour (06/12/2026) : la liste, les
+ * réponses des autres pour le champ libre, la réponse déjà donnée et son
+ * verrou. Partagé par le questionnaire et la ligne CinéMatch de « Mon profil ».
+ */
+export async function questionsDuTambour(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string | undefined,
+  questionsMatchees: string[] = [],
+): Promise<QuestionTambour[]> {
+  const [{ data: profil, error: erreurProfil }, { data: questions }, { data: options }, { data: suggestions }, { data: libelles }] =
+    await Promise.all([
+      userId
+        ? supabase
+            .from("profiles")
+            .select("personality_answers, personality_locked_at, personality_unlocked_at")
+            .eq("id", userId)
+            .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
+      supabase.from("personality_questions").select("key, label_fr, kind, position").order("position"),
+      supabase
+        .from("personality_options")
+        .select("question_key, option_slug, label_fr, position")
+        .order("position"),
+      // Les réponses libres déjà données par d'autres (au moins deux
+      // personnes, jamais nominatif), proposées en tapant dans le champ
+      // (21/10, Sarah) : voir la migration 0179.
+      supabase.rpc("suggestions_portrait"),
+      // Les libellés posés, même pour une réponse donnée une seule fois.
+      supabase.from("personality_libre_libelles").select("question_key, texte, libelle"),
+    ]);
+
+  // Des réponses illisibles ne s'affichent pas vides : on s'arrête là.
+  if (erreurProfil) throw new Error(`Réponses CinéMatch illisibles : ${erreurProfil.message}`);
+  const reponses = ((profil as { personality_answers?: unknown } | null)?.personality_answers ?? {}) as Record<
+    string,
+    string
+  >;
+  // Une réponse donnée est verrouillée une fois le CinéMatch refermé avec
+  // assez de réponses (06/12), sauf déverrouillage de l'administration.
+  const verrouille = reponsesVerrouillees(
+    profil as { personality_locked_at?: string | null; personality_unlocked_at?: string | null } | null,
+  );
+  // Les réponses libres sont stockées sous une forme de comparaison
+  // (« incompris ») ; on affiche leur libellé (« L'Incompris », table
+  // personality_libre_libelles, migration 0185), sinon une majuscule au début.
+  // Ce qui est recopié dans le champ repasse en forme de comparaison à
+  // l'enregistrement (déclencheur).
+  type Suggestion = { question_key: string; texte: string; libelle: string };
+  const libelleDe = (key: string, texte: string) =>
+    ((libelles ?? []) as Suggestion[]).find((s) => s.question_key === key && s.texte === texte)?.libelle ??
+    ((suggestions ?? []) as Suggestion[]).find((s) => s.question_key === key && s.texte === texte)?.libelle ??
+    joliLibelle(texte);
+
+  return ((questions ?? []) as Question[]).map((q) => {
+    const r = reponses[q.key] ?? "";
+    const libre = r.startsWith("autre:");
+    return {
+      key: q.key,
+      label: q.label_fr,
+      // Une question libre (le dîner avec l'hôte idéal) n'a aucune option :
+      // pas de menu « Choisir… » vide (Sarah, 08/11/2026).
+      libre: q.kind === "libre",
+      options: ((options ?? []) as Option[])
+        .filter((o) => o.question_key === q.key)
+        .map((o) => ({ slug: o.option_slug, label: o.label_fr })),
+      suggestions: ((suggestions ?? []) as Suggestion[]).filter((s) => s.question_key === q.key).map((s) => s.libelle),
+      liste: r && !libre ? r : "",
+      texteLibre: libre ? libelleDe(q.key, r.slice("autre:".length)) : "",
+      verrouillee: verrouille && !!r,
+      matchee: questionsMatchees.includes(q.key),
+    };
+  });
+}
 
 /**
  * Les vingt questions « si j'étais… » de CinéMatch (le portrait chinois de
@@ -24,6 +97,8 @@ type Option = { question_key: string; option_slug: string; label_fr: string; pos
  *
  * `questionsMatchees` : les questions où la personne a répondu comme son
  * meilleur match prennent un cadre aux couleurs des engagements (21/10).
+ *
+ * Depuis le 06/12/2026, les questions tournent en tambour (TambourCineMatch).
  *
  * Sans `userId` (visiteur sans compte), le formulaire mène au meilleur
  * match puis à la demande d'adresse email ; ses réponses sont gardées dans
@@ -39,57 +114,7 @@ export default async function QuestionnaireCineMatch({
   questionsMatchees?: string[];
 }) {
   const supabase = await createClient();
-  const [{ data: profil }, { data: questions }, { data: options }, { data: suggestions }, { data: libelles }] =
-    await Promise.all([
-      userId
-        ? supabase.from("profiles").select("personality_answers, personality_unlocked_at").eq("id", userId).maybeSingle()
-        : Promise.resolve({ data: null }),
-      supabase.from("personality_questions").select("key, label_fr, kind, position").order("position"),
-      supabase
-        .from("personality_options")
-        .select("question_key, option_slug, label_fr, position")
-        .order("position"),
-      // Les réponses libres déjà données par d'autres (au moins deux
-      // personnes, jamais nominatif), proposées en tapant dans le champ de
-      // droite (21/10, Sarah) : voir la migration 0179.
-      supabase.rpc("suggestions_portrait"),
-      // Les libellés posés, même pour une réponse donnée une seule fois.
-      supabase.from("personality_libre_libelles").select("question_key, texte, libelle"),
-    ]);
-
-  const reponses = (profil?.personality_answers ?? {}) as Record<string, string>;
-  // Une réponse donnée est verrouillée (le serveur la garde de toute façon),
-  // sauf si l'administration a déverrouillé ce membre.
-  const deverrouille = !!profil?.personality_unlocked_at;
-  // Le grisé ne vient qu'à la fin : une fois assez de réponses enregistrées
-  // pour avoir un match. Avant, on peut tout changer.
-  const verrouille = !deverrouille && Object.keys(reponses).length >= MIN_REPONSES;
-  const verrouillee = (key: string) => verrouille && !!reponses[key];
-  const optionsDe = (key: string) =>
-    ((options ?? []) as Option[]).filter((o) => o.question_key === key);
-  // Les réponses libres sont stockées sous une forme de comparaison
-  // (« incompris ») ; on affiche leur libellé (« L'Incompris », table
-  // personality_libre_libelles, migration 0185), sinon une majuscule au début.
-  // Ce qui est recopié dans le champ repasse en forme de comparaison à
-  // l'enregistrement (déclencheur).
-  type Suggestion = { question_key: string; texte: string; libelle: string };
-  const libelleDe = (key: string, texte: string) =>
-    ((libelles ?? []) as Suggestion[]).find((s) => s.question_key === key && s.texte === texte)?.libelle ??
-    ((suggestions ?? []) as Suggestion[]).find((s) => s.question_key === key && s.texte === texte)?.libelle ??
-    joliLibelle(texte);
-  const suggestionsDe = (key: string) =>
-    ((suggestions ?? []) as Suggestion[]).filter((s) => s.question_key === key).map((s) => s.libelle);
-
-  // Une réponse « autre:… » ne figure pas dans la liste : on la montre
-  // dans le champ libre, et la liste reste sur « Choisir ».
-  const reponseListe = (key: string) => {
-    const r = reponses[key];
-    return r && !r.startsWith("autre:") ? r : "";
-  };
-  const reponseLibre = (key: string) => {
-    const r = reponses[key];
-    return r && r.startsWith("autre:") ? libelleDe(key, r.slice("autre:".length)) : "";
-  };
+  const questions = await questionsDuTambour(supabase, userId, questionsMatchees);
 
   return (
     <form className={formStyles.form} action={userId ? saveGouts : apercuCineMatch} style={{ marginTop: 24 }}>
@@ -100,42 +125,12 @@ export default async function QuestionnaireCineMatch({
           Le principe du portrait chinois consiste à définir une personne en l&apos;associant
           à des métaphores, à travers une série de questions rituelles.
         </p>
-        {userId && verrouille && (
-          <p className={formStyles.hint}>{TEXTES.reponsesVerrouillees}</p>
-        )}
-
-        {((questions ?? []) as Question[]).map((q) => (
-          <div key={q.key} className={`${formStyles.field} ${styles.question} ${questionsMatchees.includes(q.key) ? styles.matchee : ""}`}>
-            <span>{q.label_fr}</span>
-            <div className={styles.row}>
-              {/* Une question libre (le dîner avec l'hôte idéal) n'a aucune
-                  option : pas de menu « Choisir… » vide, le champ prend toute
-                  la largeur avec sa propre phrase (Sarah, 08/11/2026). */}
-              {q.kind !== "libre" && (
-                <select name={`q_${q.key}`} defaultValue={reponseListe(q.key)} disabled={verrouillee(q.key)}>
-                  <option value="">Choisir…</option>
-                  {optionsDe(q.key).map((o) => (
-                    <option key={o.option_slug} value={o.option_slug}>
-                      {o.label_fr}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <ChampLibre
-                name={`q_${q.key}_autre`}
-                defaultValue={reponseLibre(q.key)}
-                placeholder={q.kind === "libre" ? "Réel ou imaginaire, qui inviterais-tu ?" : "ou autre chose…"}
-                suggestions={suggestionsDe(q.key)}
-                disabled={verrouillee(q.key)}
-              />
-            </div>
-          </div>
-        ))}
+        <TambourCineMatch questions={questions} />
       </div>
 
       <div className={styles.pied}>
         {/* « Enregistrer », à droite (01/11, Sarah). */}
-        <BoutonEnregistrer reponsesInitiales={Object.keys(reponses).length} />
+        <BoutonEnregistrer />
       </div>
     </form>
   );
