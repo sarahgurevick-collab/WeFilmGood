@@ -249,13 +249,17 @@ export default async function ProfilMembrePage({
   const libelles = new Map(((roles ?? []) as { slug: string; label_fr: string }[]).map((r) => [r.slug, r.label_fr]));
   const metiers = ((slugs as string[] | null) ?? [])
     .filter((m) => m !== "lecteur")
-    .map((m) => libelles.get(m))
-    .filter(Boolean)
+    .map((m) => libelles.get(m));
+  const categorie = { auteur: "Auteur", producteur: "Producteur", talent: "Autre talent" }[membre.category ?? ""] ?? null;
+  // « Producteur · Distributeur, Producteur » : le métier qui redit la
+  // catégorie n'est pas répété (06/12).
+  const metiersAffiches = metiers
+    .filter((m): m is string => !!m && m !== categorie)
     .slice(0, 3)
     .join(", ");
-  const categorie = { auteur: "Auteur", producteur: "Producteur", talent: "Autre talent" }[membre.category ?? ""] ?? null;
   const pays = PAYS.find((x) => x.code === membre.country?.toUpperCase())?.nom ?? membre.country ?? "";
-  const lieu = masque ? "" : [membre.city?.trim(), pays.trim()].filter(Boolean).join(", ");
+  const ville = membre.city?.trim() ?? "";
+  const lieu = masque ? "" : [ville.charAt(0).toUpperCase() + ville.slice(1), pays.trim()].filter(Boolean).join(", ");
   // Les ComedyPitchs du comédien (Sarah, 12/11 : « aussi sur le profil du
   // comédien »). Tant que les profils sont masqués aux autres membres (nom
   // caché, photo floutée), ils ne paraissent que pour lui et l'administration.
@@ -264,7 +268,8 @@ export default async function ProfilMembrePage({
   const musicpitchs = masque ? [] : await musicpitchsDuCompositeur(membre.id, user.id);
 
   return (
-    <PageShell>
+    // Fond blanc, comme « Mon profil » dont le chapeau montre cette fiche (06/12).
+    <PageShell connecte theme="clair" barreSombre>
       <section className={styles.chapeau} aria-label="Profil du membre">
         <p className={styles.surtitre}>Membre</p>
         {/* La photo, ronde comme le logo. Sans photo, l'initiale. L'administration
@@ -294,12 +299,30 @@ export default async function ProfilMembrePage({
           </div>
         )}
         <h1 className={styles.nom}>{nom}</h1>
-        {(categorie || metiers) && <p className={styles.info}>{[categorie, metiers].filter(Boolean).join(" · ")}</p>}
+        {(categorie || metiersAffiches) && <p className={styles.info}>{[categorie, metiersAffiches].filter(Boolean).join(" · ")}</p>}
         {lieu && <p className={styles.info}>{lieu}</p>}
         {/* La société du producteur (14/11, Sarah). */}
         {membre.societe && !masque && <p className={styles.societe}>{membre.societe}</p>}
         {soleil}
         {enveloppe}
+
+        {/* La biographie et le site, dans le même cadre que le chapeau. */}
+        {!masque && (
+          <div className={styles.bio}>
+            {membre.biofilmo ? (
+              <p className={styles.bioTexte}>{membre.biofilmo.trim()}</p>
+            ) : (
+              <p className={formStyles.hint}>Ce membre n&apos;a pas encore rédigé sa biographie.</p>
+            )}
+            {membre.website && (
+              <p className={formStyles.linkRow}>
+                <a href={membre.website} target="_blank" rel="noopener noreferrer">
+                  Son site
+                </a>
+              </p>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Accès rapide de l'administration (05/11, Sarah) : se mettre à la
@@ -346,22 +369,6 @@ export default async function ProfilMembrePage({
             <FicheArchivee key={a.id} f={a} projet={a.projet} />
           ))}
         </details>
-      )}
-
-      {masque ? null : membre.biofilmo ? (
-        <p style={{ marginTop: 24, whiteSpace: "pre-wrap" }}>{membre.biofilmo}</p>
-      ) : (
-        <p className={formStyles.hint} style={{ marginTop: 24 }}>
-          Ce membre n&apos;a pas encore rédigé sa biographie.
-        </p>
-      )}
-
-      {membre.website && !masque && (
-        <p className={formStyles.linkRow} style={{ marginTop: 24 }}>
-          <a href={membre.website} target="_blank" rel="noopener noreferrer">
-            Son site
-          </a>
-        </p>
       )}
 
       {comedypitchs.length > 0 && (

@@ -93,3 +93,20 @@
   margin: 6px 0 0;
   font-weight: 700;
 }
+
+/* La biographie sous les informations, alignée à gauche pour se lire. */
+.bio {
+  width: 100%;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--bordure-douce);
+  text-align: left;
+}
+
+.bioTexte {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.6;
+}
