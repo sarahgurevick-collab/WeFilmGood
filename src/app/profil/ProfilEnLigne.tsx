@@ -554,7 +554,7 @@ export default function ProfilEnLigne({
         </Ligne>
 
         <Ligne
-          titre="Informations réservées à l'équipe de la Maison des Scénaristes (non visibles sur la plateforme)"
+          titre="Informations personnelles"
           resume={lieu}
           fait={!!textes.city.trim() && !!textes.country}
           ouverte={ouverte === "admin"}
