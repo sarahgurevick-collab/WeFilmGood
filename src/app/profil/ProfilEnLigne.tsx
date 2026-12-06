@@ -554,7 +554,7 @@ export default function ProfilEnLigne({
         </Ligne>
 
         <Ligne
-          titre="Réservé à l'administration"
+          titre="Informations réservées à l'équipe de la Maison des Scénaristes (non visibles sur la plateforme)"
           resume={lieu}
           fait={!!textes.city.trim() && !!textes.country}
           ouverte={ouverte === "admin"}
@@ -563,11 +563,13 @@ export default function ProfilEnLigne({
             ouverte === "admin" ? null : (marque("city") ?? marque("country") ?? marque("phone"))
           }
         >
-          {/* Toujours visible, plus de « ? » (06/12, texte de Sarah). */}
-          <p className={p.gris}>
-            Informations réservées à l&apos;équipe de la Maison des Scénaristes (non visibles sur la
-            plateforme)
-          </p>
+          <Explication repliee={rempli.identite}>
+            <p className={p.gris}>
+              Les informations ci-dessous sont réservées uniquement à l&apos;équipe de la Maison des
+              Scénaristes/WeFilmGood afin de te joindre. Aucun talent connecté à la plateforme ne
+              peut les voir.
+            </p>
+          </Explication>
 
           <div className={s.sousChamp}>
             <span>Adresse email</span>
