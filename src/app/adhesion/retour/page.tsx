@@ -4,6 +4,7 @@ import FeuArtifice from "@/components/FeuArtifice";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import { verifierAdhesion } from "@/lib/adhesion-paiement";
+import { verifierAchatSoleils } from "@/lib/soleils-paiement";
 import { createClient } from "@/lib/supabase/server";
 import styles from "./retour.module.css";
 
@@ -14,9 +15,9 @@ import styles from "./retour.module.css";
 export default async function RetourPaiementPage({
   searchParams,
 }: {
-  searchParams: Promise<{ adhesion?: string; erreur?: string }>;
+  searchParams: Promise<{ adhesion?: string; achat?: string; erreur?: string }>;
 }) {
-  const { adhesion, erreur } = await searchParams;
+  const { adhesion, achat, erreur } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -37,6 +38,19 @@ export default async function RetourPaiementPage({
     etat = await verifierAdhesion(m.id);
   } catch (e) {
     console.error("retour HelloAsso", e);
+  }
+
+  // Adhésion prise avec un Pack Soleils depuis une fiche projet (06/12) :
+  // le même paiement porte les soleils, relus ici aussi.
+  if (etat === "active" && achat) {
+    const { data: a } = await supabase.from("soleils_achats").select("id").eq("id", achat).eq("profile_id", user.id).maybeSingle();
+    if (a) {
+      try {
+        await verifierAchatSoleils(a.id);
+      } catch (e) {
+        console.error("retour HelloAsso (soleils)", e);
+      }
+    }
   }
 
   if (etat === "active") {

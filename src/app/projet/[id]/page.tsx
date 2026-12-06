@@ -19,7 +19,6 @@ import labelStyles from "./label.module.css";
 import CadreEquipe, { type MembreEquipe } from "./CadreEquipe";
 import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
 import LibelleSelection, { LignePartenariats, estPartenaire } from "../LibelleSelection";
-import AccrocheProjet from "./AccrocheProjet";
 import Surligne from "@/components/Surligne";
 import { motsDeRecherche } from "@/app/galaxies/mot-trouve";
 import EtatDeLecture, { type Etat } from "@/components/EtatDeLecture";
@@ -33,7 +32,9 @@ import presentation from "./presentation.module.css";
 import { nomDeLangue } from "@/lib/langues";
 import { nomDuPays } from "@/lib/pays";
 import { lecteurBandeAnnonce } from "@/lib/videopitch";
-import BarreGravity, { type EtatGravity } from "./BarreGravity";
+import { type EtatGravity } from "./BarreGravity";
+import CouvertureProjet from "./CouvertureProjet";
+import couvStyles from "./couverture.module.css";
 import { compterArchives } from "@/lib/archives-lecture";
 import { photoNette } from "@/lib/photo";
 import { clientCartes, clientProfils, createAdminClient } from "@/lib/supabase/admin";
@@ -41,7 +42,6 @@ import { assezDecrit, aCocheLeMetier, comedypitchsDuProjet, projetAccepte } from
 import { musicpitchsDuProjet, peutDeposerMusicPitch } from "@/lib/musicpitch";
 import BlocMusicPitch from "./BlocMusicPitch";
 import comedyStyles from "./comedypitch.module.css";
-import { GRAVITY } from "@/lib/gravity-textes";
 
 const FORMATS_LISIBLES: Record<string, string> = {
   long_metrage: "Long métrage",
@@ -380,6 +380,8 @@ export default async function ProjetPage({
   }
   let gravity: EtatGravity | null = null;
   let favori: boolean | null = null;
+  // Le nombre écrit dans la pastille du bouton, le même que le compteur de la barre (06/12).
+  let nbSoleils = 0;
   if (user && !chezSoi) {
     if (ouverture) gravity = { etat: "ouvert", le: ouverture.ouvert_le };
     else {
@@ -388,6 +390,7 @@ export default async function ProjetPage({
         adherent === true ? supabase.rpc("gravity_du_jour_disponible") : Promise.resolve({ data: false }),
         supabase.rpc("soleils_pack_restants"),
       ]);
+      nbSoleils = (dispo === true ? 1 : 0) + ((restants as number | null) ?? 0);
       if (dispo === true) gravity = { etat: "disponible" };
       else if ((restants ?? 0) > 0) gravity = { etat: "pack", restants: restants as number };
       else gravity = adherent === true ? { etat: "utilise" } : { etat: "sans_adhesion" };
@@ -596,28 +599,11 @@ export default async function ProjetPage({
   const filmsProches = (filmsProchesBruts ?? []) as { titre: string; annee: number | null; realisateur: string | null }[];
   if (isOwner && match?.nouveau) await supabase.rpc("match_vu", { p_project: id });
 
-  return (
-    <PageShell
-      title={<Surligne texte={project.title} mots={motsCherches} />}
-      apresTitre={
-        project.status === "labellise" ? (
-          // Comme le © d'un copyright : le label, en exposant du titre.
-          <span className={labelStyles.exposant}>
-            <LabelWFG hauteur={30} sansFond />
-          </span>
-        ) : undefined
-      }
-    >
-      {enregistre && <BandeauEnregistre />}
-      {message === "envoye" && <p className={profilStyles.ok}>Message envoyé.</p>}
-      {/* La fiche de lecture pas encore notée par l'auteur (04/11) : le bandeau reste. */}
-
-      {/* Sous le titre, sur une seule ligne : genre, format, langue, budget,
-          audience, puis, pour l'admin seulement, les mots-clés — écrits
-          comme du texte, pas en boutons : ils ne sont pas cliquables. Un
-          mot-clé qui répète le genre (« drame ») n'est pas écrit deux fois. */}
-      <p className={formStyles.hint}>
-        {(() => {
+  // Les repères sous le titre, sur une seule ligne : genre, format, langue,
+  // budget, audience, puis, pour l'admin seulement, les mots-clés — écrits
+  // comme du texte, pas en boutons : ils ne sont pas cliquables. Un mot-clé
+  // qui répète le genre (« drame ») n'est pas écrit deux fois.
+  const lesReperes = (() => {
           const reperes = [
             project.genre?.label_fr,
             ...(sousGenres ?? []).map((s) => s.sous_genre?.label_fr),
@@ -651,19 +637,52 @@ export default async function ProjetPage({
               <Surligne texte={x} mots={motsCherches} />
             </span>
           ));
-        })()}
-      </p>
-      {/* Un projet renommé garde son titre d'origine (01/11, Sarah). */}
-      {project.ancien_titre && <p className={formStyles.hint}>Ancien titre : {project.ancien_titre}</p>}
-      {/* La tagline sous le titre, le résumé sur demande (14/10, Sarah). */}
-      <AccrocheProjet tagline={project.tagline} logline={project.logline} plus={project.synopsis} mots={motsCherches} />
-      {/* Les partenariats (Muse Awards…) sous le titre, en rouge, pour qu'on
-          les voie avant tout le reste (14/10, Sarah). */}
-      <LignePartenariats libelles={(selections ?? []).map((x) => x.libelle)} />
-      {typeof nbVues === "number" && (
-        <p className={formStyles.hint}>
-          {nbVues} vue{nbVues > 1 ? "s" : ""}
-        </p>
+        })();
+
+  return (
+    <PageShell>
+      {/* La couverture (06/12, Sarah, maquette « Devadasi en orbite ») : l'image
+          en grand, titre et label, repères, tagline, partenariats, soleil et cœur. */}
+      <CouvertureProjet
+        projetId={project.id}
+        image={urlVignette}
+        titre={<Surligne texte={project.title} mots={motsCherches} />}
+        apresTitre={
+          project.status === "labellise" ? (
+            // Comme le © d'un copyright : le label, en exposant du titre.
+            <span className={labelStyles.exposant}>
+              <LabelWFG hauteur={30} sansFond />
+            </span>
+          ) : undefined
+        }
+        reperes={lesReperes}
+        sous={
+          <>
+            {/* Un projet renommé garde son titre d'origine (01/11, Sarah). */}
+            {project.ancien_titre && <p className={couvStyles.sous}>Ancien titre : {project.ancien_titre}</p>}
+            {typeof nbVues === "number" && (
+              <p className={couvStyles.sous}>
+                {nbVues} vue{nbVues > 1 ? "s" : ""}
+              </p>
+            )}
+          </>
+        }
+        tagline={project.tagline ? <Surligne texte={project.tagline} mots={motsCherches} /> : null}
+        partenariats={<LignePartenariats libelles={(selections ?? []).map((x) => x.libelle)} />}
+        bandeau={project.bandeau}
+        soleil={gravity ? { gravity, nombre: nbSoleils } : null}
+        adherent={adherent === true}
+        favori={favori}
+        suite={project.logline || project.synopsis ? "Logline" : undefined}
+      />
+      {enregistre && <BandeauEnregistre />}
+      {message === "envoye" && <p className={profilStyles.ok}>Message envoyé.</p>}
+      {(project.logline || project.synopsis) && (
+        <section id="suite" className={couvStyles.logline}>
+          <p className={couvStyles.etiquette}>Logline</p>
+          {project.logline && <p><Surligne texte={project.logline} mots={motsCherches} /></p>}
+          {project.synopsis && <p><Surligne texte={project.synopsis} mots={motsCherches} /></p>}
+        </section>
       )}
 
       {/* Raccourcis de l'administration (30/10, Sarah) : corriger la fiche
@@ -717,7 +736,6 @@ export default async function ProjetPage({
           {n.prenom} a déposé un MusicPitch pour ton projet. <a href="#musicpitch">L&apos;écouter</a>
         </p>
       ))}
-      {gravity && <BarreGravity projetId={project.id} gravity={gravity} favori={favori} />}
       {/* L'image de présentation est dans le cadre, côté « La fiche ». */}
       <CadreEquipe
         admin={estAdmin === true ? { projetId: project.id } : null}

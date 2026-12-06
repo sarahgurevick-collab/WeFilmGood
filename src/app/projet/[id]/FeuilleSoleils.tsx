@@ -1,0 +1,127 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
+import { acheterSoleils, adhererEtAcheterSoleils } from "@/app/adhesion/actions";
+import { GRAVITY } from "@/lib/gravity-textes";
+import styles from "./couverture.module.css";
+
+export type PackAffiche = { nombre: number; prixSans: number; prixAvec: number };
+
+/** Un bouton de paiement qui se grise pendant le départ vers HelloAsso (pas de double paiement). */
+function Payer({ className, children }: { className: string; children: React.ReactNode }) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className={className} disabled={pending} aria-busy={pending}>
+      {children}
+    </button>
+  );
+}
+
+/**
+ * Le bouton du soleil quand il n'en reste plus (06/12/2026, Sarah) : « + de
+ * soleils » pour un adhérent, « Packs soleils » sans adhésion, avec la
+ * pastille ☀ 0 comme le compteur de la barre. Il ouvre la fenêtre du Pack
+ * Soleils, qui monte du bas. Sans adhésion, avant de payer, on montre le
+ * prix avec l'adhésion (Sarah : « s'il accepte l'achat du pack, on lui
+ * proposera l'adhésion plus avantageuse ») ; jamais de bouton « Adhérer »
+ * seul sur la fiche.
+ */
+export default function FeuilleSoleils({
+  adherent,
+  libelle,
+  packs,
+}: {
+  adherent: boolean;
+  libelle: string;
+  packs: PackAffiche[];
+}) {
+  const [ouverte, setOuverte] = useState(false);
+  const [etape, setEtape] = useState<1 | 2>(1);
+  const [choix, setChoix] = useState(1);
+  const pack = packs[choix] ?? packs[0];
+
+  useEffect(() => {
+    if (!ouverte) return;
+    const touche = (e: KeyboardEvent) => e.key === "Escape" && setOuverte(false);
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, [ouverte]);
+
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.soleil}
+        onClick={() => {
+          setEtape(1);
+          setOuverte(true);
+        }}
+      >
+        {libelle}
+        <span className={styles.pastille}>
+          <span className={styles.astre} aria-hidden="true">☀</span>0
+        </span>
+      </button>
+
+      <div className={`${styles.voileFeuille} ${ouverte ? styles.vu : ""}`} onClick={() => setOuverte(false)} aria-hidden="true" />
+      <div className={`${styles.feuille} ${ouverte ? styles.vu : ""}`} role="dialog" aria-modal="true" aria-label={GRAVITY.achat.titre} aria-hidden={!ouverte}>
+        <button type="button" className={styles.croix} onClick={() => setOuverte(false)} aria-label="Fermer" tabIndex={ouverte ? 0 : -1}>
+          ×
+        </button>
+        {etape === 1 ? (
+          <>
+            <h3>{GRAVITY.achat.titre}</h3>
+            <div className={styles.packs}>
+              {packs.map((p, i) => (
+                <button
+                  key={p.nombre}
+                  type="button"
+                  className={styles.pack}
+                  aria-pressed={i === choix}
+                  onClick={() => setChoix(i)}
+                  tabIndex={ouverte ? 0 : -1}
+                >
+                  <span>{p.nombre} soleils</span>
+                  <b>{adherent ? p.prixAvec : p.prixSans} €</b>
+                </button>
+              ))}
+            </div>
+            {adherent ? (
+              <form action={acheterSoleils}>
+                <input type="hidden" name="nombre" value={pack.nombre} />
+                <Payer className={styles.grand}>{GRAVITY.achat.acheter}</Payer>
+              </form>
+            ) : (
+              <button type="button" className={styles.grand} onClick={() => setEtape(2)} tabIndex={ouverte ? 0 : -1}>
+                {GRAVITY.achat.acheter}
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <h3>{GRAVITY.achat.avantDePayer}</h3>
+            <div className={styles.compare}>
+              <div>
+                <b>{pack.prixSans} €</b>
+                {GRAVITY.achat.sansAdhesion}
+              </div>
+              <div className={styles.mieux}>
+                <b>{pack.prixAvec} €</b>
+                {GRAVITY.achat.avecAdhesion}
+              </div>
+            </div>
+            <form action={adhererEtAcheterSoleils}>
+              <input type="hidden" name="nombre" value={pack.nombre} />
+              <Payer className={styles.grand}>{GRAVITY.achat.adhererEtPrendre}</Payer>
+            </form>
+            <form action={acheterSoleils}>
+              <input type="hidden" name="nombre" value={pack.nombre} />
+              <Payer className={styles.second}>{GRAVITY.achat.continuerSans(pack.prixSans)}</Payer>
+            </form>
+          </>
+        )}
+      </div>
+    </>
+  );
+}

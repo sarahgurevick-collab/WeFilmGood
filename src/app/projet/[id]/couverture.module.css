@@ -1,0 +1,383 @@
+/* La couverture de la fiche projet (06/12/2026) : l'image en grand, de bord
+   à bord, sous la barre du haut. Les marges négatives annulent celles de
+   la page (PageShell.module.css .main). */
+.couv {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: calc(-110px - var(--haut-bandeau, 0px)) -32px 40px;
+  padding: 140px 32px 96px;
+  background: #000;
+  color: #fff;
+}
+
+.fond {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55) saturate(0.85);
+}
+
+.sansImage {
+  background: radial-gradient(circle at 70% 30%, #2a2a2a, #000 70%);
+  filter: none;
+}
+
+.voile {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.92) 85%);
+}
+
+.bas {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+}
+
+.titre {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-size: clamp(38px, 6vw, 64px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.reperes {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #bdbdbd;
+}
+
+.sous {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #9a9a9a;
+}
+
+.tagline {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: #eee;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  max-width: 420px;
+}
+
+.formSoleil {
+  flex: 1;
+  display: flex;
+}
+
+.soleil {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 16px;
+  background: var(--rouge-wfg, #da2c25);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.soleil:hover {
+  filter: brightness(1.08);
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px 3px 9px;
+  border-radius: 999px;
+  background: #111;
+  font-size: 15px;
+}
+
+.astre {
+  color: #f5b301;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.coeur {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  cursor: pointer;
+}
+
+.coeur svg {
+  width: 22px;
+  height: 22px;
+}
+
+.coeurPlein {
+  color: var(--rouge-wfg, #da2c25);
+  border-color: var(--rouge-wfg, #da2c25);
+}
+
+.coeurPlein path {
+  fill: currentColor;
+}
+
+.ouvre {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #bbb;
+}
+
+/* « ↓ Logline » en bas : la flèche rebondit trois fois à l'arrivée (arrivée B). */
+.suite {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 2;
+  text-align: center;
+  font-size: 15px;
+  color: #ddd;
+  text-decoration: none;
+}
+
+.fleche {
+  display: inline-block;
+  animation: rebond 0.9s ease-in-out 3;
+}
+
+@keyframes rebond {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fleche {
+    animation: none;
+  }
+}
+
+/* La suite de la page (la logline) se place sous la barre du haut. */
+:global(#suite) {
+  scroll-margin-top: 90px;
+}
+
+/* La fenêtre du Pack Soleils, qui monte du bas. */
+.voileFeuille {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.feuille {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 61;
+  width: min(480px, 100%);
+  padding: 24px 20px calc(26px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  background: #161616;
+  color: #fff;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, 105%);
+  visibility: hidden;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.5s;
+}
+
+.voileFeuille.vu {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.feuille.vu {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.feuille h3 {
+  margin: 0 0 14px;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.croix {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #444;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.packs {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.pack {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 18px;
+  border: 1px solid #333;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pack[aria-pressed="true"] {
+  border-color: var(--rouge-wfg, #da2c25);
+  box-shadow: inset 0 0 0 1px var(--rouge-wfg, #da2c25);
+}
+
+.pack b {
+  font-weight: 800;
+}
+
+.grand,
+.second {
+  width: 100%;
+  border-radius: 999px;
+  padding: 13px;
+  font: inherit;
+  font-size: 15.5px;
+  cursor: pointer;
+}
+
+.grand {
+  border: 0;
+  background: var(--rouge-wfg, #da2c25);
+  color: #fff;
+  font-weight: 800;
+}
+
+.second {
+  margin-top: 8px;
+  border: 1px solid #555;
+  background: transparent;
+  color: #ddd;
+  font-weight: 600;
+}
+
+.grand:disabled,
+.second:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.compare {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.compare div {
+  padding: 12px 14px;
+  border: 1px solid #333;
+  border-radius: 16px;
+  font-size: 14.5px;
+  color: #ccc;
+}
+
+.compare .mieux {
+  border-color: var(--rouge-wfg, #da2c25);
+}
+
+.compare b {
+  display: block;
+  color: #fff;
+  font-size: 17px;
+}
+
+/* La logline, première chose sous la couverture. */
+.logline {
+  max-width: 720px;
+  margin: 0 auto 40px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.logline p {
+  margin: 0 0 12px;
+}
+
+.etiquette {
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .couv {
+    margin: calc(-40px - var(--haut-bandeau, 0px)) -16px 32px;
+    padding: 90px 20px calc(130px + env(safe-area-inset-bottom));
+  }
+
+  .suite {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  :global(#suite) {
+    scroll-margin-top: 24px;
+  }
+}

@@ -26,6 +26,24 @@ export const GRAVITY = {
   ouvertLe: "Projet ouvert le",
   /** Bulle de l'enveloppe barrée, pour un adhérent qui n'a pas ouvert le projet. */
   enveloppe: "Pour contacter ce talent, ouvre ce projet avec ton soleil.",
+  /** La couverture de la fiche projet (06/12, Sarah, validés sur la maquette). */
+  couverture: {
+    ouvrirAvec: "Ouvrir avec",
+    plusDeSoleils: "+ de soleils",
+    packsSoleils: "Packs soleils",
+    revientDemain: "Ton soleil du jour revient demain.",
+    ilTeFautUnSoleil: "Pour ouvrir ce projet, il te faut un soleil.",
+  },
+  /** La fenêtre d'achat ouverte depuis la couverture (06/12, Sarah : « Oui, valide »). */
+  achat: {
+    titre: "Pack Soleils",
+    acheter: "Acheter",
+    avantDePayer: "Avant de payer",
+    sansAdhesion: "sans adhésion",
+    avecAdhesion: "avec l’adhésion (7 € par mois pendant 12 mois), et un soleil offert chaque jour",
+    adhererEtPrendre: "Adhérer et prendre le pack",
+    continuerSans: (prix: number) => `Continuer sans adhérer, ${prix} €`,
+  },
   favoris: {
     titre: "Mes favoris",
     lien: "Mes favoris",
