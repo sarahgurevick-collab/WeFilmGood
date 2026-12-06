@@ -28,6 +28,7 @@ const PAGES = [
   { href: "/admin/bio-sans-photo", libelle: "Bio sans photo" },
   { href: "/admin/logos", libelle: "Logos" },
   { href: "/admin/photos", libelle: "Photos" },
+  { href: "/admin/profils-en-double", libelle: "Profils en double" },
   { href: "/admin/temoignages", libelle: "Témoignages" },
   { href: "/admin/ateliers", libelle: "Ateliers" },
   { href: "/admin/tchat", libelle: "Tchat" },
