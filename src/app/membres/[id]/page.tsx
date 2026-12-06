@@ -268,8 +268,8 @@ export default async function ProfilMembrePage({
   const musicpitchs = masque ? [] : await musicpitchsDuCompositeur(membre.id, user.id);
 
   return (
-    // Fond blanc, comme « Mon profil » dont le chapeau montre cette fiche (06/12).
-    <PageShell connecte theme="clair" barreSombre>
+    // Fond noir (06/12, Sarah : « Un essai sur fond noir », « Oui, en noir »).
+    <PageShell connecte>
       <section className={styles.chapeau} aria-label="Profil du membre">
         <p className={styles.surtitre}>Membre</p>
         {/* La photo, ronde comme le logo. Sans photo, l'initiale. L'administration
