@@ -16,7 +16,9 @@ import CartePostale from "./CartePostale";
 import { estAdresseFictive } from "@/lib/sans-adresse";
 import { choisirVisibilite, envoyerLaCarte, setShareLink } from "./actions";
 import labelStyles from "./label.module.css";
-import CadreEquipe, { type MembreEquipe } from "./CadreEquipe";
+import { type MembreEquipe, type PersonnageCadre } from "./CadreEquipe";
+import TambourProjet from "./TambourProjet";
+import { lignesDuTambour } from "./tambour-lignes";
 import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
 import LibelleSelection, { LignePartenariats, estPartenaire } from "../LibelleSelection";
 import Surligne from "@/components/Surligne";
@@ -24,7 +26,6 @@ import { motsDeRecherche } from "@/app/galaxies/mot-trouve";
 import EtatDeLecture, { type Etat } from "@/components/EtatDeLecture";
 import { createClient } from "@/lib/supabase/server";
 import profilStyles from "@/app/profil/profil.module.css";
-import { BLOCS, hrefBloc } from "../blocs";
 import { AUDIENCES, BUDGETS } from "../ChampsFiche";
 import { signerImages } from "./fichiers";
 import { chargerFiches } from "./fiches-donnees";
@@ -103,7 +104,7 @@ export default async function ProjetPage({
   searchParams: Promise<{ message?: string; enregistre?: string; depuis?: string; personnage?: string; q?: string }>;
 }) {
   const { id } = await params;
-  const { enregistre, depuis, personnage, message, q } = await searchParams;
+  const { enregistre, personnage, message, q } = await searchParams;
   // Venu d'une recherche des Galaxies : les mots cherchés sont en rouge
   // sur la fiche, titre, tagline et résumé (02/11, Sarah).
   const motsCherches = motsDeRecherche(q ?? "").map((m) => m.norme);
@@ -599,6 +600,50 @@ export default async function ProjetPage({
   const filmsProches = (filmsProchesBruts ?? []) as { titre: string; annee: number | null; realisateur: string | null }[];
   if (isOwner && match?.nouveau) await supabase.rpc("match_vu", { p_project: id });
 
+  const personnagesTambour: PersonnageCadre[] = ordonnerPersonnages(characters ?? []).map((c) => ({
+          id: c.id,
+          nom: c.name,
+          portrait: c.photo_path ? (urls.get(c.photo_path) ?? null) : null,
+          cadrage: `${c.photo_x}% ${c.photo_y}%`,
+          proposee: c.photo_proposee && Boolean(c.photo_path),
+          principal: c.character_type === "principal",
+          infos: [
+            PERSONNAGE_LISIBLE[c.character_type ?? ""],
+            PERSONNAGE_LISIBLE[c.gender ?? ""],
+            PERSONNAGE_LISIBLE[c.age_range ?? ""],
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          bio: c.biography,
+          comedypitch: (() => {
+            const attend = reglesComedy.accepte && assezDecrit(c.biography, reglesComedy.cinecrush);
+            return {
+              attend,
+              deposer: estAdmin === true || (comedienPeutDeposer && attend) ? `/projet/${project.id}/comedypitch/${c.id}` : null,
+              videos: comedyEnLigne
+                .filter((v) => v.personnageId === c.id)
+                .map((v) => ({ id: v.id, prenom: v.prenom, vimeoId: v.vimeoId, etoiles: v.etoiles, donnee: v.donnee, peutEtoiler: v.comedienId !== user?.id })),
+            };
+          })(),
+        }));
+  const moodboardTambour = moodboard.map((m) => urls.get(m.storage_path)).filter((u): u is string => Boolean(u));
+  const videopitchTambour =
+          // Pendant sa semaine de CinéCrush, le StoryPitch s'ouvre à tous (13/11,
+          // Sarah : le comédien doit savoir de quelle histoire il s'agit).
+          (!restreint || reglesComedy.cinecrush) && videopitchVisible && (videopitch?.videopitch_fr || videopitch?.videopitch_en)
+            ? { fr: videopitch.videopitch_fr, en: videopitch.videopitch_en, titre: project.title }
+            : undefined
+        ;
+  const bandeAnnonceTambour = project.bandeau === "tourne" ? lecteurBandeAnnonce(project.trailer_url) : null;
+  const premiereLigne = lignesDuTambour({
+    logline: Boolean(project.logline || project.synopsis || avisWfg),
+    storypitch: Boolean(bandeAnnonceTambour || videopitchTambour?.fr || videopitchTambour?.en),
+    personnages: personnagesTambour.length > 0,
+    equipe: equipe.length > 0,
+    moodboard: moodboardTambour.length > 0,
+    inspirations: filmsProches.length > 0,
+  })[0];
+
   // Les repères sous le titre, sur une seule ligne : genre, format, langue,
   // budget, audience, puis, pour l'admin seulement, les mots-clés — écrits
   // comme du texte, pas en boutons : ils ne sont pas cliquables. Un mot-clé
@@ -673,17 +718,10 @@ export default async function ProjetPage({
         soleil={gravity ? { gravity, nombre: nbSoleils } : null}
         adherent={adherent === true}
         favori={favori}
-        suite={project.logline || project.synopsis ? "Logline" : undefined}
+        suite={premiereLigne}
       />
       {enregistre && <BandeauEnregistre />}
       {message === "envoye" && <p className={profilStyles.ok}>Message envoyé.</p>}
-      {(project.logline || project.synopsis) && (
-        <section id="suite" className={couvStyles.logline}>
-          <p className={couvStyles.etiquette}>Logline</p>
-          {project.logline && <p><Surligne texte={project.logline} mots={motsCherches} /></p>}
-          {project.synopsis && <p><Surligne texte={project.synopsis} mots={motsCherches} /></p>}
-        </section>
-      )}
 
       {/* Raccourcis de l'administration (30/10, Sarah) : corriger la fiche
           d'un membre depuis la Galaxie, sans passer par l'admin. Les blocs
@@ -736,56 +774,23 @@ export default async function ProjetPage({
           {n.prenom} a déposé un MusicPitch pour ton projet. <a href="#musicpitch">L&apos;écouter</a>
         </p>
       ))}
-      {/* L'image de présentation est dans le cadre, côté « La fiche ». */}
-      <CadreEquipe
+      {/* Le tambour (06/12, Sarah) : Logline, StoryPitch, Personnages, Mon équipe,
+          Moodboard, Inspirations — une ligne à la fois, son contenu au-dessus. */}
+      <TambourProjet
         admin={estAdmin === true ? { projetId: project.id } : null}
-        // La tagline et le résumé sont revenus sous le titre (14/10, Sarah).
-        porteur={project.owner_id}
-        retourSaisie={
-          isOwner || estAdmin
-            ? hrefBloc(id, BLOCS.find((b) => b.cle === depuis)?.cle ?? "fiche")
-            : null
-        }
-        equipe={equipe}
-        personnageOuvert={personnage ?? null}
-        personnages={ordonnerPersonnages(characters ?? []).map((c) => ({
-          id: c.id,
-          nom: c.name,
-          portrait: c.photo_path ? (urls.get(c.photo_path) ?? null) : null,
-          cadrage: `${c.photo_x}% ${c.photo_y}%`,
-          proposee: c.photo_proposee && Boolean(c.photo_path),
-          infos: [
-            PERSONNAGE_LISIBLE[c.character_type ?? ""],
-            PERSONNAGE_LISIBLE[c.gender ?? ""],
-            PERSONNAGE_LISIBLE[c.age_range ?? ""],
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          bio: c.biography,
-          comedypitch: (() => {
-            const attend = reglesComedy.accepte && assezDecrit(c.biography, reglesComedy.cinecrush);
-            return {
-              attend,
-              deposer: estAdmin === true || (comedienPeutDeposer && attend) ? `/projet/${project.id}/comedypitch/${c.id}` : null,
-              videos: comedyEnLigne
-                .filter((v) => v.personnageId === c.id)
-                .map((v) => ({ id: v.id, prenom: v.prenom, vimeoId: v.vimeoId, etoiles: v.etoiles, donnee: v.donnee, peutEtoiler: v.comedienId !== user?.id })),
-            };
-          })(),
-        }))}
-        moodboard={moodboard.map((m) => urls.get(m.storage_path)).filter((u): u is string => Boolean(u))}
-        image={urlVignette ?? null}
-        bandeau={project.bandeau ?? null}
+        logline={project.logline}
+        synopsis={project.synopsis}
+        mots={motsCherches}
         avis={(avisWfg as string | null) ?? null}
-        videopitch={
-          // Pendant sa semaine de CinéCrush, le StoryPitch s'ouvre à tous (13/11,
-          // Sarah : le comédien doit savoir de quelle histoire il s'agit).
-          (!restreint || reglesComedy.cinecrush) && videopitchVisible && (videopitch?.videopitch_fr || videopitch?.videopitch_en)
-            ? { fr: videopitch.videopitch_fr, en: videopitch.videopitch_en, titre: project.title }
-            : undefined
-        }
-        bandeAnnonce={project.bandeau === "tourne" ? lecteurBandeAnnonce(project.trailer_url) : null}
+        videopitch={videopitchTambour}
+        bandeAnnonce={bandeAnnonceTambour}
         langueProjet={project.language}
+        personnages={personnagesTambour}
+        personnageOuvert={personnage ?? null}
+        equipe={equipe}
+        porteur={project.owner_id}
+        moodboard={moodboardTambour}
+        inspirations={filmsProches}
       />
       {(musicEnLigne.length > 0 || deposerMusicPitch) && (
         <div id="musicpitch" className={comedyStyles.musicpitch}>
@@ -837,12 +842,6 @@ export default async function ProjetPage({
         </p>
       )}
 
-      {filmsProches.length > 0 && (
-        <p className={formStyles.hint} style={{ marginTop: 12 }}>
-          Films ou séries proches de ce projet :{" "}
-          {filmsProches.map((f) => (f.annee ? `${f.titre} (${f.annee})` : f.titre)).join(" · ")}
-        </p>
-      )}
 
       {/* « Analyse du projet » (10/11, Sarah) : une seule zone sous le cadre
           qui suit le projet du dépôt à l'analyse, et porte le bouton vers

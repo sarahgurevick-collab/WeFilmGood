@@ -14,7 +14,10 @@ export default function VideopitchLecteur({
   titre,
   langue: langueImposee,
   lien,
+  auto = false,
 }: {
+  /** Lecture automatique, son coupé (fiche projet, ligne « StoryPitch » du tambour, 06/12). */
+  auto?: boolean;
   fr: string | null;
   en: string | null;
   titre: string;
@@ -66,7 +69,7 @@ export default function VideopitchLecteur({
       <div className={styles.ecran}>
         <iframe
           key={vimeoId}
-          src={`https://player.vimeo.com/video/${vimeoId}`}
+          src={`https://player.vimeo.com/video/${vimeoId}${auto ? "?autoplay=1&muted=1" : ""}`}
           allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
           title={`StoryPitch — ${titre}`}

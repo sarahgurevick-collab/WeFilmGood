@@ -1,0 +1,26 @@
+/**
+ * Les lignes du tambour de la fiche projet (06/12/2026, Sarah), dans
+ * l'ordre. Une ligne sans contenu n'apparaît pas (Inspirations : « si
+ * l'auteur n'en cite aucun, la ligne ne paraît pas »).
+ */
+export const LIGNES_TAMBOUR = ["Logline", "StoryPitch", "Personnages", "Mon équipe", "Moodboard", "Inspirations"] as const;
+export type LigneTambour = (typeof LIGNES_TAMBOUR)[number];
+
+export function lignesDuTambour(c: {
+  logline: boolean;
+  storypitch: boolean;
+  personnages: boolean;
+  equipe: boolean;
+  moodboard: boolean;
+  inspirations: boolean;
+}): LigneTambour[] {
+  const presente: Record<LigneTambour, boolean> = {
+    Logline: c.logline,
+    StoryPitch: c.storypitch,
+    Personnages: c.personnages,
+    "Mon équipe": c.equipe,
+    Moodboard: c.moodboard,
+    Inspirations: c.inspirations,
+  };
+  return LIGNES_TAMBOUR.filter((l) => presente[l]);
+}

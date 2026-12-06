@@ -55,6 +55,8 @@ export type PersonnageCadre = {
   /** Le portrait a été posé par WeFilmGood. */
   proposee?: boolean;
   infos: string;
+  /** Personnage principal (l'orbite du tambour, 06/12). */
+  principal?: boolean;
   bio: string | null;
   /** Le ComedyPitch (13/11) : pastille verte, vidéos en ligne, bouton de dépôt. */
   comedypitch?: ComedyPitchCadre;

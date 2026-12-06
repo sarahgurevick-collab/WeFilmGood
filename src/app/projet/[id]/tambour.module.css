@@ -1,0 +1,488 @@
+/* Le tambour de la fiche projet (06/12/2026), sous la couverture : le
+   contenu de la ligne en cours au-dessus, le tambour dessous. */
+.zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(100svh - 120px);
+  margin: 0 auto 48px;
+  max-width: 900px;
+  scroll-margin-top: 80px;
+}
+
+.ancre {
+  position: absolute;
+  top: 0;
+}
+
+.panneaux {
+  width: 100%;
+  height: clamp(380px, 62svh, 600px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.panneau {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  animation: arrivee 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panneauOrbite {
+  overflow: visible;
+}
+
+@keyframes arrivee {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.carteTexte {
+  max-width: 640px;
+  margin: auto 0;
+  padding: 18px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: #eee;
+  white-space: pre-line;
+}
+
+.carteTexte p {
+  margin: 0 0 12px;
+}
+
+.carteTexte p:last-child {
+  margin-bottom: 0;
+}
+
+.avis {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.avis blockquote {
+  margin: 0;
+  font-style: italic;
+}
+
+.avis figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.inspirations {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  white-space: normal;
+}
+
+.realisateur {
+  color: var(--dim);
+}
+
+.video {
+  width: 100%;
+  max-width: 760px;
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.choixVideo {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+}
+
+.choixVideo button {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: transparent;
+  color: #ccc;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.choixVideo button[aria-pressed="true"] {
+  background: var(--rouge-wfg, #da2c25);
+  color: #fff;
+}
+
+/* L'orbite des personnages : 330 × 330, un peu plus grande sur ordinateur. */
+.orbite {
+  position: relative;
+  width: 330px;
+  height: 330px;
+  flex: none;
+  margin: auto 0;
+}
+
+.orbite svg {
+  position: absolute;
+  inset: 0;
+}
+
+.orbite circle {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-dasharray: 3 5;
+}
+
+.astre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #333;
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.astre img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.centre {
+  box-shadow: 0 0 0 3px var(--rouge-wfg, #da2c25);
+}
+
+.principal {
+  box-shadow: 0 0 0 2px var(--rouge-wfg, #da2c25);
+}
+
+.secondaire {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75);
+}
+
+.pastilleAstre.pastilleAstre {
+  top: 3px;
+  right: 3px;
+  width: 10px;
+  height: 10px;
+}
+
+@media (min-width: 721px) {
+  .orbite {
+    transform: scale(1.3);
+  }
+}
+
+/* Mon équipe, à moins de trois : les portraits côte à côte. */
+.equipe {
+  width: 100%;
+  margin: auto 0;
+}
+
+.portraits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px;
+}
+
+.portraits li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.attente {
+  opacity: 0.55;
+}
+
+.membre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.rond {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--rouge-wfg, #da2c25);
+  font-size: 46px;
+  font-weight: 800;
+}
+
+.rond img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nom {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.role {
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.enveloppe {
+  margin-top: 12px;
+}
+
+.moodboard {
+  width: 100%;
+}
+
+/* Le tambour : la ligne en cours entre deux traits, les voisines floues. */
+.tambour {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: 168px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.tambour:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+}
+
+.tambour::before,
+.tambour::after {
+  content: "";
+  position: absolute;
+  left: 44px;
+  right: 44px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.55);
+  z-index: 2;
+}
+
+.tambour::before {
+  top: 56px;
+}
+
+.tambour::after {
+  top: 112px;
+}
+
+.rangs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rang {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff;
+  opacity: 0.28;
+  filter: blur(1.5px);
+  transition: opacity 0.3s, filter 0.3s;
+  cursor: pointer;
+}
+
+.ici {
+  opacity: 1;
+  filter: none;
+}
+
+.fleches {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 6px;
+}
+
+.fleches button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: transparent;
+  color: #999;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.fleches button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* La fiche d'un personnage ou d'un membre, en plein écran : elle s'ouvre
+   en cercle depuis le portrait touché. */
+.plein {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow-y: auto;
+  background: #0e0e0e;
+  color: #fff;
+  clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+  transition: clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plein.vu {
+  clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+}
+
+.hero {
+  position: relative;
+  height: min(62svh, 560px);
+  background: #2a2a2a;
+}
+
+.hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, #0e0e0e);
+}
+
+.nomPlein {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 34px;
+  z-index: 1;
+  margin: 0;
+  font-size: clamp(34px, 6vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.typePlein {
+  position: absolute;
+  left: 22px;
+  bottom: 10px;
+  z-index: 1;
+  margin: 0;
+  font-size: 13px;
+  color: #ccc;
+}
+
+.textePlein {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 22px calc(110px + env(safe-area-inset-bottom));
+}
+
+.bio {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #ddd;
+  white-space: pre-line;
+}
+
+.propose {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.admin {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.croix {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panneau {
+    animation: none;
+  }
+  .rangs,
+  .plein {
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .zone {
+    min-height: calc(100svh - 90px);
+    scroll-margin-top: 10px;
+  }
+}
