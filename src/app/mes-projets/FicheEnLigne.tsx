@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
-import profilStyles from "@/app/profil/profil.module.css";
 import deposer from "@/app/projet/deposer.module.css";
 import { AUDIENCES, BUDGETS, FORMATS } from "@/app/projet/ChampsFiche";
 import { POSTURES, TECHNIQUES } from "@/app/projet/formes";
@@ -253,8 +252,6 @@ export default function FicheEnLigne({
     <div className={s.fiche}>
       {/* ------------------------------------------------ Le chapeau */}
       <section className={s.chapeau} aria-label={`Fiche de ${projet.title}`}>
-        <p className={profilStyles.afficheSurtitre}>Ce que voit un talent connecté</p>
-
         <div className={s.haut}>
           <div className={s.cadreImage}>
             <label
