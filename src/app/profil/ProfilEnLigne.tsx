@@ -563,13 +563,11 @@ export default function ProfilEnLigne({
             ouverte === "admin" ? null : (marque("city") ?? marque("country") ?? marque("phone"))
           }
         >
-          <Explication repliee={rempli.identite}>
-            <p className={p.gris}>
-              Les informations ci-dessous sont réservées uniquement à l&apos;équipe de la Maison des
-              Scénaristes/WeFilmGood afin de te joindre. Aucun talent connecté à la plateforme ne
-              peut les voir.
-            </p>
-          </Explication>
+          {/* Toujours visible, plus de « ? » (06/12, texte de Sarah). */}
+          <p className={p.gris}>
+            Informations réservées à l&apos;équipe de la Maison des Scénaristes (non visibles sur la
+            plateforme)
+          </p>
 
           <div className={s.sousChamp}>
             <span>Adresse email</span>
