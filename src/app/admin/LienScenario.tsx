@@ -6,14 +6,23 @@ import adminStyles from "./admin.module.css";
  * la file d'attente et, depuis le 10/10 (Sarah), à côté de chaque projet de
  * l'écran des membres.
  */
-export default function LienScenario({ href, petit = false }: { href: string; petit?: boolean }) {
+export default function LienScenario({
+  href,
+  petit = false,
+  titre = null,
+}: {
+  href: string;
+  petit?: boolean;
+  /** Le nom du fichier, montré au survol quand un projet en a plusieurs (06/12). */
+  titre?: string | null;
+}) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       className={`${adminStyles.boutonScenario} ${petit ? adminStyles.boutonScenarioPetit : ""}`}
-      title="Ouvrir le scénario (nouvel onglet)"
+      title={titre ?? "Ouvrir le scénario (nouvel onglet)"}
       aria-label="Ouvrir le scénario"
     >
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

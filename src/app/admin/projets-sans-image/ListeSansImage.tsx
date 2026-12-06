@@ -90,34 +90,33 @@ async function lireResumes(ids: string[]): Promise<Map<string, string>> {
  * permet de voir s'il y a un document PDF attaché ») : un lien signé d'une
  * heure, comme dans la recherche admin et l'écran des membres.
  */
-async function lireScenarios(ids: string[]): Promise<Map<string, string>> {
+async function lireScenarios(ids: string[]): Promise<Map<string, { url: string; nom: string | null }[]>> {
   const admin = createAdminClient() ?? (await createClient());
-  const liens = new Map<string, string>();
+  const liens = new Map<string, { url: string; nom: string | null }[]>();
   const paquets: string[][] = [];
   for (let i = 0; i < ids.length; i += 200) paquets.push(ids.slice(i, i + 200));
   await Promise.all(
     paquets.map(async (paquet) => {
       const { data: pdfs } = await admin
         .from("project_files")
-        .select("project_id, storage_path, kind")
+        .select("project_id, storage_path, kind, original_name")
         .in("kind", ["scenario", "document"])
         .in("project_id", paquet)
         .order("uploaded_at", { ascending: true });
-      // Le scénario d'abord ; à défaut, le dossier joint (06/12 : 15 projets
-      // sélectionnés n'ont que leur dossier, rangé en « document », et
-      // paraissaient sans PDF).
-      const chemins = new Map<string, string>();
-      for (const sorte of ["document", "scenario"]) {
-        for (const f of (pdfs ?? []).filter((x) => x.kind === sorte).reverse()) {
-          chemins.set(f.project_id as string, f.storage_path as string);
-        }
-      }
-      if (!chemins.size) return;
-      const { data: signes } = await admin.storage.from("scenarios").createSignedUrls([...chemins.values()], 60 * 60);
+      // Tous les documents du projet, un bouton chacun : le scénario d'abord,
+      // puis les dossiers joints (06/12, Sarah : « Quand il y a 2 documents
+      // en archive, afficher les 2 »).
+      const fichiers = [...(pdfs ?? [])].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "scenario" ? -1 : 1));
+      if (!fichiers.length) return;
+      const { data: signes } = await admin.storage
+        .from("scenarios")
+        .createSignedUrls(fichiers.map((f) => f.storage_path as string), 60 * 60);
       const parChemin = new Map((signes ?? []).map((x) => [x.path, x.signedUrl]));
-      for (const [projet, chemin] of chemins) {
-        const url = parChemin.get(chemin);
-        if (url) liens.set(projet, url);
+      for (const f of fichiers) {
+        const url = parChemin.get(f.storage_path as string);
+        if (!url) continue;
+        const projet = f.project_id as string;
+        liens.set(projet, [...(liens.get(projet) ?? []), { url, nom: (f.original_name as string | null) ?? null }]);
       }
     }),
   );
@@ -178,7 +177,9 @@ export default async function ListeSansImage({ seulementSelectionnes = false }: 
               <tr key={l.id}>
                 <td>
                   <Link href={`/projet/${l.id}`}>{l.title}</Link>
-                  {scenarios.has(l.id) && <LienScenario href={scenarios.get(l.id)!} petit />}
+                  {(scenarios.get(l.id) ?? []).map((f) => (
+                    <LienScenario key={f.url} href={f.url} petit titre={f.nom} />
+                  ))}
                   {resumes.get(l.id) && (
                     <>
                       <br />
