@@ -99,11 +99,19 @@ async function lireScenarios(ids: string[]): Promise<Map<string, string>> {
     paquets.map(async (paquet) => {
       const { data: pdfs } = await admin
         .from("project_files")
-        .select("project_id, storage_path")
-        .eq("kind", "scenario")
+        .select("project_id, storage_path, kind")
+        .in("kind", ["scenario", "document"])
         .in("project_id", paquet)
         .order("uploaded_at", { ascending: true });
-      const chemins = new Map((pdfs ?? []).map((f) => [f.project_id as string, f.storage_path as string]));
+      // Le scénario d'abord ; à défaut, le dossier joint (06/12 : 15 projets
+      // sélectionnés n'ont que leur dossier, rangé en « document », et
+      // paraissaient sans PDF).
+      const chemins = new Map<string, string>();
+      for (const sorte of ["document", "scenario"]) {
+        for (const f of (pdfs ?? []).filter((x) => x.kind === sorte).reverse()) {
+          chemins.set(f.project_id as string, f.storage_path as string);
+        }
+      }
       if (!chemins.size) return;
       const { data: signes } = await admin.storage.from("scenarios").createSignedUrls([...chemins.values()], 60 * 60);
       const parChemin = new Map((signes ?? []).map((x) => [x.path, x.signedUrl]));
