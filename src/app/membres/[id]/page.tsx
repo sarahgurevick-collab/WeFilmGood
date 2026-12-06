@@ -30,6 +30,7 @@ import { accesAuxFiches } from "@/lib/acces-fiches";
 import { comedypitchsDuComedien } from "@/lib/comedypitch";
 import BlocComedyPitch from "@/app/projet/[id]/BlocComedyPitch";
 import { musicpitchsDuCompositeur } from "@/lib/musicpitch";
+import { PAYS } from "@/lib/pays";
 import BlocMusicPitch from "@/app/projet/[id]/BlocMusicPitch";
 
 type Membre = {
@@ -38,6 +39,7 @@ type Membre = {
   display_name: string | null;
   biofilmo: string | null;
   societe: string | null;
+  category: string | null;
   city: string | null;
   country: string | null;
   website: string | null;
@@ -77,7 +79,7 @@ export default async function ProfilMembrePage({
 
   const { data: membre } = await clientProfils(supabase)
     .from("profiles")
-    .select("id, full_name, display_name, biofilmo, societe, website, avatar_url, avatar_original_path, photo_x, photo_y")
+    .select("id, full_name, display_name, biofilmo, societe, category, city, country, website, avatar_url, avatar_original_path, photo_x, photo_y")
     .eq("id", id)
     .maybeSingle<Membre>();
 
@@ -235,6 +237,25 @@ export default async function ProfilMembrePage({
   ) : null;
 
   const nom = masque ? "Membre" : (membre.display_name ?? membre.full_name ?? "Membre");
+
+  // Le chapeau, comme celui de « Mon profil » (06/12/2026, Sarah : l'œil
+  // ouvrait l'ancien format) : catégorie et métiers, puis le lieu. Les
+  // métiers paraissent aussi sur une fiche fermée, comme sous les cartes des
+  // Galaxies ; le lieu et la société seulement quand on voit le nom.
+  const [{ data: slugs }, { data: roles }] = await Promise.all([
+    supabase.rpc("metiers_du_membre", { uid: membre.id }),
+    supabase.from("roles").select("slug, label_fr"),
+  ]);
+  const libelles = new Map(((roles ?? []) as { slug: string; label_fr: string }[]).map((r) => [r.slug, r.label_fr]));
+  const metiers = ((slugs as string[] | null) ?? [])
+    .filter((m) => m !== "lecteur")
+    .map((m) => libelles.get(m))
+    .filter(Boolean)
+    .slice(0, 3)
+    .join(", ");
+  const categorie = { auteur: "Auteur", producteur: "Producteur", talent: "Autre talent" }[membre.category ?? ""] ?? null;
+  const pays = PAYS.find((x) => x.code === membre.country?.toUpperCase())?.nom ?? membre.country ?? "";
+  const lieu = masque ? "" : [membre.city?.trim(), pays.trim()].filter(Boolean).join(", ");
   // Les ComedyPitchs du comédien (Sarah, 12/11 : « aussi sur le profil du
   // comédien »). Tant que les profils sont masqués aux autres membres (nom
   // caché, photo floutée), ils ne paraissent que pour lui et l'administration.
@@ -243,33 +264,43 @@ export default async function ProfilMembrePage({
   const musicpitchs = masque ? [] : await musicpitchsDuCompositeur(membre.id, user.id);
 
   return (
-    <PageShell eyebrow="Membre" title={nom}>
-      {/* La photo, ronde comme le logo. Sans photo, l'initiale. L'administration
-          la pose, la recadre ou la retire ici même (05/11, Sarah). */}
-      {estAdmin ? (
-        <>
-          {photo && <p className={profilStyles.ok}>Photo enregistrée.</p>}
-          {cadrage && <p className={profilStyles.ok}>Cadrage enregistré.</p>}
-          {erreur && <p className={formStyles.error}>{erreur}</p>}
-          <ChampPhoto
-            membre={membre.id}
-            photo={photoNette(membre.avatar_url)}
-            original={urlOriginal(supabase, membre.avatar_original_path)}
-            x={membre.photo_x ?? 50}
-            y={membre.photo_y ?? 20}
-            initiale={nom.trim().charAt(0).toUpperCase()}
-          />
-        </>
-      ) : (
-        <div className={styles.photo} aria-hidden="true">
-          {membre.avatar_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={masque ? `/api/talents/photo?id=${membre.id}` : (photoNette(membre.avatar_url) ?? undefined)} alt="" />
-          ) : (
-            !masque && <span>{nom.trim().charAt(0).toUpperCase()}</span>
-          )}
-        </div>
-      )}
+    <PageShell>
+      <section className={styles.chapeau} aria-label="Profil du membre">
+        <p className={styles.surtitre}>Membre</p>
+        {/* La photo, ronde comme le logo. Sans photo, l'initiale. L'administration
+            la pose, la recadre ou la retire ici même (05/11, Sarah). */}
+        {estAdmin ? (
+          <div className={styles.photoAdmin}>
+            {photo && <p className={profilStyles.ok}>Photo enregistrée.</p>}
+            {cadrage && <p className={profilStyles.ok}>Cadrage enregistré.</p>}
+            {erreur && <p className={formStyles.error}>{erreur}</p>}
+            <ChampPhoto
+              membre={membre.id}
+              photo={photoNette(membre.avatar_url)}
+              original={urlOriginal(supabase, membre.avatar_original_path)}
+              x={membre.photo_x ?? 50}
+              y={membre.photo_y ?? 20}
+              initiale={nom.trim().charAt(0).toUpperCase()}
+            />
+          </div>
+        ) : (
+          <div className={styles.photo} aria-hidden="true">
+            {membre.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={masque ? `/api/talents/photo?id=${membre.id}` : (photoNette(membre.avatar_url) ?? undefined)} alt="" />
+            ) : (
+              !masque && <span>{nom.trim().charAt(0).toUpperCase()}</span>
+            )}
+          </div>
+        )}
+        <h1 className={styles.nom}>{nom}</h1>
+        {(categorie || metiers) && <p className={styles.info}>{[categorie, metiers].filter(Boolean).join(" · ")}</p>}
+        {lieu && <p className={styles.info}>{lieu}</p>}
+        {/* La société du producteur (14/11, Sarah). */}
+        {membre.societe && !masque && <p className={styles.societe}>{membre.societe}</p>}
+        {soleil}
+        {enveloppe}
+      </section>
 
       {/* Accès rapide de l'administration (05/11, Sarah) : se mettre à la
           place du talent sans passer par l'écran des membres, long à
@@ -315,14 +346,6 @@ export default async function ProfilMembrePage({
             <FicheArchivee key={a.id} f={a} projet={a.projet} />
           ))}
         </details>
-      )}
-
-      {soleil}
-      {enveloppe}
-
-      {/* La société du producteur (14/11, Sarah). */}
-      {membre.societe && !masque && (
-        <p style={{ marginTop: 24, fontWeight: 700 }}>{membre.societe}</p>
       )}
 
       {masque ? null : membre.biofilmo ? (
