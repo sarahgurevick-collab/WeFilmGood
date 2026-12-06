@@ -26,7 +26,7 @@ import profilStyles from "./profil.module.css";
 /**
  * « Mon profil » rempli sur place (06/12/2026, Sarah : « plus simple et
  * surtout mieux sur téléphone », sur le modèle de « Mes projets »). En haut,
- * le chapeau : ce que voit un talent connecté, où l'on change sa photo et
+ * le chapeau, où l'on change sa photo et
  * où l'on écrit son prénom et son nom. En dessous, les lignes qui se
  * déroulent. Chaque champ s'enregistre quand on en sort ; seul « Je suis… »
  * garde un bouton pour un producteur ou un autre talent (validation par
@@ -290,7 +290,6 @@ export default function ProfilEnLigne({
     <div className={s.fiche}>
       {/* ------------------------------------------------ Le chapeau */}
       <section className={`${s.chapeau} ${p.chapeau}`} aria-label="Ton profil">
-        <p className={profilStyles.afficheSurtitre}>Ce que voit un talent connecté</p>
         <div className={p.photo}>{photo}</div>
 
         <div className={s.rang}>

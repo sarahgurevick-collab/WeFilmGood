@@ -23,8 +23,7 @@ const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /**
  * « Mon profil » sur une seule page (06/12/2026, Sarah : « plus simple et
  * surtout mieux sur téléphone », le modèle de « Mes projets »). En haut, la
- * jauge et ce qui manque ; puis le chapeau (ce que voit un talent connecté,
- * où l'on écrit son nom) et les lignes qui se déroulent. Les anciennes
+ * jauge et ce qui manque ; puis le chapeau (photo, nom) et les lignes qui se déroulent. Les anciennes
  * pages des blocs (/profil/identite, /profil/parcours, /profil/cinematch)
  * existent toujours.
  */
