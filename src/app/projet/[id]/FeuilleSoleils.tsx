@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { createPortal, useFormStatus } from "react-dom";
 import { acheterSoleils, adhererEtAcheterSoleils } from "@/app/adhesion/actions";
 import { GRAVITY } from "@/lib/gravity-textes";
 import styles from "./couverture.module.css";
@@ -39,6 +39,12 @@ export default function FeuilleSoleils({
   const [ouverte, setOuverte] = useState(false);
   const [etape, setEtape] = useState<1 | 2>(1);
   const [choix, setChoix] = useState(1);
+  // Le portail n'existe qu'une fois la page dans le navigateur.
+  const [monte, setMonte] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMonte(true);
+  }, []);
   const pack = packs[choix] ?? packs[0];
 
   useEffect(() => {
@@ -64,6 +70,10 @@ export default function FeuilleSoleils({
         </span>
       </button>
 
+      {/* La fenêtre sort de la couverture (portail) : sinon la barre du bas du téléphone passerait dessus. */}
+      {monte &&
+        createPortal(
+          <>
       <div className={`${styles.voileFeuille} ${ouverte ? styles.vu : ""}`} onClick={() => setOuverte(false)} aria-hidden="true" />
       <div className={`${styles.feuille} ${ouverte ? styles.vu : ""}`} role="dialog" aria-modal="true" aria-label={GRAVITY.achat.titre} aria-hidden={!ouverte}>
         <button type="button" className={styles.croix} onClick={() => setOuverte(false)} aria-label="Fermer" tabIndex={ouverte ? 0 : -1}>
@@ -122,6 +132,9 @@ export default function FeuilleSoleils({
           </>
         )}
       </div>
+          </>,
+          document.body,
+        )}
     </>
   );
 }

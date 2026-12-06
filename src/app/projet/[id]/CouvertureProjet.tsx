@@ -30,23 +30,8 @@ const PACKS = PACKS_SOLEILS.map((p) => ({
  * Sans adhésion (FicheFermee), pas de titre ni de repères : la règle
  * anti-siphonnage du 12/11 ne montre que l'image et la tagline.
  */
-export default function CouvertureProjet({
-  projetId,
-  image,
-  titre,
-  apresTitre,
-  reperes,
-  sous,
-  tagline,
-  partenariats,
-  bandeau,
-  soleil,
-  adherent,
-  favori,
-  suite,
-}: {
+export type PropsContenu = {
   projetId: string;
-  image: string | null;
   titre?: ReactNode;
   apresTitre?: ReactNode;
   reperes?: ReactNode;
@@ -54,16 +39,105 @@ export default function CouvertureProjet({
   sous?: ReactNode;
   tagline?: ReactNode;
   partenariats?: ReactNode;
-  bandeau?: string | null;
   /** null : pas de bouton (sa fiche, son équipe, l'administration). */
   soleil: { gravity: EtatGravity; nombre: number } | null;
   adherent: boolean;
   /** null : pas de cœur (sans adhésion, ou sa fiche). */
   favori: boolean | null;
+};
+
+/**
+ * Le bas de la couverture : titre (label en exposant), repères, tagline,
+ * partenariats, bouton du soleil et cœur. Posé dans la scène de la fiche
+ * (TambourProjet), ou seul dans CouvertureProjet (fiche fermée).
+ */
+export function ContenuCouverture({
+  projetId,
+  titre,
+  apresTitre,
+  reperes,
+  sous,
+  tagline,
+  partenariats,
+  soleil,
+  adherent,
+  favori,
+}: PropsContenu) {
+  const g = soleil?.gravity;
+  return (
+    <div className={styles.bas}>
+    {titre && (
+      <h1 className={styles.titre}>
+        {titre}
+        {apresTitre}
+      </h1>
+    )}
+    {reperes && <p className={styles.reperes}>{reperes}</p>}
+    {sous}
+    {tagline && <p className={styles.tagline}>{tagline}</p>}
+    {partenariats}
+
+    {(soleil || favori !== null) && (
+      <div className={styles.actions}>
+        {g && (g.etat === "disponible" || g.etat === "pack") && (
+          <form action={ouvrirAvecGravity} className={styles.formSoleil}>
+            <input type="hidden" name="projet" value={projetId} />
+            <button type="submit" className={styles.soleil}>
+              {GRAVITY.couverture.ouvrirAvec}
+              <span className={styles.pastille}>
+                <span className={styles.astre} aria-hidden="true">☀</span>
+                {soleil!.nombre}
+              </span>
+              <span className={styles.cache}> soleil{soleil!.nombre > 1 ? "s" : ""}</span>
+            </button>
+          </form>
+        )}
+        {g && (g.etat === "utilise" || g.etat === "sans_adhesion") && (
+          <FeuilleSoleils
+            adherent={adherent}
+            libelle={adherent ? GRAVITY.couverture.plusDeSoleils : GRAVITY.couverture.packsSoleils}
+            packs={PACKS}
+          />
+        )}
+        {favori !== null && (
+          <form action={basculerFavori}>
+            <input type="hidden" name="projet" value={projetId} />
+            <button
+              type="submit"
+              className={`${styles.coeur} ${favori ? styles.coeurPlein : ""}`}
+              aria-label={favori ? GRAVITY.favoris.retirer : GRAVITY.favoris.ajouter}
+              title={favori ? GRAVITY.favoris.retirer : GRAVITY.favoris.ajouter}
+            >
+              {COEUR}
+            </button>
+          </form>
+        )}
+      </div>
+    )}
+    {g && (g.etat === "disponible" || g.etat === "pack") && <p className={styles.ouvre}>{GRAVITY.ceQuiSOuvre}</p>}
+    {g?.etat === "utilise" && <p className={styles.ouvre}>{GRAVITY.couverture.revientDemain}</p>}
+    {g?.etat === "sans_adhesion" && <p className={styles.ouvre}>{GRAVITY.couverture.ilTeFautUnSoleil}</p>}
+    {g?.etat === "ouvert" && (
+      <p className={styles.ouvre}>
+        {GRAVITY.ouvertLe}{" "}
+        {new Date(g.le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}
+      </p>
+    )}
+  </div>
+  );
+}
+
+export default function CouvertureProjet({
+  image,
+  bandeau,
+  suite,
+  ...contenu
+}: PropsContenu & {
+  image: string | null;
+  bandeau?: string | null;
   /** Le libellé de la flèche du bas, ou rien s'il n'y a pas de suite. */
   suite?: string;
 }) {
-  const g = soleil?.gravity;
   return (
     <section className={styles.couv}>
       {image ? (
@@ -75,65 +149,7 @@ export default function CouvertureProjet({
       <div className={styles.voile} />
       <Bandeau valeur={bandeau ?? null} grand />
 
-      <div className={styles.bas}>
-        {titre && (
-          <h1 className={styles.titre}>
-            {titre}
-            {apresTitre}
-          </h1>
-        )}
-        {reperes && <p className={styles.reperes}>{reperes}</p>}
-        {sous}
-        {tagline && <p className={styles.tagline}>{tagline}</p>}
-        {partenariats}
-
-        {(soleil || favori !== null) && (
-          <div className={styles.actions}>
-            {g && (g.etat === "disponible" || g.etat === "pack") && (
-              <form action={ouvrirAvecGravity} className={styles.formSoleil}>
-                <input type="hidden" name="projet" value={projetId} />
-                <button type="submit" className={styles.soleil}>
-                  {GRAVITY.couverture.ouvrirAvec}
-                  <span className={styles.pastille}>
-                    <span className={styles.astre} aria-hidden="true">☀</span>
-                    {soleil!.nombre}
-                  </span>
-                  <span className={styles.cache}> soleil{soleil!.nombre > 1 ? "s" : ""}</span>
-                </button>
-              </form>
-            )}
-            {g && (g.etat === "utilise" || g.etat === "sans_adhesion") && (
-              <FeuilleSoleils
-                adherent={adherent}
-                libelle={adherent ? GRAVITY.couverture.plusDeSoleils : GRAVITY.couverture.packsSoleils}
-                packs={PACKS}
-              />
-            )}
-            {favori !== null && (
-              <form action={basculerFavori}>
-                <input type="hidden" name="projet" value={projetId} />
-                <button
-                  type="submit"
-                  className={`${styles.coeur} ${favori ? styles.coeurPlein : ""}`}
-                  aria-label={favori ? GRAVITY.favoris.retirer : GRAVITY.favoris.ajouter}
-                  title={favori ? GRAVITY.favoris.retirer : GRAVITY.favoris.ajouter}
-                >
-                  {COEUR}
-                </button>
-              </form>
-            )}
-          </div>
-        )}
-        {g && (g.etat === "disponible" || g.etat === "pack") && <p className={styles.ouvre}>{GRAVITY.ceQuiSOuvre}</p>}
-        {g?.etat === "utilise" && <p className={styles.ouvre}>{GRAVITY.couverture.revientDemain}</p>}
-        {g?.etat === "sans_adhesion" && <p className={styles.ouvre}>{GRAVITY.couverture.ilTeFautUnSoleil}</p>}
-        {g?.etat === "ouvert" && (
-          <p className={styles.ouvre}>
-            {GRAVITY.ouvertLe}{" "}
-            {new Date(g.le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}
-          </p>
-        )}
-      </div>
+      <ContenuCouverture {...contenu} />
 
       {suite && (
         <a href="#suite" className={styles.suite}>

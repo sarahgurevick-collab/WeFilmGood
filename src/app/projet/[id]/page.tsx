@@ -18,7 +18,6 @@ import { choisirVisibilite, envoyerLaCarte, setShareLink } from "./actions";
 import labelStyles from "./label.module.css";
 import { type MembreEquipe, type PersonnageCadre } from "./CadreEquipe";
 import TambourProjet from "./TambourProjet";
-import { lignesDuTambour } from "./tambour-lignes";
 import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
 import LibelleSelection, { LignePartenariats, estPartenaire } from "../LibelleSelection";
 import Surligne from "@/components/Surligne";
@@ -34,7 +33,7 @@ import { nomDeLangue } from "@/lib/langues";
 import { nomDuPays } from "@/lib/pays";
 import { lecteurBandeAnnonce } from "@/lib/videopitch";
 import { type EtatGravity } from "./BarreGravity";
-import CouvertureProjet from "./CouvertureProjet";
+import { ContenuCouverture } from "./CouvertureProjet";
 import couvStyles from "./couverture.module.css";
 import { compterArchives } from "@/lib/archives-lecture";
 import { photoNette } from "@/lib/photo";
@@ -635,14 +634,6 @@ export default async function ProjetPage({
             : undefined
         ;
   const bandeAnnonceTambour = project.bandeau === "tourne" ? lecteurBandeAnnonce(project.trailer_url) : null;
-  const premiereLigne = lignesDuTambour({
-    logline: Boolean(project.logline || project.synopsis || avisWfg),
-    storypitch: Boolean(bandeAnnonceTambour || videopitchTambour?.fr || videopitchTambour?.en),
-    personnages: personnagesTambour.length > 0,
-    equipe: equipe.length > 0,
-    moodboard: moodboardTambour.length > 0,
-    inspirations: filmsProches.length > 0,
-  })[0];
 
   // Les repères sous le titre, sur une seule ligne : genre, format, langue,
   // budget, audience, puis, pour l'admin seulement, les mots-clés — écrits
@@ -688,37 +679,58 @@ export default async function ProjetPage({
     <PageShell>
       {/* La couverture (06/12, Sarah, maquette « Devadasi en orbite ») : l'image
           en grand, titre et label, repères, tagline, partenariats, soleil et cœur. */}
-      <CouvertureProjet
-        projetId={project.id}
+      {/* Le tambour (06/12, Sarah) : Logline, StoryPitch, Personnages, Mon équipe,
+          Moodboard, Inspirations — une ligne à la fois, son contenu au-dessus. */}
+      <TambourProjet
+        admin={estAdmin === true ? { projetId: project.id } : null}
+        logline={project.logline}
+        synopsis={project.synopsis}
+        mots={motsCherches}
+        avis={(avisWfg as string | null) ?? null}
+        videopitch={videopitchTambour}
+        bandeAnnonce={bandeAnnonceTambour}
+        langueProjet={project.language}
+        personnages={personnagesTambour}
+        personnageOuvert={personnage ?? null}
+        equipe={equipe}
+        porteur={project.owner_id}
+        moodboard={moodboardTambour}
+        inspirations={filmsProches}
         image={urlVignette}
         titre={<Surligne texte={project.title} mots={motsCherches} />}
-        apresTitre={
-          project.status === "labellise" ? (
-            // Comme le © d'un copyright : le label, en exposant du titre.
-            <span className={labelStyles.exposant}>
-              <LabelWFG hauteur={30} sansFond />
-            </span>
-          ) : undefined
-        }
-        reperes={lesReperes}
-        sous={
-          <>
-            {/* Un projet renommé garde son titre d'origine (01/11, Sarah). */}
-            {project.ancien_titre && <p className={couvStyles.sous}>Ancien titre : {project.ancien_titre}</p>}
-            {typeof nbVues === "number" && (
-              <p className={couvStyles.sous}>
-                {nbVues} vue{nbVues > 1 ? "s" : ""}
-              </p>
-            )}
-          </>
-        }
         tagline={project.tagline ? <Surligne texte={project.tagline} mots={motsCherches} /> : null}
-        partenariats={<LignePartenariats libelles={(selections ?? []).map((x) => x.libelle)} />}
         bandeau={project.bandeau}
-        soleil={gravity ? { gravity, nombre: nbSoleils } : null}
-        adherent={adherent === true}
-        favori={favori}
-        suite={premiereLigne}
+        couverture={
+              <ContenuCouverture
+            projetId={project.id}
+            titre={<Surligne texte={project.title} mots={motsCherches} />}
+            apresTitre={
+              project.status === "labellise" ? (
+                // Comme le © d'un copyright : le label, en exposant du titre.
+                <span className={labelStyles.exposant}>
+                  <LabelWFG hauteur={30} sansFond />
+                </span>
+              ) : undefined
+            }
+            reperes={lesReperes}
+            sous={
+              <>
+                {/* Un projet renommé garde son titre d'origine (01/11, Sarah). */}
+                {project.ancien_titre && <p className={couvStyles.sous}>Ancien titre : {project.ancien_titre}</p>}
+                {typeof nbVues === "number" && (
+                  <p className={couvStyles.sous}>
+                    {nbVues} vue{nbVues > 1 ? "s" : ""}
+                  </p>
+                )}
+              </>
+            }
+            tagline={project.tagline ? <Surligne texte={project.tagline} mots={motsCherches} /> : null}
+            partenariats={<LignePartenariats libelles={(selections ?? []).map((x) => x.libelle)} />}
+            soleil={gravity ? { gravity, nombre: nbSoleils } : null}
+            adherent={adherent === true}
+            favori={favori}
+          />
+        }
       />
       {enregistre && <BandeauEnregistre />}
       {message === "envoye" && <p className={profilStyles.ok}>Message envoyé.</p>}
@@ -774,24 +786,6 @@ export default async function ProjetPage({
           {n.prenom} a déposé un MusicPitch pour ton projet. <a href="#musicpitch">L&apos;écouter</a>
         </p>
       ))}
-      {/* Le tambour (06/12, Sarah) : Logline, StoryPitch, Personnages, Mon équipe,
-          Moodboard, Inspirations — une ligne à la fois, son contenu au-dessus. */}
-      <TambourProjet
-        admin={estAdmin === true ? { projetId: project.id } : null}
-        logline={project.logline}
-        synopsis={project.synopsis}
-        mots={motsCherches}
-        avis={(avisWfg as string | null) ?? null}
-        videopitch={videopitchTambour}
-        bandeAnnonce={bandeAnnonceTambour}
-        langueProjet={project.language}
-        personnages={personnagesTambour}
-        personnageOuvert={personnage ?? null}
-        equipe={equipe}
-        porteur={project.owner_id}
-        moodboard={moodboardTambour}
-        inspirations={filmsProches}
-      />
       {(musicEnLigne.length > 0 || deposerMusicPitch) && (
         <div id="musicpitch" className={comedyStyles.musicpitch}>
           <BlocMusicPitch

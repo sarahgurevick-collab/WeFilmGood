@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Bandeau from "@/components/Bandeau";
 import Surligne from "@/components/Surligne";
 import VideopitchLecteur from "@/components/VideopitchLecteur";
 import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
@@ -137,7 +138,21 @@ export default function TambourProjet({
   moodboard,
   inspirations,
   admin,
+  image,
+  titre,
+  tagline,
+  couverture,
+  bandeau,
 }: {
+  /** L'image du projet, en fond de toute la scène (adresse signée). */
+  image: string | null;
+  /** Le titre et la tagline, en haut quand le tambour tourne. */
+  titre: ReactNode;
+  tagline?: ReactNode;
+  /** Le bas de la couverture (titre, repères, tagline, soleil, cœur). */
+  couverture: ReactNode;
+  /** Le ruban (« Sélectionné »…), sur la couverture seulement. */
+  bandeau?: string | null;
   logline: string | null;
   synopsis: string | null;
   mots?: string[];
@@ -164,6 +179,10 @@ export default function TambourProjet({
   });
   const arrivee = personnages.find((c) => c.id === personnageOuvert) ?? null;
   const [ici, setIci] = useState(() => Math.max(0, arrivee ? lignes.indexOf("Personnages") : 0));
+  // On arrive sur la couverture ; glisser vers le haut (ou « ↓ Logline ») passe au tambour.
+  const [couv, setCouv] = useState(!arrivee);
+  // Chaque retour sur la couverture refait rebondir la flèche.
+  const [retours, setRetours] = useState(0);
   // Arrivée depuis une carte des Galaxies ou un avis de ComedyPitch : la
   // ligne des personnages, et la fiche de celui-là déjà ouverte.
   const [fiche, setFiche] = useState<Fiche | null>(arrivee ? { genre: "personnage", p: arrivee, x: "50%", y: "50%" } : null);
@@ -178,7 +197,8 @@ export default function TambourProjet({
     (n: number) => {
       // Au-dessus de la première ligne : retour à la couverture.
       if (n < 0) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        setCouv(true);
+        setRetours((r) => r + 1);
         return;
       }
       setIci(Math.min(lignes.length - 1, n));
@@ -215,42 +235,95 @@ export default function TambourProjet({
     return () => window.removeEventListener("keydown", touche);
   }, [fiche, fermerFiche]);
 
-  // La molette sur le tambour le fait tourner d'un cran (pas plus d'un cran
-  // par geste, sinon un pavé tactile le ferait défiler d'un coup).
+  // La molette sur la scène : depuis la couverture, elle passe au tambour ;
+  // sur le tambour, elle le tourne d'un cran par geste (sinon un pavé
+  // tactile le ferait défiler d'un coup). Après la dernière ligne, la page
+  // défile normalement vers la suite.
   useEffect(() => {
-    const el = tambour.current;
-    if (!el) return;
+    const el = zone.current;
+    if (!el || lignes.length === 0) return;
     let dernier = 0;
     const molette = (e: WheelEvent) => {
+      if (fiche) return;
+      const bas = e.deltaY > 0;
+      if (couv && !bas) return;
+      if (!couv && bas && ici >= lignes.length - 1) return;
+      if (el.getBoundingClientRect().top < -40) return;
       e.preventDefault();
       const maintenant = Date.now();
       if (maintenant - dernier < 380 || Math.abs(e.deltaY) < 4) return;
       dernier = maintenant;
-      setIci((i) => {
-        if (e.deltaY < 0 && i === 0) {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          return i;
-        }
-        return Math.max(0, Math.min(lignes.length - 1, i + (e.deltaY > 0 ? 1 : -1)));
-      });
+      if (couv) setCouv(false);
+      else aller(ici + (bas ? 1 : -1));
     };
     el.addEventListener("wheel", molette, { passive: false });
     return () => el.removeEventListener("wheel", molette);
-  }, [lignes.length]);
+  }, [couv, ici, lignes.length, aller, fiche]);
+
+  // La flèche ↓ du clavier, sur la couverture, passe au tambour.
+  useEffect(() => {
+    if (!couv || lignes.length === 0) return;
+    const touche = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowDown" || window.scrollY > 40) return;
+      const cible = e.target as HTMLElement | null;
+      if (cible && /^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName)) return;
+      e.preventDefault();
+      setCouv(false);
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, [couv, lignes.length]);
 
   const y0 = useRef<number | null>(null);
   // Un glissé ne compte pas aussi comme un toucher de la ligne.
   const glisse = useRef(false);
 
-  if (lignes.length === 0) return null;
+  const yCouv = useRef<number | null>(null);
 
   const deuxLangues = Boolean(videopitch?.fr && videopitch?.en);
   const anglophone = Boolean(langueProjet && langueProjet !== "fr");
   const vpSecond = videopitch ? ((anglophone ? (videopitch.en ?? videopitch.fr) : (videopitch.fr ?? videopitch.en)) ?? null) : null;
 
   return (
-    <section id="suite" ref={zone} className={styles.zone}>
+    <section
+      ref={zone}
+      className={[styles.scene, couv ? styles.surCouv : "", !couv && ligne === "Personnages" ? styles.orbiteActive : ""].join(" ")}
+      onPointerDown={(e) => {
+        if (couv) yCouv.current = e.clientY;
+      }}
+      onPointerUp={(e) => {
+        if (!couv || yCouv.current === null) return;
+        const d = e.clientY - yCouv.current;
+        yCouv.current = null;
+        if (d < -24 && lignes.length > 0) setCouv(false);
+      }}
+    >
+      <span id="suite" className={styles.ancre} />
       <span id="personnages" className={styles.ancre} />
+      {image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt="" className={styles.fond} />
+      ) : (
+        <div className={`${styles.fond} ${styles.sansImage}`} />
+      )}
+      <div className={styles.voile} />
+      {couv && <Bandeau valeur={bandeau ?? null} grand />}
+
+      <div className={styles.couv} inert={!couv}>
+        {couverture}
+      </div>
+      {couv && lignes.length > 0 && (
+        <button key={retours} type="button" className={styles.suite} onClick={() => setCouv(false)}>
+          <span className={styles.flecheSuite} aria-hidden="true">↓</span> {lignes[0]}
+        </button>
+      )}
+
+      {lignes.length > 0 && (
+      <div className={styles.vueTambour} inert={couv}>
+      <div className={styles.haut}>
+        <p className={styles.titreHaut}>{titre}</p>
+        {tagline && <p className={styles.tagHaut}>{tagline}</p>}
+      </div>
       <div className={styles.panneaux}>
         <div key={ligne} className={`${styles.panneau} ${ligne === "Personnages" ? styles.panneauOrbite : ""}`}>
           {ligne === "Logline" && (
@@ -414,6 +487,9 @@ export default function TambourProjet({
           ↓
         </button>
       </div>
+
+      </div>
+      )}
 
       {fiche && (
         <div
