@@ -54,6 +54,7 @@ type Projet = {
   postures: string[] | null;
   techniques: string[] | null;
   budget_range: string | null;
+  progress_stage: string | null;
   target_audience: string | null;
   has_awards: boolean;
   awards_detail: string | null;
@@ -105,7 +106,7 @@ export default async function MesProjetsPage({
   const { data } = await supabase
     .from("projects")
     .select(
-      "id, title, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, has_awards, awards_detail, status, bandeau, created_at, genre:genres(label_fr), files:project_files(id, kind, storage_path)",
+      "id, title, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, progress_stage, has_awards, awards_detail, status, bandeau, created_at, genre:genres(label_fr), files:project_files(id, kind, storage_path)",
     )
     .eq("owner_id", auteur)
     .order("created_at", { ascending: false })
@@ -313,6 +314,7 @@ export default async function MesProjetsPage({
               postures: p.postures,
               techniques: p.techniques,
               budget_range: p.budget_range,
+              progress_stage: p.progress_stage,
               target_audience: p.target_audience,
               has_awards: p.has_awards,
               awards_detail: p.awards_detail,

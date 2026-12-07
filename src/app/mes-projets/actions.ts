@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { chargerProjetAModifier } from "@/app/projet/blocs";
-import { AUDIENCES, BUDGETS } from "@/app/projet/ChampsFiche";
+import { AUDIENCES, AVANCEMENTS, BUDGETS } from "@/app/projet/ChampsFiche";
 import { POSTURES, TECHNIQUES } from "@/app/projet/formes";
 import { IMAGES, deposerImage, recadrerEn16x9, retirerImages } from "@/app/projet/[id]/fichiers";
 
@@ -31,6 +31,7 @@ export type Champ =
   | "synopsis"
   | "format"
   | "budget_range"
+  | "progress_stage"
   | "target_audience"
   | "has_awards"
   | "awards_detail";
@@ -64,6 +65,10 @@ export async function enregistrerChamp(projectId: string, champ: Champ, valeur: 
     case "budget_range":
       if (v && !VALEURS_BUDGET.includes(v)) return { ok: false, message: "Budget estimé invalide." };
       maj = { budget_range: sansBudget ? null : v || null };
+      break;
+    case "progress_stage":
+      if (v && !AVANCEMENTS.some((a) => a.value === v)) return { ok: false, message: "Avancement du projet invalide." };
+      maj = { progress_stage: v || null };
       break;
     case "target_audience":
       if (v && !VALEURS_AUDIENCE.includes(v)) return { ok: false, message: "Audience ciblée invalide." };

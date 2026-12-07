@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import deposer from "@/app/projet/deposer.module.css";
-import { AUDIENCES, BUDGETS, FORMATS } from "@/app/projet/ChampsFiche";
+import { AUDIENCES, AVANCEMENTS, BUDGETS, FORMATS } from "@/app/projet/ChampsFiche";
 import { POSTURES, TECHNIQUES } from "@/app/projet/formes";
 import LibelleSelection from "@/app/projet/LibelleSelection";
 import { enregistrerChamp, enregistrerGenre, enregistrerImage, recadrerImage, type Champ, type Retour } from "./actions";
@@ -35,6 +35,7 @@ export type ProjetEnLigne = {
   postures: string[] | null;
   techniques: string[] | null;
   budget_range: string | null;
+  progress_stage: string | null;
   target_audience: string | null;
   has_awards: boolean;
   awards_detail: string | null;
@@ -101,6 +102,7 @@ export default function FicheEnLigne({
   const [textes, setTextes] = useState<Record<string, string>>(initiaux);
   const [format, setFormat] = useState(projet.format ?? "");
   const [budget, setBudget] = useState(projet.budget_range ?? "");
+  const [avancement, setAvancement] = useState(projet.progress_stage ?? "");
   const [audience, setAudience] = useState(projet.target_audience ?? "");
   const [prix, setPrix] = useState(projet.has_awards || selections.length > 0);
   // Le signe à côté d'un champ : « ok » un instant, ou le message d'un refus.
@@ -415,9 +417,26 @@ export default function FicheEnLigne({
                   </select>
                 </>
               )}
+              {/* L'avancement du projet, comme sur WFG 1 (07/12) : pour tous les formats. */}
+              <select
+                className={`${s.ovale} ${avancement ? "" : s.ovaleVide}`}
+                aria-label="Avancement du projet"
+                value={avancement}
+                onChange={(e) => {
+                  setAvancement(e.target.value);
+                  poser("progress_stage", e.target.value);
+                }}
+              >
+                <option value="">Avancement du projet</option>
+                {AVANCEMENTS.map((a) => (
+                  <option key={a.value} value={a.value}>
+                    {a.label}
+                  </option>
+                ))}
+              </select>
               {marque("format")}
               {marque("genre")}
-              {marque("target_audience") ?? marque("budget_range")}
+              {marque("target_audience") ?? marque("budget_range") ?? marque("progress_stage")}
             </div>
 
             <div className={s.rang}>

@@ -25,7 +25,7 @@ import { motsDeRecherche } from "@/app/galaxies/mot-trouve";
 import EtatDeLecture, { type Etat } from "@/components/EtatDeLecture";
 import { createClient } from "@/lib/supabase/server";
 import profilStyles from "@/app/profil/profil.module.css";
-import { AUDIENCES, BUDGETS } from "../ChampsFiche";
+import { AUDIENCES, AVANCEMENTS, BUDGETS } from "../ChampsFiche";
 import { signerImages } from "./fichiers";
 import { chargerFiches } from "./fiches-donnees";
 import presentation from "./presentation.module.css";
@@ -72,6 +72,7 @@ type Project = {
   postures: string[] | null;
   techniques: string[] | null;
   budget_range: string | null;
+  progress_stage: string | null;
   target_audience: string | null;
   share_code: string | null;
   has_awards: boolean;
@@ -125,7 +126,7 @@ export default async function ProjetPage({
   const { data: project } = await supabase
     .from("projects")
     .select(
-      "id, title, ancien_titre, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, language, country, status, bandeau, trailer_url, visible_pour, owner_id, share_code, legacy_id, has_awards, awards_detail, genre:genres(label_fr)",
+      "id, title, ancien_titre, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, progress_stage, language, country, status, bandeau, trailer_url, visible_pour, owner_id, share_code, legacy_id, has_awards, awards_detail, genre:genres(label_fr)",
     )
     .eq("id", id)
     .maybeSingle<Project>();
@@ -654,6 +655,8 @@ export default async function ProjetPage({
             // Pas de budget ni d'audience pour un court métrage (27/09).
             !SANS_BUDGET_NI_AUDIENCE.includes(project.format ?? "") && project.budget_range ? BUDGET_LISIBLE[project.budget_range] : null,
             !SANS_BUDGET_NI_AUDIENCE.includes(project.format ?? "") && project.target_audience ? AUDIENCE_LISIBLE[project.target_audience] : null,
+            // L'avancement du projet, repris de WFG 1 (07/12).
+            AVANCEMENTS.find((x) => x.value === project.progress_stage)?.label,
           ].filter((x): x is string => Boolean(x));
           // Les mots-clés servent à la recherche, en coulisse : seule
           // l'admin les voit tous ici, pour comprendre pourquoi un projet

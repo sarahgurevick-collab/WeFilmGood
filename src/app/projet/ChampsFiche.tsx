@@ -20,6 +20,18 @@ export const FORMATS = [
 
 // Trois tranches seulement (27/09/2026, libellés de Sarah) : les cinq
 // tranches de WFG 1 étaient trop fines pour chercher un projet.
+/**
+ * L'avancement du projet : la liste de WFG 1, mot pour mot (Sarah, 07/12 :
+ * « il manque l'état d'avancement du projet sur les fiches projets »).
+ */
+export const AVANCEMENTS = [
+  { value: "roman_nouvelle", label: "Roman/nouvelle" },
+  { value: "synopsis_court", label: "Synopsis court (moins de 5 pages)" },
+  { value: "traitement", label: "Traitement" },
+  { value: "premiere_version", label: "1ère version du scénario" },
+  { value: "deuxieme_version_ou_plus", label: "2ème version (et plus)" },
+];
+
 export const BUDGETS = [
   { value: "petit", label: "Petits budgets (< 1 M€)" },
   { value: "milieu", label: "Films du milieu" },
