@@ -123,12 +123,12 @@ export default async function Home() {
         {/* Visiteur (07/12, Sarah) : la case email et le bouton qui se plie
             en avion — l'entrée de /connexion, sans changer de page. Membre
             connecté : le bouton d'avant. */}
-        {auth?.user ? (
+        {/* Visiteur : rien ici, la case email « Rejoins-nous » est sous les
+            chiffres (07/12, Sarah). Membre connecté : le bouton d'avant. */}
+        {auth?.user && (
           <Link href="/connexion" className={`${formStyles.submit} ${styles.rejoins}`}>
             Rejoins-nous
           </Link>
-        ) : (
-          <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} />
         )}
 
         {/* Les chiffres de l'accueil de WFG 1 (13/11, Sarah) : l'anneau des
@@ -184,8 +184,19 @@ export default async function Home() {
           />
         )}
 
+        {/* Sous les chiffres (07/12, Sarah : « ton bouton "rejoins nous" sera
+            mieux ici, sous les statistiques. À la place de "découvre
+            l'adhésion" ») : pour un visiteur, la case email et le bouton qui
+            se plie en avion — l'entrée de /connexion, sans changer de page.
+            Membre connecté : « Découvre l'adhésion », comme avant. */}
         <div className={styles.bandeFinder}>
-          <NuageAccueil />
+          {auth?.user ? (
+            <NuageAccueil />
+          ) : (
+            <div style={{ marginTop: 40 }}>
+              <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} />
+            </div>
+          )}
         </div>
       </section>
 
