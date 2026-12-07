@@ -128,12 +128,7 @@ export default async function Home() {
             Rejoins-nous
           </Link>
         ) : (
-          <>
-            <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} />
-            <p className={formStyles.hint}>
-              Pas de mot de passe : tu recevras un lien par email pour te connecter.
-            </p>
-          </>
+          <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} />
         )}
 
         {/* Les chiffres de l'accueil de WFG 1 (13/11, Sarah) : l'anneau des
