@@ -472,6 +472,61 @@
   color: #fff;
 }
 
+/* La fiche fermée : un faux texte flouté, et la vidéo remplacée par
+   l'image du projet floutée sous un bouton lecture. */
+.fauxFlou.fauxFlou {
+  margin: 0 0 16px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #ddd;
+  filter: blur(6px);
+  user-select: none;
+  -webkit-user-select: none;
+  white-space: normal;
+}
+
+.videoFermee {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ecranFerme {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1c1c1c;
+}
+
+.ecranFerme img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(14px) brightness(0.7);
+  transform: scale(1.15);
+}
+
+.ecranFerme span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  padding-left: 4px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--rouge-wfg, #da2c25);
+  color: #fff;
+  font-size: 24px;
+}
+
 /* Les barres de décompte du moodboard, façon « stories ». */
 .barres {
   position: absolute;

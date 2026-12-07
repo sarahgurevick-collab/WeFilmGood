@@ -257,10 +257,12 @@ function OrbiteEquipe({
             i,
             <>
               <span className={styles.rd}>{portrait(a.m)}</span>
-              <span className={`${styles.bulle} ${styles.bulleMembre} ${i === 0 || i === vedette ? styles.bulleVue : ""}`}>
-                {a.m.nom}
-                {(a.m.enAttente || a.m.role) && <em>{a.m.enAttente ?? a.m.role?.split(" · ")[0]}</em>}
-              </span>
+              {(a.m.nom || a.m.role) && (
+                <span className={`${styles.bulle} ${styles.bulleMembre} ${i === 0 || i === vedette ? styles.bulleVue : ""}`}>
+                  {a.m.nom}
+                  {(a.m.enAttente || a.m.role) && <em>{a.m.enAttente ?? a.m.role?.split(" · ")[0]}</em>}
+                </span>
+              )}
             </>,
           ),
         )}
@@ -313,6 +315,18 @@ function OrbiteFilms({
   );
 }
 
+/** Un faux texte flouté, de la longueur du vrai : le vrai ne quitte pas le serveur. */
+const REMPLISSAGE =
+  "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. ";
+function FauxTexte({ longueur }: { longueur: number }) {
+  const taille = Math.max(120, Math.min(900, longueur));
+  return (
+    <p className={styles.fauxFlou} aria-hidden="true">
+      {REMPLISSAGE.repeat(Math.ceil(taille / REMPLISSAGE.length)).slice(0, taille)}
+    </p>
+  );
+}
+
 const borne = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
 /**
@@ -348,6 +362,7 @@ export default function TambourProjet({
   tagline,
   apresTitre,
   extras,
+  ferme,
   bandeau,
 }: {
   /** L'image du projet, en fond de toute la scène (adresse signée). */
@@ -363,6 +378,13 @@ export default function TambourProjet({
   apresTitre?: ReactNode;
   /** Sous la tagline : partenariats, bouton du soleil, cœur. */
   extras?: ReactNode;
+  /**
+   * La fiche fermée d'un non-adhérent (07/12, Sarah) : le rouleau tourne,
+   * mais la logline, la vidéo, les biographies et l'équipe sont en faux
+   * flou — rien de vrai n'est envoyé. `logline` : la longueur du vrai
+   * texte ; `bouton` : ce qui ouvre le projet, répété sous chaque flou.
+   */
+  ferme?: { logline: number; video: boolean; bouton: ReactNode };
   /** Le ruban (« Sélectionné »…), tant que le titre est à l'écran. */
   bandeau?: string | null;
   logline: string | null;
@@ -380,9 +402,9 @@ export default function TambourProjet({
   inspirations: Film[];
   admin?: { projetId: string } | null;
 }) {
-  const avecVideo = Boolean(bandeAnnonce || videopitch?.fr || videopitch?.en);
+  const avecVideo = Boolean(bandeAnnonce || videopitch?.fr || videopitch?.en || ferme?.video);
   const lignes = lignesDuTambour({
-    logline: Boolean(logline || synopsis || avis),
+    logline: Boolean(logline || synopsis || avis || ferme?.logline),
     storypitch: avecVideo,
     personnages: personnages.length > 0,
     equipe: equipe.length > 0,
@@ -715,7 +737,17 @@ export default function TambourProjet({
             </div>
             {ligne && ligne !== "Logline" && ligne !== "Moodboard" && (
               <div key={ligne} className={styles.visuel}>
-                {ligne === "StoryPitch" && <StoryPitch videopitch={videopitch} bandeAnnonce={bandeAnnonce} vpSecond={vpSecond} deuxLangues={deuxLangues} />}
+                {ligne === "StoryPitch" && ferme && (
+                  <div className={styles.videoFermee} data-libre>
+                    <div className={styles.ecranFerme} aria-hidden="true">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {image && <img src={image} alt="" draggable={false} />}
+                      <span>▶</span>
+                    </div>
+                    {ferme.bouton}
+                  </div>
+                )}
+                {ligne === "StoryPitch" && !ferme && <StoryPitch videopitch={videopitch} bandeAnnonce={bandeAnnonce} vpSecond={vpSecond} deuxLangues={deuxLangues} />}
                 {ligne === "Personnages" && (
                   <div className={styles.echelle}>
                     <OrbitePersonnages
@@ -811,6 +843,12 @@ export default function TambourProjet({
           ×
         </button>
         <h2>Logline</h2>
+        {ferme && (
+          <>
+            <FauxTexte longueur={ferme.logline} />
+            {ferme.bouton}
+          </>
+        )}
         {logline && (
           <p>
             <Surligne texte={logline} mots={mots} />
@@ -887,6 +925,12 @@ export default function TambourProjet({
                 {fiche.p.infos && <p className={styles.typePlein}>{fiche.p.infos}</p>}
               </div>
               <div className={styles.textePlein}>
+                {ferme && (
+                  <>
+                    <FauxTexte longueur={420} />
+                    {ferme.bouton}
+                  </>
+                )}
                 {fiche.p.proposee && <p className={styles.propose}>Proposée par WeFilmGood</p>}
                 {fiche.p.bio && <p className={styles.bio}>{fiche.p.bio}</p>}
                 {fiche.p.comedypitch && <BlocComedyPitch comedypitch={fiche.p.comedypitch} />}
@@ -899,7 +943,22 @@ export default function TambourProjet({
               </div>
             </>
           )}
-          {fiche.genre === "membre" && (
+          {fiche.genre === "membre" && ferme && (
+            <>
+              <div className={`${styles.hero} ${fiche.m.photo ? "" : styles.heroVide}`}>
+                {fiche.m.photo && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={fiche.m.photo} alt="" style={{ objectPosition: "50% 25%" }} />
+                )}
+                <h2 className={styles.nomPlein}>{fiche.m.nom}</h2>
+              </div>
+              <div className={styles.textePlein}>
+                <FauxTexte longueur={320} />
+                {ferme.bouton}
+              </div>
+            </>
+          )}
+          {fiche.genre === "membre" && !ferme && (
             <>
               <div className={`${styles.hero} ${fiche.m.photo ? "" : styles.heroVide}`} data-l={initiale(fiche.m.nom)}>
                 {fiche.m.photo && (

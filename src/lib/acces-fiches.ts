@@ -3,13 +3,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 /**
  * Qui lit les fiches et voit les titres (12/11/2026, décision de Sarah).
  *
- * Sans adhésion, on ne voit des projets que leur carte : image, tagline,
- * mots-clés — ni la fiche, ni le titre (« avec le titre et le résumé on
- * retrouve l'auteur ailleurs » ; sur WFG 1 le titre n'était pas affiché non
- * plus). Chercher un titre que l'on connaît trouve quand même le projet,
- * comme pour les talents. Exceptions : ses propres projets, ceux de son
- * équipe, ceux que l'on a ouverts avec un Gravity ; l'administration et les
- * adhérents lisent tout.
+ * Sans adhésion, on ne voit des projets que leur carte : image, titre,
+ * tagline, mots-clés — pas la fiche. Le titre était caché du 12/11 au
+ * 07/12/2026 (« avec le titre et le résumé on retrouve l'auteur
+ * ailleurs ») ; Sarah l'a rouvert le 07/12 : les taglines des fiches de
+ * WFG 1 ne sont pas de l'auteur, donc introuvables ailleurs. Exceptions à
+ * la fiche fermée : ses propres projets, ceux de son équipe, ceux que l'on
+ * a ouverts avec un soleil ; l'administration et les adhérents lisent tout.
  */
 export type AccesFiches = {
   /** Adhérent ou administration : toutes les fiches, tous les titres. */
@@ -24,18 +24,10 @@ export async function accesAuxFiches(supabase: SupabaseClient, userId: string | 
     supabase.rpc("is_admin"),
     supabase.rpc("a_une_adhesion_active", { p_profile_id: userId }),
   ]);
-  if (admin === true || adherent === true) return { complet: true, voitLeTitre: () => true };
-  const [{ data: miens }, { data: ouverts }, { data: equipes }] = await Promise.all([
-    supabase.from("projects").select("id").eq("owner_id", userId),
-    supabase.from("gravity_ouvertures").select("project_id").eq("profile_id", userId),
-    supabase.from("project_co_authors").select("project_id").eq("profile_id", userId).eq("status", "accepte"),
-  ]);
-  const ids = new Set<string>([
-    ...((miens ?? []) as { id: string }[]).map((p) => p.id),
-    ...((ouverts ?? []) as { project_id: string }[]).map((o) => o.project_id),
-    ...((equipes ?? []) as { project_id: string }[]).map((e) => e.project_id),
-  ]);
-  return { complet: false, voitLeTitre: (projetId) => ids.has(projetId) };
+  // Depuis le 07/12/2026 (Sarah : « pour lancer WFG il vaut mieux laisser le
+  // titre et la tagline », risque jugé très faible, à tester) : tout membre
+  // connecté voit les titres. La fiche, elle, reste fermée sans adhésion.
+  return { complet: admin === true || adherent === true, voitLeTitre: () => true };
 }
 
 /** L'âge et le sexe d'un personnage, en clair (« Femme · Adulte »). */
