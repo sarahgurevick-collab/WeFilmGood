@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
+import BoutonAvion from "@/components/BoutonAvion";
 import { ecrire } from "../actions";
 import { createClient } from "@/lib/supabase/server";
 import { clientProfils } from "@/lib/supabase/admin";
@@ -120,9 +121,8 @@ export default async function NouveauMessagePage({
           <span>Ton message</span>
           <textarea name="body" rows={6} required autoFocus={Boolean(projet)} />
         </label>
-        <button type="submit" className={formStyles.submit}>
-          Envoyer
-        </button>
+        {/* Le bouton se plie en avion et emporte le formulaire (07/12). */}
+        <BoutonAvion />
       </form>
     </PageShell>
   );
