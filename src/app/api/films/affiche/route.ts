@@ -1,7 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
-import path from "node:path";
-import sharp from "sharp";
+import { afficheDuFilm } from "@/lib/affiches-films";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,13 +13,6 @@ import { createClient } from "@/lib/supabase/server";
  * L'affiche vient de TMDB ; elle est gardée sur le serveur après la
  * première demande.
  */
-const DOSSIER = path.join(homedir(), "cache", "affiches-films");
-const LARGEUR = 240;
-const HAUTEUR = 360;
-const FLOU = 18;
-
-type Film = { id: number; tmdb_id: number | null; source: string; brut: { tmdb?: number } | null; affiche_tmdb: string | null };
-
 export async function GET(request: Request) {
   const supabase = await createClient();
   const {
@@ -59,66 +49,10 @@ export async function GET(request: Request) {
     .maybeSingle<{ film_id: number }>();
   if (!ligne) return new Response(null, { status: 404 });
 
-  const fichier = path.join(DOSSIER, `${ligne.film_id}${net ? "" : "-flou"}.jpg`);
-  let image: Buffer | null = null;
-  try {
-    image = await readFile(fichier);
-  } catch {
-    image = await fabriquer(admin, ligne.film_id, net);
-  }
+  const image = await afficheDuFilm(admin, ligne.film_id, net);
   if (!image) return new Response(null, { status: 404 });
 
   return new Response(new Uint8Array(image), {
     headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=86400" },
   });
-}
-
-/** Va chercher l'affiche chez TMDB, garde la nette et la floutée, renvoie celle demandée. */
-async function fabriquer(admin: NonNullable<ReturnType<typeof createAdminClient>>, filmId: number, net: boolean): Promise<Buffer | null> {
-  const { data: film } = await admin
-    .from("films_cnc")
-    .select("id, tmdb_id, source, brut, affiche_tmdb")
-    .eq("id", filmId)
-    .maybeSingle<Film>();
-  if (!film || film.affiche_tmdb === "") return null;
-
-  let chemin = film.affiche_tmdb;
-  if (!chemin) {
-    const serie = film.source === "tmdb-serie";
-    const numero = serie ? film.brut?.tmdb : film.tmdb_id;
-    const jeton = process.env.TMDB_READ_TOKEN;
-    if (!numero || !jeton) return null;
-    try {
-      const r = await fetch(`https://api.themoviedb.org/3/${serie ? "tv" : "movie"}/${numero}?language=fr-FR`, {
-        headers: { Authorization: `Bearer ${jeton}` },
-        signal: AbortSignal.timeout(8000),
-      });
-      // Une panne passagère de TMDB ne doit pas faire croire qu'il n'y a pas d'affiche.
-      if (!r.ok && r.status !== 404) return null;
-      chemin = r.ok ? (((await r.json()) as { poster_path?: string | null }).poster_path ?? "") : "";
-    } catch {
-      return null;
-    }
-    await admin.from("films_cnc").update({ affiche_tmdb: chemin }).eq("id", filmId);
-    if (!chemin) return null;
-  }
-
-  try {
-    const r = await fetch(`https://image.tmdb.org/t/p/w342${chemin}`, { signal: AbortSignal.timeout(10000) });
-    if (!r.ok) return null;
-    const nette = await sharp(Buffer.from(await r.arrayBuffer()))
-      .resize(LARGEUR, HAUTEUR, { fit: "cover" })
-      .jpeg({ quality: 78 })
-      .toBuffer();
-    const floue = await sharp(nette).blur(FLOU).jpeg({ quality: 55 }).toBuffer();
-    await mkdir(DOSSIER, { recursive: true });
-    await Promise.all([
-      writeFile(path.join(DOSSIER, `${filmId}.jpg`), nette),
-      writeFile(path.join(DOSSIER, `${filmId}-flou.jpg`), floue),
-    ]);
-    return net ? nette : floue;
-  } catch (e) {
-    console.error("Affiche d'un film proche", filmId, e);
-    return null;
-  }
 }

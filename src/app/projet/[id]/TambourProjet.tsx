@@ -16,7 +16,7 @@ import styles from "./tambour.module.css";
 /** L'écart entre deux lignes du rouleau, en pixels. */
 const PAS = 50;
 
-type Film = { titre: string; annee: number | null; realisateur: string | null };
+type Film = { titre: string; annee: number | null; realisateur: string | null; affiche?: string | null };
 
 /** Ceux qui ont une photo d'abord, puis l'ordre de l'auteur ; cinq au plus (06/12, Sarah). */
 function choisir(liste: PersonnageCadre[]) {
@@ -309,6 +309,11 @@ function OrbiteFilms({
           onClick={(e) => ouvrir(a.f, e.currentTarget)}
         >
           <span>{a.f.titre}</span>
+          {/* L'affiche par-dessus le titre ; si elle manque, le titre reste. */}
+          {a.f.affiche && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={a.f.affiche} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />
+          )}
         </button>
       ))}
     </div>

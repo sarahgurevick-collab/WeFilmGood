@@ -37,6 +37,7 @@ import { ContenuCouverture } from "./CouvertureProjet";
 import couvStyles from "./couverture.module.css";
 import { compterArchives } from "@/lib/archives-lecture";
 import { photoNette } from "@/lib/photo";
+import { filmsCitesReconnus } from "@/lib/affiches-films";
 import { clientCartes, clientProfils, createAdminClient } from "@/lib/supabase/admin";
 import { assezDecrit, aCocheLeMetier, comedypitchsDuProjet, projetAccepte } from "@/lib/comedypitch";
 import { musicpitchsDuProjet, peutDeposerMusicPitch } from "@/lib/musicpitch";
@@ -597,7 +598,14 @@ export default async function ProjetPage({
     isOwner || estAdmin === true || adherent === true
       ? await supabase.rpc("films_proches_de_la_fiche", { p_project: id })
       : { data: null };
-  const filmsProches = (filmsProchesBruts ?? []) as { titre: string; annee: number | null; realisateur: string | null }[];
+  const filmsSansAffiche = (filmsProchesBruts ?? []) as { titre: string; annee: number | null; realisateur: string | null }[];
+  // L'affiche de chaque film reconnu (07/12, Sarah : « Ils sont connus »).
+  const lecteurFilms = filmsSansAffiche.length ? createAdminClient() : null;
+  const reconnus = lecteurFilms ? await filmsCitesReconnus(lecteurFilms, id) : [];
+  const filmsProches = filmsSansAffiche.map((f) => {
+    const n = reconnus.findIndex((r) => r.titre === f.titre && r.filmId != null);
+    return { ...f, affiche: n >= 0 ? `/api/films/affiche-inspiration?projet=${id}&n=${n}` : null };
+  });
   if (isOwner && match?.nouveau) await supabase.rpc("match_vu", { p_project: id });
 
   const personnagesTambour: PersonnageCadre[] = ordonnerPersonnages(characters ?? []).map((c) => ({

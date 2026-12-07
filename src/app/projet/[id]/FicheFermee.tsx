@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import PageShell from "@/components/PageShell";
+import { filmsCitesReconnus } from "@/lib/affiches-films";
 import { clientCartes } from "@/lib/supabase/admin";
 import { sexeEtAge } from "@/lib/acces-fiches";
 import type { MembreEquipe, PersonnageCadre } from "./CadreEquipe";
@@ -169,10 +170,17 @@ export default async function FicheFermee({
     // La biographie reste sur le serveur.
     bio: null,
   }));
+  const reconnus = (cites ?? []).length ? await filmsCitesReconnus(lecteur, projetId) : [];
   const parFilm = new Map((films ?? []).map((f) => [f.id, f]));
   const inspirations = (cites ?? []).map((c) => {
     const f = c.film_id != null ? parFilm.get(c.film_id) : undefined;
-    return { titre: c.titre, annee: f?.annee_sortie ?? f?.annee_agrement ?? null, realisateur: f?.realisateur ?? null };
+    const n = reconnus.findIndex((r) => r.titre === c.titre && r.filmId != null);
+    return {
+      titre: c.titre,
+      annee: f?.annee_sortie ?? f?.annee_agrement ?? null,
+      realisateur: f?.realisateur ?? null,
+      affiche: n >= 0 ? `/api/films/affiche-inspiration?projet=${projetId}&n=${n}` : null,
+    };
   });
 
   const soleil = { gravity: nombre > 0 ? ({ etat: "pack", restants: nombre } as const) : ({ etat: "sans_adhesion" } as const), nombre };
