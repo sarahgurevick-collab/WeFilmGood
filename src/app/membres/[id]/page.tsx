@@ -327,13 +327,14 @@ export default async function ProfilMembrePage({
 
       {/* Accès rapide de l'administration (05/11, Sarah) : se mettre à la
           place du talent sans passer par l'écran des membres, long à
-          ouvrir ; on arrive sur sa page « Qui êtes-vous ? » (sa photo). */}
+          ouvrir ; on arrive sur son profil (07/12 : la page unique, plus l'ancienne
+          page « Qui es-tu ? »). */}
       {estAdmin && (
         <div className={presentation.barreAdmin}>
           <span>Admin :</span>
           <form action={prendreLaPlace}>
             <input type="hidden" name="profile_id" value={membre.id} />
-            <input type="hidden" name="retour" value="/profil/identite" />
+            <input type="hidden" name="retour" value="/profil" />
             <button type="submit">Se mettre à sa place</button>
           </form>
           {coordonnees && (

@@ -115,7 +115,7 @@ export default async function CineMatchPage({
           dans les matchs des autres. */}
       {!category && (
         <p className={formStyles.hint}>
-          {TEXTES.completerProfil} <Link href="/profil/identite">{TEXTES.completerProfilLien}</Link>
+          {TEXTES.completerProfil} <Link href="/profil">{TEXTES.completerProfilLien}</Link>
         </p>
       )}
       {assez && (

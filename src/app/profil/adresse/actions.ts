@@ -41,8 +41,8 @@ export async function confirmerAdresse(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user?.id === resultat.profileId) redirect("/profil/identite?adresse=1");
+  if (user?.id === resultat.profileId) redirect("/profil?enregistre=1");
 
-  await envoyerLienDeConnexion(resultat.email, "/profil/identite?adresse=1");
+  await envoyerLienDeConnexion(resultat.email, "/profil?enregistre=1");
   redirect(`/connexion?envoye=${encodeURIComponent(resultat.email)}`);
 }

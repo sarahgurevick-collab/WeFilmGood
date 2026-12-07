@@ -34,7 +34,7 @@ export default async function AdressePage({
             terminer le changement. Jusque-là, ton adresse reste {user.email}.
           </p>
           <p style={{ marginTop: 24 }}>
-            <Link href="/profil/identite">Retour à mon profil</Link>
+            <Link href="/profil">Retour à mon profil</Link>
           </p>
         </>
       ) : (
@@ -50,7 +50,7 @@ export default async function AdressePage({
               <input type="email" name="email" required autoComplete="off" placeholder="nouvelle@exemple.com" />
             </label>
             <div className={styles.pied}>
-              <Link href="/profil/identite" className={styles.lienDiscret}>
+              <Link href="/profil" className={styles.lienDiscret}>
                 Annuler
               </Link>
               <button type="submit" className={formStyles.submit}>

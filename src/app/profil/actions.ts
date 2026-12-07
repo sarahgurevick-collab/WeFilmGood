@@ -295,7 +295,7 @@ function pageDeRetourPhoto(formData: FormData) {
   const retour = formData.get("retour");
   // « Mon profil » en lignes (06/12) : la photo est dans le chapeau de /profil.
   if (retour === "/profil") return "/profil";
-  return retour === "/lecteur/profil" ? "/lecteur/profil" : "/profil/identite";
+  return retour === "/lecteur/profil" ? "/lecteur/profil" : "/profil";
 }
 
 /**
