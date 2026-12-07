@@ -752,6 +752,14 @@ export default function TambourProjet({
     return "";
   })();
   const deuxChiffres = (k: number) => String(k).padStart(2, "0");
+  // La logline lisible dès l'arrivée ; fiche fermée : un faux texte flouté.
+  const debutLogline: ReactNode = ferme ? (
+    ferme.logline > 0 ? (
+      <FauxTexte longueur={Math.min(ferme.logline, 380)} />
+    ) : null
+  ) : (
+    (logline ?? synopsis ?? "").trim() || null
+  );
 
   const classeFond = ligne === undefined || ligne === "Logline" ? "" : styles.fondSombre;
   const classeTitre = titreBrut.length > 34 ? styles.titreLong : titreBrut.length > 16 ? styles.titreMoyen : "";
@@ -809,9 +817,23 @@ export default function TambourProjet({
                 {apresTitre}
               </h1>
               {tagline && <p className={styles.tagHaut}>{tagline}</p>}
+              {/* Le début de la logline, sous la tagline (07/12, Sarah : « Mais la
+                  logline ?????? Même moi j'avais oublié le fonctionnement ») : on la
+                  lit sans rien toucher ; un toucher ouvre la feuille entière. Sur
+                  ordinateur, elle est dans la colonne de droite. */}
+              {debutLogline && (
+                <button type="button" className={styles.debutLogline} onClick={() => setFeuille(true)} aria-label="Logline">
+                  {debutLogline}
+                </button>
+              )}
               {/* Partenariats, bouton du soleil, cœur : ils ne font pas tourner le rouleau. */}
               {extras && <div data-libre>{extras}</div>}
             </div>
+            {ligne === "Logline" && debutLogline && (
+              <button type="button" className={styles.loglineDroite} onClick={() => setFeuille(true)} aria-label="Logline">
+                {debutLogline}
+              </button>
+            )}
             {ligne && ligne !== "Logline" && ligne !== "Moodboard" && (
               <div key={ligne} className={styles.visuel}>
                 {ligne === "StoryPitch" && ferme && (
