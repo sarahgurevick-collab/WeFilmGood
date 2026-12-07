@@ -993,7 +993,16 @@ export default function TambourProjet({
               </div>
             </>
           )}
-          {fiche.genre === "film" && (
+          {fiche.genre === "film" && fiche.f.affiche && (
+            // L'affiche entière, jamais recadrée ; le titre dessous, pas par-dessus.
+            <div className={styles.ficheFilm}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${fiche.f.affiche}&g=1`} alt="" />
+              <h2 className={fiche.f.titre.length > 18 ? styles.nomLong : ""}>{fiche.f.titre}</h2>
+              <p>{[fiche.f.annee, fiche.f.realisateur].filter(Boolean).join(" · ")}</p>
+            </div>
+          )}
+          {fiche.genre === "film" && !fiche.f.affiche && (
             <div className={`${styles.hero} ${styles.heroVide}`} data-l={initiale(fiche.f.titre)}>
               <h2 className={`${styles.nomPlein} ${fiche.f.titre.length > 18 ? styles.nomLong : ""}`}>{fiche.f.titre}</h2>
               <p className={styles.typePlein}>{[fiche.f.annee, fiche.f.realisateur].filter(Boolean).join(" · ")}</p>

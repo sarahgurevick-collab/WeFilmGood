@@ -28,6 +28,36 @@ export async function afficheDuFilm(admin: Admin, filmId: number, net: boolean):
 }
 
 /**
+ * La même affiche en grand (600 × 900), pour la fiche du film qui s'ouvre
+ * au clic sur la fiche projet (07/12, Sarah). Toujours nette.
+ */
+export async function grandeAfficheDuFilm(admin: Admin, filmId: number): Promise<Buffer | null> {
+  const fichier = path.join(DOSSIER, `${filmId}-grand.jpg`);
+  try {
+    return await readFile(fichier);
+  } catch {
+    // La petite d'abord : c'est elle qui note l'adresse de l'affiche chez TMDB.
+    if (!(await afficheDuFilm(admin, filmId, true))) return null;
+    const { data: film } = await admin.from("films_cnc").select("affiche_tmdb").eq("id", filmId).maybeSingle<{ affiche_tmdb: string | null }>();
+    if (!film?.affiche_tmdb) return null;
+    try {
+      const r = await fetch(`https://image.tmdb.org/t/p/w780${film.affiche_tmdb}`, { signal: AbortSignal.timeout(10000) });
+      if (!r.ok) return null;
+      const grande = await sharp(Buffer.from(await r.arrayBuffer()))
+        .resize(600, 900, { fit: "cover" })
+        .jpeg({ quality: 82 })
+        .toBuffer();
+      await mkdir(DOSSIER, { recursive: true });
+      await writeFile(fichier, grande);
+      return grande;
+    } catch (e) {
+      console.error("Grande affiche d'un film", filmId, e);
+      return null;
+    }
+  }
+}
+
+/**
  * Les films cités par l'auteur d'un projet (page Documents), dans son ordre,
  * chacun avec le film reconnu dans la base quand il y en a un : celui que
  * l'auteur a choisi dans la liste, sinon le seul film qui porte exactement

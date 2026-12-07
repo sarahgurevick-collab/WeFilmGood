@@ -862,6 +862,40 @@
   color: #3a3a3a;
 }
 
+/* La fiche d'un film : l'affiche entière, le titre dessous. */
+.ficheFilm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 76px 22px calc(110px + env(safe-area-inset-bottom));
+  text-align: center;
+  animation: monte 0.7s 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ficheFilm img {
+  width: auto;
+  max-width: min(100%, 420px);
+  max-height: 66svh;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  background: #1c1c1c;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+}
+
+.ficheFilm h2 {
+  margin: 22px 0 0;
+  font-size: clamp(30px, 5vw, 46px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.ficheFilm p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #ccc;
+}
+
 .nomPlein {
   position: absolute;
   left: 22px;

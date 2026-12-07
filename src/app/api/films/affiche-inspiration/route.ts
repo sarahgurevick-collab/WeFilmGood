@@ -1,4 +1,4 @@
-import { afficheDuFilm, filmsCitesReconnus } from "@/lib/affiches-films";
+import { afficheDuFilm, filmsCitesReconnus, grandeAfficheDuFilm } from "@/lib/affiches-films";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -34,7 +34,8 @@ export async function GET(request: Request) {
 
   const filmId = (await filmsCitesReconnus(admin, projet))[n]?.filmId;
   if (filmId == null) return new Response(null, { status: 404 });
-  const image = await afficheDuFilm(admin, filmId, true);
+  // « g=1 » : la grande, pour la fiche du film qui s'ouvre au clic.
+  const image = params.get("g") === "1" ? await grandeAfficheDuFilm(admin, filmId) : await afficheDuFilm(admin, filmId, true);
   if (!image) return new Response(null, { status: 404 });
 
   return new Response(new Uint8Array(image), {
