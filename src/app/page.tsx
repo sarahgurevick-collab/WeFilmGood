@@ -19,6 +19,7 @@ import { chiffresAccueil, nombreMotsCles, nombreThemes } from "@/lib/chiffres-ac
 import { chargerProjetOrbite } from "@/lib/orbite";
 import { nomDuPays } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
+import CaseEmailAvion from "@/components/CaseEmailAvion";
 import formStyles from "@/components/form.module.css";
 import styles from "./page.module.css";
 import { photoNette } from "@/lib/photo";
@@ -119,9 +120,21 @@ export default async function Home() {
         {/* « Rejoins-nous » (03/12, Sarah) : revient à créer son profil. */}
         {/* En constellation bleue (03/12, Sarah) ; les autres boutons de
             l'accueil restent en nébuleuse. */}
-        <Link href="/connexion" className={`${formStyles.submit} ${styles.rejoins}`}>
-          Rejoins-nous
-        </Link>
+        {/* Visiteur (07/12, Sarah) : la case email et le bouton qui se plie
+            en avion — l'entrée de /connexion, sans changer de page. Membre
+            connecté : le bouton d'avant. */}
+        {auth?.user ? (
+          <Link href="/connexion" className={`${formStyles.submit} ${styles.rejoins}`}>
+            Rejoins-nous
+          </Link>
+        ) : (
+          <>
+            <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} />
+            <p className={formStyles.hint}>
+              Pas de mot de passe : tu recevras un lien par email pour te connecter.
+            </p>
+          </>
+        )}
 
         {/* Les chiffres de l'accueil de WFG 1 (13/11, Sarah) : l'anneau des
             talents par métier, les autres chiffres en nombres autour. Les

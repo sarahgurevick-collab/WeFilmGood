@@ -1,0 +1,51 @@
+import BoutonAvion from "@/components/BoutonAvion";
+import { continuer } from "@/app/connexion/actions";
+import styles from "./CaseEmailAvion.module.css";
+
+/**
+ * L'entrée du site en une case (07/12, Sarah : « J'aurais aimé le mettre sur
+ * la page "home" », « aussi valable pour les cinéfans qui s'inscrivent au
+ * CinéCrush ») : l'adresse email et le bouton-avion. C'est le premier écran
+ * de /connexion, posé ailleurs : adresse connue, le lien de connexion part ;
+ * adresse nouvelle, on arrive sur l'écran « Prénom / Nom » de /connexion.
+ * La mention des conditions d'utilisation est dans l'email du lien.
+ *
+ * `next` : la page où mène le lien reçu par email.
+ */
+export default function CaseEmailAvion({
+  label,
+  next = "",
+  hauteur = 48,
+  lettre,
+  aGauche = false,
+}: {
+  label: string;
+  next?: string;
+  hauteur?: number;
+  lettre?: number;
+  aGauche?: boolean;
+}) {
+  return (
+    <form action={continuer} className={`${styles.case} ${aGauche ? styles.aGauche : ""}`}>
+      <input type="hidden" name="next" value={next} />
+      {/* Le piège à robots de /connexion : une case invisible qui doit rester vide. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+        <label>
+          Site internet
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </label>
+      </div>
+      <input
+        type="email"
+        name="email"
+        required
+        autoComplete="email"
+        placeholder="toi@exemple.com"
+        aria-label="Adresse email"
+        className={styles.champ}
+        style={{ height: hauteur }}
+      />
+      <BoutonAvion label={label} hauteur={hauteur} lettre={lettre} />
+    </form>
+  );
+}

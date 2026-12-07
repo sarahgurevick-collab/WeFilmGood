@@ -208,7 +208,7 @@ const STYLES = `
   }
 }
 .dt-btn:focus-visible{ outline:2px solid var(--dt-accent); outline-offset:4px; }
-.dt-label{ font-weight:700; font-size:calc(var(--u) * .34); color:var(--dt-ink); transition:opacity .1s linear; }
+.dt-label{ font-weight:700; white-space:nowrap; font-size:calc(var(--u) * var(--dt-lettre,.34)); color:var(--dt-ink); transition:opacity .1s linear; }
 .dt-root[data-state="folding"] .dt-btn,.dt-root[data-state="sent"] .dt-btn{ opacity:0; pointer-events:none; transition:none; }
 .dt-root:not([data-state="idle"]) .dt-label{ opacity:0; }
 .dt-root[data-state="resetting"] .dt-btn{
@@ -249,11 +249,17 @@ const STYLES = `
 export default function BoutonAvion({
   label = "Envoyer",
   motEnvoye = "",
+  hauteur,
+  lettre,
 }: {
   /** Le texte du bouton. */
   label?: string;
   /** Le mot à côté de la coche après l'envol ; vide = la coche seule. */
   motEnvoye?: string;
+  /** Hauteur du bouton en pixels (48 sans rien dire) ; la largeur suit. */
+  hauteur?: number;
+  /** Taille des lettres, en part de la hauteur (0,34 sans rien dire). */
+  lettre?: number;
 }) {
   const [etat, setEtat] = useState<Etat>("idle");
   const [annonce, setAnnonce] = useState("");
@@ -369,7 +375,19 @@ export default function BoutonAvion({
     api.current = { envoyer };
     paint(0);
 
+    /* La touche Entrée dans une case d'une ligne lance l'avion, comme un
+       clic : le bouton n'est pas un bouton d'envoi ordinaire, sans cela la
+       touche partirait sans animation, ou ne ferait rien. */
+    const form = btnRef.current?.form;
+    const surEntree = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.isComposing || !(e.target instanceof HTMLInputElement)) return;
+      e.preventDefault();
+      envoyer();
+    };
+    form?.addEventListener("keydown", surEntree);
+
     return () => {
+      form?.removeEventListener("keydown", surEntree);
       cancelAnimationFrame(raf);
       clearTimeout(timer);
       api.current = null;
@@ -387,7 +405,17 @@ export default function BoutonAvion({
   const onClick = useCallback(() => api.current?.envoyer(), []);
 
   return (
-    <div ref={rootRef} className="dt-root" data-state={etat}>
+    <div
+      ref={rootRef}
+      className="dt-root"
+      data-state={etat}
+      style={
+        {
+          ...(hauteur ? { "--u": `${hauteur}px` } : {}),
+          ...(lettre ? { "--dt-lettre": String(lettre) } : {}),
+        } as React.CSSProperties
+      }
+    >
       <style>{STYLES}</style>
       <div className="dt-seat">
         <button

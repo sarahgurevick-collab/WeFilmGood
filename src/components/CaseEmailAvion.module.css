@@ -1,0 +1,37 @@
+/* La case email et son bouton-avion, côte à côte ; l'un sous l'autre quand
+   la place manque (téléphone). */
+.case {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: relative;
+}
+
+.aGauche {
+  justify-content: flex-start;
+}
+
+.champ {
+  width: 240px;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 16px;
+  padding: 0 14px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.champ::placeholder {
+  color: var(--placeholder);
+}
+
+.champ:focus {
+  border-color: var(--fg);
+}
