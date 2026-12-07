@@ -346,7 +346,10 @@ export default function ProfilEnLigne({
                 if (e.key === "Enter") e.currentTarget.blur();
               }}
             />
-            {!cinefan && <input
+            {/* Le nom d'un CinéFan est demandé mais ne s'affiche nulle part
+                (07/12, Sarah : « mettre le nom c'est bien, même s'il ne
+                s'affiche pas »). */}
+            <input
               className={`${s.titre} ${p.nom}`}
               type="text"
               aria-label="Nom"
@@ -357,7 +360,7 @@ export default function ProfilEnLigne({
               onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur();
               }}
-            />}
+            />
           </div>
           {/* L'œil ouvre la fiche, comme sur « Mes projets » (05/12). */}
           {!cinefan && <Link href={`/membres/${donnees.id}`} className={s.oeil} aria-label="Voir ma fiche" title="Voir ma fiche">

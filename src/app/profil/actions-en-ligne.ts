@@ -71,14 +71,25 @@ export async function enregistrerChampProfil(champ: ChampProfil, valeur: string)
       if (!/^\d{4}$/.test(v) || annee < 1900 || annee > new Date().getFullYear()) {
         return { ok: false, message: "Indique une année sur quatre chiffres." };
       }
+      // Adultes seulement pour l'instant (07/12, Sarah : « laisse les mineurs
+      // de côté pour l'instant, on ne fait que les adultes »). On ne connaît
+      // que l'année : celui qui a 18 ans dans l'année passe.
+      if (new Date().getFullYear() - annee < 18) {
+        return { ok: false, message: "WeFilmGood est réservé aux adultes pour l'instant." };
+      }
       maj = { annee_naissance: annee };
       break;
     }
     case "first_name":
     case "last_name": {
-      // Un CinéFan n'a qu'un prénom (07/12) : son nom n'est pas demandé.
+      // Un CinéFan (07/12, Sarah : « mettre le nom c'est bien, même s'il ne
+      // s'affiche pas ») : son nom est gardé, facultatif, mais le nom affiché
+      // (full_name) reste son prénom seul.
       if (profil?.category === "cinephile") {
-        if (champ !== "first_name") return { ok: false };
+        if (champ === "last_name") {
+          maj = { last_name: v || null };
+          break;
+        }
         if (!v) return { ok: false, message: "Le prénom est obligatoire." };
         maj = { first_name: v, full_name: v, display_name: null };
         break;

@@ -84,8 +84,22 @@ export default async function CineCrushPage({
   const nomsDe = async (ids: (string | null | undefined)[]) => {
     const uniques = [...new Set(ids.filter((x): x is string => !!x))];
     if (uniques.length === 0) return new Map<string, string | null>();
-    const { data } = await clientProfils(supabase).from("profiles").select("id, full_name").in("id", uniques);
-    return new Map(((data ?? []) as { id: string; full_name: string | null }[]).map((p) => [p.id, p.full_name]));
+    const { data } = await clientProfils(supabase)
+      .from("profiles")
+      .select("id, full_name, first_name, category")
+      .in("id", uniques);
+    // Un CinéFan signe de son prénom seul (07/12, Sarah : son nom « ne
+    // s'affiche pas ») — même s'il a été repris de WFG 1 avec un nom complet.
+    return new Map(
+      ((data ?? []) as { id: string; full_name: string | null; first_name: string | null; category: string | null }[]).map(
+        (p) => [
+          p.id,
+          p.category === "cinephile"
+            ? p.first_name?.trim() || p.full_name?.trim().split(/\s+/)[0] || null
+            : p.full_name,
+        ],
+      ),
+    );
   };
   const porteurs = await nomsDe((crushs ?? []).map((c) => c.project?.owner_id));
   for (const c of crushs ?? []) {
