@@ -27,7 +27,8 @@ const quand = (iso: string) =>
  * retirer le sien. Un commentaire mis de côté par le filtre n'est visible
  * que de son auteur, en pointillé, le temps que l'administration tranche.
  * Depuis le 07/12 (Sarah, « le système de YouTube ») : la photo ronde du
- * signataire à gauche, et un pouce avec son nombre sous chaque avis.
+ * signataire à gauche, un pouce avec son nombre sous chaque avis, « Répondre »
+ * sous chaque réponse aussi, et les réponses repliées sous leur nombre.
  */
 export default function Commentaires({
   cinecrushId,
@@ -47,7 +48,9 @@ export default function Commentaires({
   const racines = avis.filter((a) => !a.parent_id);
   const reponsesDe = (id: string) => avis.filter((a) => a.parent_id === id);
 
-  const Formulaire = ({ parentId }: { parentId?: string }) => (
+  // `debut` : le « @Prénom Nom » posé d'avance quand on répond à une réponse,
+  // comme sur YouTube (07/12, Sarah : « coller au plus près »).
+  const Formulaire = ({ parentId, debut }: { parentId?: string; debut?: string }) => (
     <form action={commenterCineCrush} className={styles.formulaire}>
       <input type="hidden" name="cinecrush_id" value={cinecrushId} />
       {parentId && <input type="hidden" name="parent_id" value={parentId} />}
@@ -57,6 +60,7 @@ export default function Commentaires({
         required
         placeholder={parentId ? "Ta réponse" : "Ton avis sur ce StoryPitch"}
         aria-label={parentId ? "Ta réponse" : "Ton avis"}
+        defaultValue={debut}
       />
       <button type="submit" className={styles.envoyer}>
         {parentId ? "Répondre" : "Publier mon avis"}
@@ -64,7 +68,10 @@ export default function Commentaires({
     </form>
   );
 
-  const Un = ({ a, reponse = false }: { a: Avis; reponse?: boolean }) => {
+  // Une réponse à une réponse se range dans le même fil, sous l'avis de
+  // départ (`racineId`) : un seul niveau, comme sur YouTube.
+  const Un = ({ a, reponse = false, racineId }: { a: Avis; reponse?: boolean; racineId?: string }) => {
+    const reponses = reponse ? [] : reponsesDe(a.id);
     const estAuteurProjet = a.auteur_id === auteurProjetId;
     const estMoi = a.auteur_id === moi;
     const enAttente = a.statut === "en_attente";
@@ -110,10 +117,13 @@ export default function Commentaires({
               </button>
             </form>
           )}
-          {!reponse && !enAttente && (
+          {!enAttente && (
             <details className={styles.repondre}>
               <summary>Répondre</summary>
-              <Formulaire parentId={a.id} />
+              <Formulaire
+                parentId={reponse ? racineId : a.id}
+                debut={reponse && a.auteur?.full_name ? `@${a.auteur.full_name} ` : undefined}
+              />
             </details>
           )}
           {estMoi && (
@@ -123,12 +133,19 @@ export default function Commentaires({
             </form>
           )}
         </div>
-        {!reponse && reponsesDe(a.id).length > 0 && (
-          <ul className={styles.reponses}>
-            {reponsesDe(a.id).map((r) => (
-              <Un key={r.id} a={r} reponse />
-            ))}
-          </ul>
+        {/* Les réponses, repliées sous leur nombre ; dépliées d'avance si
+            l'une d'elles est de moi, pour que je retrouve ce que j'écris. */}
+        {reponses.length > 0 && (
+          <details className={styles.fil} open={reponses.some((r) => r.auteur_id === moi)}>
+            <summary>
+              {reponses.length} réponse{reponses.length > 1 ? "s" : ""}
+            </summary>
+            <ul className={styles.reponses}>
+              {reponses.map((r) => (
+                <Un key={r.id} a={r} reponse racineId={a.id} />
+              ))}
+            </ul>
+          </details>
         )}
         </div>
         </div>

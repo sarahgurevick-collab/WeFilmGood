@@ -287,3 +287,29 @@
 .gestes .pouceDeMoi {
   color: var(--rouge-wfg, #da2c25);
 }
+
+/* Les réponses repliées sous « 2 réponses », comme sur YouTube (07/12). */
+.fil {
+  margin-top: 8px;
+}
+
+.fil > summary {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fg);
+  cursor: pointer;
+  list-style: none;
+}
+
+.fil > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fil > summary::after {
+  content: " ▾";
+}
+
+.fil[open] > summary::after {
+  content: " ▴";
+}
