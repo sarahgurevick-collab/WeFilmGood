@@ -3,7 +3,6 @@ import Link from "next/link";
 import Frise, { type EtapeFrise } from "@/components/Frise";
 import PageShell from "@/components/PageShell";
 import VideopitchLecteur from "@/components/VideopitchLecteur";
-import CaseEmailAvion from "@/components/CaseEmailAvion";
 import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
 import Chrono from "./Chrono";
@@ -63,8 +62,6 @@ export default async function CineCrushPage({
           <Link href="/connexion?next=/cinecrush">Connecte-toi</Link> pour découvrir le CinéCrush de la
           semaine.
         </p>
-        {/* La même entrée que sur l'accueil (07/12) ; le lien reçu ramène ici. */}
-        <CaseEmailAvion label="Continuer" next="/cinecrush" aGauche />
       </PageShell>
     );
   }
