@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { NoeudOrbite, ProjetOrbite } from "@/lib/orbite";
 import FeuArtificeAuPassage from "./FeuArtificeAuPassage";
 import CategoriesAccueil from "./CategoriesAccueil";
@@ -64,12 +64,15 @@ export default function GalaxieAccueil({
   projet,
   motsCles = null,
   themes = null,
+  sousOrbite = null,
 }: {
   projet: ProjetOrbite | null;
   /** Le nombre de mots-clés différents du site, compté dans la base. */
   motsCles?: number | null;
   /** Le nombre de thèmes, le même que sur la page de l'adhésion. */
   themes?: number | null;
+  /** Ce qui se pose sous l'orbite (la case « Rejoins les CinéFans »). */
+  sousOrbite?: ReactNode;
 }) {
   const [choix, setChoix] = useState<Place | null>(null);
   const [vedette, setVedette] = useState(0);
@@ -218,6 +221,10 @@ export default function GalaxieAccueil({
               </span>
             )}
           </p>
+          {/* Sous l'orbite (07/12, Sarah : « c'est ici que je voyais le
+              bouton CinéCrush ») : la case email « Rejoins les CinéFans »,
+              donnée par la page, pour les visiteurs seulement. */}
+          {sousOrbite && <div className={styles.sousOrbite}>{sousOrbite}</div>}
         </div>
       )}
     </section>

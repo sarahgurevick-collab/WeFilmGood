@@ -208,7 +208,7 @@ const STYLES = `
   }
 }
 .dt-btn:focus-visible{ outline:2px solid var(--dt-accent); outline-offset:4px; }
-.dt-label{ font-weight:700; white-space:nowrap; font-size:calc(var(--u) * var(--dt-lettre,.34)); color:var(--dt-ink); transition:opacity .1s linear; }
+.dt-label{ font-weight:700; white-space:nowrap; text-align:center; line-height:1.15; font-size:calc(var(--u) * var(--dt-lettre,.34)); color:var(--dt-ink); transition:opacity .1s linear; }
 .dt-root[data-state="folding"] .dt-btn,.dt-root[data-state="sent"] .dt-btn{ opacity:0; pointer-events:none; transition:none; }
 .dt-root:not([data-state="idle"]) .dt-label{ opacity:0; }
 .dt-root[data-state="resetting"] .dt-btn{
@@ -252,8 +252,8 @@ export default function BoutonAvion({
   hauteur,
   lettre,
 }: {
-  /** Le texte du bouton. */
-  label?: string;
+  /** Le texte du bouton (un retour à la ligne est possible). */
+  label?: React.ReactNode;
   /** Le mot à côté de la coche après l'envol ; vide = la coche seule. */
   motEnvoye?: string;
   /** Hauteur du bouton en pixels (48 sans rien dire) ; la largeur suit. */

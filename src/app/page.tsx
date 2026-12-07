@@ -88,7 +88,31 @@ export default async function Home() {
       {/* L'ancien en-tête (mur de pitchs, « 10 ans » et compteurs) est
           remplacé par la galaxie. Le décompte reviendra ailleurs, place
           à décider avec Sarah. */}
-      <GalaxieAccueil projet={projetOrbite} motsCles={motsCles} themes={themes} />
+      <GalaxieAccueil
+        projet={projetOrbite}
+        motsCles={motsCles}
+        themes={themes}
+        sousOrbite={
+          // Visiteur, la semaine d'un CinéCrush : l'adresse email et le
+          // bouton-avion. Le lien reçu mène à la page où l'on vote ; une
+          // adresse nouvelle devient un profil CinéFan (07/12, Sarah).
+          !auth?.user && projetOrbite?.cinecrush ? (
+            <CaseEmailAvion
+              label={
+                <>
+                  Rejoins
+                  <br />
+                  les CinéFans
+                </>
+              }
+              next="/cinecrush"
+              hauteur={56}
+              lettre={0.27}
+              cinefan
+            />
+          ) : null
+        }
+      />
 
       {/* L'ordre de l'accueil (01/12, Sarah) : la bande blanche « Créons
           ensemble… » et ses chiffres juste sous la galaxie, puis le titre

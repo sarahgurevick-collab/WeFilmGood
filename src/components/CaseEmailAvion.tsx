@@ -11,6 +11,9 @@ import styles from "./CaseEmailAvion.module.css";
  * La mention des conditions d'utilisation est dans l'email du lien.
  *
  * `next` : la page où mène le lien reçu par email.
+ * `cinefan` (« Rejoins les CinéFans », sous l'orbite de l'accueil) : une
+ * adresse nouvelle reçoit tout de suite son lien d'activation, pour un profil
+ * réduit à l'adresse et rangé CinéFan — le même que celui de CinéMatch.
  */
 export default function CaseEmailAvion({
   label,
@@ -18,16 +21,20 @@ export default function CaseEmailAvion({
   hauteur = 48,
   lettre,
   aGauche = false,
+  cinefan = false,
 }: {
-  label: string;
+  label: React.ReactNode;
   next?: string;
   hauteur?: number;
   lettre?: number;
   aGauche?: boolean;
+  /** Une adresse nouvelle devient un profil CinéFan, sans écran « Prénom / Nom ». */
+  cinefan?: boolean;
 }) {
   return (
     <form action={continuer} className={`${styles.case} ${aGauche ? styles.aGauche : ""}`}>
       <input type="hidden" name="next" value={next} />
+      {cinefan && <input type="hidden" name="comme" value="cinefan" />}
       {/* Le piège à robots de /connexion : une case invisible qui doit rester vide. */}
       <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
         <label>

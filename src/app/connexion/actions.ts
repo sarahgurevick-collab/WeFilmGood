@@ -1,7 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { adresseConnue, cheminSur, compteDUneAdresseEnReserve, envoyerLienDeConnexion, rempliParUnRobot } from "@/lib/lien-magique";
+import {
+  adresseConnue,
+  cheminSur,
+  compteDUneAdresseEnReserve,
+  envoyerLienDeConnexion,
+  envoyerLienDInscription,
+  rempliParUnRobot,
+} from "@/lib/lien-magique";
 
 /**
  * Entrée unique (05/11/2026, Sarah, comme chez Vimeo) : on ne demande que
@@ -35,6 +42,19 @@ export async function continuer(formData: FormData) {
   if (compte) {
     await envoyerLienDeConnexion(compte, next, email);
     redirect(`/connexion?envoye=${encodeURIComponent(email)}`);
+  }
+
+  // « Rejoins les CinéFans » (07/12, Sarah : « exactement le même profil que
+  // si la personne met son email dans CinéMatch ») : pas d'écran « Prénom /
+  // Nom ». Le profil est réduit à l'adresse, rangé CinéFan (catégorie
+  // « cinephile »), et le lien qui l'active part tout de suite. Une adresse
+  // déjà connue est passée plus haut : elle garde sa catégorie.
+  if (formData.get("comme") === "cinefan") {
+    const resultat = await envoyerLienDInscription(email, "", { category: "cinephile" }, next);
+    if (!resultat.ok) {
+      redirect(`/connexion?erreur=${encodeURIComponent(resultat.erreur)}&next=${encodeURIComponent(next)}`);
+    }
+    redirect(`/connexion?envoye=${encodeURIComponent(email)}&cree=1`);
   }
 
   redirect(`/connexion?${new URLSearchParams({ nouveau: email, next }).toString()}`);

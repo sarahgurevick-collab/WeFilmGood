@@ -533,3 +533,8 @@
     animation: none !important;
   }
 }
+
+/* La case « Rejoins les CinéFans », sous l'orbite (07/12). */
+.sousOrbite {
+  margin-top: 28px;
+}
