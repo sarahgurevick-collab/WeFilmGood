@@ -702,19 +702,17 @@ export default async function ProjetPage({
         reperes={lesReperes}
         tagline={project.tagline ? <Surligne texte={project.tagline} mots={motsCherches} /> : null}
         bandeau={project.bandeau}
-        couverture={
+        apresTitre={
+          project.status === "labellise" ? (
+            // Comme le © d'un copyright : le label, en exposant du titre.
+            <span className={labelStyles.exposant}>
+              <LabelWFG hauteur={30} sansFond />
+            </span>
+          ) : undefined
+        }
+        extras={
               <ContenuCouverture
             projetId={project.id}
-            titre={<Surligne texte={project.title} mots={motsCherches} />}
-            apresTitre={
-              project.status === "labellise" ? (
-                // Comme le © d'un copyright : le label, en exposant du titre.
-                <span className={labelStyles.exposant}>
-                  <LabelWFG hauteur={30} sansFond />
-                </span>
-              ) : undefined
-            }
-            reperes={lesReperes}
             sous={
               <>
                 {/* Un projet renommé garde son titre d'origine (01/11, Sarah). */}
@@ -726,7 +724,6 @@ export default async function ProjetPage({
                 )}
               </>
             }
-            tagline={project.tagline ? <Surligne texte={project.tagline} mots={motsCherches} /> : null}
             partenariats={<LignePartenariats libelles={(selections ?? []).map((x) => x.libelle)} />}
             soleil={gravity ? { gravity, nombre: nbSoleils } : null}
             adherent={adherent === true}

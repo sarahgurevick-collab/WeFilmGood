@@ -317,10 +317,11 @@ const borne = (v: number, min: number, max: number) => Math.max(min, Math.min(ma
 
 /**
  * La fiche projet vue par un membre (maquette « Fragile » du 05/12/2026,
- * que Sarah a désignée le 07/12 comme le modèle à suivre ; couverture et
- * règles du 06/12). Une seule scène, l'image du projet en fond :
- * d'abord la couverture ; puis le titre en très grand, et en bas le
- * rouleau — Logline, StoryPitch, Personnages, Mon équipe, Moodboard,
+ * que Sarah a désignée le 07/12 comme le modèle à suivre ; règles du
+ * 06/12). Une seule scène, l'image du projet en fond, sans couverture à
+ * franchir (07/12, Sarah : « je te fais confiance ») : on arrive sur le
+ * titre en très grand — avec, dessous, les partenariats, le bouton du
+ * soleil et le cœur — et en bas le rouleau — Logline, StoryPitch, Personnages, Mon équipe, Moodboard,
  * Inspirations — écrit en gros, à gauche, qui tourne sous le doigt.
  * Sans clic, la vidéo, les orbites et le moodboard arrivent seuls quand le
  * rouleau s'arrête sur leur ligne. Une ligne sans contenu n'apparaît pas.
@@ -345,7 +346,8 @@ export default function TambourProjet({
   titreBrut,
   reperes,
   tagline,
-  couverture,
+  apresTitre,
+  extras,
   bandeau,
 }: {
   /** L'image du projet, en fond de toute la scène (adresse signée). */
@@ -357,9 +359,11 @@ export default function TambourProjet({
   /** La ligne grise au-dessus du titre (genre, format…). */
   reperes?: ReactNode;
   tagline?: ReactNode;
-  /** Le bas de la couverture (titre, repères, tagline, soleil, cœur). */
-  couverture: ReactNode;
-  /** Le ruban (« Sélectionné »…), sur la couverture seulement. */
+  /** Le label, en exposant du titre. */
+  apresTitre?: ReactNode;
+  /** Sous la tagline : partenariats, bouton du soleil, cœur. */
+  extras?: ReactNode;
+  /** Le ruban (« Sélectionné »…), tant que le titre est à l'écran. */
   bandeau?: string | null;
   logline: string | null;
   synopsis: string | null;
@@ -389,10 +393,6 @@ export default function TambourProjet({
   const arrivee = personnages.find((c) => c.id === personnageOuvert) ?? null;
   const depart = Math.max(0, arrivee ? lignes.indexOf("Personnages") : 0);
   const [ici, setIci] = useState(depart);
-  // On arrive sur la couverture ; glisser vers le haut (ou « ↓ Logline ») passe au rouleau.
-  const [couv, setCouv] = useState(!arrivee);
-  // Chaque retour sur la couverture refait rebondir la flèche.
-  const [retours, setRetours] = useState(0);
   // Arrivée depuis une carte des Galaxies ou un avis de ComedyPitch : la
   // ligne des personnages, et la fiche de celui-là déjà ouverte.
   const [fiche, setFiche] = useState<Fiche | null>(arrivee ? { genre: "personnage", p: arrivee, x: "50%", y: "50%" } : null);
@@ -412,7 +412,7 @@ export default function TambourProjet({
 
   const ligne: LigneTambour | undefined = lignes[ici];
   const dessus = Boolean(fiche) || feuille || zoom !== null;
-  const mood = !couv && ligne === "Moodboard";
+  const mood = ligne === "Moodboard";
   // Le titre s'efface devant la vidéo, les orbites et le moodboard.
   const sansTitre = ligne !== undefined && ligne !== "Logline";
 
@@ -466,28 +466,17 @@ export default function TambourProjet({
     return () => cancelAnimationFrame(id);
   }, [n]);
 
-  const versCouverture = useCallback(() => {
-    cible.current = 0;
-    setCouv(true);
-    setRetours((r) => r + 1);
-  }, []);
-  /** Au-dessus de la première ligne : la couverture ; sinon, la ligne demandée. */
-  const aller = useCallback(
-    (k: number) => {
-      if (k < 0) versCouverture();
-      else cible.current = Math.min(n - 1, k);
-    },
-    [n, versCouverture],
-  );
-  /** Le rouleau lâché : il se cale sur une ligne — ou rend la main à la couverture, ou à la suite de la page. */
+  const aller = useCallback((k: number) => {
+    cible.current = borne(k, 0, n - 1);
+  }, [n]);
+  /** Le rouleau lâché : il se cale sur une ligne — ou, tiré au-delà de la dernière, rend la main à la suite de la page. */
   const caler = useCallback(() => {
-    if (cible.current < -0.3) return versCouverture();
     if (cible.current > n - 1 + 0.3) {
       const el = scene.current;
       if (el) window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().bottom - 80, behavior: "smooth" });
     }
     cible.current = borne(Math.round(cible.current), 0, n - 1);
-  }, [n, versCouverture]);
+  }, [n]);
 
   /* ---------- Les fiches en plein écran ---------- */
   const ouvrirFiche = (f: Fiche, el?: HTMLElement | null) => {
@@ -534,30 +523,18 @@ export default function TambourProjet({
     return () => window.removeEventListener("keydown", touche);
   }, [dessus, fiche, zoom, fermerFiche, moodboard.length]);
 
-  // La molette : depuis la couverture, elle passe au rouleau ; sur le
-  // rouleau, elle le fait tourner. Après la dernière ligne, la page défile
-  // normalement vers la suite.
+  // La molette fait tourner le rouleau. Après la dernière ligne, la page
+  // défile normalement vers la suite.
   useEffect(() => {
     const el = scene.current;
     if (!el || n === 0) return;
-    let verrou = 0;
     let minuteur: ReturnType<typeof setTimeout> | undefined;
     const molette = (e: WheelEvent) => {
       if (dessus) return;
       const bas = e.deltaY > 0;
-      if (couv && !bas) return;
-      if (!couv && bas && cible.current >= n - 1) return;
+      if (bas ? cible.current >= n - 1 : cible.current <= 0) return;
       if (el.getBoundingClientRect().top < -40) return;
       e.preventDefault();
-      const maintenant = Date.now();
-      if (couv) {
-        if (Math.abs(e.deltaY) < 4) return;
-        verrou = maintenant + 600;
-        setCouv(false);
-        return;
-      }
-      // L'élan d'un pavé tactile ne doit pas emporter le rouleau juste après la couverture.
-      if (maintenant < verrou) return;
       cible.current = borne(cible.current + e.deltaY / 300, -0.45, n - 1);
       clearTimeout(minuteur);
       minuteur = setTimeout(caler, 180);
@@ -567,9 +544,9 @@ export default function TambourProjet({
       el.removeEventListener("wheel", molette);
       clearTimeout(minuteur);
     };
-  }, [couv, n, dessus, caler]);
+  }, [n, dessus, caler]);
 
-  // Les flèches du clavier : ↓ quitte la couverture, puis ↑ ↓ tournent le rouleau.
+  // Les flèches ↑ ↓ du clavier tournent le rouleau.
   useEffect(() => {
     if (n === 0 || dessus) return;
     const touche = (e: KeyboardEvent) => {
@@ -578,19 +555,13 @@ export default function TambourProjet({
       const de = e.target as HTMLElement | null;
       if (de && /^(INPUT|TEXTAREA|SELECT)$/.test(de.tagName)) return;
       const bas = e.key === "ArrowDown";
-      if (couv) {
-        if (!bas) return;
-        e.preventDefault();
-        setCouv(false);
-        return;
-      }
-      if (bas && cible.current >= n - 1) return;
+      if (bas ? cible.current >= n - 1 : cible.current <= 0) return;
       e.preventDefault();
       aller(Math.round(cible.current) + (bas ? 1 : -1));
     };
     window.addEventListener("keydown", touche);
     return () => window.removeEventListener("keydown", touche);
-  }, [couv, n, dessus, aller]);
+  }, [n, dessus, aller]);
 
   // La taille des orbites suit la place libre au-dessus du rouleau.
   const [echelle, setEchelle] = useState(1);
@@ -624,17 +595,12 @@ export default function TambourProjet({
   }, [mood, photo]);
 
   /* ---------- Le doigt sur la scène ---------- */
-  const yCouv = useRef<number | null>(null);
   const yRetour = useRef<number | null>(null);
   const appui = (e: React.PointerEvent<HTMLElement>) => {
     if (dessus) return;
     // La scène a déjà défilé vers la suite de la page : un geste vers le bas y ramène.
     if (e.currentTarget.getBoundingClientRect().top < -40) {
       yRetour.current = e.clientY;
-      return;
-    }
-    if (couv) {
-      yCouv.current = e.clientY;
       return;
     }
     if ((e.target as HTMLElement).closest("button, a, iframe, [data-libre]")) return;
@@ -654,12 +620,6 @@ export default function TambourProjet({
       const d = e.clientY - yRetour.current;
       yRetour.current = null;
       if (d > 24) scene.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-      return;
-    }
-    if (yCouv.current !== null) {
-      const d = e.clientY - yCouv.current;
-      yCouv.current = null;
-      if (couv && d < -24 && n > 0) setCouv(false);
       return;
     }
     if (!tenu.current) return;
@@ -694,13 +654,13 @@ export default function TambourProjet({
   })();
   const deuxChiffres = (k: number) => String(k).padStart(2, "0");
 
-  const classeFond = couv ? styles.fondCouv : ligne === "Logline" ? "" : styles.fondSombre;
+  const classeFond = ligne === undefined || ligne === "Logline" ? "" : styles.fondSombre;
   const classeTitre = titreBrut.length > 34 ? styles.titreLong : titreBrut.length > 16 ? styles.titreMoyen : "";
 
   return (
     <section
       ref={scene}
-      className={[styles.scene, couv ? styles.surCouv : "", mood ? styles.clair : ""].join(" ")}
+      className={`${styles.scene} ${mood ? styles.clair : ""}`}
       onPointerDown={appui}
       onPointerMove={glisse}
       onPointerUp={lache}
@@ -723,21 +683,10 @@ export default function TambourProjet({
           <img src={c.src} alt="" draggable={false} />
         </div>
       ))}
-      <div className={`${styles.voile} ${styles.voileCouv}`} />
-      <div className={`${styles.voile} ${styles.voileRouleau}`} />
-      {couv && <Bandeau valeur={bandeau ?? null} grand />}
+      <div className={styles.voile} />
+      {!sansTitre && <Bandeau valeur={bandeau ?? null} grand />}
 
-      <div className={styles.couv} inert={!couv}>
-        {couverture}
-      </div>
-      {couv && n > 0 && (
-        <button key={retours} type="button" className={styles.suite} onClick={() => setCouv(false)}>
-          <span className={styles.flecheSuite} aria-hidden="true">↓</span> {lignes[0]}
-        </button>
-      )}
-
-      {n > 0 && (
-        <div className={styles.vue} inert={couv}>
+      <div className={styles.vue}>
           {mood && moodboard.length > 1 && (
             <>
               <div className={`${styles.barres} ${zoom !== null ? styles.pause : ""}`} aria-hidden="true">
@@ -754,10 +703,15 @@ export default function TambourProjet({
           )}
 
           <div ref={zone} className={styles.zone} style={{ "--ech": echelle } as CSSProperties}>
-            <div className={`${styles.haut} ${sansTitre ? styles.cache : ""}`}>
+            <div className={`${styles.haut} ${sansTitre ? styles.cache : ""}`} inert={sansTitre}>
               {reperes && <p className={styles.reperes}>{reperes}</p>}
-              <p className={`${styles.titreHaut} ${classeTitre}`}>{titre}</p>
+              <h1 className={`${styles.titreHaut} ${classeTitre}`}>
+                {titre}
+                {apresTitre}
+              </h1>
               {tagline && <p className={styles.tagHaut}>{tagline}</p>}
+              {/* Partenariats, bouton du soleil, cœur : ils ne font pas tourner le rouleau. */}
+              {extras && <div data-libre>{extras}</div>}
             </div>
             {ligne && ligne !== "Logline" && ligne !== "Moodboard" && (
               <div key={ligne} className={styles.visuel}>
@@ -830,7 +784,7 @@ export default function TambourProjet({
             ))}
           </div>
           <p className={styles.legende}>{legende}</p>
-          <div className={styles.bas}>
+          <div className={styles.bas} hidden={n === 0}>
             <span className={styles.compte}>
               {deuxChiffres(ici + 1)} <span>/ {deuxChiffres(n)}</span>
             </span>
@@ -850,7 +804,6 @@ export default function TambourProjet({
             </div>
           </div>
         </div>
-      )}
 
       {/* La logline, sur une feuille qui monte du bas. */}
       <div className={`${styles.feuille} ${feuille ? styles.ouverte : ""}`} inert={!feuille} data-libre role="dialog" aria-label="Logline">
