@@ -42,7 +42,8 @@ export type ChampProfil =
   | "phone"
   | "agent_name"
   | "site"
-  | "linkedin";
+  | "linkedin"
+  | "annee_naissance";
 
 export async function enregistrerChampProfil(champ: ChampProfil, valeur: string): Promise<Retour> {
   const { supabase, user } = await membre();
@@ -58,8 +59,30 @@ export async function enregistrerChampProfil(champ: ChampProfil, valeur: string)
 
   let maj: Record<string, unknown> | null = null;
   switch (champ) {
+    case "annee_naissance": {
+      // Le profil du CinéFan (07/12, Sarah : « Son âge est important ») : on
+      // garde l'année, l'âge se calcule. Vide = effacée.
+      if (profil?.category !== "cinephile") return { ok: false };
+      if (!v) {
+        maj = { annee_naissance: null };
+        break;
+      }
+      const annee = Number(v);
+      if (!/^\d{4}$/.test(v) || annee < 1900 || annee > new Date().getFullYear()) {
+        return { ok: false, message: "Indique une année sur quatre chiffres." };
+      }
+      maj = { annee_naissance: annee };
+      break;
+    }
     case "first_name":
     case "last_name": {
+      // Un CinéFan n'a qu'un prénom (07/12) : son nom n'est pas demandé.
+      if (profil?.category === "cinephile") {
+        if (champ !== "first_name") return { ok: false };
+        if (!v) return { ok: false, message: "Le prénom est obligatoire." };
+        maj = { first_name: v, full_name: v, display_name: null };
+        break;
+      }
       if (!v) return { ok: false, message: "Le prénom et le nom sont obligatoires." };
       const prenom = champ === "first_name" ? v : (profil?.first_name ?? "").trim();
       const nom = champ === "last_name" ? v : (profil?.last_name ?? "").trim();
@@ -150,6 +173,24 @@ export async function enregistrerOuiNon(
   const { error } = await supabase
     .from("profiles")
     .update({ ...maj, updated_at: new Date().toISOString() })
+    .eq("id", user.id);
+  return error ? { ok: false, message: "Non enregistré. Réessaie." } : fini();
+}
+
+/**
+ * Les deux oui/non du CinéFan (07/12/2026, Sarah) : étudiant, à la retraite.
+ * Jamais les deux : un « oui » remet l'autre à « non ». Deux « non » = actif,
+ * sans que la question soit posée.
+ */
+export async function enregistrerSituation(question: "etudiant" | "retraite", oui: boolean): Promise<Retour> {
+  const { supabase, user } = await membre();
+  if (!user) return { ok: false, message: "Connexion requise." };
+  const { data: profil } = await supabase.from("profiles").select("category").eq("id", user.id).maybeSingle();
+  if (profil?.category !== "cinephile") return { ok: false };
+  const autre = question === "etudiant" ? "retraite" : "etudiant";
+  const { error } = await supabase
+    .from("profiles")
+    .update({ [question]: oui, ...(oui ? { [autre]: false } : {}), updated_at: new Date().toISOString() })
     .eq("id", user.id);
   return error ? { ok: false, message: "Non enregistré. Réessaie." } : fini();
 }

@@ -71,7 +71,7 @@ export async function calculerCompletion(
     supabase
       .from("profiles")
       .select(
-        "full_name, first_name, category, validation_status, avatar_url, city, country, biofilmo, website, reseaux_reponse, site_reponse, autre_metier_actif, autre_genre_actif, personality_answers",
+        "full_name, first_name, category, validation_status, avatar_url, city, country, biofilmo, website, reseaux_reponse, site_reponse, autre_metier_actif, autre_genre_actif, personality_answers, annee_naissance",
       )
       .eq("id", userId)
       .maybeSingle(),
@@ -111,7 +111,16 @@ export async function calculerCompletion(
 
   // Chaque repère porte l'intitulé du champ dans « Mon profil » : la bulle
   // de CinéMatch dit au membre ce qui lui manque (Sarah, 16/11/2026).
-  const reperes: [boolean, string][] = [
+  // Un CinéFan (07/12/2026, Sarah) a son propre profil, sans rien du
+  // métier : sa jauge ne compte que ce qu'on lui demande.
+  const reperes: [boolean, string][] = profil?.category === "cinephile" ? [
+    [!!profil?.avatar_url, "Photo de profil"],
+    [!!profil?.first_name?.trim(), "Prénom"],
+    [!!profil?.city, "Ville"],
+    [!!profil?.country, "Pays"],
+    [!!profil?.annee_naissance, "Année de naissance"],
+    [portrait >= 10, "CinéMatch"],
+  ] : [
     // La photo compte dans la jauge depuis le 17/11/2026 (Sarah) : sans
     // elle, le profil n'est pas complet.
     [!!profil?.avatar_url, "Photo de profil"],

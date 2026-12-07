@@ -16,6 +16,7 @@ import {
   enregistrerCategorie,
   enregistrerChampProfil,
   enregistrerOuiNon,
+  enregistrerSituation,
   type ChampProfil,
   type Retour,
 } from "./actions-en-ligne";
@@ -53,6 +54,10 @@ export type ProfilDonnees = {
   linkedin: string | null;
   metiers: string[];
   langues: string[];
+  /** Le profil du CinéFan (07/12). */
+  annee_naissance: number | null;
+  etudiant: boolean;
+  retraite: boolean;
 };
 
 const CATEGORIES = [
@@ -107,6 +112,7 @@ export default function ProfilEnLigne({
     agent_name: donnees.agent_name ?? "",
     site: donnees.category === "auteur" ? (donnees.website ?? "") : "",
     linkedin: donnees.linkedin ?? "",
+    annee_naissance: donnees.annee_naissance ? String(donnees.annee_naissance) : "",
   };
   const [enregistres, setEnregistres] = useState<Record<string, string>>(initiaux);
   const [textes, setTextes] = useState<Record<string, string>>(initiaux);
@@ -276,8 +282,42 @@ export default function ProfilEnLigne({
 
   const basculer = (cle: string) => setOuverte((avant) => (avant === cle ? null : cle));
 
+  // ---- Le CinéFan (07/12/2026, Sarah) : un profil à lui, sans rien du
+  // métier — prénom, photo, ville, pays, année de naissance, étudiant ou à
+  // la retraite, CinéMatch. Étudiant et retraité ne vont pas ensemble : un
+  // « oui » remet l'autre à « non » ; deux « non », il est actif.
+  const cinefan = donnees.category === "cinephile";
+  const [situation, setSituation] = useState({ etudiant: donnees.etudiant, retraite: donnees.retraite });
+  const basculerSituation = async (question: "etudiant" | "retraite", oui: boolean) => {
+    const avant = situation;
+    const autre = question === "etudiant" ? "retraite" : "etudiant";
+    setSituation({ ...avant, [question]: oui, ...(oui ? { [autre]: false } : {}) } as typeof situation);
+    let retour: Retour;
+    try {
+      retour = await enregistrerSituation(question, oui);
+    } catch {
+      retour = { ok: false };
+    }
+    if (!retour.ok) setSituation(avant);
+    signe("situation", retour);
+  };
+  const interrupteurSituation = (question: "etudiant" | "retraite", libelle: string) => (
+    <label className={deposer.question}>
+      <span>{libelle}</span>
+      <span className={deposer.interrupteur}>
+        <input
+          type="checkbox"
+          aria-label={libelle}
+          checked={situation[question]}
+          onChange={(e) => basculerSituation(question, e.target.checked)}
+        />
+        <span className={deposer.rond} aria-hidden="true" />
+      </span>
+    </label>
+  );
+
   // ---- Ce que montre le chapeau, à jour de ce qu'on vient de choisir.
-  const libelleCategorie = CATEGORIES.find((c) => c.value === categorie)?.label;
+  const libelleCategorie = cinefan ? "CinéFan" : CATEGORIES.find((c) => c.value === categorie)?.label;
   const metiersRanges = [...METIERS_PRINCIPAUX, ...METIERS_SECONDAIRES].filter((m) => metiers.includes(m));
   // Un pays repris de WFG 1 en toutes lettres (« France ») reste affiché tel quel.
   const nomPays =
@@ -306,7 +346,7 @@ export default function ProfilEnLigne({
                 if (e.key === "Enter") e.currentTarget.blur();
               }}
             />
-            <input
+            {!cinefan && <input
               className={`${s.titre} ${p.nom}`}
               type="text"
               aria-label="Nom"
@@ -317,23 +357,23 @@ export default function ProfilEnLigne({
               onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur();
               }}
-            />
+            />}
           </div>
           {/* L'œil ouvre la fiche, comme sur « Mes projets » (05/12). */}
-          <Link href={`/membres/${donnees.id}`} className={s.oeil} aria-label="Voir ma fiche" title="Voir ma fiche">
+          {!cinefan && <Link href={`/membres/${donnees.id}`} className={s.oeil} aria-label="Voir ma fiche" title="Voir ma fiche">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M1.5 12s3.8-7 10.5-7 10.5 7 10.5 7-3.8 7-10.5 7S1.5 12 1.5 12Z" />
               <circle cx="12" cy="12" r="3.2" />
             </svg>
-          </Link>
+          </Link>}
         </div>
         {marque("first_name") ?? marque("last_name")}
-        <Explication repliee={rempli.identite}>
+        {!cinefan && <Explication repliee={rempli.identite}>
           <p className={p.gris}>
             C&apos;est le nom que les autres membres voient. Si tu signes sous un nom de plume,
             c&apos;est lui qu&apos;il faut mettre ici.
           </p>
-        </Explication>
+        </Explication>}
 
         <div className={p.infos}>
           {(libelleCategorie || metiersRanges.length > 0) && (
@@ -356,6 +396,7 @@ export default function ProfilEnLigne({
 
       {/* ------------------------------------------------ Les lignes */}
       <div className={s.lignes}>
+        {!cinefan && <>
         <Ligne
           titre="Je suis…"
           resume={libelleCategorie ?? ""}
@@ -540,6 +581,7 @@ export default function ProfilEnLigne({
           )}
           {marque("langues")}
         </Ligne>
+        </>}
 
         <Ligne
           titre="CinéMatch"
@@ -561,16 +603,18 @@ export default function ProfilEnLigne({
           ouverte={ouverte === "admin"}
           surClic={() => basculer("admin")}
           marque={
-            ouverte === "admin" ? null : (marque("city") ?? marque("country") ?? marque("phone"))
+            ouverte === "admin"
+              ? null
+              : (marque("city") ?? marque("country") ?? marque("phone") ?? marque("annee_naissance") ?? marque("situation"))
           }
         >
-          <Explication repliee={rempli.identite}>
+          {!cinefan && <Explication repliee={rempli.identite}>
             <p className={p.gris}>
               Les informations ci-dessous sont réservées uniquement à l&apos;équipe de la Maison des
               Scénaristes/WeFilmGood afin de te joindre. Aucun talent connecté à la plateforme ne
               peut les voir.
             </p>
-          </Explication>
+          </Explication>}
 
           <div className={s.sousChamp}>
             <span>Adresse email</span>
@@ -580,7 +624,7 @@ export default function ProfilEnLigne({
             </Link>
           </div>
 
-          <label className={s.sousChamp}>
+          {!cinefan && <label className={s.sousChamp}>
             <span>Téléphone (avec indicatif)</span>
             <input
               className={s.champ}
@@ -597,7 +641,7 @@ export default function ProfilEnLigne({
               </span>
             </Explication>
             {marque("phone")}
-          </label>
+          </label>}
 
           <label className={s.sousChamp}>
             <span>Ville</span>
@@ -636,6 +680,30 @@ export default function ProfilEnLigne({
             </select>
             {marque("country")}
           </label>
+
+          {cinefan && (
+            <>
+              <label className={s.sousChamp}>
+                <span>Année de naissance</span>
+                <input
+                  className={s.champ}
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  placeholder="1990"
+                  autoComplete="bday-year"
+                  {...champTexte("annee_naissance")}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") e.currentTarget.blur();
+                  }}
+                />
+                {marque("annee_naissance")}
+              </label>
+              {interrupteurSituation("etudiant", "Étudiant")}
+              {interrupteurSituation("retraite", "À la retraite")}
+              {marque("situation")}
+            </>
+          )}
         </Ligne>
       </div>
     </div>
