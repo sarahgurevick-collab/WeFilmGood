@@ -234,7 +234,8 @@ export default function CategoriesAccueil({
         {/* Une seule ligne, sous la pyramide : celle du métier éclairé. */}
         <p className={styles.ligne} aria-live="polite">
           {lignesVisibles && actif?.texte && (
-            <span key={actif.id} className={styles.ligneTexte}>
+            // Dans la couleur du bouton éclairé (07/12, Sarah).
+            <span key={actif.id} className={styles.ligneTexte} style={{ color: actif.couleur }}>
               {actif.texte}
             </span>
           )}
