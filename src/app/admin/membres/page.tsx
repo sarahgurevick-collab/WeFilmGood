@@ -368,6 +368,17 @@ export default async function MembresPage({
     }
   }
 
+  // Le mémo de l'administration sur le profil (07/12, d'abord pour les
+  // membres sans doute décédés), lu sous le nom.
+  const memoDe = new Map<string, string>();
+  if (service && visibles.length) {
+    const { data: memos } = await service
+      .from("profils_memos_admin")
+      .select("profile_id, memo")
+      .in("profile_id", visibles.map((m) => m.profile_id));
+    for (const r of (memos ?? []) as { profile_id: string; memo: string }[]) memoDe.set(r.profile_id, r.memo);
+  }
+
   // Les projets des membres affichés, pour y aller d'un clic (27/09,
   // comme le bouton « Fichier » de WFG 1).
   const idsVisibles = visibles.filter((m) => m.nb_projets > 0).map((m) => m.profile_id);
@@ -591,6 +602,9 @@ export default async function MembresPage({
                       <br />
                       <ChangerAdresseMembre profileId={m.profile_id} email={m.email} />
                     </>
+                  )}
+                  {memoDe.get(m.profile_id) && (
+                    <p style={{ margin: "6px 0 0", fontSize: 13, color: "#b8860b" }}>{memoDe.get(m.profile_id)}</p>
                   )}
                 </td>
                 <td>
