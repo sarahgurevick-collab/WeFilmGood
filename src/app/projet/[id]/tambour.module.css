@@ -1019,6 +1019,54 @@
   }
 }
 
+/* Sur ordinateur (07/12, Sarah : « c'est très serré. On a de la place par
+   rapport au téléphone ») : deux colonnes. À gauche, le titre puis le
+   rouleau ; à droite, le contenu de la ligne, sur toute la hauteur. */
+@media (min-width: 1000px) {
+  .vue {
+    max-width: 1320px;
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+
+  /* La zone ne porte plus le contenu : il se cale sur la vue entière. */
+  .zone {
+    position: static;
+  }
+
+  .zone,
+  .tambour,
+  .legende,
+  .bas {
+    width: 40%;
+    max-width: 520px;
+  }
+
+  .haut {
+    left: 48px;
+    right: auto;
+    top: calc(var(--haut) + 4px);
+    width: calc(40% - 40px);
+    max-width: 520px;
+  }
+
+  .visuel {
+    left: 44%;
+    right: 48px;
+    top: var(--haut);
+    bottom: var(--bas);
+  }
+
+  /* La photo du moodboard prend la colonne de droite, sur toute la hauteur. */
+  .photoM img {
+    left: 44%;
+    right: 48px;
+    width: auto;
+    max-width: calc(56% - 48px);
+    height: calc(100% - var(--haut) - 44px - var(--bas) - 16px);
+  }
+}
+
 @media (max-width: 720px) {
   .scene {
     --haut: 30px;

@@ -520,7 +520,9 @@ export default function TambourProjet({
         const d = k - pos.current;
         const ad = Math.abs(d);
         el.style.transform = `translateY(${(d * PAS).toFixed(1)}px) rotateX(${(-d * 26).toFixed(1)}deg)`;
-        el.style.opacity = Math.max(0, (ad < 0.5 ? 1 : 0.55) * (1 - ad * 0.3)).toFixed(2);
+        // Au-delà de la voisine, la ligne s'efface tout à fait : elle ne
+        // passe plus en flou sur la légende (07/12, capture de Sarah).
+        el.style.opacity = ((ad < 0.5 ? 1 : 0.55) * (ad <= 1 ? 1 - ad * 0.3 : Math.max(0, (0.7 * (1.8 - ad)) / 0.8))).toFixed(2);
         el.style.filter = ad < 0.1 ? "none" : `blur(${Math.min(ad * 2, 5).toFixed(1)}px)`;
         el.style.pointerEvents = ad > 2.4 ? "none" : "";
       }
@@ -652,10 +654,22 @@ export default function TambourProjet({
   useEffect(() => {
     const el = zone.current;
     if (!el) return;
-    const mesure = () => setEchelle(borne(Math.min(el.clientHeight / 350, el.clientWidth / 336), 0.6, 1.3));
+    const vue = el.parentElement;
+    const mesure = () => {
+      // Sur ordinateur (07/12, Sarah : « c'est très serré. On a de la place »),
+      // le contenu a sa colonne à droite du rouleau, sur toute la hauteur :
+      // c'est elle qu'on mesure (mêmes marges que .visuel dans la feuille de style).
+      if (vue && window.matchMedia("(min-width: 1000px)").matches) {
+        const s = getComputedStyle(vue);
+        const h = vue.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
+        const l = (vue.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) * 0.56;
+        setEchelle(borne(Math.min(h / 380, l / 360), 0.6, 1.9));
+      } else setEchelle(borne(Math.min(el.clientHeight / 350, el.clientWidth / 336), 0.6, 1.3));
+    };
     mesure();
     const ro = new ResizeObserver(mesure);
     ro.observe(el);
+    if (vue) ro.observe(vue);
     return () => ro.disconnect();
   }, [n]);
 
@@ -771,7 +785,7 @@ export default function TambourProjet({
       <div className={styles.voile} />
       {!sansTitre && <Bandeau valeur={bandeau ?? null} grand />}
 
-      <div className={styles.vue}>
+      <div className={styles.vue} style={{ "--ech": echelle } as CSSProperties}>
           {mood && moodboard.length > 1 && (
             <>
               <div className={`${styles.barres} ${zoom !== null ? styles.pause : ""}`} aria-hidden="true">
@@ -787,7 +801,7 @@ export default function TambourProjet({
             </>
           )}
 
-          <div ref={zone} className={styles.zone} style={{ "--ech": echelle } as CSSProperties}>
+          <div ref={zone} className={styles.zone}>
             <div className={`${styles.haut} ${sansTitre ? styles.cache : ""}`} inert={sansTitre}>
               {reperes && <p className={styles.reperes}>{reperes}</p>}
               <h1 className={`${styles.titreHaut} ${classeTitre}`}>
