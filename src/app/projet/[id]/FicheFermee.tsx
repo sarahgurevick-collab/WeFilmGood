@@ -199,6 +199,8 @@ export default async function FicheFermee({
         ferme={{
           // La longueur seule : de quoi dessiner un faux texte de la bonne taille.
           logline: (carte?.logline?.length ?? 0) + (carte?.synopsis?.length ?? 0),
+          // L'avis WeFilmGood d'un projet labellisé : sa longueur seulement.
+          avis: carte ? (((await supabase.rpc("avis_wfg_projet", { p_project_id: projetId })).data as string | null) ?? "").length : 0,
           video: Boolean(video?.videopitch_fr || video?.videopitch_en),
           bouton,
         }}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Bandeau from "@/components/Bandeau";
+import LabelWFG from "@/components/LabelWFG";
 import Surligne from "@/components/Surligne";
 import VideopitchLecteur from "@/components/VideopitchLecteur";
 import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
@@ -444,7 +445,7 @@ export default function TambourProjet({
    * flou — rien de vrai n'est envoyé. `logline` : la longueur du vrai
    * texte ; `bouton` : ce qui ouvre le projet, répété sous chaque flou.
    */
-  ferme?: { logline: number; video: boolean; bouton: ReactNode };
+  ferme?: { logline: number; avis?: number; video: boolean; bouton: ReactNode };
   /** Le ruban (« Sélectionné »…), tant que le titre est à l'écran. */
   bandeau?: string | null;
   logline: string | null;
@@ -465,7 +466,8 @@ export default function TambourProjet({
 }) {
   const avecVideo = Boolean(bandeAnnonce || videopitch?.fr || videopitch?.en || ferme?.video);
   const lignes = lignesDuTambour({
-    logline: Boolean(logline || synopsis || avis || ferme?.logline),
+    logline: Boolean(logline || synopsis || ferme?.logline),
+    avis: Boolean(avis || ferme?.avis),
     storypitch: avecVideo,
     personnages: personnages.length > 0,
     equipe: equipe.length > 0,
@@ -836,6 +838,25 @@ export default function TambourProjet({
             )}
             {ligne && ligne !== "Logline" && ligne !== "Moodboard" && (
               <div key={ligne} className={styles.visuel}>
+                {/* L'« Avis WeFilmGood » d'un projet labellisé a sa ligne (07/12, Sarah :
+                    « l'avis WFG est super important », « C'est un vrai + ») : le label,
+                    puis l'avis en grand ; fiche fermée : un faux texte flouté. */}
+                {ligne === "Avis WeFilmGood" && (
+                  <figure
+                    className={`${styles.avisGrand} ${(avis ?? "").length > 450 ? styles.avisLong : (avis ?? "").length > 200 ? styles.avisMoyen : ""}`}
+                    data-libre
+                  >
+                    <LabelWFG hauteur={54} sansFond />
+                    {ferme ? (
+                      <>
+                        <FauxTexte longueur={Math.min(ferme.avis ?? 0, 420)} />
+                        {ferme.bouton}
+                      </>
+                    ) : (
+                      <blockquote>{avis}</blockquote>
+                    )}
+                  </figure>
+                )}
                 {ligne === "StoryPitch" && ferme && (
                   <div className={styles.videoFermee} data-libre>
                     <div className={styles.ecranFerme} aria-hidden="true">
@@ -967,13 +988,6 @@ export default function TambourProjet({
           <p>
             <Surligne texte={synopsis} mots={mots} />
           </p>
-        )}
-        {/* L'« Avis WeFilmGood » d'un projet labellisé : la phrase d'encouragement des lecteurs. */}
-        {avis && (
-          <figure className={styles.avis}>
-            <blockquote>{avis}</blockquote>
-            <figcaption>Avis WeFilmGood</figcaption>
-          </figure>
         )}
       </div>
 
