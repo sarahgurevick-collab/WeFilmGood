@@ -9,87 +9,135 @@ import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
 import BlocComedyPitch from "./BlocComedyPitch";
 import { LignesMembre, type MembreEquipe, type PersonnageCadre } from "./CadreEquipe";
 import ContactEnveloppe from "./ContactEnveloppe";
-import MoodboardPhotos from "./MoodboardPhotos";
-import OrbiteEquipe from "./OrbiteEquipe";
 import { lignesDuTambour, type LigneTambour } from "./tambour-lignes";
 import comedy from "./comedypitch.module.css";
 import styles from "./tambour.module.css";
 
-const HAUTEUR_RANG = 56;
+/** L'écart entre deux lignes du rouleau, en pixels. */
+const PAS = 50;
+
+type Film = { titre: string; annee: number | null; realisateur: string | null };
 
 /** Ceux qui ont une photo d'abord, puis l'ordre de l'auteur ; cinq au plus (06/12, Sarah). */
 function choisir(liste: PersonnageCadre[]) {
   return [...liste.filter((p) => p.portrait), ...liste.filter((p) => !p.portrait)].slice(0, 5);
 }
 
+const initiale = (nom: string) => nom.trim().charAt(0).toUpperCase();
+
 /** x, y : le point d'où la fiche s'ouvre en cercle (« 123px », ou « 50% »). */
 type Fiche =
   | { genre: "personnage"; p: PersonnageCadre; x: string; y: string }
-  | { genre: "membre"; m: MembreEquipe; x: string; y: string };
+  | { genre: "membre"; m: MembreEquipe; x: string; y: string }
+  | { genre: "film"; f: Film; x: string; y: string };
+
+type Astre = { r: number; dep: number; sens: number };
 
 /**
- * L'orbite des personnages (06/12/2026, Sarah) : le premier principal au
- * centre, les autres principaux sur l'anneau intérieur, les secondaires sur
- * l'anneau extérieur ; cinq principaux et cinq secondaires au plus, ceux
- * qui ont une photo d'abord. Les anneaux tournent lentement, en sens
- * contraires. Toucher un personnage ouvre sa fiche en plein écran.
+ * Fait tourner des ronds autour d'un centre : chacun a son rayon, son angle
+ * de départ et son sens. La ronde s'arrête sous la souris et quand une
+ * fiche est ouverte par-dessus.
+ */
+function useRonde(astres: Astre[], periode: number, arret: boolean) {
+  const refs = useRef<(HTMLElement | null)[]>([]);
+  const survol = useRef(false);
+  const enArret = useRef(arret);
+  useEffect(() => {
+    enArret.current = arret;
+  }, [arret]);
+  useEffect(() => {
+    let tour = 0;
+    let avant = performance.now();
+    let id = 0;
+    const pose = () =>
+      astres.forEach((a, i) => {
+        const el = refs.current[i];
+        if (!el) return;
+        const angle = a.dep + tour * a.sens;
+        el.style.transform = `translate(${(a.r * Math.cos(angle)).toFixed(1)}px, ${(a.r * Math.sin(angle)).toFixed(1)}px)`;
+      });
+    pose();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const avance = (t: number) => {
+      const dt = Math.min((t - avant) / 1000, 0.1);
+      avant = t;
+      if (!survol.current && !enArret.current) {
+        tour += (dt * 2 * Math.PI) / periode;
+        pose();
+      }
+      id = requestAnimationFrame(avance);
+    };
+    id = requestAnimationFrame(avance);
+    return () => cancelAnimationFrame(id);
+    // Les astres ne changent pas tant que la ligne est affichée.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [astres.length, periode]);
+  const souris = {
+    onPointerEnter: (e: React.PointerEvent) => {
+      if (e.pointerType === "mouse") survol.current = true;
+    },
+    onPointerLeave: () => {
+      survol.current = false;
+    },
+  };
+  return { refs, souris };
+}
+
+/** Le nom qui s'allume tour à tour sous les ronds (sauf le centre, toujours écrit). */
+function useVedette(nombre: number, delai: number, arret: boolean) {
+  const [vedette, setVedette] = useState(0);
+  useEffect(() => {
+    if (nombre < 1 || arret) return;
+    const id = setInterval(() => setVedette((v) => (v % nombre) + 1), delai);
+    return () => clearInterval(id);
+  }, [nombre, delai, arret]);
+  return vedette;
+}
+
+const taille = (t: number): CSSProperties => ({ width: t, height: t, margin: `${-t / 2}px 0 0 ${-t / 2}px` });
+
+/**
+ * Les personnages en orbite (maquette du 05/12, règle du 06/12) : le premier
+ * principal au centre, les autres principaux sur le cercle proche, les
+ * secondaires sur le cercle lointain ; cinq et cinq au plus, ceux qui ont
+ * une photo d'abord. Les noms s'allument tour à tour.
  */
 function OrbitePersonnages({
   personnages,
   ouvrir,
+  arret,
 }: {
   personnages: PersonnageCadre[];
   ouvrir: (p: PersonnageCadre, el: HTMLElement) => void;
+  arret: boolean;
 }) {
   const principaux = choisir(personnages.filter((p) => p.principal));
   const secondaires = choisir(personnages.filter((p) => !p.principal));
   const centre = principaux[0] ?? secondaires[0];
   const interieur = principaux.slice(1);
   const exterieur = secondaires.filter((p) => p !== centre);
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  const astres = [
-    ...(centre ? [{ p: centre, r: 0, taille: 88, classe: styles.centre, sens: 0, a: 0 }] : []),
-    ...interieur.map((p, i) => ({ p, r: 86, taille: 58, classe: styles.principal, sens: 1, a: -Math.PI / 2 + (i * 2 * Math.PI) / interieur.length })),
+  const liste = [
+    ...(centre ? [{ p: centre, t: 92, classe: styles.centre, r: 0, dep: 0, sens: 0 }] : []),
+    ...interieur.map((p, i) => ({ p, t: 64, classe: styles.principal, r: 86, dep: -Math.PI / 2 + (i * 2 * Math.PI) / interieur.length, sens: 1 })),
     ...exterieur.map((p, i) => ({
       p,
-      r: 138,
-      taille: 46,
+      t: 50,
       classe: styles.secondaire,
-      sens: -0.6,
-      a: -Math.PI / 2 + (i * 2 * Math.PI) / exterieur.length + Math.PI / exterieur.length,
+      r: 138,
+      dep: -Math.PI / 2 + (i * 2 * Math.PI) / exterieur.length + Math.PI / exterieur.length,
+      sens: -0.7,
     })),
   ];
-
-  useEffect(() => {
-    const angles = astres.map((a) => a.a);
-    const pose = () =>
-      astres.forEach((a, i) => {
-        const el = refs.current[i];
-        if (el) el.style.transform = `translate(${Math.cos(angles[i]) * a.r}px, ${Math.sin(angles[i]) * a.r}px)`;
-      });
-    pose();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let t0 = performance.now();
-    let id = requestAnimationFrame(function tour(t) {
-      const dt = (t - t0) / 1000;
-      t0 = t;
-      astres.forEach((a, i) => (angles[i] += dt * 0.12 * a.sens));
-      pose();
-      id = requestAnimationFrame(tour);
-    });
-    return () => cancelAnimationFrame(id);
-    // Les astres ne changent pas tant que la page est là.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { refs, souris } = useRonde(liste, 70, arret);
+  const vedette = useVedette(liste.length - 1, 2200, arret);
 
   return (
-    <div className={styles.orbite}>
+    <div className={styles.orbite} {...souris}>
       <svg viewBox="0 0 330 330" aria-hidden="true">
         {interieur.length > 0 && <circle cx="165" cy="165" r="86" />}
         {exterieur.length > 0 && <circle cx="165" cy="165" r="138" />}
       </svg>
-      {astres.map((a, i) => (
+      {liste.map((a, i) => (
         <button
           key={a.p.id}
           ref={(el) => {
@@ -97,18 +145,20 @@ function OrbitePersonnages({
           }}
           type="button"
           className={`${styles.astre} ${a.classe}`}
-          style={{ width: a.taille, height: a.taille, margin: `${-a.taille / 2}px 0 0 ${-a.taille / 2}px` }}
+          style={taille(a.t)}
           aria-label={a.p.nom}
-          title={a.p.nom}
           onClick={(e) => ouvrir(a.p, e.currentTarget)}
         >
-          {a.p.portrait ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={a.p.portrait} alt="" style={{ objectPosition: a.p.cadrage }} />
-          ) : (
-            <span>{a.p.nom.trim().charAt(0).toUpperCase()}</span>
-          )}
+          <span className={styles.rd}>
+            {a.p.portrait ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={a.p.portrait} alt="" style={{ objectPosition: a.p.cadrage }} />
+            ) : (
+              <span className={styles.lettre}>{initiale(a.p.nom)}</span>
+            )}
+          </span>
           {a.p.comedypitch?.attend && <span className={`${comedy.pastille} ${styles.pastilleAstre}`} aria-hidden="true" />}
+          <span className={`${styles.bulle} ${i === 0 || i === vedette ? styles.bulleVue : ""}`}>{a.p.nom}</span>
         </button>
       ))}
     </div>
@@ -116,12 +166,164 @@ function OrbitePersonnages({
 }
 
 /**
- * Le tambour de la fiche projet (06/12/2026, Sarah, maquette « Devadasi en
- * orbite ») : sous la couverture, une ligne à la fois — Logline,
- * StoryPitch, Personnages, Mon équipe, Moodboard, Inspirations — entre deux
- * traits, les voisines floues ; son contenu s'affiche au-dessus. Le tambour
- * tourne au pouce, à la molette, au toucher d'une ligne ou avec les petites
- * flèches du bas. Une ligne sans contenu n'apparaît pas.
+ * « Mon équipe » (maquette du 05/12) : le porteur du projet au centre, ses
+ * talents sur un cercle autour de lui. L'auteur seul : un grand rond, son
+ * nom, ses métiers, sa ville. L'enveloppe reste sous son portrait (06/12).
+ */
+function OrbiteEquipe({
+  equipe,
+  porteur,
+  toucher,
+  arret,
+}: {
+  equipe: MembreEquipe[];
+  porteur: string;
+  toucher: (m: MembreEquipe, el: HTMLElement) => void;
+  arret: boolean;
+}) {
+  const centre = equipe.find((m) => m.cle === porteur) ?? equipe[0];
+  const autres = equipe.filter((m) => m !== centre);
+  const petit = Math.max(40, Math.min(62, Math.floor((2 * Math.PI * 118) / Math.max(1, autres.length)) - 14));
+  const liste = [
+    { m: centre, t: 104, r: 0, dep: 0, sens: 0 },
+    ...autres.map((m, i) => ({ m, t: petit, r: 118, dep: -Math.PI / 2 + (i * 2 * Math.PI) / autres.length, sens: 1 })),
+  ];
+  const { refs, souris } = useRonde(liste, 50, arret);
+  const vedette = useVedette(autres.length, 2600, arret);
+
+  const portrait = (m: MembreEquipe) =>
+    m.photo ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={m.photo} alt="" style={{ objectPosition: "50% 20%" }} />
+    ) : (
+      <span className={styles.lettre}>{initiale(m.nom)}</span>
+    );
+  const enveloppe = centre.contact && (
+    <span className={styles.enveloppe}>
+      <ContactEnveloppe
+        href={centre.contact.href}
+        adhesionRequise={centre.contact.adhesionRequise}
+        gravityRequis={centre.contact.gravityRequis}
+        indisponible={centre.contact.indisponible}
+      />
+    </span>
+  );
+  /** Un portrait qui se touche : la fiche en plein écran, ou le profil du membre. */
+  const rond = (m: MembreEquipe, classe: string, style: CSSProperties | undefined, i: number, dedans: ReactNode) => {
+    const pose = (el: HTMLElement | null) => {
+      refs.current[i] = el;
+    };
+    if (m.deplie)
+      return (
+        <button key={m.cle} ref={pose} type="button" className={classe} style={style} aria-label={m.nom} onClick={(e) => toucher(m, e.currentTarget)}>
+          {dedans}
+        </button>
+      );
+    if (!m.enAttente && m.profileId)
+      return (
+        <Link key={m.cle} ref={pose} href={`/membres/${m.profileId}`} className={classe} style={style} aria-label={m.nom}>
+          {dedans}
+        </Link>
+      );
+    return (
+      <div key={m.cle} ref={pose} className={`${classe} ${m.enAttente ? styles.attente : ""}`} style={style}>
+        {dedans}
+      </div>
+    );
+  };
+
+  if (autres.length === 0)
+    return (
+      <div className={styles.seul}>
+        {rond(centre, styles.rondSeul, undefined, 0, portrait(centre))}
+        <strong>{centre.nom}</strong>
+        {centre.role && <span className={styles.metiers}>{centre.role}</span>}
+        {centre.lieu && <span className={styles.lieu}>{centre.lieu.texte}</span>}
+        {enveloppe}
+      </div>
+    );
+
+  return (
+    <div className={styles.equipe}>
+      <div className={styles.orbite} {...souris}>
+        <svg viewBox="0 0 330 330" aria-hidden="true">
+          <circle cx="165" cy="165" r="118" />
+        </svg>
+        {liste.map((a, i) =>
+          rond(
+            a.m,
+            `${styles.astre} ${i === 0 ? styles.centre : styles.principal}`,
+            taille(a.t),
+            i,
+            <>
+              <span className={styles.rd}>{portrait(a.m)}</span>
+              <span className={`${styles.bulle} ${styles.bulleMembre} ${i === 0 || i === vedette ? styles.bulleVue : ""}`}>
+                {a.m.nom}
+                {(a.m.enAttente || a.m.role) && <em>{a.m.enAttente ?? a.m.role?.split(" · ")[0]}</em>}
+              </span>
+            </>,
+          ),
+        )}
+      </div>
+      {enveloppe}
+    </div>
+  );
+}
+
+/**
+ * « Inspirations » : les films cités par l'auteur, sur un seul cercle autour
+ * de l'image du projet. Un film touché s'ouvre en plein écran.
+ */
+function OrbiteFilms({
+  films,
+  image,
+  ouvrir,
+  arret,
+}: {
+  films: Film[];
+  image: string | null;
+  ouvrir: (f: Film, el: HTMLElement) => void;
+  arret: boolean;
+}) {
+  const largeur = Math.max(44, Math.min(72, Math.floor((2 * Math.PI * 118) / films.length) - 10));
+  const liste = films.map((f, i) => ({ f, r: 118, dep: -Math.PI / 2 + (i * 2 * Math.PI) / films.length, sens: 1 }));
+  const { refs, souris } = useRonde(liste, 90, arret);
+  const hauteur = Math.round(largeur * 1.4);
+  return (
+    <div className={styles.orbite} {...souris}>
+      <svg viewBox="0 0 330 330" aria-hidden="true">
+        <circle cx="165" cy="165" r="118" />
+      </svg>
+      <span className={styles.centreFilms} style={image ? { backgroundImage: `url(${image})` } : undefined} aria-hidden="true" />
+      {liste.map((a, i) => (
+        <button
+          key={i}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          type="button"
+          className={styles.film}
+          style={{ width: largeur, height: hauteur, margin: `${-hauteur / 2}px 0 0 ${-largeur / 2}px` }}
+          onClick={(e) => ouvrir(a.f, e.currentTarget)}
+        >
+          <span>{a.f.titre}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const borne = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+
+/**
+ * La fiche projet vue par un membre (maquette « Fragile » du 05/12/2026,
+ * que Sarah a désignée le 07/12 comme le modèle à suivre ; couverture et
+ * règles du 06/12). Une seule scène, l'image du projet en fond :
+ * d'abord la couverture ; puis le titre en très grand, et en bas le
+ * rouleau — Logline, StoryPitch, Personnages, Mon équipe, Moodboard,
+ * Inspirations — écrit en gros, à gauche, qui tourne sous le doigt.
+ * Sans clic, la vidéo, les orbites et le moodboard arrivent seuls quand le
+ * rouleau s'arrête sur leur ligne. Une ligne sans contenu n'apparaît pas.
  */
 export default function TambourProjet({
   logline,
@@ -140,14 +342,20 @@ export default function TambourProjet({
   admin,
   image,
   titre,
+  titreBrut,
+  reperes,
   tagline,
   couverture,
   bandeau,
 }: {
   /** L'image du projet, en fond de toute la scène (adresse signée). */
   image: string | null;
-  /** Le titre et la tagline, en haut quand le tambour tourne. */
+  /** Le titre et la tagline, en haut quand le rouleau tourne. */
   titre: ReactNode;
+  /** Le titre en texte simple : sa longueur règle la taille des lettres. */
+  titreBrut: string;
+  /** La ligne grise au-dessus du titre (genre, format…). */
+  reperes?: ReactNode;
   tagline?: ReactNode;
   /** Le bas de la couverture (titre, repères, tagline, soleil, cœur). */
   couverture: ReactNode;
@@ -165,7 +373,7 @@ export default function TambourProjet({
   equipe: MembreEquipe[];
   porteur: string;
   moodboard: string[];
-  inspirations: { titre: string; annee: number | null; realisateur: string | null }[];
+  inspirations: Film[];
   admin?: { projetId: string } | null;
 }) {
   const avecVideo = Boolean(bandeAnnonce || videopitch?.fr || videopitch?.en);
@@ -177,9 +385,11 @@ export default function TambourProjet({
     moodboard: moodboard.length > 0,
     inspirations: inspirations.length > 0,
   });
+  const n = lignes.length;
   const arrivee = personnages.find((c) => c.id === personnageOuvert) ?? null;
-  const [ici, setIci] = useState(() => Math.max(0, arrivee ? lignes.indexOf("Personnages") : 0));
-  // On arrive sur la couverture ; glisser vers le haut (ou « ↓ Logline ») passe au tambour.
+  const depart = Math.max(0, arrivee ? lignes.indexOf("Personnages") : 0);
+  const [ici, setIci] = useState(depart);
+  // On arrive sur la couverture ; glisser vers le haut (ou « ↓ Logline ») passe au rouleau.
   const [couv, setCouv] = useState(!arrivee);
   // Chaque retour sur la couverture refait rebondir la flèche.
   const [retours, setRetours] = useState(0);
@@ -187,25 +397,99 @@ export default function TambourProjet({
   // ligne des personnages, et la fiche de celui-là déjà ouverte.
   const [fiche, setFiche] = useState<Fiche | null>(arrivee ? { genre: "personnage", p: arrivee, x: "50%", y: "50%" } : null);
   const [ficheVue, setFicheVue] = useState(Boolean(arrivee));
-  const zone = useRef<HTMLElement | null>(null);
-  const tambour = useRef<HTMLDivElement | null>(null);
+  // La feuille de la logline, qui monte du bas quand on touche la ligne du milieu.
+  const [feuille, setFeuille] = useState(false);
+  // Le moodboard : la photo en cours, et la photo ouverte en grand.
+  const [photo, setPhoto] = useState(0);
+  const [zoom, setZoom] = useState<number | null>(null);
+  const [couches, setCouches] = useState<{ id: number; src: string; sort: boolean; premier: boolean }[]>([]);
+  const numero = useRef(0);
+
+  const scene = useRef<HTMLElement | null>(null);
+  const zone = useRef<HTMLDivElement | null>(null);
+  const rangs = useRef<(HTMLDivElement | null)[]>([]);
   const retourFocus = useRef<HTMLElement | null>(null);
 
   const ligne: LigneTambour | undefined = lignes[ici];
+  const dessus = Boolean(fiche) || feuille || zoom !== null;
+  const mood = !couv && ligne === "Moodboard";
+  // Le titre s'efface devant la vidéo, les orbites et le moodboard.
+  const sansTitre = ligne !== undefined && ligne !== "Logline";
 
-  const aller = useCallback(
-    (n: number) => {
-      // Au-dessus de la première ligne : retour à la couverture.
-      if (n < 0) {
-        setCouv(true);
-        setRetours((r) => r + 1);
-        return;
+  /* ---------- Le rouleau ---------- */
+  const pos = useRef(depart);
+  const cible = useRef(depart);
+  const tenu = useRef(false);
+  const bouge = useRef(false);
+  const y0 = useRef(0);
+  const c0 = useRef(0);
+  const iciRef = useRef(depart);
+
+  useEffect(() => {
+    if (n === 0) return;
+    let id = 0;
+    let fige = false;
+    const dessine = () => {
+      for (let k = 0; k < n; k++) {
+        const el = rangs.current[k];
+        if (!el) continue;
+        const d = k - pos.current;
+        const ad = Math.abs(d);
+        el.style.transform = `translateY(${(d * PAS).toFixed(1)}px) rotateX(${(-d * 26).toFixed(1)}deg)`;
+        el.style.opacity = Math.max(0, (ad < 0.5 ? 1 : 0.55) * (1 - ad * 0.3)).toFixed(2);
+        el.style.filter = ad < 0.1 ? "none" : `blur(${Math.min(ad * 2, 5).toFixed(1)}px)`;
+        el.style.pointerEvents = ad > 2.4 ? "none" : "";
       }
-      setIci(Math.min(lignes.length - 1, n));
-    },
-    [lignes.length],
-  );
+      const a = borne(Math.round(pos.current), 0, n - 1);
+      if (a !== iciRef.current) {
+        iciRef.current = a;
+        setIci(a);
+        // Le moodboard repart de sa première photo à chaque arrivée sur sa ligne.
+        setPhoto(0);
+      }
+    };
+    const boucle = () => {
+      const ecart = cible.current - pos.current;
+      if (Math.abs(ecart) > 0.0005 || tenu.current) {
+        pos.current += ecart * (tenu.current ? 0.45 : 0.13);
+        dessine();
+        fige = false;
+      } else if (!fige) {
+        pos.current = cible.current;
+        dessine();
+        fige = true;
+      }
+      id = requestAnimationFrame(boucle);
+    };
+    dessine();
+    id = requestAnimationFrame(boucle);
+    return () => cancelAnimationFrame(id);
+  }, [n]);
 
+  const versCouverture = useCallback(() => {
+    cible.current = 0;
+    setCouv(true);
+    setRetours((r) => r + 1);
+  }, []);
+  /** Au-dessus de la première ligne : la couverture ; sinon, la ligne demandée. */
+  const aller = useCallback(
+    (k: number) => {
+      if (k < 0) versCouverture();
+      else cible.current = Math.min(n - 1, k);
+    },
+    [n, versCouverture],
+  );
+  /** Le rouleau lâché : il se cale sur une ligne — ou rend la main à la couverture, ou à la suite de la page. */
+  const caler = useCallback(() => {
+    if (cible.current < -0.3) return versCouverture();
+    if (cible.current > n - 1 + 0.3) {
+      const el = scene.current;
+      if (el) window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().bottom - 80, behavior: "smooth" });
+    }
+    cible.current = borne(Math.round(cible.current), 0, n - 1);
+  }, [n, versCouverture]);
+
+  /* ---------- Les fiches en plein écran ---------- */
   const ouvrirFiche = (f: Fiche, el?: HTMLElement | null) => {
     retourFocus.current = el ?? null;
     setFiche(f);
@@ -222,273 +506,409 @@ export default function TambourProjet({
     return { x: `${b.left + b.width / 2}px`, y: `${b.top + b.height / 2}px` };
   };
 
+  /** Toucher la ligne du milieu : la logline monte du bas, le moodboard s'ouvre en grand. */
+  const ouvrir = (l: LigneTambour) => {
+    if (l === "Logline") setFeuille(true);
+    else if (l === "Moodboard") setZoom(photo);
+  };
+
   useEffect(() => {
-    if (arrivee) zone.current?.scrollIntoView({ block: "start" });
+    if (arrivee) scene.current?.scrollIntoView({ block: "start" });
     // Une seule fois, à l'arrivée.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Échap referme ce qui est ouvert par-dessus ; ← → feuillettent le moodboard en grand.
   useEffect(() => {
-    if (!fiche) return;
-    const touche = (e: KeyboardEvent) => e.key === "Escape" && fermerFiche();
+    if (!dessus) return;
+    const touche = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (fiche) fermerFiche();
+        setFeuille(false);
+        setZoom(null);
+      } else if (zoom !== null && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        setZoom((z) => (z === null ? z : (z + (e.key === "ArrowRight" ? 1 : -1) + moodboard.length) % moodboard.length));
+      }
+    };
     window.addEventListener("keydown", touche);
     return () => window.removeEventListener("keydown", touche);
-  }, [fiche, fermerFiche]);
+  }, [dessus, fiche, zoom, fermerFiche, moodboard.length]);
 
-  // La molette sur la scène : depuis la couverture, elle passe au tambour ;
-  // sur le tambour, elle le tourne d'un cran par geste (sinon un pavé
-  // tactile le ferait défiler d'un coup). Après la dernière ligne, la page
-  // défile normalement vers la suite.
+  // La molette : depuis la couverture, elle passe au rouleau ; sur le
+  // rouleau, elle le fait tourner. Après la dernière ligne, la page défile
+  // normalement vers la suite.
   useEffect(() => {
-    const el = zone.current;
-    if (!el || lignes.length === 0) return;
-    let dernier = 0;
+    const el = scene.current;
+    if (!el || n === 0) return;
+    let verrou = 0;
+    let minuteur: ReturnType<typeof setTimeout> | undefined;
     const molette = (e: WheelEvent) => {
-      if (fiche) return;
+      if (dessus) return;
       const bas = e.deltaY > 0;
       if (couv && !bas) return;
-      if (!couv && bas && ici >= lignes.length - 1) return;
+      if (!couv && bas && cible.current >= n - 1) return;
       if (el.getBoundingClientRect().top < -40) return;
       e.preventDefault();
       const maintenant = Date.now();
-      if (maintenant - dernier < 380 || Math.abs(e.deltaY) < 4) return;
-      dernier = maintenant;
-      if (couv) setCouv(false);
-      else aller(ici + (bas ? 1 : -1));
+      if (couv) {
+        if (Math.abs(e.deltaY) < 4) return;
+        verrou = maintenant + 600;
+        setCouv(false);
+        return;
+      }
+      // L'élan d'un pavé tactile ne doit pas emporter le rouleau juste après la couverture.
+      if (maintenant < verrou) return;
+      cible.current = borne(cible.current + e.deltaY / 300, -0.45, n - 1);
+      clearTimeout(minuteur);
+      minuteur = setTimeout(caler, 180);
     };
     el.addEventListener("wheel", molette, { passive: false });
-    return () => el.removeEventListener("wheel", molette);
-  }, [couv, ici, lignes.length, aller, fiche]);
+    return () => {
+      el.removeEventListener("wheel", molette);
+      clearTimeout(minuteur);
+    };
+  }, [couv, n, dessus, caler]);
 
-  // La flèche ↓ du clavier, sur la couverture, passe au tambour.
+  // Les flèches du clavier : ↓ quitte la couverture, puis ↑ ↓ tournent le rouleau.
   useEffect(() => {
-    if (!couv || lignes.length === 0) return;
+    if (n === 0 || dessus) return;
     const touche = (e: KeyboardEvent) => {
-      if (e.key !== "ArrowDown" || window.scrollY > 40) return;
-      const cible = e.target as HTMLElement | null;
-      if (cible && /^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName)) return;
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      if (window.scrollY > 40) return;
+      const de = e.target as HTMLElement | null;
+      if (de && /^(INPUT|TEXTAREA|SELECT)$/.test(de.tagName)) return;
+      const bas = e.key === "ArrowDown";
+      if (couv) {
+        if (!bas) return;
+        e.preventDefault();
+        setCouv(false);
+        return;
+      }
+      if (bas && cible.current >= n - 1) return;
       e.preventDefault();
-      setCouv(false);
+      aller(Math.round(cible.current) + (bas ? 1 : -1));
     };
     window.addEventListener("keydown", touche);
     return () => window.removeEventListener("keydown", touche);
-  }, [couv, lignes.length]);
+  }, [couv, n, dessus, aller]);
 
-  const y0 = useRef<number | null>(null);
-  // Un glissé ne compte pas aussi comme un toucher de la ligne.
-  const glisse = useRef(false);
+  // La taille des orbites suit la place libre au-dessus du rouleau.
+  const [echelle, setEchelle] = useState(1);
+  useEffect(() => {
+    const el = zone.current;
+    if (!el) return;
+    const mesure = () => setEchelle(borne(Math.min(el.clientHeight / 350, el.clientWidth / 336), 0.6, 1.3));
+    mesure();
+    const ro = new ResizeObserver(mesure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [n]);
 
+  /* ---------- Le moodboard : il défile seul, en fond ---------- */
+  useEffect(() => {
+    if (!mood || zoom !== null || moodboard.length < 2) return;
+    const id = setInterval(() => setPhoto((p) => (p + 1) % moodboard.length), 3000);
+    return () => clearInterval(id);
+  }, [mood, zoom, moodboard.length]);
+  // Chaque photo arrive sous la précédente, qui rétrécit et la découvre.
+  useEffect(() => {
+    if (mood && moodboard[photo]) {
+      const id = ++numero.current;
+      setCouches((c) => [{ id, src: moodboard[photo], sort: false, premier: c.length === 0 }, ...c.map((x) => ({ ...x, sort: true }))]);
+    } else {
+      setCouches((c) => c.map((x) => ({ ...x, sort: true })));
+    }
+    const t = setTimeout(() => setCouches((c) => c.filter((x) => !x.sort)), 800);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mood, photo]);
+
+  /* ---------- Le doigt sur la scène ---------- */
   const yCouv = useRef<number | null>(null);
+  const yRetour = useRef<number | null>(null);
+  const appui = (e: React.PointerEvent<HTMLElement>) => {
+    if (dessus) return;
+    // La scène a déjà défilé vers la suite de la page : un geste vers le bas y ramène.
+    if (e.currentTarget.getBoundingClientRect().top < -40) {
+      yRetour.current = e.clientY;
+      return;
+    }
+    if (couv) {
+      yCouv.current = e.clientY;
+      return;
+    }
+    if ((e.target as HTMLElement).closest("button, a, iframe, [data-libre]")) return;
+    tenu.current = true;
+    bouge.current = false;
+    y0.current = e.clientY;
+    c0.current = cible.current;
+  };
+  const glisse = (e: React.PointerEvent) => {
+    if (!tenu.current) return;
+    const d = y0.current - e.clientY;
+    if (Math.abs(d) > 6) bouge.current = true;
+    if (bouge.current) cible.current = borne(c0.current + d / 110, -0.45, n - 1 + 0.45);
+  };
+  const lache = (e: React.PointerEvent) => {
+    if (yRetour.current !== null) {
+      const d = e.clientY - yRetour.current;
+      yRetour.current = null;
+      if (d > 24) scene.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      return;
+    }
+    if (yCouv.current !== null) {
+      const d = e.clientY - yCouv.current;
+      yCouv.current = null;
+      if (couv && d < -24 && n > 0) setCouv(false);
+      return;
+    }
+    if (!tenu.current) return;
+    tenu.current = false;
+    caler();
+    setTimeout(() => {
+      bouge.current = false;
+    }, 0);
+  };
 
   const deuxLangues = Boolean(videopitch?.fr && videopitch?.en);
   const anglophone = Boolean(langueProjet && langueProjet !== "fr");
   const vpSecond = videopitch ? ((anglophone ? (videopitch.en ?? videopitch.fr) : (videopitch.fr ?? videopitch.en)) ?? null) : null;
 
+  // La petite ligne sous le rouleau : ce que contient la ligne en cours.
+  const legende = (() => {
+    const pluriel = (k: number, un: string, plusieurs: string) => `${k} ${k > 1 ? plusieurs : un}`;
+    if (ligne === "Logline") return "L'histoire en quelques lignes";
+    if (ligne === "StoryPitch") return "La vidéo de l'auteur";
+    if (ligne === "Personnages") {
+      const p = Math.min(5, personnages.filter((x) => x.principal).length);
+      const s = Math.min(5, personnages.filter((x) => !x.principal).length);
+      return [p > 0 && pluriel(p, "principal", "principaux"), s > 0 && pluriel(s, "secondaire", "secondaires")].filter(Boolean).join(", ");
+    }
+    if (ligne === "Mon équipe") {
+      const k = equipe.filter((m) => m.cle !== porteur && !m.enAttente).length;
+      return k > 0 ? `Le porteur et ${pluriel(k, "talent", "talents")}` : "";
+    }
+    if (ligne === "Moodboard") return pluriel(moodboard.length, "photo", "photos");
+    if (ligne === "Inspirations") return pluriel(inspirations.length, "film", "films");
+    return "";
+  })();
+  const deuxChiffres = (k: number) => String(k).padStart(2, "0");
+
+  const classeFond = couv ? styles.fondCouv : ligne === "Logline" ? "" : styles.fondSombre;
+  const classeTitre = titreBrut.length > 34 ? styles.titreLong : titreBrut.length > 16 ? styles.titreMoyen : "";
+
   return (
     <section
-      ref={zone}
-      className={[styles.scene, couv ? styles.surCouv : "", !couv && ligne === "Personnages" ? styles.orbiteActive : ""].join(" ")}
-      onPointerDown={(e) => {
-        if (couv) yCouv.current = e.clientY;
-      }}
-      onPointerUp={(e) => {
-        if (!couv || yCouv.current === null) return;
-        const d = e.clientY - yCouv.current;
-        yCouv.current = null;
-        if (d < -24 && lignes.length > 0) setCouv(false);
-      }}
+      ref={scene}
+      className={[styles.scene, couv ? styles.surCouv : "", mood ? styles.clair : ""].join(" ")}
+      onPointerDown={appui}
+      onPointerMove={glisse}
+      onPointerUp={lache}
+      onPointerCancel={lache}
+      onPointerLeave={lache}
     >
       <span id="suite" className={styles.ancre} />
       <span id="personnages" className={styles.ancre} />
       {image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={image} alt="" className={styles.fond} />
+        <img src={image} alt="" className={`${styles.fond} ${classeFond}`} draggable={false} />
       ) : (
         <div className={`${styles.fond} ${styles.sansImage}`} />
       )}
-      <div className={styles.voile} />
+      {/* Les photos du moodboard : chacune entière, sur son propre fond flouté. */}
+      {couches.map((c) => (
+        <div key={c.id} className={`${styles.photoM} ${c.sort ? styles.sort : ""} ${c.premier && !c.sort ? styles.entre : ""}`}>
+          <i style={{ backgroundImage: `url(${c.src})` }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={c.src} alt="" draggable={false} />
+        </div>
+      ))}
+      <div className={`${styles.voile} ${styles.voileCouv}`} />
+      <div className={`${styles.voile} ${styles.voileRouleau}`} />
       {couv && <Bandeau valeur={bandeau ?? null} grand />}
 
       <div className={styles.couv} inert={!couv}>
         {couverture}
       </div>
-      {couv && lignes.length > 0 && (
+      {couv && n > 0 && (
         <button key={retours} type="button" className={styles.suite} onClick={() => setCouv(false)}>
           <span className={styles.flecheSuite} aria-hidden="true">↓</span> {lignes[0]}
         </button>
       )}
 
-      {lignes.length > 0 && (
-      <div className={styles.vueTambour} inert={couv}>
-      <div className={styles.haut}>
-        <p className={styles.titreHaut}>{titre}</p>
-        {tagline && <p className={styles.tagHaut}>{tagline}</p>}
-      </div>
-      <div className={styles.panneaux}>
-        <div key={ligne} className={`${styles.panneau} ${ligne === "Personnages" ? styles.panneauOrbite : ""}`}>
-          {ligne === "Logline" && (
-            <div className={styles.carteTexte}>
-              {logline && (
-                <p>
-                  <Surligne texte={logline} mots={mots} />
-                </p>
-              )}
-              {synopsis && (
-                <p>
-                  <Surligne texte={synopsis} mots={mots} />
-                </p>
-              )}
-              {/* L'« Avis WeFilmGood » d'un projet labellisé : la phrase d'encouragement des lecteurs. */}
-              {avis && (
-                <figure className={styles.avis}>
-                  <blockquote>{avis}</blockquote>
-                  <figcaption>Avis WeFilmGood</figcaption>
-                </figure>
-              )}
+      {n > 0 && (
+        <div className={styles.vue} inert={couv}>
+          {mood && moodboard.length > 1 && (
+            <>
+              <div className={`${styles.barres} ${zoom !== null ? styles.pause : ""}`} aria-hidden="true">
+                {moodboard.map((_, k) => (
+                  <span key={k < photo ? `p${k}` : k === photo ? `e${k}-${photo}` : `a${k}`} className={k < photo ? styles.passe : k === photo ? styles.encours : ""}>
+                    <b />
+                  </span>
+                ))}
+              </div>
+              <span className={styles.comptePhotos}>
+                {photo + 1} / {moodboard.length}
+              </span>
+            </>
+          )}
+
+          <div ref={zone} className={styles.zone} style={{ "--ech": echelle } as CSSProperties}>
+            <div className={`${styles.haut} ${sansTitre ? styles.cache : ""}`}>
+              {reperes && <p className={styles.reperes}>{reperes}</p>}
+              <p className={`${styles.titreHaut} ${classeTitre}`}>{titre}</p>
+              {tagline && <p className={styles.tagHaut}>{tagline}</p>}
             </div>
-          )}
-          {ligne === "StoryPitch" && <StoryPitch videopitch={videopitch} bandeAnnonce={bandeAnnonce} vpSecond={vpSecond} deuxLangues={deuxLangues} />}
-          {ligne === "Personnages" && (
-            <OrbitePersonnages
-              personnages={personnages}
-              ouvrir={(p, el) => ouvrirFiche({ genre: "personnage", p, ...depuis(el) }, el)}
-            />
-          )}
-          {ligne === "Mon équipe" && (
-            <div className={styles.equipe}>
-              {equipe.filter((m) => !m.enAttente).length >= 3 ? (
-                <OrbiteEquipe
-                  equipe={equipe}
-                  porteur={porteur}
-                  ouvert={null}
-                  setOuvert={(cle) => {
-                    const m = equipe.find((x) => x.cle === cle);
-                    if (m) ouvrirFiche({ genre: "membre", m, x: "50%", y: "50%" });
-                  }}
-                />
-              ) : (
-                <ul className={styles.portraits}>
-                  {equipe.map((m) => {
-                    const rond = (
-                      <>
-                        <span className={styles.rond} aria-hidden="true">
-                          {m.photo ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={m.photo} alt="" />
-                          ) : (
-                            <span>{m.nom.trim().charAt(0).toUpperCase()}</span>
-                          )}
-                        </span>
-                        <span className={styles.nom}>{m.nom}</span>
-                        {m.role && <span className={styles.role}>{m.role}</span>}
-                        {m.enAttente && <span className={styles.role}>{m.enAttente}</span>}
-                      </>
-                    );
-                    return (
-                      <li key={m.cle} className={m.enAttente ? styles.attente : undefined}>
-                        {m.deplie ? (
-                          <button type="button" className={styles.membre} onClick={(e) => ouvrirFiche({ genre: "membre", m, ...depuis(e.currentTarget) }, e.currentTarget)}>
-                            {rond}
-                          </button>
-                        ) : !m.enAttente && m.profileId ? (
-                          <Link href={`/membres/${m.profileId}`} className={styles.membre}>
-                            {rond}
-                          </Link>
-                        ) : (
-                          <div className={styles.membre}>{rond}</div>
-                        )}
-                        {/* L'enveloppe reste sous le portrait du porteur du projet (06/12, Sarah). */}
-                        {m.cle === porteur && m.contact && (
-                          <span className={styles.enveloppe}>
-                            <ContactEnveloppe
-                              href={m.contact.href}
-                              adhesionRequise={m.contact.adhesionRequise}
-                              gravityRequis={m.contact.gravityRequis}
-                              indisponible={m.contact.indisponible}
-                            />
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+            {ligne && ligne !== "Logline" && ligne !== "Moodboard" && (
+              <div key={ligne} className={styles.visuel}>
+                {ligne === "StoryPitch" && <StoryPitch videopitch={videopitch} bandeAnnonce={bandeAnnonce} vpSecond={vpSecond} deuxLangues={deuxLangues} />}
+                {ligne === "Personnages" && (
+                  <div className={styles.echelle}>
+                    <OrbitePersonnages
+                      personnages={personnages}
+                      arret={dessus}
+                      ouvrir={(p, el) => ouvrirFiche({ genre: "personnage", p, ...depuis(el) }, el)}
+                    />
+                  </div>
+                )}
+                {ligne === "Mon équipe" && (
+                  <div className={styles.echelle}>
+                    <OrbiteEquipe
+                      equipe={equipe}
+                      porteur={porteur}
+                      arret={dessus}
+                      toucher={(m, el) => ouvrirFiche({ genre: "membre", m, ...depuis(el) }, el)}
+                    />
+                  </div>
+                )}
+                {ligne === "Inspirations" && (
+                  <div className={styles.echelle}>
+                    <OrbiteFilms
+                      films={inspirations}
+                      image={image}
+                      arret={dessus}
+                      ouvrir={(f, el) => ouvrirFiche({ genre: "film", f, ...depuis(el) }, el)}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div
+            className={styles.tambour}
+            role="listbox"
+            aria-label="Contenu du projet"
+            aria-activedescendant={`rang-${ici}`}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if ((e.key === "Enter" || e.key === " ") && ligne) {
+                e.preventDefault();
+                ouvrir(ligne);
+              }
+            }}
+          >
+            <div className={styles.fenetre} />
+            {lignes.map((l, k) => (
+              <div
+                key={l}
+                ref={(el) => {
+                  rangs.current[k] = el;
+                }}
+                id={`rang-${k}`}
+                role="option"
+                aria-selected={k === ici}
+                className={styles.rang}
+                onClick={() => {
+                  if (bouge.current) return;
+                  if (k === borne(Math.round(pos.current), 0, n - 1)) ouvrir(l);
+                  else aller(k);
+                }}
+              >
+                {l}
+              </div>
+            ))}
+          </div>
+          <p className={styles.legende}>{legende}</p>
+          <div className={styles.bas}>
+            <span className={styles.compte}>
+              {deuxChiffres(ici + 1)} <span>/ {deuxChiffres(n)}</span>
+            </span>
+            <div>
+              <button type="button" className={styles.rondFleche} onClick={() => aller(Math.round(cible.current) - 1)} aria-label="Ligne précédente">
+                ↑
+              </button>
+              <button
+                type="button"
+                className={styles.rondFleche}
+                onClick={() => aller(Math.round(cible.current) + 1)}
+                aria-label="Ligne suivante"
+                disabled={ici >= n - 1}
+              >
+                ↓
+              </button>
             </div>
-          )}
-          {ligne === "Moodboard" && (
-            <div className={styles.moodboard}>
-              <MoodboardPhotos photos={moodboard} />
-            </div>
-          )}
-          {ligne === "Inspirations" && (
-            <ul className={`${styles.carteTexte} ${styles.inspirations}`}>
-              {inspirations.map((f, i) => (
-                <li key={i}>
-                  <b>{f.titre}</b>
-                  {f.annee ? ` (${f.annee})` : ""}
-                  {f.realisateur && <span className={styles.realisateur}> · {f.realisateur}</span>}
-                </li>
-              ))}
-            </ul>
-          )}
+          </div>
         </div>
+      )}
+
+      {/* La logline, sur une feuille qui monte du bas. */}
+      <div className={`${styles.feuille} ${feuille ? styles.ouverte : ""}`} inert={!feuille} data-libre role="dialog" aria-label="Logline">
+        <button type="button" className={styles.croixFeuille} onClick={() => setFeuille(false)} aria-label="Fermer">
+          ×
+        </button>
+        <h2>Logline</h2>
+        {logline && (
+          <p>
+            <Surligne texte={logline} mots={mots} />
+          </p>
+        )}
+        {synopsis && (
+          <p>
+            <Surligne texte={synopsis} mots={mots} />
+          </p>
+        )}
+        {/* L'« Avis WeFilmGood » d'un projet labellisé : la phrase d'encouragement des lecteurs. */}
+        {avis && (
+          <figure className={styles.avis}>
+            <blockquote>{avis}</blockquote>
+            <figcaption>Avis WeFilmGood</figcaption>
+          </figure>
+        )}
       </div>
 
-      <div
-        ref={tambour}
-        className={styles.tambour}
-        role="listbox"
-        aria-label="Contenu du projet"
-        aria-activedescendant={`rang-${ici}`}
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown") {
-            e.preventDefault();
-            aller(ici + 1);
-          } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            aller(ici - 1);
-          }
-        }}
-        onPointerDown={(e) => {
-          y0.current = e.clientY;
-        }}
-        onPointerUp={(e) => {
-          if (y0.current === null) return;
-          const d = e.clientY - y0.current;
-          y0.current = null;
-          glisse.current = Math.abs(d) > 24;
-          if (glisse.current) aller(ici + (d < 0 ? 1 : -1));
-        }}
-      >
-        <div className={styles.rangs} style={{ transform: `translateY(${HAUTEUR_RANG - ici * HAUTEUR_RANG}px)` } as CSSProperties}>
-          {lignes.map((l, i) => (
-            <div
-              key={l}
-              id={`rang-${i}`}
-              role="option"
-              aria-selected={i === ici}
-              className={`${styles.rang} ${i === ici ? styles.ici : ""}`}
-              onClick={() => {
-                if (!glisse.current) aller(i);
-                glisse.current = false;
-              }}
-            >
-              {l}
-            </div>
-          ))}
+      {/* Une photo du moodboard en grand. */}
+      {zoom !== null && (
+        <div className={styles.zoom} role="dialog" aria-modal="true" aria-label="Moodboard" data-libre>
+          <button type="button" className={styles.croix} onClick={() => setZoom(null)} aria-label="Fermer" autoFocus>
+            ×
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={moodboard[zoom]} alt="" />
+          {moodboard.length > 1 && (
+            <>
+              <button
+                type="button"
+                className={`${styles.rondFleche} ${styles.zoomAvant}`}
+                onClick={() => setZoom((zoom - 1 + moodboard.length) % moodboard.length)}
+                aria-label="Photo précédente"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className={`${styles.rondFleche} ${styles.zoomApres}`}
+                onClick={() => setZoom((zoom + 1) % moodboard.length)}
+                aria-label="Photo suivante"
+              >
+                ›
+              </button>
+              <p className={styles.zoomCompte}>
+                {zoom + 1} / {moodboard.length}
+              </p>
+            </>
+          )}
         </div>
-      </div>
-      <div className={styles.fleches}>
-        <button type="button" onClick={() => aller(ici - 1)} aria-label="Ligne précédente">
-          ↑
-        </button>
-        <button type="button" onClick={() => aller(ici + 1)} aria-label="Ligne suivante" disabled={ici >= lignes.length - 1}>
-          ↓
-        </button>
-      </div>
-
-      </div>
       )}
 
       {fiche && (
@@ -497,14 +917,15 @@ export default function TambourProjet({
           style={{ "--x": fiche.x, "--y": fiche.y } as CSSProperties}
           role="dialog"
           aria-modal="true"
-          aria-label={fiche.genre === "personnage" ? fiche.p.nom : fiche.m.nom}
+          aria-label={fiche.genre === "personnage" ? fiche.p.nom : fiche.genre === "membre" ? fiche.m.nom : fiche.f.titre}
+          data-libre
         >
           <button type="button" className={styles.croix} onClick={fermerFiche} aria-label="Fermer" autoFocus>
             ×
           </button>
-          {fiche.genre === "personnage" ? (
+          {fiche.genre === "personnage" && (
             <>
-              <div className={styles.hero}>
+              <div className={`${styles.hero} ${fiche.p.portrait ? "" : styles.heroVide}`} data-l={initiale(fiche.p.nom)}>
                 {fiche.p.portrait && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={fiche.p.portrait} alt="" style={{ objectPosition: fiche.p.cadrage }} />
@@ -524,9 +945,10 @@ export default function TambourProjet({
                 )}
               </div>
             </>
-          ) : (
+          )}
+          {fiche.genre === "membre" && (
             <>
-              <div className={styles.hero}>
+              <div className={`${styles.hero} ${fiche.m.photo ? "" : styles.heroVide}`} data-l={initiale(fiche.m.nom)}>
                 {fiche.m.photo && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={fiche.m.photo} alt="" style={{ objectPosition: "50% 25%" }} />
@@ -554,13 +976,19 @@ export default function TambourProjet({
               </div>
             </>
           )}
+          {fiche.genre === "film" && (
+            <div className={`${styles.hero} ${styles.heroVide}`} data-l={initiale(fiche.f.titre)}>
+              <h2 className={`${styles.nomPlein} ${fiche.f.titre.length > 18 ? styles.nomLong : ""}`}>{fiche.f.titre}</h2>
+              <p className={styles.typePlein}>{[fiche.f.annee, fiche.f.realisateur].filter(Boolean).join(" · ")}</p>
+            </div>
+          )}
         </div>
       )}
     </section>
   );
 }
 
-/** La ligne « StoryPitch » : la vidéo part toute seule, son coupé ; FR | ENG, ou bande-annonce | StoryPitch pour un film tourné. */
+/** La ligne « StoryPitch » : la vidéo entière, qui part toute seule, son coupé ; FR | ENG, ou bande-annonce | StoryPitch pour un film tourné. */
 function StoryPitch({
   videopitch,
   bandeAnnonce,
@@ -576,7 +1004,7 @@ function StoryPitch({
   const [voirBA, setVoirBA] = useState(true);
   const ba = Boolean(bandeAnnonce) && (voirBA || !vpSecond);
   return (
-    <div className={styles.video}>
+    <div className={styles.video} data-libre>
       {bandeAnnonce ? (
         <VideopitchLecteur fr={vpSecond} en={null} titre={videopitch?.titre ?? ""} lien={ba ? bandeAnnonce : null} auto={!ba} />
       ) : (

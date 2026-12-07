@@ -698,6 +698,8 @@ export default async function ProjetPage({
         inspirations={filmsProches}
         image={urlVignette}
         titre={<Surligne texte={project.title} mots={motsCherches} />}
+        titreBrut={project.title}
+        reperes={lesReperes}
         tagline={project.tagline ? <Surligne texte={project.tagline} mots={motsCherches} /> : null}
         bandeau={project.bandeau}
         couverture={

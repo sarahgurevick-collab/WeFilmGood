@@ -1,10 +1,12 @@
-/* Le tambour de la fiche projet (06/12/2026), sous la couverture : le
-   contenu de la ligne en cours au-dessus, le tambour dessous. */
-/* La scène (06/12/2026, comme la démo « Devadasi en orbite ») : un seul
-   écran, l'image du projet en fond. D'abord la couverture en bas ; puis le
-   titre en haut, le contenu au milieu, le tambour en bas. Les marges
-   négatives annulent celles de la page (PageShell.module.css .main). */
+/* La fiche projet vue par un membre (maquette « Fragile » du 05/12/2026,
+   couverture du 06/12) : un seul écran, l'image du projet en fond.
+   D'abord la couverture en bas ; puis le titre en très grand en haut et le
+   rouleau en bas, écrit en gros, à gauche. Les marges négatives annulent
+   celles de la page (PageShell.module.css .main). */
 .scene {
+  /* La place prise par la barre du site, en haut et en bas. */
+  --haut: 92px;
+  --bas: 20px;
   position: relative;
   overflow: hidden;
   height: 100vh;
@@ -12,10 +14,9 @@
   margin: calc(-110px - var(--haut-bandeau, 0px)) -32px 40px;
   background: #000;
   color: #fff;
-}
-
-.surCouv {
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .ancre {
@@ -23,31 +24,109 @@
   top: 0;
 }
 
+/* ---------- Les fonds ---------- */
 .fond {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.42) saturate(0.8);
   transition: filter 0.6s;
+}
+
+.fondCouv {
+  filter: brightness(0.42) saturate(0.8);
+}
+
+/* Derrière la vidéo et les orbites, l'image reste perceptible. */
+.fondSombre {
+  filter: brightness(0.5) saturate(0.8);
 }
 
 .sansImage {
   background: radial-gradient(circle at 70% 30%, #2a2a2a, #000 70%);
-  filter: none;
 }
 
-.orbiteActive .fond {
-  filter: brightness(0.22) saturate(0.6) blur(2px);
+/* Une photo du moodboard : entière, sur son propre fond flouté. */
+.photoM {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0e0e0e;
+}
+
+.photoM i {
+  position: absolute;
+  inset: -30px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) brightness(0.55);
+}
+
+.photoM img {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--haut) + 44px);
+  width: 100%;
+  height: calc(100% - var(--haut) - 44px - 256px - var(--bas));
+  object-fit: contain;
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.6));
+}
+
+/* La photo qui s'en va rétrécit et découvre la suivante. */
+.sort {
+  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.6);
+  animation: retrecit 0.8s cubic-bezier(0.5, 0, 0.3, 1) forwards;
+}
+
+.entre {
+  animation: entre 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes retrecit {
+  to {
+    transform: scale(0);
+    border-radius: 40px;
+  }
+}
+
+@keyframes entre {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
 }
 
 .voile {
   position: absolute;
   inset: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+.voileCouv {
+  opacity: 0;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.2) 55%, rgba(0, 0, 0, 0.92) 80%);
 }
 
+.voileRouleau {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.3) 34%, rgba(0, 0, 0, 0.62) 62%, rgba(0, 0, 0, 0.86));
+}
+
+.surCouv .voileCouv {
+  opacity: 1;
+}
+
+.surCouv .voileRouleau {
+  opacity: 0;
+}
+
+.clair .voileRouleau {
+  opacity: 0.3;
+}
+
+/* ---------- La couverture ---------- */
 .couv {
   position: absolute;
   left: 32px;
@@ -91,136 +170,339 @@
   }
 }
 
-.vueTambour {
+/* ---------- Le titre, ce qui arrive au-dessus du rouleau, le rouleau ---------- */
+.vue {
   position: absolute;
   inset: 0;
   z-index: 2;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--haut) 22px var(--bas);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 92px 32px 20px;
   transition: opacity 0.45s;
 }
 
-.surCouv .vueTambour {
+.surCouv .vue {
   opacity: 0;
   pointer-events: none;
 }
 
-.haut {
-  width: 100%;
-  max-width: 720px;
-  flex: none;
-  transition: opacity 0.4s, transform 0.4s;
+.zone {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 
-.orbiteActive .haut {
+.haut {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  transition: opacity 0.5s, transform 0.5s;
+}
+
+.haut.cache {
   opacity: 0;
-  transform: translateY(-12px);
+  transform: translateY(-14px);
+  pointer-events: none;
+}
+
+.reperes {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 .titreHaut {
   margin: 0;
-  font-size: 40px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  overflow-wrap: break-word;
+}
+
+.titreMoyen {
+  font-size: 46px;
   line-height: 1;
 }
 
-.tagHaut {
-  margin: 10px 0 0;
-  font-size: 14.5px;
-  line-height: 1.45;
-  color: #ddd;
+.titreLong {
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
 
-.panneaux {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
+.tagHaut {
+  margin: 16px 0 0;
+  max-width: 480px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.visuel {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 0;
+  animation: arrive 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.panneau {
-  width: 100%;
-  max-height: 100%;
-  overflow-y: auto;
-  display: flex;
-  justify-content: center;
-  animation: arrivee 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.panneauOrbite {
-  overflow: visible;
-}
-
-@keyframes arrivee {
+@keyframes arrive {
   from {
     opacity: 0;
-    transform: scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: scale(0.3);
   }
 }
 
-.carteTexte {
-  max-width: 640px;
-  margin: auto 0;
-  padding: 18px 22px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
-  background: rgba(0, 0, 0, 0.55);
-  font-size: 15.5px;
-  line-height: 1.6;
-  color: #eee;
-  white-space: pre-line;
+/* Les orbites prennent la place libre (--ech est mesuré par la page). */
+.echelle {
+  flex: none;
+  transform: scale(var(--ech, 1));
 }
 
-.carteTexte p {
-  margin: 0 0 12px;
+.orbite {
+  position: relative;
+  width: 330px;
+  height: 330px;
+  flex: none;
 }
 
-.carteTexte p:last-child {
-  margin-bottom: 0;
+.orbite svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 7;
+  opacity: 0.7;
 }
 
-.avis {
-  margin: 16px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+.astre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  will-change: transform;
 }
 
-.avis blockquote {
-  margin: 0;
-  font-style: italic;
+.rd {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 3px solid #0e0e0e;
+  border-radius: 50%;
+  overflow: hidden;
 }
 
-.avis figcaption {
-  margin-top: 6px;
-  font-size: 13px;
-  color: var(--dim);
+.rd img,
+.rondSeul img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
 }
 
-.inspirations {
-  list-style: none;
-  display: grid;
-  gap: 8px;
-  white-space: normal;
+.lettre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: #1c1c1c;
+  color: #bbb;
+  font-size: 20px;
+  font-weight: 700;
 }
 
-.realisateur {
-  color: var(--dim);
+.centre {
+  z-index: 2;
 }
 
+.centre .rd,
+.rondSeul {
+  box-shadow: 0 0 0 3px var(--rouge-wfg, #da2c25), 0 0 26px rgba(218, 44, 37, 0.55), 0 10px 24px rgba(0, 0, 0, 0.55);
+  animation: respire 2.4s ease-in-out infinite;
+}
+
+@keyframes respire {
+  50% {
+    box-shadow: 0 0 0 3px var(--rouge-wfg, #da2c25), 0 0 12px rgba(218, 44, 37, 0.25), 0 10px 24px rgba(0, 0, 0, 0.55);
+  }
+}
+
+.principal .rd {
+  box-shadow: 0 0 0 3px var(--rouge-wfg, #da2c25), 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+
+.secondaire .rd {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75), 0 8px 18px rgba(0, 0, 0, 0.55);
+}
+
+/* Le nom sous le rond : celui du centre toujours, les autres tour à tour. */
+.bulle {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.bulleVue {
+  opacity: 1;
+}
+
+.bulleMembre {
+  padding: 3px 9px;
+  border-radius: 12px;
+}
+
+.bulleMembre em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: #ddd;
+}
+
+.pastilleAstre.pastilleAstre {
+  top: 3px;
+  right: 3px;
+  width: 10px;
+  height: 10px;
+}
+
+.attente {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Mon équipe. */
+.equipe,
+.seul {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.rondSeul {
+  display: block;
+  width: 150px;
+  height: 150px;
+  padding: 0;
+  border: 4px solid #0e0e0e;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #1c1c1c;
+  cursor: pointer;
+}
+
+.rondSeul .lettre {
+  font-size: 56px;
+}
+
+.seul strong {
+  margin-top: 16px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.metiers {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: #ddd;
+}
+
+.lieu {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: #aaa;
+}
+
+.enveloppe {
+  margin-top: 12px;
+}
+
+/* Inspirations : les films cités, autour de l'image du projet. */
+.centreFilms {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border: 3px solid #0e0e0e;
+  border-radius: 50%;
+  background: #1c1c1c center / cover;
+  box-shadow: 0 0 0 3px var(--rouge-wfg, #da2c25), 0 0 26px rgba(218, 44, 37, 0.5);
+}
+
+.film {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #1c1c1c;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  color: #e6e6e6;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.film span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* Le StoryPitch : la vidéo entière, jamais recadrée. */
 .video {
   width: 100%;
-  max-width: 760px;
-  margin: auto 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -252,246 +534,275 @@
   color: #fff;
 }
 
-/* L'orbite des personnages : 330 × 330, un peu plus grande sur ordinateur. */
-.orbite {
-  position: relative;
-  width: 330px;
-  height: 330px;
-  flex: none;
-  margin: auto 0;
-}
-
-.orbite svg {
+/* Les barres de décompte du moodboard, façon « stories ». */
+.barres {
   position: absolute;
-  inset: 0;
+  left: 22px;
+  right: 22px;
+  top: calc(var(--haut) + 2px);
+  z-index: 3;
+  display: flex;
+  gap: 4px;
 }
 
-.orbite circle {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.18);
-  stroke-dasharray: 3 5;
-}
-
-.astre {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #333;
-  color: #fff;
-  font: inherit;
-  font-size: 18px;
-  font-weight: 800;
-  cursor: pointer;
+.barres span {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
   overflow: hidden;
+  background: rgba(255, 255, 255, 0.3);
 }
 
-.astre img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.barres b {
   display: block;
+  width: 0;
+  height: 100%;
+  background: #fff;
 }
 
-.centre {
-  box-shadow: 0 0 0 3px var(--rouge-wfg, #da2c25);
+.barres .passe b {
+  width: 100%;
 }
 
-.principal {
-  box-shadow: 0 0 0 2px var(--rouge-wfg, #da2c25);
+.barres .encours b {
+  animation: remplit 3s linear forwards;
 }
 
-.secondaire {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75);
+.barres.pause .encours b {
+  animation-play-state: paused;
 }
 
-.pastilleAstre.pastilleAstre {
-  top: 3px;
-  right: 3px;
-  width: 10px;
-  height: 10px;
-}
-
-@media (min-width: 721px) {
-  .orbite {
-    transform: scale(1.3);
+@keyframes remplit {
+  to {
+    width: 100%;
   }
 }
 
-/* Mon équipe, à moins de trois : les portraits côte à côte. */
-.equipe {
-  width: 100%;
-  margin: auto 0;
+.comptePhotos {
+  position: absolute;
+  right: 22px;
+  top: calc(var(--haut) + 14px);
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.portraits {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 28px;
-}
-
-.portraits li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.attente {
-  opacity: 0.55;
-}
-
-.membre {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.rond {
-  display: grid;
-  place-items: center;
-  width: 120px;
-  height: 120px;
-  margin-bottom: 8px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--rouge-wfg, #da2c25);
-  font-size: 46px;
-  font-weight: 800;
-}
-
-.rond img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.nom {
-  font-size: 18px;
-  font-weight: 800;
-}
-
-.role {
-  font-size: 13px;
-  color: var(--dim);
-}
-
-.enveloppe {
-  margin-top: 12px;
-}
-
-.moodboard {
-  width: 100%;
-}
-
-/* Le tambour : la ligne en cours entre deux traits, les voisines floues. */
+/* Le rouleau : la ligne en cours entre deux traits, les autres s'enroulent, floues. */
 .tambour {
-  flex: none;
   position: relative;
-  width: 100%;
-  max-width: 420px;
-  height: 168px;
-  overflow: hidden;
-  touch-action: none;
+  flex: none;
+  height: 170px;
+  perspective: 700px;
   cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
   outline: none;
 }
 
-.tambour:focus-visible {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
-  border-radius: 12px;
-}
-
-.tambour::before,
-.tambour::after {
-  content: "";
-  position: absolute;
-  left: 44px;
-  right: 44px;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.55);
-  z-index: 2;
-}
-
-.tambour::before {
-  top: 56px;
-}
-
-.tambour::after {
-  top: 112px;
-}
-
-.rangs {
+.fenetre {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  top: 50%;
+  height: 50px;
+  margin-top: -25px;
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+.tambour:focus-visible .fenetre {
+  border-color: #fff;
 }
 
 .rang {
-  height: 56px;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 44px;
+  margin-top: -22px;
+  font-size: 38px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 44px;
+  white-space: nowrap;
+  transform-origin: left center;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.legende {
+  flex: none;
+  min-height: 20px;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  opacity: 0.9;
+}
+
+.bas {
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: #fff;
-  opacity: 0.28;
-  filter: blur(1.5px);
-  transition: opacity 0.3s, filter 0.3s;
-  cursor: pointer;
+  justify-content: space-between;
+  height: 42px;
+  margin-top: 8px;
 }
 
-.ici {
-  opacity: 1;
-  filter: none;
+.compte {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.fleches {
-  display: flex;
-  justify-content: center;
-  gap: 18px;
-  margin-top: 6px;
+.compte span {
+  opacity: 0.6;
 }
 
-.fleches button {
-  width: 30px;
-  height: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+.rondFleche {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 50%;
   background: transparent;
-  color: #999;
-  font-size: 14px;
+  color: #fff;
+  font-size: 18px;
   cursor: pointer;
 }
 
-.fleches button:disabled {
+.rondFleche + .rondFleche {
+  margin-left: 8px;
+}
+
+.rondFleche:disabled {
   opacity: 0.3;
   cursor: default;
 }
 
-/* La fiche d'un personnage ou d'un membre, en plein écran : elle s'ouvre
-   en cercle depuis le portrait touché. */
+/* ---------- La logline, sur une feuille qui monte du bas ---------- */
+.feuille {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  max-width: 760px;
+  height: 62%;
+  margin: 0 auto;
+  padding: 24px 22px calc(24px + var(--bas));
+  box-sizing: border-box;
+  border-radius: 26px 26px 0 0;
+  overflow-y: auto;
+  background: #0e0e0e;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+  transform: translateY(102%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  touch-action: pan-y;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.feuille.ouverte {
+  transform: none;
+}
+
+.feuille h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+
+.feuille p {
+  margin: 0 0 12px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #eee;
+  white-space: pre-line;
+}
+
+.croixFeuille {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: #0e0e0e;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.avis {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.avis blockquote {
+  margin: 0;
+  font-style: italic;
+}
+
+.avis figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+/* ---------- Une photo du moodboard en grand ---------- */
+.zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.94);
+}
+
+.zoom img {
+  display: block;
+  max-width: 100%;
+  max-height: 84%;
+}
+
+.zoomAvant,
+.zoomApres {
+  position: absolute;
+  top: 50%;
+  margin-top: -21px;
+  background: rgba(0, 0, 0, 0.5);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.zoomAvant {
+  left: 12px;
+}
+
+.zoomApres {
+  right: 12px;
+}
+
+.zoomCompte {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(22px + var(--bas));
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: #ccc;
+}
+
+/* ---------- La fiche d'un personnage, d'un membre ou d'un film, en plein
+   écran : elle s'ouvre en cercle depuis le rond touché. ---------- */
 .plein {
   position: fixed;
   inset: 0;
@@ -501,6 +812,9 @@
   color: #fff;
   clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
   transition: clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  touch-action: pan-y;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .plein.vu {
@@ -525,7 +839,26 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 45%, #0e0e0e);
+  background: linear-gradient(180deg, rgba(14, 14, 14, 0) 45%, rgba(14, 14, 14, 0.75) 78%, #0e0e0e);
+}
+
+/* Sans portrait : la première lettre, en très grand. */
+.heroVide {
+  height: 300px;
+  background: #1c1c1c;
+}
+
+.heroVide::before {
+  content: attr(data-l);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 56px;
+  text-align: center;
+  font-size: 110px;
+  font-weight: 700;
+  line-height: 1;
+  color: #3a3a3a;
 }
 
 .nomPlein {
@@ -536,25 +869,40 @@
   z-index: 1;
   margin: 0;
   font-size: clamp(34px, 6vw, 56px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   line-height: 1;
+  animation: monte 0.7s 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nomLong {
+  font-size: 30px;
 }
 
 .typePlein {
   position: absolute;
   left: 22px;
+  right: 22px;
   bottom: 10px;
   z-index: 1;
   margin: 0;
   font-size: 13px;
   color: #ccc;
+  animation: monte 0.7s 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .textePlein {
   max-width: 720px;
   margin: 0 auto;
   padding: 14px 22px calc(110px + env(safe-area-inset-bottom));
+  animation: monte 0.7s 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes monte {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 
 .bio {
@@ -583,6 +931,7 @@
   z-index: 3;
   width: 40px;
   height: 40px;
+  padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.55);
@@ -592,20 +941,30 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panneau {
+  .visuel,
+  .entre,
+  .sort,
+  .flecheSuite,
+  .nomPlein,
+  .typePlein,
+  .textePlein,
+  .centre .rd,
+  .rondSeul {
     animation: none;
   }
-  .rangs,
-  .plein {
+  .sort {
+    opacity: 0;
+  }
+  .plein,
+  .feuille {
     transition: none;
-  }
-  .flecheSuite {
-    animation: none;
   }
 }
 
 @media (max-width: 720px) {
   .scene {
+    --haut: 30px;
+    --bas: calc(70px + env(safe-area-inset-bottom));
     margin: calc(-40px - var(--haut-bandeau, 0px)) -16px 32px;
   }
 
@@ -619,16 +978,7 @@
     bottom: calc(78px + env(safe-area-inset-bottom));
   }
 
-  .vueTambour {
-    padding: 30px 22px calc(70px + env(safe-area-inset-bottom));
-  }
-
-  .titreHaut {
-    font-size: 34px;
-  }
-
-  .tambour {
-    height: 168px;
-    flex: none;
+  .tagHaut {
+    max-width: 290px;
   }
 }
