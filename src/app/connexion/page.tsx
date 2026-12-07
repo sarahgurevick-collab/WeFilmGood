@@ -106,9 +106,6 @@ export default async function ConnexionPage({
           </p>
 
           <div className={formStyles.pied}>
-            <p className={formStyles.hint} style={{ textAlign: "center" }}>
-              Pas de mot de passe : tu recevras un lien par email pour activer ton profil.
-            </p>
             <div data-visite="creer">
               <BoutonFeuArtifice className={`${formStyles.submitWide} ${formStyles.rouge}`}>
                 Créer mon profil
@@ -161,9 +158,6 @@ export default async function ConnexionPage({
         </p>
 
         <div className={formStyles.pied}>
-          <p className={formStyles.hint} style={{ textAlign: "center" }}>
-            Pas de mot de passe : tu recevras un lien par email pour te connecter.
-          </p>
           <BoutonFeuArtifice className={`${formStyles.submitWide} ${formStyles.rouge}`}>
             Continuer
           </BoutonFeuArtifice>

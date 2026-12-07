@@ -142,14 +142,22 @@ async function lienVers(tokenHash: string, type: "magiclink" | "invite", next: s
  * porte pas. Le texte est celui de la page de connexion.
  */
 const MENTION_CGU =
-  `En te connectant à WeFilmGood, tu acceptes nos <a href="https://app.wefilmgood.com/cguv" style="color: #666;">conditions d'utilisation</a> et reconnais avoir pris connaissance de notre politique de confidentialité.`;
+  `<p style="font-size: 13px; color: #666;">En te connectant à WeFilmGood, tu acceptes nos <a href="https://app.wefilmgood.com/cguv" style="color: #666;">conditions d'utilisation</a> et reconnais avoir pris connaissance de notre politique de confidentialité.</p>`;
+
+/**
+ * Le rappel « pas de mot de passe », dans l'email, juste au-dessus du bouton
+ * (07/12, Sarah : « Cette phrase sera mieux dans l'email. Ils auront oublié
+ * d'ici là ») : il a quitté la page de connexion. Textes validés par Sarah.
+ */
+const SANS_MOT_DE_PASSE_CONNEXION = `<p>Pas de mot de passe : ce lien suffit pour te connecter.</p>`;
+const SANS_MOT_DE_PASSE_ACTIVATION = `<p>Pas de mot de passe : ce lien suffit pour activer ton profil.</p>`;
 
 export function gabarit(titre: string, texte: string, lien: string, bouton: string, apres?: string, avant?: string) {
   return `
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px;">
       <p style="font-size: 17px; font-weight: 600;">${titre}</p>
       <p>${texte}</p>
-      ${avant ? `<p style="font-size: 13px; color: #666;">${avant}</p>` : ""}
+      ${avant ?? ""}
       <p style="margin: 28px 0;">
         <a href="${lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">${bouton}</a>
       </p>
@@ -199,7 +207,7 @@ export async function envoyerLienDeConnexion(email: string, next: string, envoye
       await lienVers(data.properties.hashed_token, "magiclink", next),
       "Me connecter",
       undefined,
-      MENTION_CGU,
+      MENTION_CGU + SANS_MOT_DE_PASSE_CONNEXION,
     ),
   });
 }
@@ -253,7 +261,7 @@ export async function envoyerLienDInscription(
       await lienVers(data.properties.hashed_token, "invite", next),
       "Activer mon profil",
       undefined,
-      MENTION_CGU,
+      MENTION_CGU + SANS_MOT_DE_PASSE_ACTIVATION,
     ),
   });
 
