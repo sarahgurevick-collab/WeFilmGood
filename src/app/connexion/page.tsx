@@ -99,8 +99,12 @@ export default async function ConnexionPage({
             </label>
           </div>
 
-          {/* La mention des conditions d'utilisation est dans l'email du lien
-              (07/12, Sarah : « retire la mention de la page de connexion aussi »). */}
+          <p className={formStyles.mentionCgu}>
+            En te connectant à WeFilmGood, tu acceptes nos{" "}
+            <Link href="/cguv">conditions d&apos;utilisation</Link> et reconnais avoir pris
+            connaissance de notre politique de confidentialité.
+          </p>
+
           <div className={formStyles.pied}>
             <p className={formStyles.hint} style={{ textAlign: "center" }}>
               Pas de mot de passe : tu recevras un lien par email pour activer ton profil.
@@ -149,6 +153,12 @@ export default async function ConnexionPage({
             placeholder="toi@exemple.com"
           />
         </label>
+
+        <p className={formStyles.mentionCgu}>
+          En te connectant à WeFilmGood, tu acceptes nos{" "}
+          <Link href="/cguv">conditions d&apos;utilisation</Link> et reconnais avoir pris
+          connaissance de notre politique de confidentialité.
+        </p>
 
         <div className={formStyles.pied}>
           <p className={formStyles.hint} style={{ textAlign: "center" }}>
