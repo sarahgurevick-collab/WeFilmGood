@@ -20,12 +20,15 @@ export default function ResultatMatch({
   nom,
   photo,
   connecte = false,
+  sansFiche = false,
 }: {
   match: Match | null;
   adherent?: boolean;
   nom?: string | null;
   photo?: string | null;
   connecte?: boolean;
+  /** Le match d'un CinéFan : son prénom, sans lien vers une fiche (07/12/2026). */
+  sansFiche?: boolean;
 }) {
   if (!match) {
     return <p className={formStyles.hint}>{TEXTES.aucunMatch}</p>;
@@ -58,7 +61,11 @@ export default function ResultatMatch({
         </p>
       )}
 
-      {nom ? (
+      {nom && sansFiche ? (
+        <p style={{ margin: "16px 0 0" }}>
+          <strong>{nom}</strong>
+        </p>
+      ) : nom ? (
         <p style={{ margin: "16px 0 0" }}>
           <Link href={`/membres/${match.profileId}`}>
             <strong>{nom}</strong> — {TEXTES.voirProfil}

@@ -134,6 +134,8 @@ export type ResultatCineMatch = {
   /** Ce qui manque au profil pour être complet (intitulés de « Mon profil »). */
   manquants: string[];
   category: string | null;
+  /** Un CinéFan : le nom de son match ne demande pas d'adhésion (07/12/2026). */
+  gratuit: boolean;
   nom: string | null;
   /** La photo du match : nette si le nom est visible, floutée sinon (même règle que la Galaxie de Talents, 02/10). */
   photo: string | null;
@@ -162,6 +164,7 @@ export async function resultatCineMatch(
   // La photo de profil compte dans la jauge depuis le 17/11/2026 (Sarah).
   const complet = completion.pourcent === 100;
   const match = assez ? await meilleurMatch(reponses, userId) : null;
+  const cinefan = fiche?.category === "cinephile";
 
   let nom: string | null = null;
   let photo: string | null = null;
@@ -175,8 +178,16 @@ export async function resultatCineMatch(
       .maybeSingle();
     const siennes = (leMatch?.personality_answers ?? {}) as Reponses;
     questionsMatchees = Object.keys(reponses).filter((k) => siennes[k] === reponses[k]);
-    const nomVisible = adherent && complet;
-    if (nomVisible) nom = leMatch?.full_name ?? leMatch?.first_name ?? null;
+    // Un CinéFan (07/12/2026, Sarah : « Le match du CinéFan est gratuit ») :
+    // profil complet, il voit le prénom et la photo de son match — un autre
+    // CinéFan (0381) — sans adhésion. Le prénom seulement : un CinéFan repris
+    // de WFG 1 peut avoir un nom de famille en base.
+    const nomVisible = (adherent || cinefan) && complet;
+    if (nomVisible) {
+      nom = cinefan
+        ? (leMatch?.first_name?.trim() || leMatch?.full_name?.trim().split(/\s+/)[0] || null)
+        : (leMatch?.full_name ?? leMatch?.first_name ?? null);
+    }
     if (leMatch?.avatar_url) {
       photo = nomVisible ? photoNette(leMatch.avatar_url) : `/api/talents/photo?id=${match.profileId}`;
     }
@@ -191,6 +202,7 @@ export async function resultatCineMatch(
     complet,
     manquants: completion.manquants,
     category: (fiche?.category as string | null) ?? null,
+    gratuit: cinefan,
     nom,
     photo,
     questionsMatchees,
