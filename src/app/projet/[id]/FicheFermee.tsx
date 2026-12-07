@@ -4,6 +4,7 @@ import { filmsCitesReconnus } from "@/lib/affiches-films";
 import { clientCartes } from "@/lib/supabase/admin";
 import { sexeEtAge } from "@/lib/acces-fiches";
 import type { MembreEquipe, PersonnageCadre } from "./CadreEquipe";
+import { autresProjetsDuPorteur } from "./autres-projets";
 import { ContenuCouverture } from "./CouvertureProjet";
 import { signerImages } from "./fichiers";
 import { ordonnerPersonnages } from "./ordre-personnages";
@@ -209,6 +210,7 @@ export default async function FicheFermee({
         porteur={carte?.owner_id ?? ""}
         moodboard={moodboard.map((m) => urls.get(m)).filter((u): u is string => Boolean(u))}
         inspirations={inspirations}
+        autresProjets={carte ? await autresProjetsDuPorteur(lecteur, carte.owner_id, projetId) : []}
       />
     </PageShell>
   );

@@ -9,6 +9,7 @@ import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
 import BlocComedyPitch from "./BlocComedyPitch";
 import { LignesMembre, type MembreEquipe, type PersonnageCadre } from "./CadreEquipe";
 import ContactEnveloppe from "./ContactEnveloppe";
+import type { AutreProjet } from "./autres-projets";
 import { lignesDuTambour, type LigneTambour } from "./tambour-lignes";
 import comedy from "./comedypitch.module.css";
 import styles from "./tambour.module.css";
@@ -320,6 +321,59 @@ function OrbiteFilms({
   );
 }
 
+/**
+ * « Mes autres projets » (07/12, Sarah : « c'est son univers ») : le portrait
+ * du porteur au centre, les images de ses autres projets sur un cercle ;
+ * les titres s'allument tour à tour ; un toucher ouvre la fiche du projet.
+ */
+function OrbiteProjets({ projets, portrait, image, arret }: { projets: AutreProjet[]; portrait: string | null; image: string | null; arret: boolean }) {
+  const largeur = Math.max(64, Math.min(104, Math.floor((2 * Math.PI * 118) / projets.length) - 10));
+  const hauteur = Math.round(largeur * 0.64);
+  const liste = [
+    { r: 0, dep: 0, sens: 0 },
+    ...projets.map((_, i) => ({ r: 118, dep: -Math.PI / 2 + (i * 2 * Math.PI) / projets.length, sens: 1 })),
+  ];
+  const { refs, souris } = useRonde(liste, 70, arret);
+  const vedette = useVedette(projets.length, 2400, arret);
+  const centre = portrait ?? image;
+  return (
+    <div className={styles.orbite} {...souris}>
+      <svg viewBox="0 0 330 330" aria-hidden="true">
+        <circle cx="165" cy="165" r="118" />
+      </svg>
+      {/* Le centre ne tourne pas : il n'a pas besoin d'être suivi par la ronde. */}
+      <div
+        className={`${styles.astre} ${styles.centre} ${styles.centreFixe}`}
+        style={taille(96)}
+        aria-hidden="true"
+      >
+        <span className={styles.rd}>
+          {centre && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={centre} alt="" style={{ objectPosition: "50% 20%" }} />
+          )}
+        </span>
+      </div>
+      {projets.map((p, i) => (
+        <Link
+          key={p.id}
+          ref={(el) => {
+            refs.current[i + 1] = el;
+          }}
+          href={`/projet/${p.id}`}
+          className={`${styles.astre} ${styles.carteProjet}`}
+          style={{ width: largeur, height: hauteur, margin: `${-hauteur / 2}px 0 0 ${-largeur / 2}px` }}
+          aria-label={p.titre}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.image} alt="" loading="lazy" />
+          <span className={`${styles.bulle} ${i + 1 === vedette ? styles.bulleVue : ""}`}>{p.titre}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 /** Un faux texte flouté, de la longueur du vrai : le vrai ne quitte pas le serveur. */
 const REMPLISSAGE =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. ";
@@ -359,6 +413,7 @@ export default function TambourProjet({
   porteur,
   moodboard,
   inspirations,
+  autresProjets = [],
   admin,
   image,
   titre,
@@ -405,6 +460,7 @@ export default function TambourProjet({
   porteur: string;
   moodboard: string[];
   inspirations: Film[];
+  autresProjets?: AutreProjet[];
   admin?: { projetId: string } | null;
 }) {
   const avecVideo = Boolean(bandeAnnonce || videopitch?.fr || videopitch?.en || ferme?.video);
@@ -415,6 +471,7 @@ export default function TambourProjet({
     equipe: equipe.length > 0,
     moodboard: moodboard.length > 0,
     inspirations: inspirations.length > 0,
+    autresProjets: autresProjets.length > 0,
   });
   const n = lignes.length;
   const arrivee = personnages.find((c) => c.id === personnageOuvert) ?? null;
@@ -677,6 +734,7 @@ export default function TambourProjet({
     }
     if (ligne === "Moodboard") return pluriel(moodboard.length, "photo", "photos");
     if (ligne === "Inspirations") return pluriel(inspirations.length, "film", "films");
+    if (ligne === "Mes autres projets") return pluriel(autresProjets.length, "projet", "projets");
     return "";
   })();
   const deuxChiffres = (k: number) => String(k).padStart(2, "0");
@@ -779,6 +837,16 @@ export default function TambourProjet({
                       image={image}
                       arret={dessus}
                       ouvrir={(f, el) => ouvrirFiche({ genre: "film", f, ...depuis(el) }, el)}
+                    />
+                  </div>
+                )}
+                {ligne === "Mes autres projets" && (
+                  <div className={styles.echelle}>
+                    <OrbiteProjets
+                      projets={autresProjets}
+                      portrait={equipe.find((m) => m.cle === porteur)?.photo ?? null}
+                      image={image}
+                      arret={dessus}
                     />
                   </div>
                 )}

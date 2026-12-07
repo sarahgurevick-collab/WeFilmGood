@@ -38,6 +38,7 @@ import couvStyles from "./couverture.module.css";
 import { compterArchives } from "@/lib/archives-lecture";
 import { photoNette } from "@/lib/photo";
 import { filmsCitesReconnus } from "@/lib/affiches-films";
+import { autresProjetsDuPorteur } from "./autres-projets";
 import { clientCartes, clientProfils, createAdminClient } from "@/lib/supabase/admin";
 import { assezDecrit, aCocheLeMetier, comedypitchsDuProjet, projetAccepte } from "@/lib/comedypitch";
 import { musicpitchsDuProjet, peutDeposerMusicPitch } from "@/lib/musicpitch";
@@ -707,6 +708,7 @@ export default async function ProjetPage({
         porteur={project.owner_id}
         moodboard={moodboardTambour}
         inspirations={filmsProches}
+        autresProjets={await autresProjetsDuPorteur(clientCartes(supabase), project.owner_id, project.id)}
         image={urlVignette}
         titre={<Surligne texte={project.title} mots={motsCherches} />}
         titreBrut={project.title}
