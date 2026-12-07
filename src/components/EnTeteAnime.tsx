@@ -41,8 +41,11 @@ export default function EnTeteAnime({
   connecte,
   filmProche = null,
   entree = "/galaxies",
+  portrait = null,
 }: {
   connecte: boolean;
+  /** Le portrait du membre connecté, à la place du bonhomme (07/12, Sarah). */
+  portrait?: { photo: string | null; lettre: string } | null;
   filmProche?: number | null;
   /** Où mène le bonhomme pour un membre déjà connecté (02/12, Sarah : « la
       2e fois, on arrive sur la Galaxie », plus sur le profil) : la même
@@ -155,6 +158,12 @@ export default function EnTeteAnime({
           className={styles.navIcone}
           aria-label={connecte ? (entree.startsWith("/admin") ? "Administration" : "Galaxies") : "Connexion"}
         >
+          {connecte && portrait ? (
+            <span className={`${styles.portrait} ${portrait.photo ? "" : styles.portraitLettre}`} aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {portrait.photo ? <img src={portrait.photo} alt="" /> : portrait.lettre}
+            </span>
+          ) : (
           <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
             <defs>
               <clipPath id="rond-compte">
@@ -167,6 +176,7 @@ export default function EnTeteAnime({
               <path d="M9 44c0-8.5 6.5-14 15-14s15 5.5 15 14" fill="#fff" />
             </g>
           </svg>
+          )}
           <span className={styles.etiquette}>
             {connecte ? "Mon profil" : "Connexion"}
           </span>

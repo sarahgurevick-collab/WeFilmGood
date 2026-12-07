@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import EnTeteAnime from "@/components/EnTeteAnime";
+import { portraitDuMembre } from "@/lib/portrait-membre";
 import { createClient } from "@/lib/supabase/server";
 import placeholders from "@/styles/placeholders.module.css";
 import styles from "./page.module.css";
@@ -32,10 +33,12 @@ export default async function FicheExemple({
   const suivant = (index + 1) % TEINTES.length;
 
   const { data: estAdmin } = user ? await supabase.rpc("is_admin") : { data: false };
+  // Son portrait à la place du bonhomme (07/12, Sarah : « Oui, mets ma photo »).
+  const portrait = user ? await portraitDuMembre(supabase, user.id) : null;
 
   return (
     <div className={styles.page}>
-      <EnTeteAnime connecte={!!user} entree={estAdmin === true ? "/admin/fiches-a-valider" : "/galaxies"} />
+      <EnTeteAnime connecte={!!user} portrait={portrait} entree={estAdmin === true ? "/admin/fiches-a-valider" : "/galaxies"} />
 
       <Link
         href={`/succes/${precedent}`}

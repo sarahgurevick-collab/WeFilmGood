@@ -7,6 +7,7 @@ import AnneauChiffres from "@/components/AnneauChiffres";
 import CouloirAffiches, { type FilmCouloir } from "@/components/CouloirAffiches";
 import CielEtoile from "@/components/CielEtoile";
 import EnTeteAnime from "@/components/EnTeteAnime";
+import { portraitDuMembre } from "@/lib/portrait-membre";
 import GalaxieAccueil from "@/components/GalaxieAccueil";
 import RechercheAccueil from "@/components/RechercheAccueil";
 import HashSession from "@/components/HashSession";
@@ -76,11 +77,13 @@ export default async function Home() {
   // Déjà connecté, le bonhomme mène où mène une connexion (02/12, Sarah) :
   // les Galaxies, ou les fiches à valider pour l'administration.
   const { data: estAdmin } = auth?.user ? await supabase.rpc("is_admin") : { data: false };
+  // Son portrait à la place du bonhomme (07/12, Sarah : « Oui, mets ma photo »).
+  const portrait = auth?.user ? await portraitDuMembre(supabase, auth.user.id) : null;
 
   return (
     <>
       <HashSession />
-      <EnTeteAnime connecte={!!auth?.user} entree={estAdmin === true ? "/admin/fiches-a-valider" : "/galaxies"} />
+      <EnTeteAnime connecte={!!auth?.user} portrait={portrait} entree={estAdmin === true ? "/admin/fiches-a-valider" : "/galaxies"} />
       {/* L'ancien en-tête (mur de pitchs, « 10 ans » et compteurs) est
           remplacé par la galaxie. Le décompte reviendra ailleurs, place
           à décider avec Sarah. */}

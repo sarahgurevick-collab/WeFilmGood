@@ -77,6 +77,32 @@
   color: var(--rouge-wfg);
 }
 
+/* Le portrait du membre connecté, à la place du bonhomme (07/12), comme
+   sur le bouton de la barre noire. */
+.portrait {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #3a3a3a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.portraitLettre {
+  background: #da2c25;
+}
+
 .navIcone:hover {
   transform: scale(1.08);
 }
