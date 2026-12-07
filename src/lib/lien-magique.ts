@@ -112,6 +112,24 @@ export async function adresseConnue(email: string): Promise<boolean> {
   return Boolean(data);
 }
 
+/**
+ * Une adresse gardée en réserve (profils_autres_adresses : ancienne adresse,
+ * profil en double réuni) ouvre le profil auquel elle est rattachée — Sarah,
+ * 07/12/2026. Renvoie l'adresse principale de ce compte, ou rien.
+ */
+export async function compteDUneAdresseEnReserve(email: string): Promise<string | null> {
+  const admin = createAdminClient();
+  if (!admin) return null;
+  const { data: reserve } = await admin
+    .from("profils_autres_adresses")
+    .select("profile_id")
+    .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
+    .limit(2);
+  if (!reserve || reserve.length !== 1) return null;
+  const { data } = await admin.auth.admin.getUserById(reserve[0].profile_id);
+  return data.user?.email ?? null;
+}
+
 async function lienVers(tokenHash: string, type: "magiclink" | "invite", next: string) {
   const params = new URLSearchParams({ token_hash: tokenHash, type, next: cheminSur(next) });
   return `${await origineDuSite()}/auth/confirm?${params.toString()}`;
@@ -140,8 +158,8 @@ export function gabarit(titre: string, texte: string, lien: string, bouton: stri
  * l'adresse est inconnue : l'écran affiché reste le même dans les deux cas,
  * pour ne pas révéler qui est inscrit.
  */
-export async function envoyerLienDeConnexion(email: string, next: string) {
-  if (tropTot(email)) return;
+export async function envoyerLienDeConnexion(email: string, next: string, envoyerA: string = email) {
+  if (tropTot(envoyerA)) return;
   if (await visiteurTropActif(MAX_CONNEXIONS_PAR_HEURE, "connexion")) return;
 
   const admin = createAdminClient();
@@ -163,7 +181,7 @@ export async function envoyerLienDeConnexion(email: string, next: string) {
   }
 
   await envoyerEmail({
-    to: [{ email }],
+    to: [{ email: envoyerA }],
     subject: "Ton lien de connexion à WeFilmGood",
     htmlContent: gabarit(
       "Bonjour,",

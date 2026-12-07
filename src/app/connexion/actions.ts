@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { adresseConnue, cheminSur, envoyerLienDeConnexion, rempliParUnRobot } from "@/lib/lien-magique";
+import { adresseConnue, cheminSur, compteDUneAdresseEnReserve, envoyerLienDeConnexion, rempliParUnRobot } from "@/lib/lien-magique";
 
 /**
  * Entrée unique (05/11/2026, Sarah, comme chez Vimeo) : on ne demande que
@@ -26,6 +26,14 @@ export async function continuer(formData: FormData) {
 
   if (await adresseConnue(email)) {
     await envoyerLienDeConnexion(email, next);
+    redirect(`/connexion?envoye=${encodeURIComponent(email)}`);
+  }
+
+  // Adresse en réserve : le lien part sur cette adresse et ouvre le profil
+  // auquel elle est rattachée, au lieu de proposer un nouveau compte.
+  const compte = await compteDUneAdresseEnReserve(email);
+  if (compte) {
+    await envoyerLienDeConnexion(compte, next, email);
     redirect(`/connexion?envoye=${encodeURIComponent(email)}`);
   }
 
