@@ -1,5 +1,6 @@
 import formStyles from "@/components/form.module.css";
-import { commenterCineCrush, retirerMonCommentaire } from "./actions";
+import AvatarMembre from "@/components/AvatarMembre";
+import { basculerPouce, commenterCineCrush, retirerMonCommentaire } from "./actions";
 import styles from "./cinecrush.module.css";
 
 export type Avis = {
@@ -10,6 +11,11 @@ export type Avis = {
   statut: string;
   cree_le: string;
   auteur: { full_name: string | null } | null;
+  /** La photo du signataire, ou la lettre de son métier (posée par la page). */
+  avatar?: { src: string | null; lettre: string };
+  /** Le nombre de pouces, et si le mien y est. */
+  pouces?: number;
+  pouceDeMoi?: boolean;
 };
 
 const quand = (iso: string) =>
@@ -20,6 +26,8 @@ const quand = (iso: string) =>
  * prénom et de son nom ; l'auteur du projet répond (en rouge) ; chacun peut
  * retirer le sien. Un commentaire mis de côté par le filtre n'est visible
  * que de son auteur, en pointillé, le temps que l'administration tranche.
+ * Depuis le 07/12 (Sarah, « le système de YouTube ») : la photo ronde du
+ * signataire à gauche, et un pouce avec son nombre sous chaque avis.
  */
 export default function Commentaires({
   cinecrushId,
@@ -64,6 +72,14 @@ export default function Commentaires({
       <li
         className={`${styles.avis} ${estAuteurProjet ? styles.avisAuteurProjet : ""} ${enAttente ? styles.enAttente : ""}`}
       >
+        <div className={styles.rangee}>
+        <AvatarMembre
+          src={a.avatar?.src ?? null}
+          lettre={a.avatar?.lettre ?? "?"}
+          nom={a.auteur?.full_name ?? undefined}
+          taille={reponse ? 28 : 40}
+        />
+        <div className={styles.corps}>
         <p className={styles.qui}>
           <strong>{a.auteur?.full_name ?? "Un membre"}</strong>
           {estAuteurProjet ? " · l'auteur du projet" : ""} · {quand(a.cree_le)}
@@ -71,6 +87,29 @@ export default function Commentaires({
         </p>
         <p className={styles.texte}>{a.contenu}</p>
         <div className={styles.gestes}>
+          {!enAttente && (
+            <form action={basculerPouce}>
+              <input type="hidden" name="id" value={a.id} />
+              <button
+                type="submit"
+                className={`${styles.pouce} ${a.pouceDeMoi ? styles.pouceDeMoi : ""}`}
+                aria-label="Pouce"
+                aria-pressed={!!a.pouceDeMoi}
+              >
+                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                  <path
+                    d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm0 0 4-8a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 17.3 20H7"
+                    fill={a.pouceDeMoi ? "currentColor" : "none"}
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {a.pouces ? <span>{a.pouces}</span> : null}
+              </button>
+            </form>
+          )}
           {!reponse && !enAttente && (
             <details className={styles.repondre}>
               <summary>Répondre</summary>
@@ -91,6 +130,8 @@ export default function Commentaires({
             ))}
           </ul>
         )}
+        </div>
+        </div>
       </li>
     );
   };

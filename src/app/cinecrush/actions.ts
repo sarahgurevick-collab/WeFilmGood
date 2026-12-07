@@ -47,6 +47,32 @@ export async function commenterCineCrush(formData: FormData) {
   redirect(verdict.ok ? "/cinecrush#commentaires" : "/cinecrush?attente=1#commentaires");
 }
 
+/**
+ * Le pouce sous un avis (07/12/2026, Sarah) : un toucher le pose, un second
+ * le reprend. La base n'en garde qu'un par membre et par avis (0382).
+ */
+export async function basculerPouce(formData: FormData) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/connexion?next=/cinecrush");
+  const id = ((formData.get("id") as string) ?? "").trim();
+  if (id) {
+    const { data: repris } = await supabase
+      .from("cinecrush_pouces")
+      .delete()
+      .eq("commentaire_id", id)
+      .eq("profile_id", user.id)
+      .select("commentaire_id");
+    if (!repris || repris.length === 0) {
+      await supabase.from("cinecrush_pouces").insert({ commentaire_id: id, profile_id: user.id });
+    }
+  }
+  revalidatePath("/cinecrush");
+  redirect("/cinecrush#commentaires");
+}
+
 /** Retirer son propre commentaire. */
 export async function retirerMonCommentaire(formData: FormData) {
   const supabase = await createClient();

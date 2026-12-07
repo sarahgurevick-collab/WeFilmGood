@@ -262,3 +262,28 @@
   font-size: 13px;
   color: var(--dim);
 }
+
+/* La photo ronde à gauche de l'avis, le texte à droite (07/12). */
+.rangee {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.corps {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Le pouce : une icône et son nombre, pas un mot souligné. */
+.gestes .pouce {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.gestes .pouceDeMoi {
+  color: var(--rouge-wfg, #da2c25);
+}

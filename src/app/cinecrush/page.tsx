@@ -7,6 +7,7 @@ import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
 import Chrono from "./Chrono";
 import Commentaires, { type Avis } from "./Commentaires";
+import { avatarsDe } from "../mes-messages/avatars";
 import styles from "./cinecrush.module.css";
 import { clientCartes, clientProfils, createAdminClient } from "@/lib/supabase/admin";
 
@@ -139,7 +140,25 @@ export default async function CineCrushPage({
         .returns<Avis[]>()
     : { data: [] };
   const signataires = await nomsDe((avis ?? []).map((a) => a.auteur_id));
-  for (const a of avis ?? []) a.auteur = { full_name: signataires.get(a.auteur_id) ?? null };
+  // La photo de chaque signataire et les pouces de chaque avis (07/12, Sarah,
+  // « le système de YouTube »).
+  const [photos, { data: pouces }] = await Promise.all([
+    avatarsDe(supabase, [...new Set((avis ?? []).map((a) => a.auteur_id))]),
+    (avis ?? []).length > 0
+      ? supabase
+          .from("cinecrush_pouces")
+          .select("commentaire_id, profile_id")
+          .in("commentaire_id", (avis ?? []).map((a) => a.id))
+          .returns<{ commentaire_id: string; profile_id: string }[]>()
+      : Promise.resolve({ data: [] as { commentaire_id: string; profile_id: string }[] }),
+  ]);
+  for (const a of avis ?? []) {
+    a.auteur = { full_name: signataires.get(a.auteur_id) ?? null };
+    a.avatar = photos.get(a.auteur_id) ?? { src: null, lettre: "?" };
+    const siens = (pouces ?? []).filter((p) => p.commentaire_id === a.id);
+    a.pouces = siens.length;
+    a.pouceDeMoi = siens.some((p) => p.profile_id === user.id);
+  }
 
   const etapes: EtapeFrise[] = liste.map((c) => {
     const passe = c.semaine < dimancheEnCours;
