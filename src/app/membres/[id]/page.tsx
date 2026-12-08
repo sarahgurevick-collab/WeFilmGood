@@ -237,6 +237,34 @@ export default async function ProfilMembrePage({
     </div>
   ) : null;
 
+  // Le site donné dans « Ton parcours » par un producteur ou un autre talent
+  // (08/12, Sarah : « Oui, l'afficher »). Il est rangé avec les réseaux, que
+  // seule l'administration lit : on le sort ici pour qui voit la fiche en
+  // entier. La référence de « Je suis… » porte son nom quand c'est une page
+  // IMDb ou Unifrance ; sinon c'est « Son site », montré seulement s'il n'y
+  // en a pas déjà un.
+  let sitePro: string | null = null;
+  if (!masque && (membre.category === "producteur" || membre.category === "talent")) {
+    const lecture = createAdminClient();
+    if (lecture) {
+      const { data: lien } = await lecture
+        .from("profile_social_links")
+        .select("url")
+        .eq("profile_id", membre.id)
+        .eq("network", "site")
+        .maybeSingle();
+      sitePro = (lien?.url as string | undefined)?.trim() || null;
+    }
+  }
+  const nomReference =
+    membre.category === "auteur" || !membre.website
+      ? null
+      : /imdb\.com/i.test(membre.website)
+        ? "IMDb"
+        : /unifrance\.org/i.test(membre.website)
+          ? "Unifrance"
+          : null;
+
   const nom = masque ? "Membre" : (membre.display_name ?? membre.full_name ?? "Membre");
 
   // Le chapeau, comme celui de « Mon profil » (06/12/2026, Sarah : l'œil
@@ -317,10 +345,17 @@ export default async function ProfilMembrePage({
             ) : (
               <p className={formStyles.hint}>Ce membre n&apos;a pas encore rédigé sa biographie.</p>
             )}
-            {membre.website && (
+            {sitePro && (
+              <p className={formStyles.linkRow}>
+                <a href={sitePro} target="_blank" rel="noopener noreferrer">
+                  Son site
+                </a>
+              </p>
+            )}
+            {membre.website && (nomReference || !sitePro) && (
               <p className={formStyles.linkRow}>
                 <a href={membre.website} target="_blank" rel="noopener noreferrer">
-                  Son site
+                  {nomReference ?? "Son site"}
                 </a>
               </p>
             )}
