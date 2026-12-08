@@ -137,7 +137,6 @@ export default async function FicheFermee({
       .sort((a, b) => (a.role?.position ?? 999) - (b.role?.position ?? 999))
       .map((m) => m.role?.label_fr)
       .filter(Boolean)
-      .slice(0, 4)
       .join(" · ") || null;
   const membre = (id: string, metier: string | null): MembreEquipe => ({
     cle: id,

@@ -36,11 +36,23 @@ export function lettreDuMetier(label: string | null | undefined): string {
 /**
  * Les métiers de l'auteur sous son portrait (08/12/2026, Sarah : « afficher
  * les principaux métiers […] et peut-être un petit + qu'on verrait avec sa
- * bio ») : les trois premiers de la liste, puis « + » s'il en a d'autres. La
- * liste entière se lit sur sa fiche ouverte, avec la bio.
+ * bio ») : trois au plus, puis « + » s'il en a d'autres. La liste entière se
+ * lit sur sa fiche ouverte, avec la bio.
+ *
+ * « Réalisateur » et « Producteur » sont toujours parmi les trois (Sarah,
+ * 08/12) ; les places restantes vont aux premiers métiers de la liste, et
+ * les trois s'écrivent dans l'ordre de la liste.
  */
+const TOUJOURS_AFFICHES = ["Réalisateur", "Producteur"];
+
 export function metiersCourts(label: string | null | undefined, max = 3): string {
   if (!label) return "";
   const tous = label.split(" · ");
-  return tous.length <= max ? label : `${tous.slice(0, max).join(" · ")} +`;
+  if (tous.length <= max) return label;
+  const gardes = new Set(tous.filter((m) => TOUJOURS_AFFICHES.includes(m)).slice(0, max));
+  for (const m of tous) {
+    if (gardes.size >= max) break;
+    gardes.add(m);
+  }
+  return `${tous.filter((m) => gardes.has(m)).join(" · ")} +`;
 }
