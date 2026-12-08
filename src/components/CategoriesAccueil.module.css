@@ -110,3 +110,22 @@
     font-size: 14px;
   }
 }
+
+/* Grand écran : la case « Rejoins les CinéFans » a allongé la colonne de
+   droite, la colonne de gauche a donc de la place pour respirer (08/12,
+   Sarah : « pour que ce soit moins tassé »). */
+@media (min-width: 901px) {
+  .bloc {
+    gap: 24px;
+  }
+  .zone {
+    gap: 16px;
+    margin-top: 22px;
+  }
+  .rangee {
+    gap: 14px;
+  }
+  .ligne {
+    margin-top: 22px;
+  }
+}

@@ -538,3 +538,10 @@
 .sousOrbite {
   margin-top: 28px;
 }
+
+/* Grand écran : plus d'air entre le titre et le texte (08/12, Sarah). */
+@media (min-width: 901px) {
+  .texte {
+    gap: 40px;
+  }
+}
