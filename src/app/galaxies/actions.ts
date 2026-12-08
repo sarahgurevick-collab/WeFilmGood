@@ -365,11 +365,12 @@ async function fichesTalents(
   // sont pas visibles et les photos sont floutées. Le nom n'est pas envoyé
   // du tout au navigateur ; seule l'administration voit tout.
   const { data: estAdmin } = await supabase.rpc("is_admin");
-  // Les profils ouverts avec un soleil se montrent en entier (16/11, 0285).
+  // Les profils ouverts avec un soleil se montrent en entier (16/11, 0285),
+  // comme l'auteur et l'équipe d'un projet ouvert avec un soleil (08/12, 0387).
   const { data: ouverts } = estAdmin === true
     ? { data: [] }
-    : await supabase.from("soleil_profils").select("membre_id").in("membre_id", lignes.map((l) => l.id));
-  const ouvertsIds = new Set((ouverts ?? []).map((o: { membre_id: string }) => o.membre_id));
+    : await supabase.rpc("profils_ouverts_pour_moi", { p_membres: lignes.map((l) => l.id) });
+  const ouvertsIds = new Set((ouverts ?? []) as string[]);
 
   const { data: profils } = await clientProfils(supabase)
     .from("profiles")
