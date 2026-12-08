@@ -14,10 +14,17 @@
  * Forme : un rectangle aux coins à peine arrondis, exception voulue à la
  * règle des boutons ronds — c'est ce rectangle qui se plie.
  *
+ * `fete` : l'habit de fête des 10 ans (08/12, Sarah : « tant que c'est
+ * l'anniversaire des 10 ans et dans quelques mois, on mettra ce bouton plus
+ * sage »). Le dégradé « nébuleuse » de l'accueil à la place du rouge ; chaque
+ * pan de l'avion garde la couleur qu'il avait sur la feuille. Sans `fete`,
+ * le bouton est le rouge d'origine, inchangé : pour revenir au bouton sage,
+ * il suffit de retirer `fete` là où il est posé.
+ *
  * `motEnvoye` : le mot qui arrive à côté de la coche une fois l'avion parti.
  * Vide tant que Sarah n'a pas validé de libellé : la coche vient seule.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 type Etat = "idle" | "folding" | "sent" | "resetting";
 
@@ -234,11 +241,28 @@ const STYLES = `
   transform:translateX(calc(var(--w) * -.051 * (1 - var(--word,0)))); opacity:var(--word,0); }
 .dt-sr{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden;
   clip-path:inset(50%); white-space:nowrap; }
+.dt-root[data-fete]{ --dt-accent:#ec4899; --dt-wake:rgba(236,72,153,.55); }
+.dt-root[data-fete] .dt-btn{
+  border:1px solid rgba(255,255,255,.28);
+  background:linear-gradient(120deg,#06b6d4,#8b5cf6,#ec4899,#f59e0b,#06b6d4);
+  background-size:300% 300%; animation:dt-nebuleuse 5s ease infinite;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 5px rgba(255,255,255,.1),0 0 0 6px rgba(255,255,255,.32),
+    -14px 0 34px rgba(6,182,212,.45),0 0 38px rgba(139,92,246,.45),14px 0 34px rgba(245,158,11,.4);
+}
+@media (hover:hover){
+  .dt-root[data-fete][data-state="idle"] .dt-btn:hover{
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 5px rgba(255,255,255,.16),0 0 0 6px rgba(255,255,255,.5),
+      -18px 0 48px rgba(6,182,212,.65),0 0 56px rgba(236,72,153,.6),18px 0 48px rgba(245,158,11,.6);
+  }
+}
+@keyframes dt-nebuleuse{ 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
 @media (forced-colors:active){
   .dt-btn{ background:ButtonFace; border:1px solid ButtonText; box-shadow:none; }
   .dt-label{ color:ButtonText; }
 }
 @media (prefers-reduced-motion:reduce){
+  .dt-root[data-fete] .dt-btn{ animation:none; }
   .dt-air{ display:none; }
   .dt-root[data-state] .dt-btn,.dt-root[data-state] .dt-verdict{ transition:opacity .18s linear; }
   .dt-word{ transform:none; }
@@ -246,12 +270,24 @@ const STYLES = `
 }
 `;
 
+/* L'habit de fête : la couleur de chaque pan (aile gauche, aile droite,
+   corps gauche, corps droit), prise là où il se trouvait sur la feuille. */
+const PANS_FETE = [
+  ["#06b6d4", "#a855f7"],
+  ["#f0609a", "#f59e0b"],
+  ["#8b5cf6", "#d946b8"],
+  ["#ec4899", "#f2726f"],
+] as const;
+
 export default function BoutonAvion({
   label = "Envoyer",
   motEnvoye = "",
   hauteur,
   lettre,
+  fete = false,
 }: {
+  /** L'habit de fête des 10 ans : le dégradé à la place du rouge. */
+  fete?: boolean;
   /** Le texte du bouton (un retour à la ligne est possible). */
   label?: React.ReactNode;
   /** Le mot à côté de la coche après l'envol ; vide = la coche seule. */
@@ -263,6 +299,7 @@ export default function BoutonAvion({
 }) {
   const [etat, setEtat] = useState<Etat>("idle");
   const [annonce, setAnnonce] = useState("");
+  const idPans = `pan${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -310,6 +347,12 @@ export default function BoutonAvion({
           return `${x.toFixed(4)} ${y.toFixed(4)}`;
         });
         e.setAttribute("d", `M${d[0]}L${d[1]}L${d[2]}Z`);
+        if (el.hasAttribute("data-fete")) {
+          const pan = `url(#${el.dataset.pans}${fi})`;
+          e.style.setProperty("fill", pan);
+          e.style.setProperty("stroke", pan);
+          e.style.setProperty("filter", `brightness(${(l + 0.1).toFixed(3)})`);
+        }
         e.style.setProperty("--l", l.toFixed(3));
         e.style.setProperty("stroke-width", (2 * s.ins).toFixed(4));
         e.style.setProperty("opacity", f.flap ? s.flap.toFixed(3) : "1");
@@ -409,6 +452,8 @@ export default function BoutonAvion({
       ref={rootRef}
       className="dt-root"
       data-state={etat}
+      data-fete={fete ? "" : undefined}
+      data-pans={idPans}
       style={
         {
           ...(hauteur ? { "--u": `${hauteur}px` } : {}),
@@ -429,6 +474,16 @@ export default function BoutonAvion({
         </button>
 
         <svg className="dt-air" viewBox={`-0.5 ${-h} 1 ${A}`} aria-hidden="true" focusable="false">
+          {fete && (
+            <defs>
+              {PANS_FETE.map(([a, b], i) => (
+                <linearGradient key={i} id={`${idPans}${i}`}>
+                  <stop offset="0" stopColor={a} />
+                  <stop offset="1" stopColor={b} />
+                </linearGradient>
+              ))}
+            </defs>
+          )}
           <g className="dt-wake">
             <path ref={wakeARef} />
             <path ref={wakeBRef} />

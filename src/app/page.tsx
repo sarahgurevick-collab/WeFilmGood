@@ -2,7 +2,6 @@ import Link from "next/link";
 import PluieProducteurs from "./association/PluieProducteurs";
 import { PRODUCTEURS } from "@/data/association";
 import BarreNav from "@/components/BarreNav";
-import BoutonInverse from "@/components/BoutonInverse";
 import AnneauChiffres from "@/components/AnneauChiffres";
 import CouloirAffiches, { type FilmCouloir } from "@/components/CouloirAffiches";
 import CielEtoile from "@/components/CielEtoile";
@@ -109,6 +108,9 @@ export default async function Home() {
               hauteur={56}
               lettre={0.27}
               cinefan
+              // Habit de fête des 10 ans (08/12, Sarah) : retirer `fete`
+              // pour revenir au bouton rouge.
+              fete
             />
           ) : null
         }
@@ -218,7 +220,7 @@ export default async function Home() {
             <NuageAccueil />
           ) : (
             <div style={{ marginTop: 40 }}>
-              <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} />
+              <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} fete />
             </div>
           )}
         </div>
@@ -255,11 +257,23 @@ export default async function Home() {
               {/* Le bouton d'inscription (15/11, Sarah), sous la sphère, pour
                   les visiteurs : le nombre est celui de l'anneau des chiffres. */}
               {!auth?.user && chiffres && (
-                <p className={styles.bandeInscription}>
-                  <BoutonInverse href="/connexion">
-                    Rejoins les {chiffres.talents.toLocaleString("fr-FR")} talents
-                  </BoutonInverse>
-                </p>
+                // En avion de fête, sur deux lignes comme « Rejoins les
+                // CinéFans » (08/12, Sarah). Avant : BoutonInverse vers
+                // /connexion, sur une ligne.
+                <div className={styles.bandeInscription}>
+                  <CaseEmailAvion
+                    label={
+                      <>
+                        Rejoins les
+                        <br />
+                        {chiffres.talents.toLocaleString("fr-FR")} talents
+                      </>
+                    }
+                    hauteur={56}
+                    lettre={0.27}
+                    fete
+                  />
+                </div>
               )}
             </div>
           </div>

@@ -22,7 +22,10 @@ export default function CaseEmailAvion({
   lettre,
   aGauche = false,
   cinefan = false,
+  fete = false,
 }: {
+  /** L'habit de fête des 10 ans (voir BoutonAvion) ; le retirer = bouton rouge. */
+  fete?: boolean;
   label: React.ReactNode;
   next?: string;
   hauteur?: number;
@@ -52,7 +55,7 @@ export default function CaseEmailAvion({
         className={styles.champ}
         style={{ height: hauteur }}
       />
-      <BoutonAvion label={label} hauteur={hauteur} lettre={lettre} />
+      <BoutonAvion label={label} hauteur={hauteur} lettre={lettre} fete={fete} />
     </form>
   );
 }
