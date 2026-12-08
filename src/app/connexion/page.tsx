@@ -36,17 +36,17 @@ export default async function ConnexionPage({
   if (envoye && cree) {
     return (
       <AuthCard active="inscription" carteClaire sansOnglets>
-        <p className={formStyles.hint}>
+        <p className={formStyles.annonce}>
           Un email vient d&apos;être envoyé à <strong>{envoye}</strong>. Clique
           sur le lien qu&apos;il contient : ton profil sera activé et tu
           seras connecté.
         </p>
-        <p className={formStyles.hint}>
+        <p className={formStyles.annonce}>
           Il te suffit d&apos;ajouter ce lien à l&apos;écran d&apos;accueil de ton
           téléphone pour accéder au site comme une app, bien plus pratique pour
           les messages et regarder les StoryPitchs n&apos;importe où.
         </p>
-        <p className={formStyles.hint}>
+        <p className={formStyles.annonceSuite}>
           Rien reçu après quelques minutes ? Regarde dans les indésirables, ou{" "}
           <Link href="/connexion">recommence</Link>.
         </p>
@@ -57,11 +57,11 @@ export default async function ConnexionPage({
   if (envoye) {
     return (
       <AuthCard active="connexion" carteClaire sansOnglets>
-        <p className={formStyles.hint}>
+        <p className={formStyles.annonce}>
           Un lien de connexion vient d&apos;être envoyé à <strong>{envoye}</strong>.
           Ouvre ta boîte mail et clique sur le lien : tu seras connecté.
         </p>
-        <p className={formStyles.hint}>
+        <p className={formStyles.annonceSuite}>
           Rien reçu après quelques minutes ? Regarde dans les indésirables, ou{" "}
           <Link href="/connexion">recommence</Link>.
         </p>

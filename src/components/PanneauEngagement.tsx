@@ -26,7 +26,11 @@ export default function PanneauEngagement() {
     <div ref={bloc} className={`${styles.panneau} ${lettrage.className}`} aria-hidden="true">
       <div className={styles.logo}>
         <LogoComplet hauteur={200} couleur="currentColor" />
-        <span className={styles.for}>for</span>
+        {/* Pas de « for » sur le rouge, la couleur d'origine du logo
+            (08/12, Sarah) ; sa place reste gardée, le logo ne bouge pas. */}
+        <span className={styles.for} style={mot ? undefined : { visibility: "hidden" }}>
+          for
+        </span>
       </div>
       {/* La place du mot est réservée : le logo ne bouge pas quand il
           apparaît ou disparaît. */}

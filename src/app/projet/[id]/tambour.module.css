@@ -858,7 +858,10 @@
 .zoom {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  /* Au-dessus de Mira et du globe, qui flottent en haut à droite sur
+     téléphone et cachaient la croix (08/12, Sarah : « je n'arrivais plus à
+     le refermer »). */
+  z-index: 300;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -905,7 +908,10 @@
 .plein {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  /* Au-dessus de Mira et du globe, qui flottent en haut à droite sur
+     téléphone et cachaient la croix (08/12, Sarah : « je n'arrivais plus à
+     le refermer »). */
+  z-index: 300;
   overflow-y: auto;
   background: #0e0e0e;
   color: #fff;
