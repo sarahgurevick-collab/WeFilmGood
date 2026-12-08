@@ -27,5 +27,8 @@ const LETTRES: Record<string, string> = {
 
 export function lettreDuMetier(label: string | null | undefined): string {
   if (!label) return "";
-  return LETTRES[label] ?? label.trim().charAt(0).toUpperCase();
+  // L'auteur porte tous ses métiers (« Scénariste · Réalisateur », 08/12) :
+  // la lettre est celle du premier.
+  const premier = label.split(" · ")[0].trim();
+  return LETTRES[premier] ?? premier.charAt(0).toUpperCase();
 }

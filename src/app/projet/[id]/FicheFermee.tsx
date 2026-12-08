@@ -130,7 +130,13 @@ export default async function FicheFermee({
   ]);
   const profil = new Map((profils ?? []).map((p) => [p.id, p]));
   const metierDuPorteur =
-    [...(metiers ?? [])].sort((a, b) => (a.role?.position ?? 999) - (b.role?.position ?? 999))[0]?.role?.label_fr ?? null;
+    // Tous ses métiers, dans l'ordre de la liste (08/12, Sarah) : un auteur
+    // réalisateur doit se voir comme tel.
+    [...(metiers ?? [])]
+      .sort((a, b) => (a.role?.position ?? 999) - (b.role?.position ?? 999))
+      .map((m) => m.role?.label_fr)
+      .filter(Boolean)
+      .join(" · ") || null;
   const membre = (id: string, metier: string | null): MembreEquipe => ({
     cle: id,
     profileId: id,
