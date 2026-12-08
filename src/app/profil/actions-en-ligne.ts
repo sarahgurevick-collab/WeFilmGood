@@ -43,6 +43,7 @@ export type ChampProfil =
   | "agent_name"
   | "site"
   | "linkedin"
+  | "imdb"
   | "annee_naissance";
 
 export async function enregistrerChampProfil(champ: ChampProfil, valeur: string): Promise<Retour> {
@@ -154,6 +155,16 @@ export async function enregistrerChampProfil(champ: ChampProfil, valeur: string)
         : await supabase.from("profile_social_links").delete().eq("profile_id", user.id).eq("network", "linkedin");
       return error ? { ok: false, message: "Non enregistré. Réessaie." } : fini();
     }
+    case "imdb": {
+      // La page IMDb d'un auteur, facultative (08/12, Sarah). Celle d'un
+      // producteur ou d'un autre talent est sa référence de « Je suis… ».
+      if (profil?.category !== "auteur") return { ok: false };
+      const url = avecHttps(v || null);
+      const { error } = url
+        ? await supabase.from("profile_social_links").upsert({ profile_id: user.id, network: "imdb", url })
+        : await supabase.from("profile_social_links").delete().eq("profile_id", user.id).eq("network", "imdb");
+      return error ? { ok: false, message: "Non enregistré. Réessaie." } : fini();
+    }
     default:
       return { ok: false };
   }
@@ -189,7 +200,7 @@ export async function enregistrerOuiNon(
     if (!oui) maj = { ...maj, website: null };
   }
   if (question === "reseaux_reponse" && !oui) {
-    await supabase.from("profile_social_links").delete().eq("profile_id", user.id).in("network", ["linkedin", "site"]);
+    await supabase.from("profile_social_links").delete().eq("profile_id", user.id).in("network", ["linkedin", "site", "imdb"]);
   }
 
   const { error } = await supabase

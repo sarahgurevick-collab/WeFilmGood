@@ -244,6 +244,20 @@ export default async function ProfilMembrePage({
   // IMDb ou Unifrance ; sinon c'est « Son site », montré seulement s'il n'y
   // en a pas déjà un.
   let sitePro: string | null = null;
+  // La page IMDb qu'un auteur a donnée dans « Ton parcours » (08/12).
+  let imdbAuteur: string | null = null;
+  if (!masque && membre.category === "auteur") {
+    const lecture = createAdminClient();
+    if (lecture) {
+      const { data: lien } = await lecture
+        .from("profile_social_links")
+        .select("url")
+        .eq("profile_id", membre.id)
+        .eq("network", "imdb")
+        .maybeSingle();
+      imdbAuteur = (lien?.url as string | undefined)?.trim() || null;
+    }
+  }
   if (!masque && (membre.category === "producteur" || membre.category === "talent")) {
     const lecture = createAdminClient();
     if (lecture) {
@@ -349,6 +363,13 @@ export default async function ProfilMembrePage({
               <p className={formStyles.linkRow}>
                 <a href={sitePro} target="_blank" rel="noopener noreferrer">
                   Son site
+                </a>
+              </p>
+            )}
+            {imdbAuteur && (
+              <p className={formStyles.linkRow}>
+                <a href={imdbAuteur} target="_blank" rel="noopener noreferrer">
+                  IMDb
                 </a>
               </p>
             )}

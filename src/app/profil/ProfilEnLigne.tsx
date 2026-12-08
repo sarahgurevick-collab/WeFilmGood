@@ -54,6 +54,8 @@ export type ProfilDonnees = {
   linkedin: string | null;
   /** Le site d'un producteur ou d'un autre talent (« Ton parcours », 08/12). */
   site_pro: string | null;
+  /** La page IMDb d'un auteur, facultative (« Ton parcours », 08/12). */
+  imdb: string | null;
   metiers: string[];
   langues: string[];
   /** Le profil du CinéFan (07/12). */
@@ -117,6 +119,7 @@ export default function ProfilEnLigne({
     // lien lié à la personne (IMDb), pas le site (08/12, Sarah).
     site: donnees.category === "auteur" ? (donnees.website ?? "") : (donnees.site_pro ?? ""),
     linkedin: donnees.linkedin ?? "",
+    imdb: donnees.category === "auteur" ? (donnees.imdb ?? "") : "",
     annee_naissance: donnees.annee_naissance ? String(donnees.annee_naissance) : "",
   };
   const [enregistres, setEnregistres] = useState<Record<string, string>>(initiaux);
@@ -216,7 +219,7 @@ export default function ProfilEnLigne({
   const [ouiNon, setOuiNon] = useState({
     agent_reponse: donnees.agent_reponse === true,
     site_reponse: donnees.site_reponse ?? !!(donnees.category === "auteur" && donnees.website),
-    reseaux_reponse: donnees.reseaux_reponse ?? !!(donnees.linkedin || donnees.site_pro),
+    reseaux_reponse: donnees.reseaux_reponse ?? !!(donnees.linkedin || donnees.site_pro || (donnees.category === "auteur" && donnees.imdb)),
   });
   const basculerOuiNon = async (question: keyof typeof ouiNon, oui: boolean) => {
     setOuiNon((avant) => ({ ...avant, [question]: oui }));
@@ -225,9 +228,10 @@ export default function ProfilEnLigne({
       setEnregistres((avant) => ({ ...avant, [lie[question]]: "" }));
       setTextes((avant) => ({ ...avant, [lie[question]]: "" }));
       // « Non » aux réseaux efface aussi le site du producteur ou du talent.
-      if (question === "reseaux_reponse" && categorie !== "auteur") {
-        setEnregistres((avant) => ({ ...avant, site: "" }));
-        setTextes((avant) => ({ ...avant, site: "" }));
+      if (question === "reseaux_reponse") {
+        const aussi = categorie === "auteur" ? "imdb" : "site";
+        setEnregistres((avant) => ({ ...avant, [aussi]: "" }));
+        setTextes((avant) => ({ ...avant, [aussi]: "" }));
       }
     }
     let retour: Retour;
@@ -471,7 +475,7 @@ export default function ProfilEnLigne({
           marque={
             ouverte === "parcours"
               ? null
-              : (marque("biofilmo") ?? marque("societe") ?? marque("site") ?? marque("agent_name") ?? marque("linkedin"))
+              : (marque("biofilmo") ?? marque("societe") ?? marque("site") ?? marque("agent_name") ?? marque("linkedin") ?? marque("imdb"))
           }
         >
           <Explication repliee={rempli.parcours}>
@@ -542,7 +546,16 @@ export default function ProfilEnLigne({
                 <input className={s.champ} type="text" inputMode="url" placeholder="https://" {...champTexte("site")} />
               </label>
             )}
-            {marque("reseaux_reponse") ?? marque("linkedin") ?? (categorie !== "auteur" ? marque("site") : null)}
+            {/* La page IMDb de l'auteur, sans obligation (08/12, Sarah : « ils
+                pourraient avoir leur page imdb dans "parcours" en non
+                obligatoire »). */}
+            {ouiNon.reseaux_reponse && categorie === "auteur" && (
+              <label className={s.sousChamp}>
+                <span>Page IMDb</span>
+                <input className={s.champ} type="text" inputMode="url" placeholder="https://" {...champTexte("imdb")} />
+              </label>
+            )}
+            {marque("reseaux_reponse") ?? marque("linkedin") ?? (categorie !== "auteur" ? marque("site") : marque("imdb"))}
           </div>
         </Ligne>
 
