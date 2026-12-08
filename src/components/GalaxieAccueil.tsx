@@ -115,7 +115,7 @@ export default function GalaxieAccueil({
   );
 
   return (
-    <section className={styles.galaxie}>
+    <section className={`${styles.galaxie} ${projet && sousOrbite ? styles.avecCase : ""}`}>
       <div className={styles.texte}>
         {/* Le feu d'artifice des 10 ans éclate autour du titre à l'arrivée
             sur la page (03/12, Sarah). */}
