@@ -40,7 +40,7 @@ type Heritee = {
     format: string | null;
     language: string | null;
     bandeau: string | null;
-    owner: { full_name: string | null } | null;
+    owner: { id: string; full_name: string | null } | null;
   } | null;
 };
 
@@ -55,7 +55,7 @@ type Rendue = {
 };
 
 const PROJET =
-  "project:projects(id, title, format, language, bandeau, owner:profiles!projects_owner_id_fkey(full_name))";
+  "project:projects(id, title, format, language, bandeau, owner:profiles!projects_owner_id_fkey(id, full_name))";
 
 const STATUTS: Record<string, string> = {
   soumise: "À valider",
@@ -284,6 +284,44 @@ export default async function TableauFichesPage({
   }
   const connues = ((selectionsConnues ?? []) as { libelle: string }[]).map((x) => x.libelle);
 
+  // La réalisation de chaque projet (08/12, Sarah : « j'aurais besoin ici
+  // d'une colonne réalisation ») : les talents rattachés au projet comme
+  // réalisateurs, et l'auteur quand « Réalisateur » est parmi ses métiers
+  // (c'est ce que la fiche projet affiche, « Scénariste · Réalisateur »).
+  const proprietaires = new Map<string, { id: string; nom: string | null }>();
+  for (const f of [...heritees, ...rendues])
+    if (f.project?.owner) proprietaires.set(f.project.id, { id: f.project.owner.id, nom: f.project.owner.full_name });
+  const realisationDe: Record<string, string[]> = {};
+  const idsProjets = [...proprietaires.keys()];
+  const idsAuteurs = [...new Set([...proprietaires.values()].map((o) => o.id))];
+  const tranches = <T,>(liste: T[]) =>
+    Array.from({ length: Math.ceil(liste.length / 200) }, (_, i) => liste.slice(i * 200, i * 200 + 200));
+  const [auteursRealisateurs, equipesRealisation] = await Promise.all([
+    Promise.all(
+      tranches(idsAuteurs).map((ids) =>
+        admin.from("profile_roles").select("profile_id").eq("role_slug", "realisateur").in("profile_id", ids),
+      ),
+    ),
+    Promise.all(
+      tranches(idsProjets).map((ids) =>
+        admin
+          .from("project_co_authors")
+          .select("project_id, invited_email, status, profile:profiles(full_name)")
+          .eq("role_slug", "realisateur")
+          .neq("status", "refuse")
+          .in("project_id", ids)
+          .returns<{ project_id: string; invited_email: string | null; status: string; profile: { full_name: string | null } | null }[]>(),
+      ),
+    ),
+  ]);
+  const realisent = new Set(auteursRealisateurs.flatMap((r) => (r.data ?? []).map((x) => x.profile_id as string)));
+  for (const [projet, auteur] of proprietaires)
+    if (realisent.has(auteur.id) && auteur.nom) (realisationDe[projet] ??= []).push(auteur.nom);
+  for (const c of equipesRealisation.flatMap((r) => r.data ?? [])) {
+    const nom = c.profile?.full_name?.trim() || c.invited_email;
+    if (nom && !(realisationDe[c.project_id] ?? []).includes(nom)) (realisationDe[c.project_id] ??= []).push(nom);
+  }
+
   // Chercher un projet sans connaître l'année (31/10, Sarah) : titre ou
   // nom de l'auteur, dans tous les projets et dans les archives de lecture.
   type Trouve = { id: string; title: string; created_at: string; owner: { full_name: string | null } | null };
@@ -462,6 +500,7 @@ export default async function TableauFichesPage({
           lignes={lignes}
           uneSeuleAnnee={cochees.length === 1}
           selectionsDe={selectionsDe}
+          realisationDe={realisationDe}
           selectionsConnues={connues}
           retour={`/admin/fiches?annees=${cochees.join(",")}`}
           selecteurAnnees={<SelecteurAnnees annees={annees} cochees={cochees} />}
