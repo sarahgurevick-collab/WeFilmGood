@@ -1,6 +1,6 @@
 "use client";
 
-import { metiersCourts } from "@/lib/lettre-metier";
+import { activites, metiersCourts } from "@/lib/lettre-metier";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { NoeudOrbite, ProjetOrbite } from "@/lib/orbite";
@@ -184,7 +184,7 @@ export default function GalaxieAccueil({
                   <img src={choix.image} alt="" className={styles.ficheImage} />
                   <div className={styles.ficheNoms}>
                     <span className={`${styles.bulleEtiquette} ${styles[choix.famille]}`}>
-                      {choix.etiquette}
+                      {activites(choix.etiquette)}
                     </span>
                     <span className={styles.ficheNom}>{choix.nom}</span>
                   </div>

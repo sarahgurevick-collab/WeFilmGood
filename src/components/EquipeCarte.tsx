@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { activites } from "@/lib/lettre-metier";
 import type { EquipeCarte as Donnees } from "@/app/galaxies/equipe-carte";
 import styles from "./PersonnagesCarte.module.css";
 
@@ -15,7 +16,7 @@ export default function EquipeCarte({ projetId, equipe }: { projetId: string; eq
   const montres = equipe.metiers.slice(0, METIERS_MONTRES);
   const reste = equipe.total - montres.length;
   const texte = montres.length
-    ? `${montres.join(" · ")}${reste > 0 ? ` +${reste}` : ""}`
+    ? `${montres.map((m) => activites(m)).join(" · ")}${reste > 0 ? ` +${reste}` : ""}`
     : `${equipe.total} talent${equipe.total > 1 ? "s" : ""}`;
   return (
     <Link href={`/projet/${projetId}`} className={styles.ligne} title="Les talents déjà rattachés à ce projet">

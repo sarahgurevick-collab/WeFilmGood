@@ -1,3 +1,4 @@
+import { activites } from "@/lib/lettre-metier";
 import { archivesDuProfil } from "@/lib/archives-lecture";
 import FicheArchivee from "@/components/FicheArchivee";
 import Link from "next/link";
@@ -256,6 +257,8 @@ export default async function ProfilMembrePage({
   const metiersAffiches = metiers
     .filter((m): m is string => !!m && m !== categorie)
     .slice(0, 3)
+    // L'activité, pas la personne (08/12, Sarah) : « Réalisation ».
+    .map(activites)
     .join(", ");
   const pays = PAYS.find((x) => x.code === membre.country?.toUpperCase())?.nom ?? membre.country ?? "";
   const ville = membre.city?.trim() ?? "";

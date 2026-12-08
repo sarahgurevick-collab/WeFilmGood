@@ -1,6 +1,6 @@
 "use client";
 
-import { metiersCourts } from "@/lib/lettre-metier";
+import { activites, metiersCourts } from "@/lib/lettre-metier";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Bandeau from "@/components/Bandeau";
@@ -263,7 +263,7 @@ function OrbiteEquipe({
               {(a.m.nom || a.m.role) && (
                 <span className={`${styles.bulle} ${styles.bulleMembre} ${i === 0 || i === vedette ? styles.bulleVue : ""}`}>
                   {a.m.nom}
-                  {(a.m.enAttente || a.m.role) && <em>{a.m.enAttente ?? a.m.role?.split(" · ")[0]}</em>}
+                  {(a.m.enAttente || a.m.role) && <em>{a.m.enAttente ?? activites(a.m.role?.split(" · ")[0])}</em>}
                 </span>
               )}
             </>,
@@ -1090,7 +1090,7 @@ export default function TambourProjet({
                   <img src={fiche.m.photo} alt="" style={{ objectPosition: "50% 25%" }} />
                 )}
                 <h2 className={styles.nomPlein}>{fiche.m.nom}</h2>
-                {fiche.m.role && <p className={styles.typePlein}>{fiche.m.role}</p>}
+                {fiche.m.role && <p className={styles.typePlein}>{activites(fiche.m.role)}</p>}
               </div>
               <div className={styles.textePlein}>
                 <LignesMembre m={fiche.m} />

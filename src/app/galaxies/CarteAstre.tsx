@@ -1,3 +1,4 @@
+import { activites } from "@/lib/lettre-metier";
 import Link from "next/link";
 import type { TalentTrouve } from "./actions";
 import styles from "./duo.module.css";
@@ -24,7 +25,7 @@ export default function CarteAstre({ t }: { t: TalentTrouve }) {
         )}
       </span>
       {!t.masque && <strong>{t.nom}</strong>}
-      {t.metiers.length > 0 && <span className={styles.astreDetail}>{t.metiers.join(", ")}</span>}
+      {t.metiers.length > 0 && <span className={styles.astreDetail}>{t.metiers.map(activites).join(", ")}</span>}
       {t.ville && <span className={styles.astreDetail}>{t.ville}</span>}
     </>
   );

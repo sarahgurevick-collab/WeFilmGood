@@ -34,6 +34,34 @@ export function lettreDuMetier(label: string | null | undefined): string {
 }
 
 /**
+ * Sous un visage, on écrit l'activité, pas la personne : « Réalisation » et
+ * non « Réalisateur » (08/12/2026, Sarah : « J'avais un visage d'un talent
+ * femme avec Réalisateur en dessous, je vais me faire assassiner »). Le site
+ * ne sait pas si un talent est une femme ou un homme, et ne le devine pas.
+ * Mots validés par Sarah le 08/12 ; un métier absent de cette liste garde
+ * son nom tant qu'elle n'a pas choisi son mot.
+ */
+const ACTIVITES: Record<string, string> = {
+  Scénariste: "Scénario",
+  Réalisateur: "Réalisation",
+  Producteur: "Production",
+  Comédien: "Interprétation",
+  Compositeur: "Musique",
+  Monteur: "Montage",
+  "Directeur photo": "Image",
+  "Chef décorateur": "Décor",
+};
+
+/** Un métier, ou plusieurs séparés par « · » : chacun devient son activité. */
+export function activites(label: string | null | undefined): string {
+  if (!label) return "";
+  return label
+    .split(" · ")
+    .map((m) => ACTIVITES[m.trim()] ?? m)
+    .join(" · ");
+}
+
+/**
  * Les métiers de l'auteur sous son portrait (08/12/2026, Sarah : « afficher
  * les principaux métiers […] et peut-être un petit + qu'on verrait avec sa
  * bio ») : trois au plus, puis « + » s'il en a d'autres. La liste entière se
@@ -49,11 +77,11 @@ const PAR_IMPORTANCE = ["Scénariste", "Réalisateur", "Producteur", "Comédien"
 export function metiersCourts(label: string | null | undefined, max = 3): string {
   if (!label) return "";
   const tous = label.split(" · ");
-  if (tous.length <= max) return label;
+  if (tous.length <= max) return activites(label);
   const gardes = new Set<string>();
   for (const m of [...PAR_IMPORTANCE.filter((p) => tous.includes(p)), ...tous]) {
     if (gardes.size >= max) break;
     gardes.add(m);
   }
-  return `${tous.filter((m) => gardes.has(m)).join(" · ")} +`;
+  return `${activites(tous.filter((m) => gardes.has(m)).join(" · "))} +`;
 }
