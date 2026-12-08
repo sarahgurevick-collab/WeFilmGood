@@ -35,3 +35,18 @@
 .champ:focus {
   border-color: var(--fg);
 }
+
+/* Le message d'un champ refusé (« Veuillez compléter ce champ ») s'écrit
+   sous la case, sans rien pousser : le bouton ne bouge pas (08/12, Sarah :
+   « j'ai cliqué avant d'écrire mon email et le bloc s'est déplacé »). */
+.case :global(.champ-manquant-message) {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 10px 0 0;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
