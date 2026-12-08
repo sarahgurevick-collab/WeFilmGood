@@ -87,6 +87,7 @@ export default function TableauFiches({
   selectionsDe,
   realisationDe,
   auteurRealise,
+  paysDe,
   selectionsConnues,
   retour,
   selecteurAnnees,
@@ -100,6 +101,8 @@ export default function TableauFiches({
   realisationDe: Record<string, string[]>;
   /** Les projets dont l'auteur a coché Réalisateur parmi ses métiers (08/12). */
   auteurRealise: string[];
+  /** Le pays où habite l'auteur de chaque projet (08/12). */
+  paysDe: Record<string, string>;
   /** Toutes les sélections connues, proposées en cours de frappe. */
   selectionsConnues: string[];
   /** L'adresse de cette page, pour y revenir après un ajout. */
@@ -117,7 +120,7 @@ export default function TableauFiches({
   const [ouvertes, setOuvertes] = useState<Set<string>>(new Set());
   // La colonne en plus (28/09) : les sélections de la Maison des
   // Scénaristes, ou le bandeau — rarement les deux, la page reste courte.
-  const [colonne, setColonne] = useState<"aucune" | "selection" | "bandeau" | "satisfaction" | "realisation">("aucune");
+  const [colonne, setColonne] = useState<"aucune" | "selection" | "bandeau" | "satisfaction" | "realisation" | "pays">("aucune");
 
   // « Réalisation » est aussi un filtre (08/12, Sarah : « je veux que ce soit
   // un filtre », « Les scénaristes qui réalisent aussi ») : ne restent que
@@ -213,6 +216,7 @@ export default function TableauFiches({
             <option value="bandeau">Bandeau</option>
             <option value="satisfaction">Satisfaction de l&apos;auteur</option>
             <option value="realisation">Réalisation</option>
+            <option value="pays">Pays</option>
           </select>
         </label>
         {selecteurAnnees}
@@ -251,6 +255,7 @@ export default function TableauFiches({
                 {colonne === "selection" && <th>Sélection MdS</th>}
                 {colonne === "bandeau" && <th>Bandeau</th>}
                 {colonne === "realisation" && <th>Réalisation</th>}
+                {colonne === "pays" && <th>Pays</th>}
               </tr>
             </thead>
             <tbody>
@@ -344,6 +349,7 @@ export default function TableauFiches({
                       )}
                     </td>
                   )}
+                  {colonne === "pays" && <td>{(l.projetId && paysDe[l.projetId]) || "—"}</td>}
                   {colonne === "realisation" && (
                     <td>
                       {l.projetId && realisationDe[l.projetId]?.length

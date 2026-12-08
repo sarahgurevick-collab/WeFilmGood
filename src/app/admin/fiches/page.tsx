@@ -1,3 +1,4 @@
+import { nomDuPays } from "@/lib/pays";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
@@ -40,7 +41,7 @@ type Heritee = {
     format: string | null;
     language: string | null;
     bandeau: string | null;
-    owner: { id: string; full_name: string | null } | null;
+    owner: { id: string; full_name: string | null; country: string | null } | null;
   } | null;
 };
 
@@ -55,7 +56,7 @@ type Rendue = {
 };
 
 const PROJET =
-  "project:projects(id, title, format, language, bandeau, owner:profiles!projects_owner_id_fkey(id, full_name))";
+  "project:projects(id, title, format, language, bandeau, owner:profiles!projects_owner_id_fkey(id, full_name, country))";
 
 const STATUTS: Record<string, string> = {
   soumise: "À valider",
@@ -291,6 +292,13 @@ export default async function TableauFichesPage({
   const proprietaires = new Map<string, { id: string; nom: string | null }>();
   for (const f of [...heritees, ...rendues])
     if (f.project?.owner) proprietaires.set(f.project.id, { id: f.project.owner.id, nom: f.project.owner.full_name });
+  // Le pays où habite l'auteur de chaque projet (08/12, Sarah : « j'aurai
+  // aussi besoin d'afficher les pays »), écrit en français.
+  const paysDe: Record<string, string> = {};
+  for (const f of [...heritees, ...rendues]) {
+    const pays = nomDuPays(f.project?.owner?.country);
+    if (f.project && pays) paysDe[f.project.id] = pays;
+  }
   const realisationDe: Record<string, string[]> = {};
   const idsProjets = [...proprietaires.keys()];
   const idsAuteurs = [...new Set([...proprietaires.values()].map((o) => o.id))];
@@ -508,6 +516,7 @@ export default async function TableauFichesPage({
           selectionsDe={selectionsDe}
           realisationDe={realisationDe}
           auteurRealise={auteurRealise}
+          paysDe={paysDe}
           selectionsConnues={connues}
           retour={`/admin/fiches?annees=${cochees.join(",")}`}
           selecteurAnnees={<SelecteurAnnees annees={annees} cochees={cochees} />}
