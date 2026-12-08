@@ -315,8 +315,14 @@ export default async function TableauFichesPage({
     ),
   ]);
   const realisent = new Set(auteursRealisateurs.flatMap((r) => (r.data ?? []).map((x) => x.profile_id as string)));
-  for (const [projet, auteur] of proprietaires)
-    if (realisent.has(auteur.id) && auteur.nom) (realisationDe[projet] ??= []).push(auteur.nom);
+  // Les projets dont l'auteur réalise aussi : c'est le filtre « Réalisation »
+  // (08/12, Sarah : « Les scénaristes qui réalisent aussi »).
+  const auteurRealise: string[] = [];
+  for (const [projet, auteur] of proprietaires) {
+    if (!realisent.has(auteur.id)) continue;
+    auteurRealise.push(projet);
+    if (auteur.nom) (realisationDe[projet] ??= []).push(auteur.nom);
+  }
   for (const c of equipesRealisation.flatMap((r) => r.data ?? [])) {
     const nom = c.profile?.full_name?.trim() || c.invited_email;
     if (nom && !(realisationDe[c.project_id] ?? []).includes(nom)) (realisationDe[c.project_id] ??= []).push(nom);
@@ -501,6 +507,7 @@ export default async function TableauFichesPage({
           uneSeuleAnnee={cochees.length === 1}
           selectionsDe={selectionsDe}
           realisationDe={realisationDe}
+          auteurRealise={auteurRealise}
           selectionsConnues={connues}
           retour={`/admin/fiches?annees=${cochees.join(",")}`}
           selecteurAnnees={<SelecteurAnnees annees={annees} cochees={cochees} />}

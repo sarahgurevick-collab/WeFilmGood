@@ -86,6 +86,7 @@ export default function TableauFiches({
   uneSeuleAnnee,
   selectionsDe,
   realisationDe,
+  auteurRealise,
   selectionsConnues,
   retour,
   selecteurAnnees,
@@ -97,6 +98,8 @@ export default function TableauFiches({
   selectionsDe: Record<string, string[]>;
   /** Qui réalise chaque projet (08/12) : talents rattachés + l'auteur s'il réalise. */
   realisationDe: Record<string, string[]>;
+  /** Les projets dont l'auteur a coché Réalisateur parmi ses métiers (08/12). */
+  auteurRealise: string[];
   /** Toutes les sélections connues, proposées en cours de frappe. */
   selectionsConnues: string[];
   /** L'adresse de cette page, pour y revenir après un ajout. */
@@ -116,9 +119,16 @@ export default function TableauFiches({
   // Scénaristes, ou le bandeau — rarement les deux, la page reste courte.
   const [colonne, setColonne] = useState<"aucune" | "selection" | "bandeau" | "satisfaction" | "realisation">("aucune");
 
+  // « Réalisation » est aussi un filtre (08/12, Sarah : « je veux que ce soit
+  // un filtre », « Les scénaristes qui réalisent aussi ») : ne restent que
+  // les fiches dont l'auteur a coché Réalisateur parmi ses métiers.
+  const avecRealisation = colonne === "realisation";
+  const projetsRealises = useMemo(() => new Set(auteurRealise), [auteurRealise]);
+
   const affichees = useMemo(() => {
     const mots = sansAccents(recherche).split(/\s+/).filter(Boolean);
     const filtrees = lignes.filter((l) => {
+      if (avecRealisation && !(l.projetId && projetsRealises.has(l.projetId))) return false;
       // Les quatre cochés : tout passe, y compris les projets sans format.
       if (formats.size < TOUS_FORMATS.length && !formats.has(formatCourt(l)))
         return false;
@@ -149,7 +159,7 @@ export default function TableauFiches({
       const vb = valeur(b, colonne);
       return (va < vb ? -1 : va > vb ? 1 : 0) * sens;
     });
-  }, [lignes, recherche, formats, tri]);
+  }, [lignes, recherche, formats, tri, avecRealisation, projetsRealises]);
 
   const trier = (colonne: Colonne) =>
     setTri((t) =>
