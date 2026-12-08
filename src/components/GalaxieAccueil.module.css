@@ -549,8 +549,7 @@
 /* Grand écran, quand la case « Rejoins les CinéFans » est là : la colonne
    de gauche prend toute la hauteur de celle de droite, et le bas de la
    dernière phrase (celle du métier éclairé) s'aligne sur le bas du bouton
-   (08/12, Sarah). L'espace gagné se répartit entre les deux phrases et la
-   pyramide des métiers. */
+   (08/12, Sarah). L'espace gagné va sous les deux phrases, avant la pyramide des métiers. */
 @media (min-width: 901px) {
   .avecCase .texte {
     align-self: stretch;
@@ -558,7 +557,14 @@
   /* Le bloc des phrases et des métiers (CategoriesAccueil). */
   .avecCase .texte > :last-child {
     flex: 1;
-    justify-content: space-between;
+  }
+  /* Les deux phrases restent un seul bloc (08/12, Sarah) : un peu d'air
+     au-dessus, et tout l'espace gagné dessous, avant les métiers. */
+  .avecCase .texte > :last-child > p:first-child {
+    margin-top: 14px;
+  }
+  .avecCase .texte > :last-child > :last-child {
+    margin-top: auto;
   }
   /* La phrase du métier éclairé : posée en bas de sa place. */
   .avecCase .texte > :last-child > :last-child > p:last-child {
