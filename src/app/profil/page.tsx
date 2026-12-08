@@ -139,6 +139,7 @@ export default async function ProfilPage({
           country: fiche?.country ?? null,
           telephone: prive?.phone ?? null,
           linkedin: (liens ?? []).find((l) => l.network === "linkedin")?.url ?? null,
+          site_pro: (liens ?? []).find((l) => l.network === "site")?.url ?? null,
           metiers: ((metiers as string[] | null) ?? []).filter((m) => METIERS_TOUS.includes(m)),
           langues: (langues ?? []).map((l) => l.language_code as string),
           annee_naissance: fiche?.annee_naissance ?? null,

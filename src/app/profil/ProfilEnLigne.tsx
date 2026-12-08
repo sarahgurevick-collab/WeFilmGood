@@ -52,6 +52,8 @@ export type ProfilDonnees = {
   country: string | null;
   telephone: string | null;
   linkedin: string | null;
+  /** Le site d'un producteur ou d'un autre talent (« Ton parcours », 08/12). */
+  site_pro: string | null;
   metiers: string[];
   langues: string[];
   /** Le profil du CinéFan (07/12). */
@@ -110,7 +112,10 @@ export default function ProfilEnLigne({
     country: donnees.country?.toUpperCase() ?? "",
     phone: donnees.telephone ?? "",
     agent_name: donnees.agent_name ?? "",
-    site: donnees.category === "auteur" ? (donnees.website ?? "") : "",
+    // Auteur : son site (profiles.website). Producteur ou autre talent : le
+    // site donné dans « Ton parcours » — la référence de « Je suis… » est un
+    // lien lié à la personne (IMDb), pas le site (08/12, Sarah).
+    site: donnees.category === "auteur" ? (donnees.website ?? "") : (donnees.site_pro ?? ""),
     linkedin: donnees.linkedin ?? "",
     annee_naissance: donnees.annee_naissance ? String(donnees.annee_naissance) : "",
   };
@@ -211,7 +216,7 @@ export default function ProfilEnLigne({
   const [ouiNon, setOuiNon] = useState({
     agent_reponse: donnees.agent_reponse === true,
     site_reponse: donnees.site_reponse ?? !!(donnees.category === "auteur" && donnees.website),
-    reseaux_reponse: donnees.reseaux_reponse ?? !!donnees.linkedin,
+    reseaux_reponse: donnees.reseaux_reponse ?? !!(donnees.linkedin || donnees.site_pro),
   });
   const basculerOuiNon = async (question: keyof typeof ouiNon, oui: boolean) => {
     setOuiNon((avant) => ({ ...avant, [question]: oui }));
@@ -219,6 +224,11 @@ export default function ProfilEnLigne({
       const lie: Record<string, ChampProfil> = { agent_reponse: "agent_name", site_reponse: "site", reseaux_reponse: "linkedin" };
       setEnregistres((avant) => ({ ...avant, [lie[question]]: "" }));
       setTextes((avant) => ({ ...avant, [lie[question]]: "" }));
+      // « Non » aux réseaux efface aussi le site du producteur ou du talent.
+      if (question === "reseaux_reponse" && categorie !== "auteur") {
+        setEnregistres((avant) => ({ ...avant, site: "" }));
+        setTextes((avant) => ({ ...avant, site: "" }));
+      }
     }
     let retour: Retour;
     try {
@@ -425,12 +435,12 @@ export default function ProfilEnLigne({
                   setReference(e.target.value);
                   setSignes((avant) => ({ ...avant, categorie: "" }));
                 }}
-                placeholder="www.tonsite.com (ou page IMDb)"
+                placeholder="Page IMDb"
               />
               <Explication repliee={rempli.identite}>
                 <span className={p.gris}>
-                  Obligatoire pour un producteur ou un autre talent : ton site (ou ta page
-                  IMDb, Unifrance) — de quoi montrer au moins une expérience sur un film, un court
+                  Obligatoire pour un producteur ou un autre talent : ta page IMDb (ou
+                  Unifrance) — de quoi montrer au moins une expérience sur un film, un court
                   métrage ou un clip. C&apos;est sur cette référence que l&apos;administration
                   valide ton profil.
                 </span>
@@ -523,7 +533,16 @@ export default function ProfilEnLigne({
                 />
               </label>
             )}
-            {marque("reseaux_reponse") ?? marque("linkedin")}
+            {/* Le site du producteur ou de l'autre talent : ici, plus dans
+                « Je suis… » (08/12, Sarah : « Le site c'est dans la partie
+                suivante »). L'auteur a déjà sa question « site internet ». */}
+            {ouiNon.reseaux_reponse && categorie !== "auteur" && (
+              <label className={s.sousChamp}>
+                <span>Site internet</span>
+                <input className={s.champ} type="text" inputMode="url" placeholder="https://" {...champTexte("site")} />
+              </label>
+            )}
+            {marque("reseaux_reponse") ?? marque("linkedin") ?? (categorie !== "auteur" ? marque("site") : null)}
           </div>
         </Ligne>
 

@@ -122,12 +122,22 @@ export async function enregistrerChampProfil(champ: ChampProfil, valeur: string)
     case "agent_name":
       maj = { agent_name: v || null };
       break;
-    case "site":
-      // Le site d'un auteur ; celui d'un producteur ou d'un autre talent est
-      // sa référence, posée avec « Je suis… ».
-      if (profil?.category !== "auteur") return { ok: false };
-      maj = { website: avecHttps(v || null) };
-      break;
+    case "site": {
+      // Le site d'un auteur va sur son profil. Celui d'un producteur ou d'un
+      // autre talent se range avec ses réseaux (08/12, Sarah : la référence
+      // de « Je suis… » est un lien lié à la personne, « le site c'est dans
+      // la partie suivante »).
+      if (profil?.category === "auteur") {
+        maj = { website: avecHttps(v || null) };
+        break;
+      }
+      if (profil?.category !== "producteur" && profil?.category !== "talent") return { ok: false };
+      const url = avecHttps(v || null);
+      const { error } = url
+        ? await supabase.from("profile_social_links").upsert({ profile_id: user.id, network: "site", url })
+        : await supabase.from("profile_social_links").delete().eq("profile_id", user.id).eq("network", "site");
+      return error ? { ok: false, message: "Non enregistré. Réessaie." } : fini();
+    }
     case "phone": {
       // Le téléphone est réservé à l'administration : il vit dans la table
       // privée, jamais sur le profil visible des membres.
@@ -161,7 +171,8 @@ export async function enregistrerChampProfil(champ: ChampProfil, valeur: string)
 
 /**
  * Les questions oui/non de « Ton parcours ». « Non » efface ce qui allait
- * avec : le nom de l'agent, le site de l'auteur, le lien LinkedIn.
+ * avec : le nom de l'agent, le site de l'auteur, le lien LinkedIn et le site
+ * du producteur ou de l'autre talent.
  */
 export async function enregistrerOuiNon(
   question: "agent_reponse" | "site_reponse" | "reseaux_reponse",
@@ -178,7 +189,7 @@ export async function enregistrerOuiNon(
     if (!oui) maj = { ...maj, website: null };
   }
   if (question === "reseaux_reponse" && !oui) {
-    await supabase.from("profile_social_links").delete().eq("profile_id", user.id).eq("network", "linkedin");
+    await supabase.from("profile_social_links").delete().eq("profile_id", user.id).in("network", ["linkedin", "site"]);
   }
 
   const { error } = await supabase
