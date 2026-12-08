@@ -5,14 +5,16 @@ import { lireIntention, montantPaye } from "@/lib/helloasso";
 
 /**
  * Le Pack Soleils (16/11/2026, Sarah : « construis-le »). Les prix sont
- * ceux du pricing : adhérent 22, 40 ou 70 € (grille du 04/10) ; sans
- * adhésion 5 € le soleil (10/11). Même prudence que pour l'adhésion : un
- * achat n'est tenu pour payé qu'après avoir relu le paiement chez HelloAsso.
+ * ceux du pricing : adhérent 2,50 € le soleil, soit 12,50, 25 ou 50 €
+ * (Sarah, 08/12 : « Oui, 2,50 € le soleil pour les adhérents » ; avant :
+ * 22, 40 ou 70 €, grille dégressive du 04/10) ; sans adhésion 5 € le
+ * soleil (10/11). Même prudence que pour l'adhésion : un achat n'est tenu
+ * pour payé qu'après avoir relu le paiement chez HelloAsso.
  */
 export const PACKS_SOLEILS = [
-  { nombre: 5, adherent: 2200 },
-  { nombre: 10, adherent: 4000 },
-  { nombre: 20, adherent: 7000 },
+  { nombre: 5, adherent: 1250 },
+  { nombre: 10, adherent: 2500 },
+  { nombre: 20, adherent: 5000 },
 ] as const;
 const PRIX_SOLEIL_SANS_ADHESION = 500;
 

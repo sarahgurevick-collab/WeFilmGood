@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { euros } from "@/lib/euros";
 import { createPortal, useFormStatus } from "react-dom";
 import { acheterSoleils, adhererEtAcheterSoleils } from "@/app/adhesion/actions";
 import { GRAVITY } from "@/lib/gravity-textes";
@@ -93,7 +94,7 @@ export default function FeuilleSoleils({
                   tabIndex={ouverte ? 0 : -1}
                 >
                   <span>{p.nombre} soleils</span>
-                  <b>{adherent ? p.prixAvec : p.prixSans} €</b>
+                  <b>{euros(adherent ? p.prixAvec : p.prixSans)} €</b>
                 </button>
               ))}
             </div>
@@ -113,11 +114,11 @@ export default function FeuilleSoleils({
             <h3>{GRAVITY.achat.avantDePayer}</h3>
             <div className={styles.compare}>
               <div>
-                <b>{pack.prixSans} €</b>
+                <b>{euros(pack.prixSans)} €</b>
                 {GRAVITY.achat.sansAdhesion}
               </div>
               <div className={styles.mieux}>
-                <b>{pack.prixAvec} €</b>
+                <b>{euros(pack.prixAvec)} €</b>
                 {GRAVITY.achat.avecAdhesion}
               </div>
             </div>
