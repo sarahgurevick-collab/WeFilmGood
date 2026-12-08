@@ -50,6 +50,17 @@ const ACTIVITES: Record<string, string> = {
   Monteur: "Montage",
   "Directeur photo": "Image",
   "Chef décorateur": "Décor",
+  // Suite validée le 08/12 (« Oui, ces mots »). « Agent » reste « Agent ».
+  "Auteur de BD": "Bande dessinée",
+  Romancier: "Roman",
+  "Auteur de Théâtre": "Théâtre",
+  "Sound designer": "Son",
+  "Créateur SFX/IA": "Effets spéciaux / IA",
+  "Animateur 2D/3D": "Animation 2D/3D",
+  Distributeur: "Distribution",
+  Diffuseur: "Diffusion",
+  "Talonneur truquiste": "Étalonnage / Trucage",
+  Lecteur: "Lecture",
 };
 
 /** Un métier, ou plusieurs séparés par « · » : chacun devient son activité. */
