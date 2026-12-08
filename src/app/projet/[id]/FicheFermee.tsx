@@ -1,3 +1,4 @@
+import { metiersCourts } from "@/lib/lettre-metier";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import PageShell from "@/components/PageShell";
 import { filmsCitesReconnus } from "@/lib/affiches-films";
@@ -136,6 +137,7 @@ export default async function FicheFermee({
       .sort((a, b) => (a.role?.position ?? 999) - (b.role?.position ?? 999))
       .map((m) => m.role?.label_fr)
       .filter(Boolean)
+      .slice(0, 4)
       .join(" · ") || null;
   const membre = (id: string, metier: string | null): MembreEquipe => ({
     cle: id,
@@ -149,7 +151,7 @@ export default async function FicheFermee({
   });
   const equipe: MembreEquipe[] = carte
     ? [
-        membre(carte.owner_id, metierDuPorteur),
+        membre(carte.owner_id, metierDuPorteur ? metiersCourts(metierDuPorteur) : null),
         ...(coAuteurs ?? [])
           .filter((c) => {
             // Comme sur la fiche ouverte : un talent sans nom (profil vide repris de WFG 1) ne compte pas.

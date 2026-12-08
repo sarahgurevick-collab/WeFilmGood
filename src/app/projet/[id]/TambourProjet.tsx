@@ -1,5 +1,6 @@
 "use client";
 
+import { metiersCourts } from "@/lib/lettre-metier";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Bandeau from "@/components/Bandeau";
@@ -239,7 +240,7 @@ function OrbiteEquipe({
       <div className={styles.seul}>
         {rond(centre, styles.rondSeul, undefined, 0, portrait(centre))}
         <strong>{centre.nom}</strong>
-        {centre.role && <span className={styles.metiers}>{centre.role}</span>}
+        {centre.role && <span className={styles.metiers}>{metiersCourts(centre.role)}</span>}
         {centre.lieu && <span className={styles.lieu}>{centre.lieu.texte}</span>}
         {enveloppe}
       </div>

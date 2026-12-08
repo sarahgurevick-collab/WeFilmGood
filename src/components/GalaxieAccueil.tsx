@@ -1,5 +1,6 @@
 "use client";
 
+import { metiersCourts } from "@/lib/lettre-metier";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { NoeudOrbite, ProjetOrbite } from "@/lib/orbite";
@@ -106,7 +107,7 @@ export default function GalaxieAccueil({
         </button>
         {nomEnVedette === n.id && (
           <span className={styles.bulle} aria-hidden="true">
-            <span className={`${styles.bulleEtiquette} ${styles[n.famille]}`}>{n.etiquette}</span>
+            <span className={`${styles.bulleEtiquette} ${styles[n.famille]}`}>{metiersCourts(n.etiquette)}</span>
             <span className={styles.bulleNom}>{n.nom}</span>
           </span>
         )}

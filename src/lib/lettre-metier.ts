@@ -32,3 +32,15 @@ export function lettreDuMetier(label: string | null | undefined): string {
   const premier = label.split(" · ")[0].trim();
   return LETTRES[premier] ?? premier.charAt(0).toUpperCase();
 }
+
+/**
+ * Les métiers de l'auteur sous son portrait (08/12/2026, Sarah : « afficher
+ * les principaux métiers […] et peut-être un petit + qu'on verrait avec sa
+ * bio ») : les trois premiers de la liste, puis « + » s'il en a d'autres. La
+ * liste entière se lit sur sa fiche ouverte, avec la bio.
+ */
+export function metiersCourts(label: string | null | undefined, max = 3): string {
+  if (!label) return "";
+  const tous = label.split(" · ");
+  return tous.length <= max ? label : `${tous.slice(0, max).join(" · ")} +`;
+}
