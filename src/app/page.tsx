@@ -220,7 +220,24 @@ export default async function Home() {
             <NuageAccueil />
           ) : (
             <div style={{ marginTop: 40 }}>
-              <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} fete />
+              <CaseEmailAvion
+                label={
+                  // « Rejoins les / 13 994 talents » (08/12, Sarah), le
+                  // nombre de l'anneau ; « Rejoins-nous » s'il manque.
+                  chiffres ? (
+                    <>
+                      Rejoins les
+                      <br />
+                      {chiffres.talents.toLocaleString("fr-FR")} talents
+                    </>
+                  ) : (
+                    "Rejoins-nous"
+                  )
+                }
+                hauteur={56}
+                lettre={chiffres ? 0.27 : 0.29}
+                fete
+              />
             </div>
           )}
         </div>
@@ -254,27 +271,8 @@ export default async function Home() {
             <CielEtoile />
             <div style={{ position: "relative", zIndex: 1 }}>
               <SpherePhotos photos={photosTemoignages} />
-              {/* Le bouton d'inscription (15/11, Sarah), sous la sphère, pour
-                  les visiteurs : le nombre est celui de l'anneau des chiffres. */}
-              {!auth?.user && chiffres && (
-                // En avion de fête, sur deux lignes comme « Rejoins les
-                // CinéFans » (08/12, Sarah). Avant : BoutonInverse vers
-                // /connexion, sur une ligne.
-                <div className={styles.bandeInscription}>
-                  <CaseEmailAvion
-                    label={
-                      <>
-                        Rejoins les
-                        <br />
-                        {chiffres.talents.toLocaleString("fr-FR")} talents
-                      </>
-                    }
-                    hauteur={56}
-                    lettre={0.27}
-                    fete
-                  />
-                </div>
-              )}
+              {/* Le bouton d'inscription qui était ici (15/11) est monté
+                  sous les statistiques (08/12, Sarah). */}
             </div>
           </div>
         </section>
