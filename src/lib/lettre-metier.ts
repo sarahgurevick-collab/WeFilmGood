@@ -39,18 +39,19 @@ export function lettreDuMetier(label: string | null | undefined): string {
  * bio ») : trois au plus, puis « + » s'il en a d'autres. La liste entière se
  * lit sur sa fiche ouverte, avec la bio.
  *
- * « Réalisateur » et « Producteur » sont toujours parmi les trois (Sarah,
- * 08/12) ; les places restantes vont aux premiers métiers de la liste, et
- * les trois s'écrivent dans l'ordre de la liste.
+ * Quand il faut choisir, l'ordre d'importance est celui de Sarah (08/12) :
+ * Scénariste, Réalisateur, Producteur, puis Comédien, Compositeur, puis les
+ * autres dans l'ordre de la liste. Les trois retenus s'écrivent dans
+ * l'ordre de la liste.
  */
-const TOUJOURS_AFFICHES = ["Réalisateur", "Producteur"];
+const PAR_IMPORTANCE = ["Scénariste", "Réalisateur", "Producteur", "Comédien", "Compositeur"];
 
 export function metiersCourts(label: string | null | undefined, max = 3): string {
   if (!label) return "";
   const tous = label.split(" · ");
   if (tous.length <= max) return label;
-  const gardes = new Set(tous.filter((m) => TOUJOURS_AFFICHES.includes(m)).slice(0, max));
-  for (const m of tous) {
+  const gardes = new Set<string>();
+  for (const m of [...PAR_IMPORTANCE.filter((p) => tous.includes(p)), ...tous]) {
     if (gardes.size >= max) break;
     gardes.add(m);
   }
