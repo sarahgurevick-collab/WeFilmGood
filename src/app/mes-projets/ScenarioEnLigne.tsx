@@ -7,6 +7,9 @@ import { chargerProjetAModifier } from "@/app/projet/blocs";
 import { enregistrerDocuments } from "@/app/projet/[id]/documents/actions";
 import { modeHelloAsso, testeurPaiement } from "@/lib/helloasso";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
+import { prixLectureCentimes } from "@/lib/lecture-paiement";
+import { euros } from "@/lib/euros";
 
 /**
  * Le scénario dans sa ligne de « Mes projets » (04/12/2026, Sarah : « c'est
@@ -65,6 +68,10 @@ export default async function ScenarioEnLigne({
       supabase.rpc("lecture_demande_en_cours", { p_project_id: id }),
     ]);
   const rappelAdherent = adherent === true ? await phraseAdherent(supabase, projet.owner_id) : null;
+  // L'avoir du dépôt précédent (09/12, Sarah ; 0388), comme sur le bloc
+  // « Documents » : le prix affiché est celui qui sera demandé.
+  const avoir =
+    adherent === true && avoirOuvert(estAdmin === true) ? await avoirDisponible(supabase, projet.owner_id) : null;
 
   // Pendant la lecture, le scénario ne se change pas (11/11, 23/11) ; une
   // fois passé chez un lecteur, il ne se remontre plus à son auteur (23/11).
@@ -99,7 +106,11 @@ export default async function ScenarioEnLigne({
               {nouvelleAnalyse
                 ? "Nouvelle lecture et analyse de ton scénario retravaillé"
                 : "Lecture et analyse de ton scénario"}
-              {enReserve ? "." : ` : ${adherent === true ? "50 €" : "60 €"}. Le paiement passe par HelloAsso.`}
+              {enReserve
+                ? "."
+                : avoir
+                  ? ` : ${euros((prixLectureCentimes(true) - avoir.amount_cents) / 100)} € avec ton avoir de ${euros(avoir.amount_cents / 100)} €. Le paiement passe par HelloAsso.`
+                  : ` : ${adherent === true ? "50 €" : "60 €"}. Le paiement passe par HelloAsso.`}
             </p>
             {/* Le prix adhérent, dit aux non-adhérents (04/12, phrase validée par Sarah). */}
             {!enReserve && adherent !== true && (

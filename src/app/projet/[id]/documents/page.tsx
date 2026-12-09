@@ -16,6 +16,10 @@ import ImagePresentation from "./ImagePresentation";
 import EnvoiVideopitch, { type DepotAffiche } from "./EnvoiVideopitch";
 import VideopitchLecteur from "@/components/VideopitchLecteur";
 import { createAdminClient } from "@/lib/supabase/admin";
+import AvoirDepotBloc from "@/components/AvoirDepotBloc";
+import { SOLEILS_PAR_AVOIR, avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
+import { prixLectureCentimes } from "@/lib/lecture-paiement";
+import { euros } from "@/lib/euros";
 
 type Fichier = { id: string; kind: string; storage_path: string; original_name: string | null };
 
@@ -29,10 +33,10 @@ export default async function DocumentsPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ erreur?: string; cree?: string; enregistre?: string; paiement?: string }>;
+  searchParams: Promise<{ erreur?: string; cree?: string; enregistre?: string; paiement?: string; avoir?: string }>;
 }) {
   const { id } = await params;
-  const { erreur, cree, enregistre, paiement } = await searchParams;
+  const { erreur, cree, enregistre, paiement, avoir: avoirPris } = await searchParams;
   const { supabase, projet, user } = await chargerProjetAModifier(id, "documents");
 
   const { data: fichiers } = await supabase
@@ -105,6 +109,15 @@ export default async function DocumentsPage({
   ]);
   // « Vous êtes adhérent·e annuel·le… » (27/11, Sarah) : au-dessus du prix de la lecture.
   const rappelAdherent = adherent === true ? await phraseAdherent(supabase, projet.owner_id) : null;
+  // L'avoir du dépôt précédent (09/12, Sarah ; 0388) : 7 € de moins sur ce
+  // dépôt, ou 2 soleils. Textes en attente de validation : administration
+  // seule tant que AVOIR_DEPOT n'est pas ouvert.
+  const avoir =
+    adherent === true && avoirOuvert(estAdmin === true) ? await avoirDisponible(supabase, projet.owner_id) : null;
+  const prixAffiche = euros(prixLectureCentimes(adherent === true) / 100);
+  const prixAvecAvoir = avoir
+    ? euros((prixLectureCentimes(true) - avoir.amount_cents) / 100)
+    : null;
   // « Envoyer » (09/11) : la lecture se paie 60 €, 50 € pour un adhérent (11/11). Le bouton
   // paraît quand le scénario est là, tant que le projet n'a pas déjà été
   // envoyé ou lu. En mode test (compte HelloAsso de test), seule
@@ -205,7 +218,9 @@ export default async function DocumentsPage({
                       : "Lecture et analyse de ton scénario"}
                     {enReserve
                       ? "."
-                      : ` : ${adherent === true ? "50 €" : "60 €"}. Le paiement passe par HelloAsso.`}
+                      : avoir && prixAvecAvoir
+                        ? ` : ${prixAvecAvoir} € avec ton avoir de ${euros(avoir.amount_cents / 100)} €. Le paiement passe par HelloAsso.`
+                        : ` : ${prixAffiche} €. Le paiement passe par HelloAsso.`}
                   </p>
                   {paiement === "erreur" && (
                     <p className={formStyles.error}>
@@ -353,6 +368,10 @@ export default async function DocumentsPage({
       </form>
 
       {!scenarioModifiable && blocEnvoi}
+      {avoirPris === "soleils" && (
+        <p className={profilStyles.ok}>{SOLEILS_PAR_AVOIR} soleils ont été ajoutés.</p>
+      )}
+      {avoir && projet.owner_id === user?.id && <AvoirDepotBloc avoir={avoir} projectId={projet.id} />}
       {paiement === "bientot" && (
         <p className={formStyles.hint}>Le paiement en ligne ouvre très bientôt.</p>
       )}

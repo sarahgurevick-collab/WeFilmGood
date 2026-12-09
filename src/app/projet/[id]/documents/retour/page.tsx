@@ -6,6 +6,8 @@ import formStyles from "@/components/form.module.css";
 import styles from "@/app/adhesion/retour/retour.module.css";
 import { verifierDemandeLecture } from "@/lib/lecture-paiement";
 import { createClient } from "@/lib/supabase/server";
+import AvoirDepotBloc from "@/components/AvoirDepotBloc";
+import { SOLEILS_PAR_AVOIR, avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
 
 /**
  * Le retour de HelloAsso après le paiement des 50 € de la lecture. On ne
@@ -17,10 +19,10 @@ export default async function RetourLecturePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ demande?: string; erreur?: string }>;
+  searchParams: Promise<{ demande?: string; erreur?: string; avoir?: string }>;
 }) {
   const { id } = await params;
-  const { demande, erreur } = await searchParams;
+  const { demande, erreur, avoir: avoirPris } = await searchParams;
   const documents = `/projet/${id}/documents`;
   const supabase = await createClient();
   const {
@@ -47,6 +49,13 @@ export default async function RetourLecturePage({
   }
 
   if (etat === "payee") {
+    // L'avoir que ce dépôt vient de donner à l'adhérent (09/12, Sarah ; 0388).
+    const [{ data: adherent }, { data: estAdmin }] = await Promise.all([
+      supabase.rpc("a_une_adhesion_active", { p_profile_id: user.id }),
+      supabase.rpc("is_admin"),
+    ]);
+    const avoir =
+      adherent === true && avoirOuvert(estAdmin === true) ? await avoirDisponible(supabase, user.id) : null;
     return (
       <PageShell theme="clair" connecte>
         <section className={styles.bravo}>
@@ -67,6 +76,10 @@ export default async function RetourLecturePage({
           <Link href={`/projet/${id}`} className={formStyles.submit} style={{ alignSelf: "center" }}>
             Voir ma fiche
           </Link>
+          {avoirPris === "soleils" && (
+            <p className={styles.texte}>{SOLEILS_PAR_AVOIR} soleils ont été ajoutés.</p>
+          )}
+          {avoir && <AvoirDepotBloc avoir={avoir} projectId={id} demande={d.id} centre />}
         </section>
       </PageShell>
     );

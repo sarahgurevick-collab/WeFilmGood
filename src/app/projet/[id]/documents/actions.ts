@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { creerIntention, modeHelloAsso, testeurPaiement } from "@/lib/helloasso";
 import { prixLectureCentimes } from "@/lib/lecture-paiement";
+import { avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { chargerProjetAModifier } from "../../blocs";
 import { IMAGES, deposerImage, deposerScenario, recadrerEn16x9, retirerImages } from "../fichiers";
@@ -260,7 +261,11 @@ export async function envoyerALaLecture(formData: FormData) {
   const { data: adherent } = await supabase.rpc("a_une_adhesion_active", {
     p_profile_id: projet.owner_id,
   });
-  const montant = prixLectureCentimes(adherent === true);
+  // L'avoir du dépôt précédent (09/12, Sarah) : 7 € de moins pour un
+  // adhérent qui en a un. Il n'est consommé qu'une fois ce dépôt payé (0388).
+  const avoir =
+    adherent === true && avoirOuvert(estAdmin === true) ? await avoirDisponible(admin, projet.owner_id) : null;
+  const montant = prixLectureCentimes(adherent === true) - (avoir?.amount_cents ?? 0);
 
   const { data: demande, error } = await admin
     .from("lecture_demandes")
@@ -270,6 +275,7 @@ export async function envoyerALaLecture(formData: FormData) {
       status: "en_attente_paiement",
       amount_cents: montant,
       payment_provider: "helloasso",
+      avoir_id: avoir?.id ?? null,
     })
     .select("id")
     .single();
@@ -301,6 +307,23 @@ export async function envoyerALaLecture(formData: FormData) {
     redirect(`${page}?paiement=erreur`);
   }
   redirect(pageDePaiement);
+}
+
+/**
+ * « Prendre 2 soleils » (09/12, Sarah) : l'adhérent échange son avoir de
+ * dépôt contre 2 soleils, ajoutés à ceux de son pack. La base vérifie tout
+ * (adhésion, avoir encore valable, une seule fois).
+ */
+export async function prendreSoleilsAvecAvoir(formData: FormData) {
+  const id = formData.get("project_id") as string;
+  const retour = formData.get("retour") === "retour" ? (formData.get("demande") as string | null) : null;
+  const page = `/projet/${id}/documents`;
+  const { supabase, user, estAdmin } = await chargerProjetAModifier(id, "documents");
+  if (!user || !avoirOuvert(estAdmin === true)) redirect(page);
+  const { data: pris } = await supabase.rpc("echanger_avoir_contre_soleils");
+  revalidatePath(page);
+  const suite = pris === true ? "avoir=soleils" : "avoir=non";
+  redirect(retour ? `${page}/retour?demande=${retour}&${suite}` : `${page}?${suite}`);
 }
 
 /** Admin : ouvre (ou referme) le dépôt de StoryPitch à un projet, sans lecture payée ni adhésion. */
