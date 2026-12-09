@@ -21,6 +21,8 @@ import {
   type Retour,
 } from "./actions-en-ligne";
 import { METIERS_PRINCIPAUX, METIERS_SECONDAIRES, questionAgentConcernee } from "./metiers";
+import FilmsPreferes from "./FilmsPreferes";
+import type { FilmPrefere } from "./films-preferes";
 import p from "./profil-en-ligne.module.css";
 import profilStyles from "./profil.module.css";
 
@@ -35,6 +37,8 @@ import profilStyles from "./profil.module.css";
  */
 
 export type ProfilDonnees = {
+  /** Les 3 films préférés du CinéFan (09/12 ; 0396). */
+  films_preferes?: FilmPrefere[];
   id: string;
   email: string;
   first_name: string;
@@ -617,6 +621,20 @@ export default function ProfilEnLigne({
           {marque("langues")}
         </Ligne>
         </>}
+
+        {/* Les 3 films préférés du CinéFan (09/12, Sarah) : facultatif, il
+            n'a ni biographie ni métier à montrer. Hors de la jauge. */}
+        {cinefan && (
+          <Ligne
+            titre="Tes 3 films préférés"
+            resume="Facultatif"
+            fait={(donnees.films_preferes?.length ?? 0) >= 3}
+            ouverte={ouverte === "films"}
+            surClic={() => basculer("films")}
+          >
+            <FilmsPreferes depart={donnees.films_preferes ?? []} />
+          </Ligne>
+        )}
 
         <Ligne
           titre="CinéMatch"

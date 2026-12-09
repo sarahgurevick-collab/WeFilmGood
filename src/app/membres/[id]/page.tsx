@@ -26,6 +26,7 @@ import styles from "./membre.module.css";
 import { ouvrirProfilAvecSoleil } from "./soleil-actions";
 import { GRAVITY, soleilsRestants } from "@/lib/gravity-textes";
 import { photoNette } from "@/lib/photo";
+import AffichePreferee from "@/components/AffichePreferee";
 import { clientCartes, clientProfils } from "@/lib/supabase/admin";
 import { accesAuxFiches } from "@/lib/acces-fiches";
 import { comedypitchsDuComedien } from "@/lib/comedypitch";
@@ -293,7 +294,12 @@ export default async function ProfilMembrePage({
   const metiers = ((slugs as string[] | null) ?? [])
     .filter((m) => m !== "lecteur")
     .map((m) => libelles.get(m));
-  const categorie = { auteur: "Auteur", producteur: "Producteur", talent: "Autre talent" }[membre.category ?? ""] ?? null;
+  const cinefan = membre.category === "cinephile";
+  const { data: filmsPreferesBruts } = cinefan
+    ? await supabase.from("profil_films_preferes").select("id, titre, film_id").eq("profile_id", membre.id).order("created_at", { ascending: true })
+    : { data: [] };
+  const filmsPreferes = (filmsPreferesBruts ?? []) as { id: string; titre: string; film_id: number | null }[];
+  const categorie = { auteur: "Auteur", producteur: "Producteur", talent: "Autre talent", cinephile: "CinéFan" }[membre.category ?? ""] ?? null;
   // « Producteur · Distributeur, Producteur » : le métier qui redit la
   // catégorie n'est pas répété (06/12).
   const metiersAffiches = metiers
@@ -334,7 +340,12 @@ export default async function ProfilMembrePage({
             />
           </div>
         ) : (
-          <div className={styles.photo} aria-hidden="true">
+          <div
+            className={styles.photo}
+            aria-hidden="true"
+            // Le CinéFan sans photo : son initiale dans un rond rouge (09/12, Sarah).
+            style={cinefan && !membre.avatar_url && !masque ? { background: "#DA2C25", color: "#fff", borderColor: "#DA2C25" } : undefined}
+          >
             {membre.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={masque ? `/api/talents/photo?id=${membre.id}` : (photoNette(membre.avatar_url) ?? undefined)} alt="" />
@@ -351,8 +362,21 @@ export default async function ProfilMembrePage({
         {soleil}
         {enveloppe}
 
+        {/* Les 3 films préférés du CinéFan (09/12, Sarah ; 0396), à la place
+            de la biographie qu'il n'a pas. */}
+        {cinefan && !masque && filmsPreferes.length > 0 && (
+          <div style={{ margin: "20px 0 8px", width: "100%", maxWidth: 380 }}>
+            <p className={styles.info} style={{ marginBottom: 10 }}>Ses 3 films préférés</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
+              {filmsPreferes.map((f) => (
+                <AffichePreferee key={f.id} id={f.id} titre={f.titre} avecAffiche={f.film_id != null} sombre />
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* La biographie et le site, dans le même cadre que le chapeau. */}
-        {!masque && (
+        {!masque && !cinefan && (
           <div className={styles.bio}>
             {membre.biofilmo ? (
               <p className={styles.bioTexte}>{membre.biofilmo.trim()}</p>

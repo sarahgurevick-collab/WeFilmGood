@@ -25,7 +25,6 @@ const CATEGORIES = [
   { cle: "producteur", libelle: "Producteurs" },
   { cle: "auteur", libelle: "Auteurs" },
   { cle: "talent", libelle: "Autres talents" },
-  { cle: "cinephile", libelle: "CinéFans" },
 ] as const;
 
 type Ligne = {
@@ -61,6 +60,8 @@ export default async function BioSansPhotoPage({
       .is("anonymized_at", null)
       .not("biofilmo", "is", null)
       .not("category", "is", null)
+      // Les CinéFans n'ont pas de biographie (09/12, Sarah) : ils ne sont plus listés ici.
+      .neq("category", "cinephile")
       .order("last_name", { ascending: true })
       .order("id", { ascending: true })
       .range(debut, debut + 999);

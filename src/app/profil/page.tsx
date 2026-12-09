@@ -92,6 +92,17 @@ export default async function ProfilPage({
 
   const libellesMetiers = Object.fromEntries(((libelles ?? []) as { slug: string; label_fr: string }[]).map((r) => [r.slug, r.label_fr]));
 
+  // Les 3 films préférés du CinéFan (09/12 ; 0396).
+  const { data: filmsPreferesBruts } =
+    fiche?.category === "cinephile"
+      ? await supabase
+          .from("profil_films_preferes")
+          .select("id, titre, film_id")
+          .eq("profile_id", user.id)
+          .order("created_at", { ascending: true })
+      : { data: [] };
+  const filmsPreferes = (filmsPreferesBruts ?? []) as { id: string; titre: string; film_id: number | null }[];
+
   return (
     // Fond blanc, comme « Mes projets » (04/12, Sarah : « en blanc on le voit mieux »).
     <PageShell nav="profil" connecte theme="clair" barreSombre>
@@ -122,6 +133,7 @@ export default async function ProfilPage({
 
       <ProfilEnLigne
         donnees={{
+          films_preferes: filmsPreferes,
           id: user.id,
           email: user.email ?? "",
           first_name: noms.prenom,
