@@ -1,4 +1,3 @@
-import { nomDuPays } from "@/lib/pays";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
@@ -236,6 +235,7 @@ export default async function TableauFichesPage({
         lecteur: lecteur?.nom ?? null,
         lecteurEmail: lecteur?.email ?? null,
         scenariste: f.project?.owner?.full_name ?? null,
+        paysAuteur: f.project?.owner?.country?.trim().toUpperCase() || null,
         titre: f.project?.title ?? null,
         projetId: f.project?.id ?? null,
         bandeau: f.project?.bandeau ?? null,
@@ -259,6 +259,7 @@ export default async function TableauFichesPage({
         lecteur: lecteur?.nom ?? null,
         lecteurEmail: lecteur?.email ?? null,
         scenariste: r.project?.owner?.full_name ?? null,
+        paysAuteur: r.project?.owner?.country?.trim().toUpperCase() || null,
         titre: r.project?.title ?? null,
         projetId: r.project?.id ?? null,
         bandeau: r.project?.bandeau ?? null,
@@ -285,43 +286,19 @@ export default async function TableauFichesPage({
   }
   const connues = ((selectionsConnues ?? []) as { libelle: string }[]).map((x) => x.libelle);
 
-  // La réalisation de chaque projet (08/12, Sarah : « j'aurais besoin ici
-  // d'une colonne réalisation ») : les talents rattachés au projet comme
-  // réalisateurs, et l'auteur quand « Réalisateur » est parmi ses métiers
-  // (c'est ce que la fiche projet affiche, « Scénariste · Réalisateur »).
-  const proprietaires = new Map<string, { id: string; nom: string | null }>();
+  // Les auteurs qui réalisent aussi (08/12, Sarah) : « Réalisateur » parmi
+  // leurs métiers, comme la fiche projet l'affiche (« Scénariste · Réalisateur »).
+  const proprietaires = new Map<string, { id: string }>();
   for (const f of [...heritees, ...rendues])
-    if (f.project?.owner) proprietaires.set(f.project.id, { id: f.project.owner.id, nom: f.project.owner.full_name });
-  // Le pays où habite l'auteur de chaque projet (08/12, Sarah : « j'aurai
-  // aussi besoin d'afficher les pays »), écrit en français.
-  const paysDe: Record<string, string> = {};
-  for (const f of [...heritees, ...rendues]) {
-    const pays = nomDuPays(f.project?.owner?.country);
-    if (f.project && pays) paysDe[f.project.id] = pays;
-  }
-  const realisationDe: Record<string, string[]> = {};
-  const idsProjets = [...proprietaires.keys()];
+    if (f.project?.owner) proprietaires.set(f.project.id, { id: f.project.owner.id });
   const idsAuteurs = [...new Set([...proprietaires.values()].map((o) => o.id))];
   const tranches = <T,>(liste: T[]) =>
     Array.from({ length: Math.ceil(liste.length / 200) }, (_, i) => liste.slice(i * 200, i * 200 + 200));
-  const [auteursRealisateurs, equipesRealisation] = await Promise.all([
-    Promise.all(
-      tranches(idsAuteurs).map((ids) =>
-        admin.from("profile_roles").select("profile_id").eq("role_slug", "realisateur").in("profile_id", ids),
-      ),
+  const auteursRealisateurs = await Promise.all(
+    tranches(idsAuteurs).map((ids) =>
+      admin.from("profile_roles").select("profile_id").eq("role_slug", "realisateur").in("profile_id", ids),
     ),
-    Promise.all(
-      tranches(idsProjets).map((ids) =>
-        admin
-          .from("project_co_authors")
-          .select("project_id, invited_email, status, profile:profiles(full_name)")
-          .eq("role_slug", "realisateur")
-          .neq("status", "refuse")
-          .in("project_id", ids)
-          .returns<{ project_id: string; invited_email: string | null; status: string; profile: { full_name: string | null } | null }[]>(),
-      ),
-    ),
-  ]);
+  );
   const realisent = new Set(auteursRealisateurs.flatMap((r) => (r.data ?? []).map((x) => x.profile_id as string)));
   // Les projets dont l'auteur réalise aussi : c'est le filtre « Réalisation »
   // (08/12, Sarah : « Les scénaristes qui réalisent aussi »).
@@ -329,11 +306,6 @@ export default async function TableauFichesPage({
   for (const [projet, auteur] of proprietaires) {
     if (!realisent.has(auteur.id)) continue;
     auteurRealise.push(projet);
-    if (auteur.nom) (realisationDe[projet] ??= []).push(auteur.nom);
-  }
-  for (const c of equipesRealisation.flatMap((r) => r.data ?? [])) {
-    const nom = c.profile?.full_name?.trim() || c.invited_email;
-    if (nom && !(realisationDe[c.project_id] ?? []).includes(nom)) (realisationDe[c.project_id] ??= []).push(nom);
   }
 
   // Chercher un projet sans connaître l'année (31/10, Sarah) : titre ou
@@ -514,9 +486,7 @@ export default async function TableauFichesPage({
           lignes={lignes}
           uneSeuleAnnee={cochees.length === 1}
           selectionsDe={selectionsDe}
-          realisationDe={realisationDe}
           auteurRealise={auteurRealise}
-          paysDe={paysDe}
           selectionsConnues={connues}
           retour={`/admin/fiches?annees=${cochees.join(",")}`}
           selecteurAnnees={<SelecteurAnnees annees={annees} cochees={cochees} />}
