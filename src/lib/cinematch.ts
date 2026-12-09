@@ -141,6 +141,8 @@ export type ResultatCineMatch = {
   photo: string | null;
   /** Les questions où la personne et son match ont donné la même réponse. */
   questionsMatchees: string[];
+  /** Les 3 films préférés du match d'un CinéFan (09/12/2026 ; 0396), montrés avec son prénom. */
+  filmsDuMatch: { id: string; titre: string; film_id: number | null }[];
 };
 
 /**
@@ -169,6 +171,7 @@ export async function resultatCineMatch(
   let nom: string | null = null;
   let photo: string | null = null;
   let questionsMatchees: string[] = [];
+  let filmsDuMatch: ResultatCineMatch["filmsDuMatch"] = [];
   const admin = createAdminClient();
   if (match && admin) {
     const { data: leMatch } = await admin
@@ -188,6 +191,16 @@ export async function resultatCineMatch(
         ? (leMatch?.first_name?.trim() || leMatch?.full_name?.trim().split(/\s+/)[0] || null)
         : (leMatch?.full_name ?? leMatch?.first_name ?? null);
     }
+    // Les 3 films préférés du match (09/12/2026, Sarah : « Oui, ajoute-les ») :
+    // entre CinéFans, à la même condition que le prénom et la photo.
+    if (cinefan && nomVisible) {
+      const { data: films } = await admin
+        .from("profil_films_preferes")
+        .select("id, titre, film_id")
+        .eq("profile_id", match.profileId)
+        .order("created_at", { ascending: true });
+      filmsDuMatch = (films ?? []) as ResultatCineMatch["filmsDuMatch"];
+    }
     if (leMatch?.avatar_url) {
       photo = nomVisible ? photoNette(leMatch.avatar_url) : `/api/talents/photo?id=${match.profileId}`;
     }
@@ -206,5 +219,6 @@ export async function resultatCineMatch(
     nom,
     photo,
     questionsMatchees,
+    filmsDuMatch,
   };
 }

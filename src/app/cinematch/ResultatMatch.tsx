@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AffichePreferee from "@/components/AffichePreferee";
 import AvatarMembre from "@/components/AvatarMembre";
 import formStyles from "@/components/form.module.css";
 import type { Match } from "@/lib/cinematch";
@@ -21,6 +22,7 @@ export default function ResultatMatch({
   photo,
   connecte = false,
   sansFiche = false,
+  films = [],
 }: {
   match: Match | null;
   adherent?: boolean;
@@ -29,6 +31,8 @@ export default function ResultatMatch({
   connecte?: boolean;
   /** Le match d'un CinéFan : son prénom, sans lien vers une fiche (07/12/2026). */
   sansFiche?: boolean;
+  /** Les 3 films préférés du match d'un CinéFan (09/12/2026). */
+  films?: { id: string; titre: string; film_id: number | null }[];
 }) {
   if (!match) {
     return <p className={formStyles.hint}>{TEXTES.aucunMatch}</p>;
@@ -46,7 +50,7 @@ export default function ResultatMatch({
       }}
     >
       <div style={{ display: "flex", justifyContent: "center" }}>
-        <AvatarMembre src={photo ?? null} lettre={lettreDuMetier(match.metier)} taille={72} />
+        <AvatarMembre src={photo ?? null} lettre={sansFiche && nom ? nom.trim().charAt(0).toUpperCase() : lettreDuMetier(match.metier)} taille={72} />
       </div>
       <p style={{ fontSize: 44, fontWeight: 800, margin: "6px 0", color: "var(--rouge-wfg, #da2c25)" }}>
         {match.pourcentage} %
@@ -62,9 +66,21 @@ export default function ResultatMatch({
       )}
 
       {nom && sansFiche ? (
-        <p style={{ margin: "16px 0 0" }}>
-          <strong>{nom}</strong>
-        </p>
+        <>
+          <p style={{ margin: "16px 0 0" }}>
+            <strong>{nom}</strong>
+          </p>
+          {films.length > 0 && (
+            <div style={{ margin: "16px auto 0", maxWidth: 340 }}>
+              <p className={formStyles.hint} style={{ margin: "0 0 8px" }}>Ses 3 films préférés</p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, textAlign: "left" }}>
+                {films.map((f) => (
+                  <AffichePreferee key={f.id} id={f.id} titre={f.titre} avecAffiche={f.film_id != null} />
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       ) : nom ? (
         <p style={{ margin: "16px 0 0" }}>
           <Link href={`/membres/${match.profileId}`}>

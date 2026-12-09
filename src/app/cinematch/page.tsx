@@ -81,7 +81,7 @@ export default async function CineMatchPage({
     await admin.auth.admin.updateUserById(user.id, { user_metadata: { reponses_cinematch: null } });
   }
 
-  const { nbReponses, assez, match, adherent, category, nom, photo, questionsMatchees, manquants, gratuit } =
+  const { nbReponses, assez, match, adherent, category, nom, photo, questionsMatchees, manquants, gratuit, filmsDuMatch } =
     await resultatCineMatch(supabase, user.id);
 
   return (
@@ -119,7 +119,7 @@ export default async function CineMatchPage({
         </p>
       )}
       {assez && (
-        <ResultatMatch match={match} adherent={adherent || gratuit} nom={nom} photo={photo} connecte sansFiche={gratuit} />
+        <ResultatMatch match={match} adherent={adherent || gratuit} nom={nom} photo={photo} connecte sansFiche={gratuit} films={filmsDuMatch} />
       )}
       <QuestionnaireCineMatch userId={user.id} retour="/cinematch" questionsMatchees={questionsMatchees} />
     </PageShell>
