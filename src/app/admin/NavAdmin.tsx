@@ -30,6 +30,8 @@ const PAGES = [
   { href: "/admin/photos", libelle: "Photos" },
   { href: "/admin/profils-en-double", libelle: "Profils en double" },
   { href: "/admin/sans-pays", libelle: "Profils sans pays" },
+  // Les CinéFans : l'écran des membres déjà filtré, les plus récents en haut (09/12, Sarah).
+  { href: "/admin/membres?metier=Cin%C3%A9Fan", libelle: "CinéFans" },
   { href: "/admin/temoignages", libelle: "Témoignages" },
   { href: "/admin/ateliers", libelle: "Ateliers" },
   { href: "/admin/tchat", libelle: "Tchat" },
