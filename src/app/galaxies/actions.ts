@@ -119,6 +119,22 @@ export async function rechercherProjets(
 
   const supabase = await createClient();
 
+  // Le nom d'une sélection de la Maison (09/12, Sarah : « la sélection
+  // seule ») : « Clermont-Ferrand 2023 » donne les projets de cette
+  // sélection, dans l'ordre des Galaxies, filtres compris, sans complément
+  // par le sens ni trait.
+  const { data: selection } = await supabase.rpc("selection_tapee", { q });
+  if (typeof selection === "string" && selection) {
+    const { data: ordre } = await supabase.rpc("pitchotheque", {
+      p_limite: LIMITE,
+      p_decalage: (page - 1) * LIMITE,
+      ...parametresRpc({ ...filtres, selection }),
+    });
+    const lignes = (ordre ?? []) as { id: string; total: number }[];
+    const total = Number(lignes[0]?.total ?? 0);
+    return cartesDesProjets(supabase, lignes.map((l) => l.id), total, total);
+  }
+
   // Les filtres de la recherche avancée s'ajoutent au mot cherché. On
   // demande toute la liste par les lettres (jusqu'à LETTRES_MAX) : il faut
   // la connaître entière pour que le sens n'y répète rien.
@@ -158,6 +174,16 @@ export async function rechercherProjets(
   }
   if (ids.length === 0) return { projets: [], total: 0, nbAvantLeTrait: 0 };
   ids = ids.slice((page - 1) * LIMITE, page * LIMITE);
+  return cartesDesProjets(supabase, ids, total, nbAvantLeTrait);
+}
+
+/** Les cartes d'une page de résultats, dans l'ordre des ids donnés. */
+async function cartesDesProjets(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  ids: string[],
+  total: number,
+  nbAvantLeTrait: number,
+): Promise<ResultatRecherche> {
   if (ids.length === 0) return { projets: [], total, nbAvantLeTrait };
 
   const { data: projects } = await clientCartes(supabase)
