@@ -224,8 +224,8 @@ const SERVICES: Noeud[] = [
     nom: "Pack Soleils",
     icone: "gravity",
     texte:
-      "Pack Soleils : 5, 10 ou 20 soleils à utiliser quand tu veux, pour ouvrir d’autres projets et contacter leurs Talents. 2,50 € le soleil pour les adhérents.",
-    // À 0 €, sans le prix des adhérents (15/11, mots de Sarah).
+      "Pack Soleils : 5, 10 ou 20 soleils à utiliser quand tu veux, pour ouvrir d’autres projets et contacter leurs Talents. Prix dégressif pour les adhérents.",
+    // À 0 €, sans le prix dégressif (15/11, mots de Sarah).
     texteZero:
       "Pack Soleils : 5, 10 ou 20 soleils à utiliser quand tu veux, pour ouvrir d’autres projets et contacter leurs Talents.",
     film: "pack-soleils",
@@ -775,10 +775,10 @@ const RECAP: LigneRecap[] = [
   },
 ];
 
-// Adhérents : 2,50 € le soleil (Sarah, 08/12 ; avant : 22, 40, 70 €) ; les non-adhérents paient 5 € le soleil (décision du 10/11).
+// La grille dégressive des adhérents : 3,50 € le soleil au départ (Sarah, 09/12 ; le 08/12 : 2,50 € ; avant : 22, 40, 70 €) ; les non-adhérents paient 5 € le soleil (décision du 10/11).
 const GRILLE_CREDITS: { nombre: number; prix: number }[] = [
-  { nombre: 5, prix: 12.5 },
-  { nombre: 10, prix: 25 },
+  { nombre: 5, prix: 17.5 },
+  { nombre: 10, prix: 30 },
   { nombre: 20, prix: 50 },
 ];
 
