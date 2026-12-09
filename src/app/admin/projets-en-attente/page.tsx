@@ -9,6 +9,7 @@ import FormulaireAttribuer from "./FormulaireAttribuer";
 import MemoProjet from "./MemoProjet";
 import LienScenario from "../LienScenario";
 import { LANGUES_PAR_DEFAUT } from "@/lib/langues";
+import { lienPdfAuLieuDe } from "@/lib/coffre";
 
 type PendingProject = {
   project_id: string;
@@ -251,7 +252,8 @@ export default async function ProjetsEnAttentePage() {
     const urlDe = new Map((signes ?? []).map((u) => [u.path, u.signedUrl]));
     for (const [projet, chemin] of cheminDe) {
       const url = urlDe.get(chemin);
-      if (url) lienScenario.set(projet, url);
+      const lien = lienPdfAuLieuDe(url, chemin);
+      if (lien) lienScenario.set(projet, lien);
     }
   }
 

@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import LienScenario from "../LienScenario";
 import NavAdmin from "../NavAdmin";
 import styles from "../admin.module.css";
+import { lienPdfAuLieuDe } from "@/lib/coffre";
 
 /**
  * Les projets sans image de présentation (24/11, Sarah : « plus pratique
@@ -113,7 +114,7 @@ async function lireScenarios(ids: string[]): Promise<Map<string, { url: string; 
         .createSignedUrls(fichiers.map((f) => f.storage_path as string), 60 * 60);
       const parChemin = new Map((signes ?? []).map((x) => [x.path, x.signedUrl]));
       for (const f of fichiers) {
-        const url = parChemin.get(f.storage_path as string);
+        const url = lienPdfAuLieuDe(parChemin.get(f.storage_path as string), f.storage_path as string);
         if (!url) continue;
         const projet = f.project_id as string;
         liens.set(projet, [...(liens.get(projet) ?? []), { url, nom: (f.original_name as string | null) ?? null }]);

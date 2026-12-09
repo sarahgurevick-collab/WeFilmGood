@@ -10,6 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
 import { prixLectureCentimes } from "@/lib/lecture-paiement";
 import { euros } from "@/lib/euros";
+import { lienPdfAuLieuDe } from "@/lib/coffre";
 
 /**
  * Le scénario dans sa ligne de « Mes projets » (04/12/2026, Sarah : « c'est
@@ -48,7 +49,7 @@ export default async function ScenarioEnLigne({
     const { data: signe } = await (createAdminClient() ?? supabase).storage
       .from("scenarios")
       .createSignedUrl(scenario.storage_path, 60 * 60);
-    lienScenario = signe?.signedUrl ?? null;
+    lienScenario = lienPdfAuLieuDe(signe?.signedUrl, scenario.storage_path);
   }
 
   const [{ data: adherent }, { data: estAdmin }, { data: statutProjet }, { data: etatBrut }, { data: demandesPayees }, { data: enCoursLe }] =

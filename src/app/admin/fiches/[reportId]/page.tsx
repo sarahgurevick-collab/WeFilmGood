@@ -12,6 +12,7 @@ import BoutonEnregistrer from "./BoutonEnregistrer";
 import { FORMATS } from "@/app/projet/ChampsFiche";
 import PanneauFilmsAVoir from "../PanneauFilmsAVoir";
 import LienScenario from "../../LienScenario";
+import { lienPdfAuLieuDe } from "@/lib/coffre";
 
 type Report = {
   id: string;
@@ -100,7 +101,7 @@ export default async function FicheAdminPage({
     const pdf = liste.find((f) => f.uploaded_at <= report.submitted_at) ?? liste[0];
     if (pdf) {
       const { data: signe } = await supabase.storage.from("scenarios").createSignedUrl(pdf.storage_path, 60 * 60);
-      scenarioUrl = signe?.signedUrl ?? null;
+      scenarioUrl = lienPdfAuLieuDe(signe?.signedUrl, pdf.storage_path);
     }
   }
 

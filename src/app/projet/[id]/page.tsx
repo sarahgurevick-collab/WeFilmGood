@@ -44,6 +44,7 @@ import { assezDecrit, aCocheLeMetier, comedypitchsDuProjet, projetAccepte } from
 import { musicpitchsDuProjet, peutDeposerMusicPitch } from "@/lib/musicpitch";
 import BlocMusicPitch from "./BlocMusicPitch";
 import comedyStyles from "./comedypitch.module.css";
+import { lienPdfAuLieuDe } from "@/lib/coffre";
 
 const FORMATS_LISIBLES: Record<string, string> = {
   long_metrage: "Long métrage",
@@ -253,7 +254,7 @@ export default async function ProjetPage({
   const scenario = (fichiers ?? []).filter((f) => f.kind === "scenario").at(-1) ?? null;
   const urlScenario =
     estAdmin === true && scenario
-      ? (await supabase.storage.from("scenarios").createSignedUrl(scenario.storage_path, 60 * 60)).data?.signedUrl ?? null
+      ? lienPdfAuLieuDe((await supabase.storage.from("scenarios").createSignedUrl(scenario.storage_path, 60 * 60)).data?.signedUrl, scenario.storage_path)
       : null;
   // Les autres documents joints au projet (synopsis, dossiers, annexes) : des
   // liens signés pour l'administration, nommés d'après le fichier (19/11).
@@ -266,7 +267,7 @@ export default async function ProjetPage({
               .map(async (f) => ({
                 id: f.id,
                 nom: f.original_name ?? "Document",
-                url: (await supabase.storage.from("scenarios").createSignedUrl(f.storage_path, 60 * 60)).data?.signedUrl ?? null,
+                url: lienPdfAuLieuDe((await supabase.storage.from("scenarios").createSignedUrl(f.storage_path, 60 * 60)).data?.signedUrl, f.storage_path),
               })),
           )
         ).filter((d) => d.url)

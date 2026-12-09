@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import { alleger } from "@/lib/image";
+import { chiffrer, empreinte } from "@/lib/coffre";
 
 /**
  * Les fichiers d'un projet, côté serveur : images (vignette, mood board,
@@ -80,9 +81,12 @@ export async function deposerScenario(
       .replace(/^-+|-+$/g, "")
       .slice(0, 120) || "scenario";
   const chemin = `${ownerId}/${Date.now()}-${nomRange}.pdf`;
+  // Le coffre (09/12, Sarah ; 0393) : l'empreinte est prise sur le fichier
+  // tel que l'auteur le dépose, puis le fichier est rangé chiffré.
+  const clair = Buffer.from(await fichier.arrayBuffer());
   const { error } = await supabase.storage
     .from("scenarios")
-    .upload(chemin, fichier, { contentType: "application/pdf" });
+    .upload(chemin, chiffrer(clair), { contentType: "application/pdf" });
   if (error) {
     console.error("Dépôt de scénario refusé :", error.message);
     return false;
@@ -103,6 +107,25 @@ export async function deposerScenario(
     original_name: fichier.name,
   });
   if (ligne) return false;
+  // L'empreinte datée : gardée pour toujours, même si le scénario est
+  // remplacé ou le projet supprimé. Posée par le serveur ; un échec ne
+  // bloque pas le dépôt (le rattrapage scripts/coffre-pdf.mjs la reprend).
+  const coffre = createAdminClient();
+  if (coffre) {
+    const { data: projet } = await coffre.from("projects").select("title").eq("id", projectId).maybeSingle<{ title: string | null }>();
+    const { error: e } = await coffre.from("coffre_empreintes").insert({
+      project_id: projectId,
+      owner_id: ownerId,
+      titre: projet?.title ?? null,
+      kind: "scenario",
+      storage_path: chemin,
+      original_name: fichier.name,
+      taille: clair.length,
+      empreinte: empreinte(clair),
+      depose_le: new Date().toISOString(),
+    });
+    if (e) console.error("Empreinte du dépôt non posée :", chemin, e.message);
+  }
   if (anciens?.length) {
     await supabase.from("project_files").delete().in("id", anciens.map((a) => a.id));
     // L'auteur n'a plus la main sur le fichier d'un projet déjà envoyé

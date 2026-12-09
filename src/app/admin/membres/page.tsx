@@ -25,6 +25,7 @@ import SupprimerMembre from "./SupprimerMembre";
 import LienScenario from "../LienScenario";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { photoNette } from "@/lib/photo";
+import { lienPdfAuLieuDe } from "@/lib/coffre";
 
 type Membre = {
   profile_id: string;
@@ -421,7 +422,7 @@ export default async function MembresPage({
   const urlSignee = new Map((signes ?? []).filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
   const scenarioDe = (projectId: string) => {
     const chemin = cheminScenario.get(projectId);
-    const url = chemin ? urlSignee.get(chemin) : undefined;
+    const url = chemin ? lienPdfAuLieuDe(urlSignee.get(chemin), chemin) : null;
     return url ? <LienScenario href={url} petit /> : null;
   };
 

@@ -9,6 +9,7 @@ import { positionDepuisCinq } from "@/lib/satisfaction";
 import SelecteurAnnees from "./SelecteurAnnees";
 import TableauFiches, { type LigneFiche } from "./TableauFiches";
 import LienScenario from "../LienScenario";
+import { lienPdfAuLieuDe } from "@/lib/coffre";
 
 /**
  * Le tableau de toutes les fiches de lecture — celles de WFG 1 et celles
@@ -372,7 +373,8 @@ export default async function TableauFichesPage({
         const parChemin = new Map((signes ?? []).map((x) => [x.path, x.signedUrl]));
         for (const [projet, chemin] of chemins) {
           const url = parChemin.get(chemin);
-          if (url) scenarioTrouve.set(projet, url);
+          const lien = lienPdfAuLieuDe(url, chemin);
+          if (lien) scenarioTrouve.set(projet, lien);
         }
       }
     }

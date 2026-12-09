@@ -9,6 +9,7 @@ import { submitReadingReport } from "./actions";
 import ScoreSlider from "./ScoreSlider";
 import { prenomsDesAuteurs } from "@/lib/prenom-auteur";
 import { nomDeLangue } from "@/lib/langues";
+import { lienPdfAuLieuDe } from "@/lib/coffre";
 
 type Assignment = {
   id: string;
@@ -82,8 +83,10 @@ export default async function RedactionFichePage({
         download: scenario.original_name ?? "scenario.pdf",
       }),
     ]);
-    lireUrl = lecture.data?.signedUrl ?? null;
-    telechargerUrl = telechargement.data?.signedUrl ?? null;
+    lireUrl = lienPdfAuLieuDe(lecture.data?.signedUrl, scenario.storage_path);
+    telechargerUrl = lienPdfAuLieuDe(telechargement.data?.signedUrl, scenario.storage_path, {
+      telecharger: scenario.original_name ?? "scenario.pdf",
+    });
   }
 
   return (

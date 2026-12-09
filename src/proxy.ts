@@ -62,6 +62,9 @@ export default async function proxy(request: NextRequest) {
   // visiteurs et le globe de traduction.
   const dejaAutorise =
     (request.method === "GET" && path === "/api/assistant") ||
+    // Le PDF du coffre (09/12) : l'adresse est signée et bonne une heure,
+    // c'est la page du lecteur qui la lui donne.
+    (request.method === "GET" && path === "/api/pdf") ||
     CHEMINS_LECTEUR.some((p) => path === p || path.startsWith(`${p}/`));
 
   if (user && !dejaAutorise) {

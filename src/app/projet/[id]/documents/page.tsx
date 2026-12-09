@@ -20,6 +20,7 @@ import AvoirDepotBloc from "@/components/AvoirDepotBloc";
 import { SOLEILS_PAR_AVOIR, avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
 import { prixLectureCentimes } from "@/lib/lecture-paiement";
 import { euros } from "@/lib/euros";
+import { lienPdfAuLieuDe } from "@/lib/coffre";
 
 type Fichier = { id: string; kind: string; storage_path: string; original_name: string | null };
 
@@ -89,7 +90,7 @@ export default async function DocumentsPage({
     const { data: signe } = await (createAdminClient() ?? supabase).storage
       .from("scenarios")
       .createSignedUrl(scenario.storage_path, 60 * 60);
-    lienScenario = signe?.signedUrl ?? null;
+    lienScenario = lienPdfAuLieuDe(signe?.signedUrl, scenario.storage_path);
   }
 
   // Le StoryPitch (22/10) : ce qui est en ligne (Vimeo), ce qui attend, et
