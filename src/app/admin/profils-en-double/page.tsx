@@ -16,6 +16,8 @@ import Groupe, { type ProfilDouble } from "./Groupe";
  * Le profil proposé à garder suit les règles du 27/11 : producteur d'abord,
  * puis adhérent, puis le plus de projets, la photo, la bio, la connexion la
  * plus récente. Sarah peut en choisir un autre d'un clic.
+ * Le profil qu'elle garde conserve SA catégorie (09/12, 0394) : garder
+ * l'auteur plutôt que le producteur ne le transforme plus en producteur.
  */
 
 type Ligne = {
