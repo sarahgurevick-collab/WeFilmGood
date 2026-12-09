@@ -192,27 +192,25 @@ export default function TambourCineMatch({
   // Choisir dans la liste fait tourner le tambour (comme les mots-clés,
   // 05/12 : « c'est plus rapide ») ; écrire dans le champ libre s'enregistre
   // après un court silence.
-  useEffect(() => {
-    const noeud = boite.current;
-    if (!noeud) return;
-    const surChangement = (e: Event) => {
+  //
+  // 09/12/2026 : ces changements sont écoutés par React (onChange sur la
+  // boîte), plus par un écouteur posé à la main. L'écouteur à la main
+  // passait AVANT le champ libre : il redessinait le tambour pendant la
+  // frappe, React remettait le champ à son ancienne valeur et la lettre
+  // tapée disparaissait (Serge Lequeau : « quand il écrit, cela disparaît »).
+  const surChangement = useCallback(
+    (cible: EventTarget) => {
       relire();
-      const cible = e.target;
-      if (cible instanceof HTMLSelectElement && e.type === "change") {
+      if (cible instanceof HTMLSelectElement) {
         enregistrer();
         if (cible.value) window.setTimeout(() => allerA(cranCourant.current + 1), 350);
       } else if (auto && cible instanceof HTMLInputElement) {
         if (attente.current) window.clearTimeout(attente.current);
         attente.current = window.setTimeout(enregistrer, 900);
       }
-    };
-    noeud.addEventListener("change", surChangement);
-    noeud.addEventListener("input", surChangement);
-    return () => {
-      noeud.removeEventListener("change", surChangement);
-      noeud.removeEventListener("input", surChangement);
-    };
-  }, [auto, relire, enregistrer, allerA]);
+    },
+    [auto, relire, enregistrer, allerA],
+  );
 
   // Le pouce (ou la souris) : glisser vers le haut = question suivante.
   const depart = useRef<number | null>(null);
@@ -231,7 +229,7 @@ export default function TambourCineMatch({
   const verrou = questions.some((q) => q.verrouillee);
 
   return (
-    <div ref={boite} className={t.tambour}>
+    <div ref={boite} className={t.tambour} onChange={(e) => surChangement(e.target)}>
       {verrou && <p className={t.note}>{TEXTES.reponsesVerrouillees}</p>}
 
       <div className={t.crans}>
