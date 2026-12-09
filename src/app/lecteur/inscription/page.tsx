@@ -15,7 +15,7 @@ export default async function LecteurInscriptionPage({
         <p className={formStyles.hint}>
           Un email vient de t&apos;être envoyé. Clique sur le lien qu&apos;il
           contient : ton compte sera activé et tu seras connecté. Rien reçu ?
-          Regarde dans les indésirables.
+          Regarde dans les indésirables ou les notifications.
         </p>
       </PageShell>
     );

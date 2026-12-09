@@ -47,7 +47,7 @@ export default async function ConnexionPage({
           les messages et regarder les StoryPitchs n&apos;importe où.
         </p>
         <p className={formStyles.annonceSuite}>
-          Rien reçu après quelques minutes ? Regarde dans les indésirables, ou{" "}
+          Rien reçu après quelques minutes ? Regarde dans les indésirables ou les notifications, ou{" "}
           <Link href="/connexion">recommence</Link>.
         </p>
       </AuthCard>
@@ -62,7 +62,7 @@ export default async function ConnexionPage({
           Ouvre ta boîte mail et clique sur le lien : tu seras connecté.
         </p>
         <p className={formStyles.annonceSuite}>
-          Rien reçu après quelques minutes ? Regarde dans les indésirables, ou{" "}
+          Rien reçu après quelques minutes ? Regarde dans les indésirables ou les notifications, ou{" "}
           <Link href="/connexion">recommence</Link>.
         </p>
       </AuthCard>

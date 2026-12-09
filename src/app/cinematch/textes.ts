@@ -36,7 +36,7 @@ export const TEXTES = {
   emailBouton: "Découvrir mon Match",
   emailEnvoye: (email: string) =>
     `Un email vient d'être envoyé à ${email}. Clique sur le lien qu'il contient : tu découvriras ton Match.`,
-  emailRien: "Rien reçu après quelques minutes ? Regarde dans les indésirables.",
+  emailRien: "Rien reçu après quelques minutes ? Regarde dans les indésirables ou les notifications.",
   emailInvalide: "Cette adresse email n'est pas valide.",
 
   // Le nom : un profil complet ET une adhésion (ou des soleils, pas encore en vente).

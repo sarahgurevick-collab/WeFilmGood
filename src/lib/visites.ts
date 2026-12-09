@@ -37,7 +37,7 @@ export const VISITE_INSCRIPTION: EtapeVisite[] = [
   {
     cible: '[data-visite="creer"]',
     titre: "Créer mon profil",
-    texte: "Un email t'est envoyé aussitôt. Clique sur le lien qu'il contient : ton profil est activé. Rien reçu ? Regarde dans les indésirables.",
+    texte: "Un email t'est envoyé aussitôt. Clique sur le lien qu'il contient : ton profil est activé. Rien reçu ? Regarde dans les indésirables ou les notifications.",
     titreEn: "Create my profile",
     texteEn: "An email is sent to you right away. Click the link it contains: your profile is activated. Nothing received? Check your spam folder.",
   },
