@@ -245,12 +245,16 @@ export default function TableauFiches({
           <table className={`${adminStyles.table} ${styles.table}`}>
             <thead>
               <tr>
-                {COLONNES.map(({ cle, libelle }) => entete(cle, libelle))}
+                {/* « Réalisateur + pays » se range à côté du titre (09/12, Sarah). */}
+                {COLONNES.flatMap(({ cle, libelle }) =>
+                  cle === "titre" && colonne === "realisation"
+                    ? [entete(cle, libelle), entete("paysAuteur", "Réalisateur + pays")]
+                    : [entete(cle, libelle)],
+                )}
                 <th>Analyse</th>
                 {colonne === "satisfaction" && entete("satisfaction", "Satisfaction")}
                 {colonne === "selection" && <th>Sélection MdS</th>}
                 {colonne === "bandeau" && <th>Bandeau</th>}
-                {colonne === "realisation" && entete("paysAuteur", "Réalisateur + pays")}
               </tr>
             </thead>
             <tbody>
@@ -287,6 +291,12 @@ export default function TableauFiches({
                       (l.titre ?? "Projet supprimé")
                     )}
                   </td>
+                  {/* Une seule ligne dans le sélecteur (09/12, Sarah : « R pour
+                      réalisateur me suffit. A côté son code pays ») : le filtre
+                      ne garde que les auteurs qui réalisent, d'où le R. */}
+                  {colonne === "realisation" && (
+                    <td className={styles.serre}>R {l.paysAuteur ?? "—"}</td>
+                  )}
                   <td className={styles.serre}>{formatCourt(l) || "—"}</td>
                   <td className={`${styles.serre} ${styles.note}`}>
                     <Note ligne={l} />
@@ -343,12 +353,6 @@ export default function TableauFiches({
                         "—"
                       )}
                     </td>
-                  )}
-                  {/* Une seule ligne dans le sélecteur (09/12, Sarah : « R pour
-                      réalisateur me suffit. A côté son code pays ») : le filtre
-                      ne garde que les auteurs qui réalisent, d'où le R. */}
-                  {colonne === "realisation" && (
-                    <td className={styles.serre}>R {l.paysAuteur ?? "—"}</td>
                   )}
                   {colonne === "selection" && (
                   <td className={styles.selection}>
