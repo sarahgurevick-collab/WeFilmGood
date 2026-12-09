@@ -3,6 +3,21 @@ import type { AnneeSelection } from "./selectionsCannes";
 /** Sélections du festival Paris Courts Devant, année par année. */
 export const SELECTIONS_PCDV: AnneeSelection[] = [
   {
+    annee: 2027,
+    blocs: [
+      {
+        titre: '"Un pitch pour un long"',
+        entrees: [
+          '"Walka" - Sacha Arethura - France',
+          '"Les terres fertiles" - Alexandra Mignien - France',
+          '"Pardonner" - Caroline Mennereau - France',
+          '"Hors-sol" - Sébastien Conche - France',
+          "\"Kill Jean / Escapade d'une groupie\" - Alain Mamou Mani - France",
+        ],
+      },
+    ],
+  },
+  {
     annee: 2026,
     blocs: [
       {
