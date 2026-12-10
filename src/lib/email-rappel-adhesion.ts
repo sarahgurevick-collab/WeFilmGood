@@ -86,7 +86,7 @@ export async function envoyerRappelsFinAdhesion() {
       <p style="font-size: 17px; font-weight: 600;">Bonjour${prenom ? ` ${echapper(prenom)}` : ""},</p>
       <p>Ton adhésion à WeFilmGood se termine le ${fin}. Elle ne se renouvelle pas toute seule.</p>
       <p>Pour garder l'accès à ton soleil du jour, ta messagerie et aux différents Matchs organisés par la Maison des Scénaristes, tu peux la renouveler dès maintenant. Tu ne perds aucun jour : la nouvelle année commence à la fin de celle-ci.</p>
-      <p>Cette adhésion est importante pour aider les actions en Festival de la Maison des Scénaristes et la gestion de sa plateforme.</p>
+      <p>Ton adhésion est importante pour aider les actions en Festival de la Maison des Scénaristes et la gestion de sa plateforme.</p>
       <p style="margin: 28px 0;">
         <a href="${site}/adhesion" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 999px; text-decoration: none; font-weight: 600;">Renouveler mon adhésion</a>
       </p>
