@@ -10,7 +10,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * (memberships.rappel_fin_envoye_le, 0403). Appelé chaque heure par le
  * rattrapage HelloAsso.
  *
- * TEXTE EN ATTENTE DE VALIDATION PAR SARAH : tant que RAPPEL_ADHESION_EMAIL
+ * Texte de Sarah (10/12) pour le paragraphe du renouvellement et celui sur
+ * les actions en Festival. Tant que RAPPEL_ADHESION_EMAIL
  * n'est pas à « oui » dans .env.local, rien n'est envoyé.
  *
  * Pas de rappel si le membre a déjà renouvelé (une autre adhésion active
@@ -84,7 +85,8 @@ export async function envoyerRappelsFinAdhesion() {
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px;">
       <p style="font-size: 17px; font-weight: 600;">Bonjour${prenom ? ` ${echapper(prenom)}` : ""},</p>
       <p>Ton adhésion à WeFilmGood se termine le ${fin}. Elle ne se renouvelle pas toute seule.</p>
-      <p>Pour garder l'accès aux fiches des projets, ton soleil du jour et ta messagerie, tu peux la renouveler dès maintenant. Tu ne perds aucun jour : la nouvelle année commence à la fin de celle-ci.</p>
+      <p>Pour garder l'accès à ton soleil du jour, ta messagerie, et aux différents Match organisés par la Maison des Scénaristes, tu peux la renouveler dès maintenant. Tu ne perds aucun jour : la nouvelle année commence à la fin de celle-ci.</p>
+      <p>Cette adhésion est importante pour aider les actions en Festival de la Maison des Scénaristes et la gestion de sa plateforme.</p>
       <p style="margin: 28px 0;">
         <a href="${site}/adhesion" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 999px; text-decoration: none; font-weight: 600;">Renouveler mon adhésion</a>
       </p>
