@@ -5,7 +5,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 /**
  * L'avoir du dépôt (Sarah, 08-09/12/2026 ; migration 0388) : chaque dépôt
  * payé par un adhérent lui donne 7 € d'avoir, à prendre en 7 € de moins sur
- * son prochain dépôt ou en 2 soleils. Réservé aux adhérents, valable
+ * son prochain dépôt ou en soleils, un à la fois (3,50 € le soleil ; ce qui
+ * reste de l'avoir se déduit du dépôt suivant — 0400). Réservé aux adhérents, valable
  * jusqu'à la fin de l'adhésion en cours.
  *
  * L'avoir est donné dans la base, au paiement (déclencheur
@@ -16,12 +17,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * s'en servir. Les avoirs, eux, sont déjà donnés à chaque dépôt payé.
  */
 export const AVOIR_DEPOT_CENTIMES = 700;
-export const SOLEILS_PAR_AVOIR = 2;
+/** Ce que vaut un soleil pris sur l'avoir (le soleil adhérent du Pack de 5). */
+export const SOLEIL_AVOIR_CENTIMES = 350;
 
 export function avoirOuvert(estAdmin: boolean): boolean {
   return process.env.AVOIR_DEPOT === "oui" || estAdmin;
 }
 
+/** amount_cents : ce qui RESTE de l'avoir, soleils déjà pris retirés. */
 export type AvoirDepot = { id: string; amount_cents: number; expire_le: string | null };
 
 /**
@@ -32,12 +35,14 @@ export type AvoirDepot = { id: string; amount_cents: number; expire_le: string |
 export async function avoirDisponible(client: SupabaseClient, profileId: string): Promise<AvoirDepot | null> {
   const { data } = await client
     .from("avoirs_depot")
-    .select("id, amount_cents, expire_le")
+    .select("id, amount_cents, expire_le, soleils")
     .eq("profile_id", profileId)
     .is("utilise_le", null)
     .or(`expire_le.is.null,expire_le.gt.${new Date().toISOString()}`)
     .order("cree_le", { ascending: true })
     .limit(1)
-    .maybeSingle<AvoirDepot>();
-  return data ?? null;
+    .maybeSingle<AvoirDepot & { soleils: number | null }>();
+  if (!data) return null;
+  const reste = data.amount_cents - (data.soleils ?? 0) * SOLEIL_AVOIR_CENTIMES;
+  return reste > 0 ? { id: data.id, amount_cents: reste, expire_le: data.expire_le } : null;
 }

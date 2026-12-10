@@ -17,7 +17,7 @@ import EnvoiVideopitch, { type DepotAffiche } from "./EnvoiVideopitch";
 import VideopitchLecteur from "@/components/VideopitchLecteur";
 import { createAdminClient } from "@/lib/supabase/admin";
 import AvoirDepotBloc from "@/components/AvoirDepotBloc";
-import { SOLEILS_PAR_AVOIR, avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
+import { avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
 import { prixLectureCentimes } from "@/lib/lecture-paiement";
 import { euros } from "@/lib/euros";
 import { lienPdfAuLieuDe } from "@/lib/coffre";
@@ -370,7 +370,7 @@ export default async function DocumentsPage({
 
       {!scenarioModifiable && blocEnvoi}
       {avoirPris === "soleils" && (
-        <p className={profilStyles.ok}>{SOLEILS_PAR_AVOIR} soleils ont été ajoutés.</p>
+        <p className={profilStyles.ok}>1 soleil a été ajouté.</p>
       )}
       {avoir && projet.owner_id === user?.id && <AvoirDepotBloc avoir={avoir} projectId={projet.id} />}
       {paiement === "bientot" && (

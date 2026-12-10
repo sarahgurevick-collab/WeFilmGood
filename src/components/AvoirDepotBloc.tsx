@@ -1,11 +1,11 @@
 import formStyles from "@/components/form.module.css";
 import { euros } from "@/lib/euros";
-import { SOLEILS_PAR_AVOIR, type AvoirDepot } from "@/lib/avoir-depot";
+import { SOLEIL_AVOIR_CENTIMES, type AvoirDepot } from "@/lib/avoir-depot";
 import { prendreSoleilsAvecAvoir } from "@/app/projet/[id]/documents/actions";
 
 /**
  * L'avoir du dépôt, dit à l'adhérent (09/12/2026) : ce qu'il a, jusqu'à
- * quand, et le bouton qui l'échange contre 2 soleils. Sans geste de sa
+ * quand, et le bouton qui en échange 3,50 € contre 1 soleil (10/12). Sans geste de sa
  * part, l'avoir se déduit tout seul de son prochain dépôt.
  *
  * TEXTES EN ATTENTE DE VALIDATION PAR SARAH (voir lib/avoir-depot).
@@ -37,6 +37,7 @@ export default function AvoirDepotBloc({
         Tu as {montant} € d&apos;avoir à utiliser sur ton prochain dépôt ou à convertir en soleils.
         {jusquAu ? ` Valable jusqu'au ${jusquAu}.` : ""}
       </p>
+      {avoir.amount_cents >= SOLEIL_AVOIR_CENTIMES && (
       <form action={prendreSoleilsAvecAvoir} style={{ marginTop: 12 }}>
         <input type="hidden" name="project_id" value={projectId} />
         {demande && (
@@ -46,9 +47,10 @@ export default function AvoirDepotBloc({
           </>
         )}
         <button type="submit" className={formStyles.submit}>
-          Prendre {SOLEILS_PAR_AVOIR} soleils
+          Prendre 1 soleil
         </button>
       </form>
+      )}
     </div>
   );
 }

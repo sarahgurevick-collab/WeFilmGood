@@ -7,7 +7,7 @@ import styles from "@/app/adhesion/retour/retour.module.css";
 import { verifierDemandeLecture } from "@/lib/lecture-paiement";
 import { createClient } from "@/lib/supabase/server";
 import AvoirDepotBloc from "@/components/AvoirDepotBloc";
-import { SOLEILS_PAR_AVOIR, avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
+import { avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
 
 /**
  * Le retour de HelloAsso après le paiement des 50 € de la lecture. On ne
@@ -77,7 +77,7 @@ export default async function RetourLecturePage({
             Voir ma fiche
           </Link>
           {avoirPris === "soleils" && (
-            <p className={styles.texte}>{SOLEILS_PAR_AVOIR} soleils ont été ajoutés.</p>
+            <p className={styles.texte}>1 soleil a été ajouté.</p>
           )}
           {avoir && <AvoirDepotBloc avoir={avoir} projectId={id} demande={d.id} centre />}
         </section>
