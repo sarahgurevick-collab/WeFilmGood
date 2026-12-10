@@ -1,6 +1,7 @@
 import { rattraperAdhesions, suivrePrelevements } from "@/lib/adhesion-paiement";
 import { rattraperDemandesLecture } from "@/lib/lecture-paiement";
 import { rattraperAchatsSoleils } from "@/lib/soleils-paiement";
+import { envoyerRappelsFinAdhesion } from "@/lib/email-rappel-adhesion";
 
 /**
  * Le rattrapage horaire : appelé toutes les heures par le serveur
@@ -18,5 +19,7 @@ export async function POST(request: Request) {
   const lectures = await rattraperDemandesLecture();
   const soleils = await rattraperAchatsSoleils();
   const prelevements = await suivrePrelevements();
-  return Response.json({ ...adhesions, lectures, soleils, prelevements });
+  // Rappel 15 jours avant la fin de l'adhésion (10/12/2026).
+  const rappels = await envoyerRappelsFinAdhesion();
+  return Response.json({ ...adhesions, lectures, soleils, prelevements, rappels });
 }
