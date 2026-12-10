@@ -22,8 +22,8 @@ export default async function CguvPage() {
       connecte={!!user}
     >
       {doc?.content ? (
-        <div style={{ whiteSpace: "pre-wrap", fontSize: 14, lineHeight: 1.7 }}>
-          {doc.content}
+        <div style={{ fontSize: 14, lineHeight: 1.7 }}>
+          {mettreEnForme(doc.content)}
         </div>
       ) : (
         <p className={formStyles.hint}>
@@ -34,4 +34,54 @@ export default async function CguvPage() {
       )}
     </PageShell>
   );
+}
+
+// Le texte est saisi en clair : « # » ouvre une partie, « Article … » un
+// article, « - » un élément de liste ; toute autre ligne est un paragraphe.
+function mettreEnForme(texte: string) {
+  const blocs: React.ReactNode[] = [];
+  let liste: string[] = [];
+  const fermerListe = () => {
+    if (liste.length) {
+      blocs.push(
+        <ul key={`l${blocs.length}`} style={{ margin: "0 0 12px", paddingLeft: 22 }}>
+          {liste.map((l, i) => (
+            <li key={i}>{l}</li>
+          ))}
+        </ul>,
+      );
+      liste = [];
+    }
+  };
+  for (const brute of texte.split("\n")) {
+    const ligne = brute.trim();
+    if (ligne.startsWith("- ")) {
+      liste.push(ligne.slice(2));
+      continue;
+    }
+    fermerListe();
+    if (!ligne) continue;
+    const k = `b${blocs.length}`;
+    if (ligne.startsWith("# ")) {
+      blocs.push(
+        <h2 key={k} style={{ fontSize: 20, margin: "36px 0 8px" }}>
+          {ligne.slice(2)}
+        </h2>,
+      );
+    } else if (/^Article \d+/.test(ligne)) {
+      blocs.push(
+        <h3 key={k} style={{ fontSize: 16, margin: "24px 0 6px" }}>
+          {ligne}
+        </h3>,
+      );
+    } else {
+      blocs.push(
+        <p key={k} style={{ margin: "0 0 10px" }}>
+          {ligne}
+        </p>,
+      );
+    }
+  }
+  fermerListe();
+  return blocs;
 }
