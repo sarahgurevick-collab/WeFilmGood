@@ -521,7 +521,7 @@ export default function FicheEnLigne({
           {films}
         </Ligne>
         <Ligne
-          titre="Scénario & prix"
+          titre="Scénario"
           resume={[...selections, textes.awards_detail].filter(Boolean).join(" · ")}
           fait={etat.scenario}
           ouverte={ouverte === "scenario" || ouverte === "prix"}

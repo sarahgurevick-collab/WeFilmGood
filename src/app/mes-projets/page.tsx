@@ -76,9 +76,9 @@ type Projet = {
 export default async function MesProjetsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ projet?: string; ligne?: string; erreur?: string; enregistre?: string; avoir?: string }>;
+  searchParams: Promise<{ projet?: string; ligne?: string; erreur?: string; enregistre?: string }>;
 }) {
-  const { projet: projetChoisi, ligne, erreur, enregistre, avoir: avoirPris } = await searchParams;
+  const { projet: projetChoisi, ligne, erreur, enregistre } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -399,7 +399,6 @@ export default async function MesProjetsPage({
                 projectId={p.id}
                 erreur={ligne === "scenario" ? erreur : undefined}
                 enregistre={ligne === "scenario" && enregistre === "1"}
-                soleilAjoute={ligne === "scenario" && avoirPris === "soleils"}
               />
             }
             personnages={

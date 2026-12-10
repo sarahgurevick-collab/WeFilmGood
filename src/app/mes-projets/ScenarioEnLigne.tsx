@@ -8,7 +8,6 @@ import { enregistrerDocuments } from "@/app/projet/[id]/documents/actions";
 import { modeHelloAsso, testeurPaiement } from "@/lib/helloasso";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
-import AvoirDepotBloc from "@/components/AvoirDepotBloc";
 import { prixLectureCentimes } from "@/lib/lecture-paiement";
 import { euros } from "@/lib/euros";
 import { lienPdfAuLieuDe } from "@/lib/coffre";
@@ -26,13 +25,10 @@ export default async function ScenarioEnLigne({
   projectId,
   erreur,
   enregistre,
-  soleilAjoute,
 }: {
   projectId: string;
   erreur?: string;
   enregistre?: boolean;
-  /** Un soleil vient d'être pris sur l'avoir (10/12). */
-  soleilAjoute?: boolean;
 }) {
   const id = projectId;
   const { supabase, projet, user } = await chargerProjetAModifier(id, "documents");
@@ -198,6 +194,20 @@ export default async function ScenarioEnLigne({
           />
         </>
       )}
+      {/* Quoi déposer (10/12, texte de Sarah, mis au tu) : en gris, au-dessus du champ. */}
+      {scenarioModifiable && (
+        <p className={formStyles.hint} style={{ marginBottom: 12 }}>
+          LM : traitement de 8 à 10 pages + note d&apos;intention.
+          <br />
+          Série : prébible de 15 pages environ.
+          <br />
+          CM : scénario.
+          <br />
+          <br />
+          Le moodboard et les fiches personnages sont accessibles aux lecteurs. Pense à les
+          enregistrer correctement sur ta fiche projet.
+        </p>
+      )}
       {scenarioModifiable && (
         <label className={formStyles.field}>
           <span>{scenario && scenarioVisible ? "Remplacer le scénario (PDF)" : "Scénario (PDF)"}</span>
@@ -212,9 +222,9 @@ export default async function ScenarioEnLigne({
       )}
       {blocEnvoi}
     </form>
-    {/* L'avoir du dépôt (10/12, Sarah) : hors du formulaire du scénario, il a le sien. */}
-    {soleilAjoute && <p className={profilStyles.ok} style={{ marginTop: 16 }}>1 soleil a été ajouté.</p>}
-    {avoir && projet.owner_id === user?.id && <AvoirDepotBloc avoir={avoir} projectId={id} mesProjets />}
+    {/* Pas de bouton « Prendre 1 soleil » ici (10/12, Sarah : « je ne pense pas qu'il faille
+        gérer le ticket soleil ici » — à ce stade l'auteur prend la réduction ; les soleils
+        de l'avoir se proposent ailleurs, avant un nouveau dépôt). L'avoir reste dans le prix. */}
     </>
   );
 }
