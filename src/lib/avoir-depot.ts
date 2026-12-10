@@ -12,9 +12,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * L'avoir est donné dans la base, au paiement (déclencheur
  * avoir_depot_au_paiement). Ici : le lire, et savoir s'il se montre.
  *
- * TEXTES EN ATTENTE DE VALIDATION PAR SARAH : tant que AVOIR_DEPOT ne vaut
- * pas « oui » dans .env.local, seule l'administration voit l'avoir et peut
- * s'en servir. Les avoirs, eux, sont déjà donnés à chaque dépôt payé.
+ * OUVERT AUX ADHÉRENTS le 10/12/2026 (textes validés par Sarah) : AVOIR_DEPOT
+ * vaut « oui » dans .env.local. Seule une adhésion payée donne l'avoir (0401).
  */
 export const AVOIR_DEPOT_CENTIMES = 700;
 /** Ce que vaut un soleil pris sur l'avoir (le soleil adhérent du Pack de 5). */

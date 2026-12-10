@@ -7,8 +7,6 @@ import { prendreSoleilsAvecAvoir } from "@/app/projet/[id]/documents/actions";
  * L'avoir du dépôt, dit à l'adhérent (09/12/2026) : ce qu'il a, jusqu'à
  * quand, et le bouton qui en échange 3,50 € contre 1 soleil (10/12). Sans geste de sa
  * part, l'avoir se déduit tout seul de son prochain dépôt.
- *
- * TEXTES EN ATTENTE DE VALIDATION PAR SARAH (voir lib/avoir-depot).
  */
 export default function AvoirDepotBloc({
   avoir,
