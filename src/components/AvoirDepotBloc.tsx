@@ -34,7 +34,8 @@ export default function AvoirDepotBloc({
   return (
     <div style={{ marginTop: 24, textAlign: centre ? "center" : undefined }}>
       <p className={formStyles.hint}>
-        Tu as {montant} € d&apos;avoir à utiliser sur ton prochain dépôt ou à convertir en soleils.
+        Tu as {montant} € d&apos;avoir à utiliser sur ton prochain dépôt ou à convertir en{" "}
+        {avoir.amount_cents >= 2 * SOLEIL_AVOIR_CENTIMES ? "soleils" : "soleil"}.
         {jusquAu ? ` Valable jusqu'au ${jusquAu}.` : ""}
       </p>
       {avoir.amount_cents >= SOLEIL_AVOIR_CENTIMES && (
