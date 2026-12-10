@@ -8,6 +8,7 @@ import { enregistrerDocuments } from "@/app/projet/[id]/documents/actions";
 import { modeHelloAsso, testeurPaiement } from "@/lib/helloasso";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
+import AvoirDepotBloc from "@/components/AvoirDepotBloc";
 import { prixLectureCentimes } from "@/lib/lecture-paiement";
 import { euros } from "@/lib/euros";
 import { lienPdfAuLieuDe } from "@/lib/coffre";
@@ -25,10 +26,13 @@ export default async function ScenarioEnLigne({
   projectId,
   erreur,
   enregistre,
+  soleilAjoute,
 }: {
   projectId: string;
   erreur?: string;
   enregistre?: boolean;
+  /** Un soleil vient d'être pris sur l'avoir (10/12). */
+  soleilAjoute?: boolean;
 }) {
   const id = projectId;
   const { supabase, projet, user } = await chargerProjetAModifier(id, "documents");
@@ -79,7 +83,8 @@ export default async function ScenarioEnLigne({
   const { data: enLecture } = await supabase.rpc("scenario_en_lecture", { p_project_id: id });
   const scenarioModifiable = enLecture !== true;
   const { data: scenarioDejaLu } = await supabase.rpc("scenario_deja_parti_en_lecture", { p_project_id: id });
-  const scenarioVisible = scenarioModifiable && (estAdmin === true || scenarioDejaLu !== true);
+  // L'administration non plus (10/12, Sarah) : la ligne montre ce que voit l'auteur.
+  const scenarioVisible = scenarioModifiable && scenarioDejaLu !== true;
   // Une lecture en réserve (03/12) : déjà payée sur WFG 1.
   const { count: reserves } = await supabase
     .from("lectures_en_reserve")
@@ -155,6 +160,7 @@ export default async function ScenarioEnLigne({
     ) : null;
 
   return (
+    <>
     <form className={formStyles.form} action={enregistrerDocuments} encType="multipart/form-data">
       <input type="hidden" name="project_id" value={id} />
       <input type="hidden" name="retour" value="mes-projets" />
@@ -206,5 +212,9 @@ export default async function ScenarioEnLigne({
       )}
       {blocEnvoi}
     </form>
+    {/* L'avoir du dépôt (10/12, Sarah) : hors du formulaire du scénario, il a le sien. */}
+    {soleilAjoute && <p className={profilStyles.ok} style={{ marginTop: 16 }}>1 soleil a été ajouté.</p>}
+    {avoir && projet.owner_id === user?.id && <AvoirDepotBloc avoir={avoir} projectId={id} mesProjets />}
+    </>
   );
 }

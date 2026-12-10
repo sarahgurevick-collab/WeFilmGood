@@ -13,12 +13,15 @@ export default function AvoirDepotBloc({
   projectId,
   demande,
   centre = false,
+  mesProjets = false,
 }: {
   avoir: AvoirDepot;
   projectId: string;
   /** Sur la page de retour du paiement : la demande, pour y revenir. */
   demande?: string;
   centre?: boolean;
+  /** Dans la ligne « Scénario » de Mes projets : on y revient après l'échange. */
+  mesProjets?: boolean;
 }) {
   const montant = euros(avoir.amount_cents / 100);
   const jusquAu = avoir.expire_le
@@ -39,6 +42,7 @@ export default function AvoirDepotBloc({
       {avoir.amount_cents >= SOLEIL_AVOIR_CENTIMES && (
       <form action={prendreSoleilsAvecAvoir} style={{ marginTop: 12 }}>
         <input type="hidden" name="project_id" value={projectId} />
+        {mesProjets && <input type="hidden" name="retour" value="mes-projets" />}
         {demande && (
           <>
             <input type="hidden" name="retour" value="retour" />

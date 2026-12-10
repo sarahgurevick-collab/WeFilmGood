@@ -310,19 +310,25 @@ export async function envoyerALaLecture(formData: FormData) {
 }
 
 /**
- * « Prendre 2 soleils » (09/12, Sarah) : l'adhérent échange son avoir de
- * dépôt contre 2 soleils, ajoutés à ceux de son pack. La base vérifie tout
+ * « Prendre 1 soleil » (09-10/12, Sarah) : l'adhérent échange 3,50 € de son
+ * avoir de dépôt contre 1 soleil, ajouté à ceux de son pack. La base vérifie tout
  * (adhésion, avoir encore valable, une seule fois).
  */
 export async function prendreSoleilsAvecAvoir(formData: FormData) {
   const id = formData.get("project_id") as string;
   const retour = formData.get("retour") === "retour" ? (formData.get("demande") as string | null) : null;
+  // Depuis la ligne « Scénario » de Mes projets (10/12) : on y revient.
+  const mesProjets = formData.get("retour") === "mes-projets";
   const page = `/projet/${id}/documents`;
   const { supabase, user, estAdmin } = await chargerProjetAModifier(id, "documents");
   if (!user || !avoirOuvert(estAdmin === true)) redirect(page);
   const { data: pris } = await supabase.rpc("echanger_avoir_contre_soleils");
   revalidatePath(page);
   const suite = pris === true ? "avoir=soleils" : "avoir=non";
+  if (mesProjets) {
+    revalidatePath("/mes-projets");
+    redirect(`/mes-projets?projet=${id}&ligne=scenario&${suite}`);
+  }
   redirect(retour ? `${page}/retour?demande=${retour}&${suite}` : `${page}?${suite}`);
 }
 
