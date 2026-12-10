@@ -151,9 +151,12 @@ export default async function DocumentsPage({
   // Un scénario déjà passé chez un lecteur ne se remontre plus jamais à
   // son auteur, même après l'analyse (23/11, Sarah : « Non, jamais ») ; il
   // ne voit que le champ pour déposer sa nouvelle version (0322). Le fichier
-  // reste dans le stockage. Hors lecture, l'administration le voit encore.
+  // reste dans le stockage. L'administration ne le voit plus ici non plus
+  // (10/12, Sarah : « Je crois toujours que l'auteur le voit. Si j'en ai
+  // besoin, je passe le chercher en admin ») : la page montre ce que voit
+  // l'auteur.
   const { data: scenarioDejaLu } = await supabase.rpc("scenario_deja_parti_en_lecture", { p_project_id: id });
-  const scenarioVisible = scenarioModifiable && (estAdmin === true || scenarioDejaLu !== true);
+  const scenarioVisible = scenarioModifiable && scenarioDejaLu !== true;
   // Une lecture en réserve (03/12, Sarah) : déjà payée sur WFG 1. Ni prix
   // ni HelloAsso à l'écran, « Envoyer » fait partir le projet (0361).
   const { count: reserves } = await supabase
