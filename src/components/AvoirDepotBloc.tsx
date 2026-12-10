@@ -34,8 +34,8 @@ export default function AvoirDepotBloc({
   return (
     <div style={{ marginTop: 24, textAlign: centre ? "center" : undefined }}>
       <p className={formStyles.hint}>
-        Tu as {montant} € d&apos;avoir : {montant} € de moins sur ton prochain dépôt, ou {SOLEILS_PAR_AVOIR} soleils
-        tout de suite.{jusquAu ? ` Valable jusqu'au ${jusquAu}.` : ""}
+        Tu as {montant} € d&apos;avoir à utiliser sur ton prochain dépôt ou à convertir en soleils.
+        {jusquAu ? ` Valable jusqu'au ${jusquAu}.` : ""}
       </p>
       <form action={prendreSoleilsAvecAvoir} style={{ marginTop: 12 }}>
         <input type="hidden" name="project_id" value={projectId} />
