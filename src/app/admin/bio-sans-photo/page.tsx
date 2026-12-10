@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import NavAdmin from "../NavAdmin";
 import styles from "../admin.module.css";
 import PoserPhotoProfil from "./PoserPhotoProfil";
+import RienTrouve from "./RienTrouve";
 
 /**
  * Les talents qui ont une bio mais pas de photo de profil (01/12/2026,
@@ -69,7 +70,10 @@ export default async function BioSansPhotoPage({
     tous.push(...lot);
     if (lot.length < 1000) break;
   }
-  const avecBio = tous.filter((l) => (l.biofilmo ?? "").trim().length > BIO_MINIMUM);
+  // Déjà cherchés sans rien trouver (10/12, Sarah) : ils ne reviennent pas dans la liste.
+  const { data: cherches } = await admin!.from("photos_cherchees_sans_resultat").select("profile_id").limit(20000);
+  const dejaCherches = new Set((cherches ?? []).map((c) => c.profile_id as string));
+  const avecBio = tous.filter((l) => (l.biofilmo ?? "").trim().length > BIO_MINIMUM && !dejaCherches.has(l.id));
   const compte = (cle: string) => (cle === "tous" ? avecBio.length : avecBio.filter((l) => l.category === cle).length);
   const lignes = categorie === "tous" ? avecBio : avecBio.filter((l) => l.category === categorie);
 
@@ -140,6 +144,7 @@ export default async function BioSansPhotoPage({
                       Chercher une photo
                     </a>
                   )}
+                  <RienTrouve profileId={l.id} />
                 </td>
                 <td style={{ fontSize: 13, verticalAlign: "top" }}>
                   {bio.length > 320 ? `${bio.slice(0, 320)}…` : bio}

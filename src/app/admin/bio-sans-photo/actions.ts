@@ -28,3 +28,24 @@ export async function poserPhotoProfil(formData: FormData): Promise<{ url: strin
   // Le dossier des photos est fermé : on rend l'adresse signée, la seule qui s'affiche.
   return "url" in r ? { url: photoNette(r.url) ?? r.url } : r;
 }
+
+/**
+ * « Rien trouvé » (10/12/2026, Sarah : « Peux-tu les enlever de la page ?
+ * Sinon je ne vais pas me souvenir que c'est déjà cherché ») : le talent
+ * sort de la liste. Rien ne change sur son profil.
+ */
+export async function noterRienTrouve(profileId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (isAdmin !== true) return "Réservé à l'administration.";
+  const admin = createAdminClient();
+  if (!admin || !profileId) return "Non enregistré. Réessaie.";
+  const { error } = await admin
+    .from("photos_cherchees_sans_resultat")
+    .upsert({ profile_id: profileId }, { onConflict: "profile_id" });
+  if (error) {
+    console.error("Photo cherchée sans résultat non notée :", error.message);
+    return "Non enregistré. Réessaie.";
+  }
+  return null;
+}
