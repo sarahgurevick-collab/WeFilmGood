@@ -310,7 +310,11 @@ export default async function ProfilMembrePage({
     .join(", ");
   const pays = PAYS.find((x) => x.code === membre.country?.toUpperCase())?.nom ?? membre.country ?? "";
   const ville = membre.city?.trim() ?? "";
-  const lieu = masque ? "" : [ville.charAt(0).toUpperCase() + ville.slice(1), pays.trim()].filter(Boolean).join(", ");
+  // La ville et le pays d'un talent ne sont vus que de l'administration ;
+  // ceux d'un producteur restent visibles (10/12, Sarah : « on cache la
+  // ville, pour les talents », « aussi le pays »).
+  const lieuVisible = estAdmin || membre.category === "producteur";
+  const lieu = masque || !lieuVisible ? "" : [ville.charAt(0).toUpperCase() + ville.slice(1), pays.trim()].filter(Boolean).join(", ");
   // Les ComedyPitchs du comédien (Sarah, 12/11 : « aussi sur le profil du
   // comédien »). Tant que les profils sont masqués aux autres membres (nom
   // caché, photo floutée), ils ne paraissent que pour lui et l'administration.

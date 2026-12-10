@@ -400,10 +400,10 @@ async function fichesTalents(
 
   const { data: profils } = await clientProfils(supabase)
     .from("profiles")
-    .select("id, full_name, display_name, avatar_url, city")
+    .select("id, full_name, display_name, avatar_url, city, category")
     .in("id", lignes.map((l) => l.id))
     .returns<
-      { id: string; full_name: string | null; display_name: string | null; avatar_url: string | null; city: string | null }[]
+      { id: string; full_name: string | null; display_name: string | null; avatar_url: string | null; city: string | null; category: string | null }[]
     >();
   const parId = new Map((profils ?? []).map((p) => [p.id, p]));
 
@@ -422,7 +422,8 @@ async function fichesTalents(
           : photoNette(p.avatar_url),
       masque,
       metiers: l.metiers ?? [],
-      ville: p.city,
+      // Ville d'un talent : administration seulement (10/12, Sarah).
+      ville: estAdmin === true || p.category === "producteur" ? p.city : null,
     }];
   });
   return { talents, total: Number(lignes[0]?.total ?? 0) };
