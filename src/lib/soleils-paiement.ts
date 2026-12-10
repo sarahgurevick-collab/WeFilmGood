@@ -8,21 +8,21 @@ import { lireIntention, montantPaye } from "@/lib/helloasso";
  * ceux du pricing : adhérent 17,50, 30 ou 50 €, soit 3,50 € le soleil au
  * départ puis dégressif (Sarah, 09/12 : « on fait 3.5 au départ et
  * dégressif » ; le 08/12 : 2,50 € le soleil ; avant : 22, 40 ou 70 €,
- * grille du 04/10) ; sans adhésion 5 € le
- * soleil (10/11). Même prudence que pour l'adhésion : un achat n'est tenu
+ * grille du 04/10) ; sans adhésion 25, 45 ou
+ * 80 €, dégressif aussi (Sarah, 10/12 : « Oui pour le Pack sans adhésion à
+ * 25, 45, 80 € » ; avant : 5 € le soleil, 10/11). Même prudence que pour l'adhésion : un achat n'est tenu
  * pour payé qu'après avoir relu le paiement chez HelloAsso.
  */
 export const PACKS_SOLEILS = [
-  { nombre: 5, adherent: 1750 },
-  { nombre: 10, adherent: 3000 },
-  { nombre: 20, adherent: 5000 },
+  { nombre: 5, adherent: 1750, sans: 2500 },
+  { nombre: 10, adherent: 3000, sans: 4500 },
+  { nombre: 20, adherent: 5000, sans: 8000 },
 ] as const;
-const PRIX_SOLEIL_SANS_ADHESION = 500;
 
 export function prixPackCentimes(nombre: number, adherent: boolean): number | null {
   const pack = PACKS_SOLEILS.find((p) => p.nombre === nombre);
   if (!pack) return null;
-  return adherent ? pack.adherent : nombre * PRIX_SOLEIL_SANS_ADHESION;
+  return adherent ? pack.adherent : pack.sans;
 }
 
 export async function verifierAchatSoleils(achatId: string): Promise<"payee" | "en_attente" | "introuvable"> {

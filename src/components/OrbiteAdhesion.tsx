@@ -776,10 +776,11 @@ const RECAP: LigneRecap[] = [
 ];
 
 // La grille dégressive des adhérents : 3,50 € le soleil au départ (Sarah, 09/12 ; le 08/12 : 2,50 € ; avant : 22, 40, 70 €) ; les non-adhérents paient 5 € le soleil (décision du 10/11).
-const GRILLE_CREDITS: { nombre: number; prix: number }[] = [
-  { nombre: 5, prix: 17.5 },
-  { nombre: 10, prix: 30 },
-  { nombre: 20, prix: 50 },
+// Sans adhésion : 25, 45, 80 €, dégressif aussi (Sarah, 10/12).
+const GRILLE_CREDITS: { nombre: number; prix: number; sans: number }[] = [
+  { nombre: 5, prix: 17.5, sans: 25 },
+  { nombre: 10, prix: 30, sans: 45 },
+  { nombre: 20, prix: 50, sans: 80 },
 ];
 
 
@@ -928,6 +929,8 @@ export default function OrbiteAdhesion({
   );
   const prixAdherent =
     GRILLE_CREDITS.find((g) => g.nombre === nombreCredits)?.prix ?? 0;
+  const prixSansAdhesion =
+    GRILLE_CREDITS.find((g) => g.nombre === nombreCredits)?.sans ?? 0;
 
   const couleurChoix = choix ? cercleDe(choix, mode) : "adhesion";
 
@@ -1016,7 +1019,7 @@ export default function OrbiteAdhesion({
       </>
     );
     const valeur = l.pack ? (
-      <strong>{euros(plan === "oui" ? prixAdherent : nombreCredits * 5)} €</strong>
+      <strong>{euros(plan === "oui" ? prixAdherent : prixSansAdhesion)} €</strong>
     ) : l.fiches && plan === "oui" ? (
       VALEUR_FICHES[l.fiches]
     ) : l.commun ? (
@@ -1167,7 +1170,7 @@ export default function OrbiteAdhesion({
     );
     const valeur = (plan: "non" | "oui") =>
       l.pack ? (
-        <strong>{euros(plan === "oui" ? prixAdherent : nombreCredits * 5)} €</strong>
+        <strong>{euros(plan === "oui" ? prixAdherent : prixSansAdhesion)} €</strong>
       ) : (
         <>
           <strong>
