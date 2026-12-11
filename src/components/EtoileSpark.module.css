@@ -163,3 +163,49 @@
   --tour: 48s;
   --evaser: 3600ms;
 }
+
+/* Le soleil brille sur place : aucun mouvement autour du disque. Les rayons respirent (les longs
+   et les courts à contretemps, comme un scintillement) et une lueur jaune va et vient. */
+.brille {
+  overflow: visible;
+  animation: lueur var(--respire, 3.2s) ease-in-out infinite;
+}
+
+.brille .rayon {
+  animation: respirer var(--respire, 3.2s) ease-in-out infinite;
+}
+
+.brille g:nth-child(even) > .rayon {
+  animation-delay: calc(var(--respire, 3.2s) / -2);
+}
+
+.brille.lent {
+  --respire: 5s;
+}
+
+@keyframes respirer {
+  0%,
+  100% {
+    transform: scaleY(0.82);
+  }
+  50% {
+    transform: scaleY(1.22);
+  }
+}
+
+@keyframes lueur {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 1px rgba(245, 179, 1, 0.25));
+  }
+  50% {
+    filter: drop-shadow(0 0 7px rgba(245, 179, 1, 0.85));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brille,
+  .brille .rayon {
+    animation: none;
+  }
+}

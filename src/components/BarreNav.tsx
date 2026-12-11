@@ -284,10 +284,10 @@ export default async function BarreNav({
           title={`${soleils.jour ? "Soleil du jour disponible" : "Soleil du jour utilisé"} · Pack : ${soleils.pack} soleil${soleils.pack > 1 ? "s" : ""}`}
         >
           {/* Le même soleil que sur la page « Mes soleils », le nombre sur son disque (11/12, Sarah :
-              « On pourrait mettre le soleil ici aussi, ce serait plus logique »). Il tourne très
-              lentement (« il n'est pas obligé de tourner vite ») ; au rythme de la page tant qu'un avoir
-              attend d'être cagnotté. */}
-          <EtoileSpark nombre={(soleils.jour ? 1 : 0) + soleils.pack} taille={42} soleil vivant lent={!avoirEnAttente} />
+              « On pourrait mettre le soleil ici aussi, ce serait plus logique »). Il ne tourne pas
+              (« faire briller le soleil sans qu'il se déplace ») : il brille doucement, un peu plus vif
+              tant qu'un avoir attend d'être cagnotté. */}
+          <EtoileSpark nombre={(soleils.jour ? 1 : 0) + soleils.pack} taille={42} soleil brille lent={!avoirEnAttente} />
         </Link>
       )}
 

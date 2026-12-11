@@ -52,13 +52,13 @@ export default async function MesSoleilsPage({ searchParams }: { searchParams: P
     <PageShell title="Mes soleils" connecte>
       <section className={recap.bloc}>
         {/* Le soleil animé, le nombre sur son disque (11/12, Sarah : « reprendre cette animation
-            avec un gros 3 dedans » — le modèle Spark, déjà sur le site). Ses rayons s'évasent en
-            vague et la couronne tourne lentement, comme le modèle dont elle a fourni le code. */}
+            avec un gros 3 dedans » — le modèle Spark, déjà sur le site). Il brille sur
+            place, sans tourner (« faire briller le soleil sans qu'il se déplace »). */}
         <EtoileSpark
           nombre={(jour === true ? 1 : 0) + restePack}
           taille={132}
           soleil
-          vivant
+          brille
         />
         <div className={recap.lignes}>
           {adhesion && (
