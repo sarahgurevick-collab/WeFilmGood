@@ -45,8 +45,6 @@ const ETAT_LECTURE_LISIBLE: Record<string, string> = {
 
 type Projet = {
   id: string;
-  /** Date du dernier dépôt sur WFG 1 (0404), vide pour une fiche de WFG 2. */
-  depose_wfg1_le: string | null;
   title: string;
   tagline: string | null;
   logline: string | null;
@@ -108,7 +106,7 @@ export default async function MesProjetsPage({
   const { data } = await supabase
     .from("projects")
     .select(
-      "id, title, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, progress_stage, has_awards, awards_detail, status, bandeau, created_at, depose_wfg1_le, genre:genres(label_fr), files:project_files(id, kind, storage_path)",
+      "id, title, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, progress_stage, has_awards, awards_detail, status, bandeau, created_at, genre:genres(label_fr), files:project_files(id, kind, storage_path)",
     )
     .eq("owner_id", auteur)
     .order("created_at", { ascending: false })
@@ -249,7 +247,7 @@ export default async function MesProjetsPage({
     .eq("project_id", courant.id);
   // L'envoi à la lecture, dit sur la ligne « Scénario » fermée (11/12, Sarah) :
   // le scénario est-il parti, et quand la dernière lecture a-t-elle été payée.
-  const [{ data: scenarioPartiCourant }, { data: demandesCourant }] = await Promise.all([
+  const [{ data: scenarioPartiCourant }, { data: demandesCourant }, { data: depotWfg1 }] = await Promise.all([
     supabase.rpc("scenario_deja_parti_en_lecture", { p_project_id: courant.id }),
     supabase
       .from("lecture_demandes")
@@ -259,10 +257,12 @@ export default async function MesProjetsPage({
       .order("paid_at", { ascending: false })
       .limit(1)
       .returns<{ paid_at: string | null }[]>(),
+    // La date de dépôt sur WFG 1 (0406) : la base ne la donne qu'à l'auteur et à l'administration.
+    supabase.from("projets_depot_wfg1").select("depose_le").eq("project_id", courant.id).maybeSingle<{ depose_le: string }>(),
   ]);
   // Une fiche reprise de WFG 1 et partie en lecture là-bas : sa date de dépôt d'alors (0404).
   const envoyeLe =
-    (demandesCourant ?? [])[0]?.paid_at ?? (scenarioPartiCourant === true ? courant.depose_wfg1_le : null) ?? null;
+    (demandesCourant ?? [])[0]?.paid_at ?? (scenarioPartiCourant === true ? (depotWfg1?.depose_le ?? null) : null) ?? null;
   const scenarioEnvoye = scenarioPartiCourant === true || !!envoyeLe;
   // Les films proches cités et le StoryPitch en ligne : pour la coche de leur ligne.
   const [{ count: filmsCites }, { data: storyPitchEnLigne }] = await Promise.all([

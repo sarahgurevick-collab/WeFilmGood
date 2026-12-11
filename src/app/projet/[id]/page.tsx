@@ -57,8 +57,6 @@ const SANS_BUDGET_NI_AUDIENCE = ["court_metrage", "immersif_360_vr"];
 
 type Project = {
   id: string;
-  /** Date du dernier dépôt sur WFG 1 (0404), vide pour une fiche de WFG 2. */
-  depose_wfg1_le: string | null;
   title: string;
   ancien_titre: string | null;
   tagline: string | null;
@@ -131,7 +129,7 @@ export default async function ProjetPage({
   const { data: project } = await supabase
     .from("projects")
     .select(
-      "id, title, ancien_titre, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, progress_stage, language, country, status, bandeau, trailer_url, visible_pour, owner_id, share_code, legacy_id, depose_wfg1_le, has_awards, awards_detail, genre:genres(label_fr)",
+      "id, title, ancien_titre, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, progress_stage, language, country, status, bandeau, trailer_url, visible_pour, owner_id, share_code, legacy_id, has_awards, awards_detail, genre:genres(label_fr)",
     )
     .eq("id", id)
     .maybeSingle<Project>();
@@ -253,6 +251,12 @@ export default async function ProjetPage({
   // Le scénario depuis la barre Admin (02/11, Sarah : « tellement plus
   // rapide » que de passer par l'écran des membres) : lien signé une heure,
   // ouvert dans un nouvel onglet (pas de téléchargement, son choix).
+  // La date de dépôt sur WFG 1 (0406), pour la barre Admin : auteur et administration seulement.
+  const deposeWfg1Le =
+    estAdmin === true
+      ? ((await supabase.from("projets_depot_wfg1").select("depose_le").eq("project_id", id).maybeSingle<{ depose_le: string }>())
+          .data?.depose_le ?? null)
+      : null;
   const scenario = (fichiers ?? []).filter((f) => f.kind === "scenario").at(-1) ?? null;
   const urlScenario =
     estAdmin === true && scenario
@@ -766,10 +770,10 @@ export default async function ProjetPage({
           </form>
           <Link href={`/membres/${project.owner_id}`}>Profil de l&apos;auteur</Link>
           {/* La date de dépôt sur WFG 1 (0404), devant le scénario (11/12, Sarah). */}
-          {project.depose_wfg1_le && (
+          {deposeWfg1Le && (
             <span>
               Déposé sur WFG 1 le{" "}
-              {new Date(project.depose_wfg1_le).toLocaleDateString("fr-FR", {
+              {new Date(deposeWfg1Le).toLocaleDateString("fr-FR", {
                 timeZone: "Europe/Paris",
                 day: "numeric",
                 month: "long",

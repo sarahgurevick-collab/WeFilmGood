@@ -47,6 +47,21 @@ export default async function FichesDuProjetPage({
   if (!projet) notFound();
 
   const fiches = await chargerFiches(supabase, id);
+  // La date du dépôt, dite à l'auteur sur sa page d'analyses (11/12, Sarah : « Pour l'auteur,
+  // tu peux l'afficher sur la fiche de lecture ») : le dernier dépôt payé sur WFG 2, sinon
+  // celui de WFG 1 (0406). La base ne donne ces dates qu'à l'auteur et à l'administration.
+  const [{ data: dernierPaiement }, { data: depotWfg1 }] = await Promise.all([
+    supabase
+      .from("lecture_demandes")
+      .select("paid_at")
+      .eq("project_id", id)
+      .eq("status", "payee")
+      .order("paid_at", { ascending: false })
+      .limit(1)
+      .returns<{ paid_at: string | null }[]>(),
+    supabase.from("projets_depot_wfg1").select("depose_le").eq("project_id", id).maybeSingle<{ depose_le: string }>(),
+  ]);
+  const deposeLe = (dernierPaiement ?? [])[0]?.paid_at ?? depotWfg1?.depose_le ?? null;
   // L'auteur a ouvert ses analyses : le rappel « Notez cette analyse » de
   // Mes projets peut s'afficher s'il repart sans noter (24/11, Sarah,
   // migration 0327). Sans effet pour l'administration.
@@ -93,6 +108,18 @@ export default async function FichesDuProjetPage({
             Elles sont confidentielles : seuls l&apos;auteur et l&apos;équipe WeFilmGood les
             lisent.
           </p>
+          )}
+          {deposeLe && (
+            <p className={formStyles.hint}>
+              Projet déposé le{" "}
+              {new Date(deposeLe).toLocaleDateString("fr-FR", {
+                timeZone: "Europe/Paris",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+              .
+            </p>
           )}
           {fiches.map((f, i) => (
             <details key={f.cle} open={i === 0 || contientUnMot(f.contenu, mots) || contientUnMot(f.avis, mots)} className={styles.fiche}>
