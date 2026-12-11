@@ -373,6 +373,12 @@
   margin: 0 0 8px;
 }
 
+/* Le gras d'une bulle : en blanc, sinon il ne se voit pas sur le gris (11/12, Sarah). */
+.ficheTexte strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
 .ficheTexte p:last-child {
   margin-bottom: 0;
 }
