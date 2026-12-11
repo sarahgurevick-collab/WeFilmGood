@@ -2,6 +2,7 @@ import Link from "next/link";
 import { phraseAdherent } from "@/lib/adhesion-en-cours";
 import formStyles from "@/components/form.module.css";
 import ChampFichier from "@/components/ChampFichier";
+import Explication from "@/components/Explication";
 import profilStyles from "@/app/profil/profil.module.css";
 import { chargerProjetAModifier } from "@/app/projet/blocs";
 import { enregistrerDocuments } from "@/app/projet/[id]/documents/actions";
@@ -194,19 +195,20 @@ export default async function ScenarioEnLigne({
           />
         </>
       )}
-      {/* Quoi déposer (10/12, texte de Sarah, mis au tu) : en gris, au-dessus du champ. */}
+      {/* Quoi déposer (10-11/12, texte de Sarah) : derrière le « ? » (« Dans la bulle "?" »). */}
       {scenarioModifiable && (
-        <p className={formStyles.hint} style={{ marginBottom: 12 }}>
-          LM : traitement de 8 à 10 pages + note d&apos;intention.
-          <br />
-          Série : prébible de 15 pages environ.
-          <br />
-          CM : scénario.
-          <br />
-          <br />
-          Le moodboard et les fiches personnages sont accessibles aux lecteurs. Pense à les
-          enregistrer correctement sur ta fiche projet.
-        </p>
+        <Explication repliee style={{ marginBottom: 12 }}>
+          <p className={formStyles.hint}>
+            LM : traitement de 8 à 10 pages + note d&apos;intention (préférable mais pas obligatoire).
+            <br />
+            Série : prébible de 15 pages environ.
+            <br />
+            CM : scénario de court métrage
+            <br />
+            Le moodboard et les fiches personnages sont accessibles aux lecteurs. Pense à les
+            enregistrer correctement sur ta fiche projet.
+          </p>
+        </Explication>
       )}
       {scenarioModifiable && (
         <label className={formStyles.field}>
