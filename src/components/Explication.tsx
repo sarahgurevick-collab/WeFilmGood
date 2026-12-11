@@ -10,10 +10,13 @@ import styles from "./Explication.module.css";
 export default function Explication({
   repliee,
   style,
+  devant,
   children,
 }: {
   /** Le bloc est rempli : la phrase se range derrière le « ? ». */
   repliee: boolean;
+  /** Un libellé écrit devant le « ? », sur la même ligne (11/12, Sarah : « À côté mettre la bulle "?" »). */
+  devant?: ReactNode;
   /** La marge de la phrase, reportée sur le « ? » une fois rangée. */
   style?: CSSProperties;
   children: ReactNode;
@@ -21,7 +24,14 @@ export default function Explication({
   if (!repliee) return <>{children}</>;
   return (
     <details className={styles.repli} style={style}>
-      <summary aria-label="Explication">?</summary>
+      {devant ? (
+        <summary className={styles.avecLibelle}>
+          <span>{devant}</span>
+          <i aria-label="Explication">?</i>
+        </summary>
+      ) : (
+        <summary aria-label="Explication">?</summary>
+      )}
       {children}
     </details>
   );

@@ -195,32 +195,44 @@ export default async function ScenarioEnLigne({
           />
         </>
       )}
-      {/* Quoi déposer (10-11/12, texte de Sarah) : derrière le « ? » (« Dans la bulle "?" »). */}
+      {/* Le libellé du champ et, à côté, le « ? » qui dit quoi déposer (10-11/12, textes de Sarah).
+          Le « ? » reste hors de la <label> : un clic dessus n'ouvre pas le choix du fichier. */}
       {scenarioModifiable && (
-        <Explication repliee style={{ marginBottom: 12 }}>
-          <p className={formStyles.hint}>
-            LM : traitement de 8 à 10 pages + note d&apos;intention (préférable mais pas obligatoire).
-            <br />
-            Série : prébible de 15 pages environ.
-            <br />
-            CM : scénario de court métrage
-            <br />
-            Le moodboard et les fiches personnages sont accessibles aux lecteurs. Pense à les
-            enregistrer correctement sur ta fiche projet.
-          </p>
-        </Explication>
-      )}
-      {scenarioModifiable && (
-        <label className={formStyles.field}>
-          <span>{scenario && scenarioVisible ? "Remplacer le scénario (PDF)" : "Scénario (PDF)"}</span>
-          {/* Le scénario s'enregistre dès qu'il est choisi (04/12, Sarah : « je n'ai
-              pas besoin du bouton Enregistrer »). */}
-          <ChampFichier name="scenario" accept="application/pdf" envoiAuto />
-          <span className={formStyles.hint}>
-            Confidentiel : seuls toi, les lecteurs qui en seront chargés et
-            l&apos;équipe de la Maison des Scénaristes/WeFilmGood y auront accès.
-          </span>
-        </label>
+        <div className={formStyles.field}>
+          <Explication
+            repliee
+            devant={
+              scenario && scenarioVisible
+                ? "Remplacer le scénario (PDF)"
+                : "Scénario, traitement, prébible : 1 seul fichier PDF"
+            }
+          >
+            <p className={formStyles.hint}>
+              LM : traitement de 8 à 10 pages + note d&apos;intention (préférable mais pas obligatoire).
+              <br />
+              Série : prébible de 15 pages environ.
+              <br />
+              CM : scénario de court métrage
+              <br />
+              Le moodboard et les fiches personnages sont accessibles aux lecteurs. Pense à les
+              enregistrer correctement sur ta fiche projet.
+            </p>
+          </Explication>
+          <label style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {/* Le scénario s'enregistre dès qu'il est choisi (04/12, Sarah : « je n'ai
+                pas besoin du bouton Enregistrer »). */}
+            <ChampFichier
+              name="scenario"
+              accept="application/pdf"
+              envoiAuto
+              aria-label="Scénario, traitement, prébible : 1 seul fichier PDF"
+            />
+            <span className={formStyles.hint}>
+              Confidentiel : seuls toi, les lecteurs qui en seront chargés et
+              l&apos;équipe de la Maison des Scénaristes/WeFilmGood y auront accès.
+            </span>
+          </label>
+        </div>
       )}
       {blocEnvoi}
     </form>

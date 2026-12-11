@@ -29,3 +29,28 @@
   display: block;
   margin-top: 6px !important;
 }
+
+/* Le « ? » à côté d'un libellé (11/12) : le rond passe du résumé à sa lettre. */
+.repli > summary.avecLibelle {
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.repli > summary.avecLibelle > i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-style: normal;
+  line-height: 1;
+}
