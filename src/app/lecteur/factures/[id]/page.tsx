@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { choisirTypeFacture, noterFacture } from "./actions";
 import styles from "./facture.module.css";
 
@@ -69,7 +70,34 @@ export default async function FacturePage({
       .maybeSingle<{ address: string | null; postal_code: string | null }>(),
   ]);
 
-  const nb = (lignes ?? []).length;
+  // Les anciennes fiches (WFG 1) portées sur cette facture : leur table
+  // n'est lisible que de l'administration, on la lit donc côté serveur —
+  // la facture, elle, vient d'être lue avec les droits du visiteur.
+  const service = createAdminClient();
+  const { data: anciennes } = service
+    ? await service
+        .from("legacy_reading_reports")
+        .select("legacy_review_id, read_at, project:projects(title)")
+        .eq("invoice_id", id)
+        .order("read_at")
+        .returns<
+          { legacy_review_id: number; read_at: string | null; project: { title: string } | null }[]
+        >()
+    : { data: null };
+  const toutes = [
+    ...(anciennes ?? []).map((a) => ({
+      id: `ancienne-${a.legacy_review_id}`,
+      date: a.read_at,
+      titre: a.project?.title ?? "—",
+    })),
+    ...(lignes ?? []).map((l) => ({
+      id: l.id,
+      date: l.submitted_at as string | null,
+      titre: l.project?.title ?? "—",
+    })),
+  ];
+
+  const nb = toutes.length;
   const total = (nb * facture.tarif_cents) / 100;
   const euros = (c: number) => (c / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2 });
 
@@ -149,10 +177,10 @@ export default async function FacturePage({
           </tr>
         </thead>
         <tbody>
-          {(lignes ?? []).map((l) => (
+          {toutes.map((l) => (
             <tr key={l.id}>
-              <td>{l.project?.title ?? "—"}</td>
-              <td>{new Date(l.submitted_at).toLocaleDateString("fr-FR")}</td>
+              <td>{l.titre}</td>
+              <td>{l.date ? new Date(l.date).toLocaleDateString("fr-FR") : "—"}</td>
               <td className={styles.nombre}>{euros(facture.tarif_cents)} €</td>
             </tr>
           ))}

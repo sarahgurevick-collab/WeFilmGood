@@ -24,6 +24,17 @@ export async function payerFacture(formData: FormData) {
     .eq("invoice_id", facture)
     .eq("payment_status", "due");
 
+  // Les anciennes fiches (WFG 1) de la facture : seule la clé du serveur
+  // écrit dans leur table.
+  const service = createAdminClient();
+  if (service) {
+    await service
+      .from("legacy_reading_reports")
+      .update({ payee_le: new Date().toISOString() })
+      .eq("invoice_id", facture)
+      .is("payee_le", null);
+  }
+
   revalidatePath("/admin/lecteurs", "layout");
   revalidatePath("/admin/fiches-a-valider");
   redirect(

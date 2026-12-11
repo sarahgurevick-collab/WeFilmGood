@@ -18,12 +18,18 @@ export async function etablirFacture(formData: FormData) {
   if (!user) redirect("/connexion?next=/lecteur/mes-fiches");
 
   const choisies = formData.getAll("report_id").map(String).filter(Boolean);
-  if (choisies.length === 0) {
+  // Les anciennes fiches (WFG 1) que l'administration a débloquées.
+  const anciennes = formData
+    .getAll("ancienne_id")
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n > 0);
+  if (choisies.length === 0 && anciennes.length === 0) {
     redirect("/lecteur/mes-fiches?erreur=aucune");
   }
 
   const { data: facture } = await supabase.rpc("etablir_facture", {
     p_reports: choisies,
+    p_anciennes: anciennes,
   });
 
   if (!facture) redirect("/lecteur/mes-fiches?erreur=impossible");

@@ -66,7 +66,7 @@ export default async function FichesDuLecteur({
       ? await service
           .from("legacy_reading_reports")
           .select(
-            "legacy_review_id, final_mark, read_at, author_rating, project:projects(title)",
+            "legacy_review_id, final_mark, read_at, author_rating, facturable_le, invoice_id, payee_le, project:projects(title), facture:reader_invoices(numero)",
           )
           .eq("reader_legacy_id", moi.legacy_user_id)
           // Rédigées (1) comme validées (2) : c'est un mémo de ce qu'il a lu,
@@ -80,11 +80,18 @@ export default async function FichesDuLecteur({
               final_mark: number | null;
               read_at: string | null;
               author_rating: number | null;
+              facturable_le: string | null;
+              invoice_id: string | null;
+              payee_le: string | null;
               project: { title: string } | null;
+              facture: { numero: string } | null;
             }[]
           >()
       : { data: null };
   const lectures = anciennes ?? [];
+  // Les anciennes fiches jamais réglées, débloquées par l'administration
+  // (0408) : elles se cochent avec celles du nouveau site.
+  const aFacturer = lectures.filter((f) => f.facturable_le);
 
   const notes = [...(reports ?? []).map((r) => r.rating?.stars), ...lectures.map((f) => positionDepuisCinq(f.author_rating))];
 
@@ -97,7 +104,7 @@ export default async function FichesDuLecteur({
           <RecapSatisfaction notes={notes} />
         </>
       )}
-      {(reports ?? []).length === 0 ? (
+      {(reports ?? []).length === 0 && aFacturer.length === 0 ? (
         <p className={formStyles.hint}>
           Aucune fiche rédigée pour l&apos;instant.{" "}
           {lienProjets && <Link href="/lecteur">Voir mes projets attribués</Link>}
@@ -149,6 +156,36 @@ export default async function FichesDuLecteur({
                   <td>{STATUTS[r.status] ?? r.status}</td>
                   <td className={styles.emojiCellule}><JaugeSatisfaction position={r.rating?.stars} /></td>
                   <td>{r.payment_status === "payee" ? "Payée" : "Due"}</td>
+                </tr>
+              ))}
+              {aFacturer.map((f) => (
+                <tr
+                  key={`ancienne-${f.legacy_review_id}`}
+                  className={f.invoice_id ? styles.paid : undefined}
+                >
+                  <td>
+                    {f.invoice_id ? (
+                      <span className={formStyles.hint}>
+                        {f.facture?.numero}
+                      </span>
+                    ) : (
+                      <input
+                        type="checkbox"
+                        name="ancienne_id"
+                        value={f.legacy_review_id}
+                      />
+                    )}
+                  </td>
+                  <td>{f.project?.title ?? "—"}</td>
+                  <td>
+                    {f.read_at
+                      ? new Date(f.read_at).toLocaleDateString("fr-FR")
+                      : "—"}
+                  </td>
+                  <td>{f.final_mark ?? "—"} / 200</td>
+                  <td>{STATUTS.validee_admin}</td>
+                  <td className={styles.emojiCellule}><JaugeSatisfaction position={positionDepuisCinq(f.author_rating)} /></td>
+                  <td>{f.payee_le ? "Payée" : "Due"}</td>
                 </tr>
               ))}
             </tbody>
