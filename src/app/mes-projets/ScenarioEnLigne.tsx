@@ -230,11 +230,11 @@ export default async function ScenarioEnLigne({
             }
           >
             <p className={formStyles.hint}>
-              LM : traitement de 8 à 10 pages + note d&apos;intention (préférable mais pas obligatoire).
+              LM : traitement de 8 à 10 pages + note d&apos;intention
               <br />
-              Série : prébible de 15 pages environ.
+              Série : prébible de 8 à 10 pages + note d&apos;intention
               <br />
-              CM : scénario de court métrage
+              CM : scénario de court métrage + note d&apos;intention
               <br />
               Le moodboard et les fiches personnages sont accessibles aux lecteurs. Pense à les
               enregistrer correctement sur ta fiche projet.

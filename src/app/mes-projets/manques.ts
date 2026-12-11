@@ -49,7 +49,9 @@ export async function lignesARemplir(supabase: SupabaseClient, projectId: string
     !motsComplets && "Mots-clés",
     !(genres.includes("moodboard") && (films ?? 0) >= 3) && "Moodboard & références",
     !((personnages ?? 0) > 0) && "Les personnages",
-    !(parti === true || (payees ?? 0) > 0) && "Scénario",
+    // Un PDF déposé mais pas parti en lecture allume le point ; une fiche sans PDF est
+    // « simplement une fiche projet » et ne l'allume pas (11/12, Sarah).
+    genres.includes("scenario") && !(parti === true || (payees ?? 0) > 0) && "Scénario",
     !(pitch?.videopitch_fr || pitch?.videopitch_en) && "Le StoryPitch",
   ].filter((v): v is string => typeof v === "string");
 }
