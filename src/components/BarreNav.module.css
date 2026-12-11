@@ -394,3 +394,28 @@
 .ongletActif .point {
   background: #fff;
 }
+
+/* Un avoir attend d'être pris en soleil (11/12) : le bouton soleil bat doucement, en jaune. */
+.soleilsLumiere {
+  border-color: #f5b301;
+  animation: soleilsLumiere 1.8s ease-out infinite;
+}
+
+@keyframes soleilsLumiere {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 179, 1, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(245, 179, 1, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 179, 1, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soleilsLumiere {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(245, 179, 1, 0.25);
+  }
+}

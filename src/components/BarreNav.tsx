@@ -6,6 +6,7 @@ import styles from "./BarreNav.module.css";
 import { EMPLACEMENT_ENTETE } from "./useEmplacementEntete";
 import MenuBarre from "./MenuBarre";
 import { avatarsDe } from "@/app/mes-messages/avatars";
+import { avoirDisponible, avoirOuvert, SOLEIL_AVOIR_CENTIMES } from "@/lib/avoir-depot";
 import { lignesARemplir } from "@/app/mes-projets/manques";
 
 /**
@@ -56,6 +57,8 @@ export default async function BarreNav({
   // sur la barre en haut de page ») : le soleil du jour s'il n'est pas
   // dépensé, plus ceux du Pack Soleils. null : rien à montrer.
   let soleils: { jour: boolean; pack: number } | null = null;
+  // Un avoir du dépôt attend d'être pris en soleil : le bouton soleil bat (11/12, Sarah).
+  let avoirEnAttente = false;
   // « Bienvenue Prénom » à côté du logo (02/12, Sarah, comme sur WFG 1).
   let prenom: string | null = null;
   // Son portrait, sur le bouton qui réunit son profil et le Menu (02/12).
@@ -80,7 +83,18 @@ export default async function BarreNav({
         .select("project_id", { count: "exact", head: true })
         .eq("profile_id", user?.id ?? "00000000-0000-0000-0000-000000000000"),
     ]);
-    aDesFavoris = adherent === true || (ouverts ?? 0) > 0;
+    // L'onglet « Mes favoris » seulement quand il a quelque chose à montrer (11/12, Sarah :
+    // « ne sert à rien si je n'ai pas utilisé de soleil ») : un projet ou un talent ouvert,
+    // ou un projet mis de côté. Le récapitulatif des soleils a sa page, derrière le bouton soleil.
+    const [{ count: deCote }, { count: talentsOuverts }] = await Promise.all([
+      supabase.from("favoris").select("project_id", { count: "exact", head: true }).eq("profile_id", user?.id ?? "00000000-0000-0000-0000-000000000000"),
+      supabase.from("soleil_profils").select("membre_id", { count: "exact", head: true }).eq("profile_id", user?.id ?? "00000000-0000-0000-0000-000000000000"),
+    ]);
+    aDesFavoris = (ouverts ?? 0) + (deCote ?? 0) + (talentsOuverts ?? 0) > 0;
+    if (user && adherent === true && avoirOuvert(admin === true)) {
+      const avoir = await avoirDisponible(supabase, user.id);
+      avoirEnAttente = !!avoir && avoir.amount_cents >= SOLEIL_AVOIR_CENTIMES;
+    }
     const [{ data: jour }, { data: pack }] = await Promise.all([
       adherent === true ? supabase.rpc("gravity_du_jour_disponible") : Promise.resolve({ data: false }),
       supabase.rpc("soleils_pack_restants"),
@@ -264,8 +278,8 @@ export default async function BarreNav({
 
       {soleils && !estLecteur && (
         <Link
-          href="/favoris"
-          className={styles.soleils}
+          href="/soleils"
+          className={avoirEnAttente ? `${styles.soleils} ${styles.soleilsLumiere}` : styles.soleils}
           title={`${soleils.jour ? "Soleil du jour disponible" : "Soleil du jour utilisé"} · Pack : ${soleils.pack} soleil${soleils.pack > 1 ? "s" : ""}`}
         >
           <span className={styles.soleilIcone} aria-hidden="true">☀</span>

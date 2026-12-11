@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import PageShell from "@/components/PageShell";
+import AvoirDepotBloc from "@/components/AvoirDepotBloc";
+import profilStyles from "@/app/profil/profil.module.css";
+import recap from "@/app/favoris/recap.module.css";
+import { adhesionEnCours } from "@/lib/adhesion-en-cours";
+import { avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Mes soleils — WeFilmGood" };
+
+/**
+ * « Mes soleils » (11/12/2026, Sarah) : la page du bouton soleil de la barre.
+ * Elle reprend le récapitulatif qui ouvrait « Mes favoris » (02/12 : soleils,
+ * adhésion, Pack Soleils, factures — mêmes comptes, mêmes mots) et porte
+ * l'avoir du dépôt avec « Prendre 1 soleil » : le soleil se prend ici, loin
+ * du dépôt, pour qu'il serve avant le dépôt suivant. « Mes favoris » ne garde
+ * que les projets.
+ */
+export default async function MesSoleilsPage({ searchParams }: { searchParams: Promise<{ avoir?: string }> }) {
+  const { avoir: avoirPris } = await searchParams;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/connexion?next=/soleils");
+
+  const [{ data: adherent }, { data: estAdmin }] = await Promise.all([
+    supabase.rpc("a_une_adhesion_active", { p_profile_id: user.id }),
+    supabase.rpc("is_admin"),
+  ]);
+  const [{ data: jour }, { data: pack }, adhesion, { count: factures }, avoir] = await Promise.all([
+    adherent === true ? supabase.rpc("gravity_du_jour_disponible") : Promise.resolve({ data: false }),
+    supabase.rpc("soleils_pack_restants"),
+    adherent === true ? adhesionEnCours(supabase, user.id) : Promise.resolve(null),
+    // « Mes factures » seulement pour qui en a : l'achat d'un Pack n'en émet pas.
+    supabase.from("membership_invoices").select("id", { count: "exact", head: true }),
+    adherent === true && avoirOuvert(estAdmin === true) ? avoirDisponible(supabase, user.id) : Promise.resolve(null),
+  ]);
+  // Le dernier mois : la phrase de renouvellement (validée par Sarah le 02/12).
+  const aRenouveler = adhesion?.fin && adhesion.joursRestants !== null && adhesion.joursRestants <= 31;
+  const restePack = typeof pack === "number" ? pack : 0;
+
+  return (
+    <PageShell title="Mes soleils" connecte>
+      <section className={recap.bloc}>
+        <p className={recap.compte}>
+          <span className={recap.soleil} aria-hidden="true">☀</span>
+          {(jour === true ? 1 : 0) + restePack}
+        </p>
+        <div className={recap.lignes}>
+          {adhesion && (
+            <p className={recap.fort}>
+              Tu es adhérent·e{adhesion.annuelle ? " annuel·le" : ""}
+              {adhesion.fin ? ` jusqu’au ${adhesion.fin}` : ""}.
+            </p>
+          )}
+          {aRenouveler && (
+            <p className={recap.renouveler}>
+              Ton adhésion se termine le {adhesion!.fin}.{" "}
+              <Link href="/adhesion">Renouvelle-la dès maintenant</Link> : tu ne perds aucun jour.
+            </p>
+          )}
+          {adherent === true && <p>{jour === true ? "Soleil du jour disponible" : "Soleil du jour utilisé"}</p>}
+          {restePack > 0 && (
+            <p>{restePack > 1 ? `Il te reste ${restePack} soleils dans ton pack.` : "Il te reste 1 soleil dans ton pack."}</p>
+          )}
+          <p className={recap.liens}>
+            <Link href="/adhesion#pack-soleils">Pack Soleils</Link>
+            {(factures ?? 0) > 0 && <Link href="/profil/compte">Mes factures</Link>}
+            <Link href="/adhesion">Adhésion</Link>
+          </p>
+        </div>
+      </section>
+      {/* L'avoir du dépôt (textes validés le 10/12) : le soleil se prend ici. */}
+      {avoirPris === "soleils" && <p className={profilStyles.ok} style={{ marginTop: 24 }}>1 soleil a été ajouté.</p>}
+      {avoir && <AvoirDepotBloc avoir={avoir} soleils />}
+    </PageShell>
+  );
+}
