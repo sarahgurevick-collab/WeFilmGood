@@ -10,16 +10,22 @@ import styles from "./Explication.module.css";
  */
 export default function ExplicationACote({ children, texte }: { children?: ReactNode; texte: ReactNode }) {
   const [ouvert, setOuvert] = useState(false);
+  // Un halo rouge bat autour du « ? » tant qu'il n'a pas été ouvert (11/12, Sarah :
+  // « une petite lumière ou quelque chose qui attire l'œil sur cette bulle »).
+  const [vu, setVu] = useState(false);
   return (
     <>
       <div className={styles.aCote}>
         {children}
         <button
           type="button"
-          className={ouvert ? `${styles.rond} ${styles.rondOuvert}` : styles.rond}
+          className={[styles.rond, ouvert && styles.rondOuvert, !vu && styles.rondLumiere].filter(Boolean).join(" ")}
           aria-label="Explication"
           aria-expanded={ouvert}
-          onClick={() => setOuvert((o) => !o)}
+          onClick={() => {
+            setVu(true);
+            setOuvert((o) => !o);
+          }}
         >
           ?
         </button>
