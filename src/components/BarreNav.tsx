@@ -282,10 +282,28 @@ export default async function BarreNav({
           className={avoirEnAttente ? `${styles.soleils} ${styles.soleilsLumiere}` : styles.soleils}
           title={`${soleils.jour ? "Soleil du jour disponible" : "Soleil du jour utilisé"} · Pack : ${soleils.pack} soleil${soleils.pack > 1 ? "s" : ""}`}
         >
-          <span className={styles.soleilIcone} aria-hidden="true">☀</span>
-          {(soleils.jour ? 1 : 0) + soleils.pack}
+          {/* Le bouton soleil est un petit bocal, la boîte à soleils (11/12, Sarah : « le dessin
+              pourrait être différent des boutons et des onglets, comme une boîte à soleil »). */}
+          <svg className={styles.bocal} viewBox="0 0 64 45" aria-hidden="true" focusable="false">
+            <rect x="19" y="1.5" width="26" height="7" rx="2.5" className={styles.bocalTrait} />
+            <path
+              d="M22 8.5 L22 11 Q5 12.5 5 22 L5 33 Q5 42.5 15 42.5 L49 42.5 Q59 42.5 59 33 L59 22 Q59 12.5 42 11 L42 8.5"
+              className={styles.bocalTrait}
+            />
+            <g transform={`translate(${(soleils.jour ? 1 : 0) + soleils.pack < 10 ? 4.5 : 0} 0)`}>
+              <g transform="translate(20 27.5)">
+                <circle r="3.6" className={styles.bocalSoleil} />
+                {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+                  <line key={a} x1="0" y1="-5.2" x2="0" y2="-7.6" transform={`rotate(${a})`} className={styles.bocalRayon} />
+                ))}
+              </g>
+              <text x="32" y="33" className={styles.bocalNombre}>
+                {(soleils.jour ? 1 : 0) + soleils.pack}
+              </text>
+            </g>
+          </svg>
           <span className={styles.lecteurEcran}>
-            {" "}
+            {(soleils.jour ? 1 : 0) + soleils.pack}{" "}
             soleil{(soleils.jour ? 1 : 0) + soleils.pack > 1 ? "s" : ""} restant
             {(soleils.jour ? 1 : 0) + soleils.pack > 1 ? "s" : ""}
           </span>
