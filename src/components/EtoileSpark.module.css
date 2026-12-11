@@ -183,6 +183,10 @@
   --respire: 5s;
 }
 
+.brille.vif {
+  --respire: 2s;
+}
+
 @keyframes respirer {
   0%,
   100% {
