@@ -73,9 +73,17 @@ export default async function MesSoleilsPage({ searchParams }: { searchParams: P
               <Link href="/adhesion">Renouvelle-la dès maintenant</Link> : tu ne perds aucun jour.
             </p>
           )}
-          {adherent === true && <p>{jour === true ? "Soleil du jour disponible" : "Soleil du jour utilisé"}</p>}
-          {restePack > 0 && (
-            <p>{soleilsRestants(restePack)}</p>
+          {/* Le détail du nombre écrit sur le soleil, en une phrase grise (11/12, Sarah :
+              « Le soleil du jour disponible + 2 soleils dans ta cagnotte »). */}
+          {adherent === true && jour === true && restePack > 0 ? (
+            <p>
+              Le soleil du jour disponible + {restePack} {restePack > 1 ? "soleils" : "soleil"} dans ta cagnotte
+            </p>
+          ) : (
+            <>
+              {adherent === true && <p>{jour === true ? "Soleil du jour disponible" : "Soleil du jour utilisé"}</p>}
+              {restePack > 0 && <p>{soleilsRestants(restePack)}</p>}
+            </>
           )}
           <p className={recap.liens}>
             <Link href="/adhesion#pack-soleils">Pack Soleils</Link>
