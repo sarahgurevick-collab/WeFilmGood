@@ -58,7 +58,7 @@ export const GRAVITY = {
   },
 } as const;
 
-/** Ce qui reste du Pack Soleils (16/11, à valider). */
+/** Ce qui reste des soleils achetés ou cagnottés (11/12, Sarah : « Il reste 2 soleils dans ta cagnotte » — « pack » = ce qu'on achète). */
 export function soleilsRestants(n: number) {
-  return n > 1 ? `Il te reste ${n} soleils dans ton pack.` : "Il te reste 1 soleil dans ton pack.";
+  return n > 1 ? `Il reste ${n} soleils dans ta cagnotte.` : "Il reste 1 soleil dans ta cagnotte.";
 }

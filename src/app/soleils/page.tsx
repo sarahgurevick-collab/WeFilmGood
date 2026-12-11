@@ -11,6 +11,7 @@ import profilStyles from "@/app/profil/profil.module.css";
 import recap from "@/app/favoris/recap.module.css";
 import { adhesionEnCours, phraseAdhesion } from "@/lib/adhesion-en-cours";
 import { avoirDisponible, avoirOuvert, SOLEIL_AVOIR_CENTIMES } from "@/lib/avoir-depot";
+import { soleilsRestants } from "@/lib/gravity-textes";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Mes soleils — WeFilmGood" };
@@ -74,7 +75,7 @@ export default async function MesSoleilsPage({ searchParams }: { searchParams: P
           )}
           {adherent === true && <p>{jour === true ? "Soleil du jour disponible" : "Soleil du jour utilisé"}</p>}
           {restePack > 0 && (
-            <p>{restePack > 1 ? `Il te reste ${restePack} soleils dans ton pack.` : "Il te reste 1 soleil dans ton pack."}</p>
+            <p>{soleilsRestants(restePack)}</p>
           )}
           <p className={recap.liens}>
             <Link href="/adhesion#pack-soleils">Pack Soleils</Link>
