@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
-import AvoirDepotBloc from "@/components/AvoirDepotBloc";
+import BoiteASoleils from "./BoiteASoleils";
+import formStyles from "@/components/form.module.css";
+import { euros } from "@/lib/euros";
 import profilStyles from "@/app/profil/profil.module.css";
 import recap from "@/app/favoris/recap.module.css";
 import { adhesionEnCours } from "@/lib/adhesion-en-cours";
-import { avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
+import { avoirDisponible, avoirOuvert, SOLEIL_AVOIR_CENTIMES } from "@/lib/avoir-depot";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Mes soleils — WeFilmGood" };
@@ -76,7 +78,24 @@ export default async function MesSoleilsPage({ searchParams }: { searchParams: P
       </section>
       {/* L'avoir du dépôt (textes validés le 10/12) : le soleil se prend ici. */}
       {avoirPris === "soleils" && <p className={profilStyles.ok} style={{ marginTop: 24 }}>1 soleil a été ajouté.</p>}
-      {avoir && <AvoirDepotBloc avoir={avoir} soleils />}
+      {avoir && (
+        <p className={formStyles.hint} style={{ marginTop: 24 }}>
+          Tu as {euros(avoir.amount_cents / 100)} € d&apos;avoir à utiliser sur ton prochain dépôt ou à convertir en{" "}
+          {avoir.amount_cents >= 2 * SOLEIL_AVOIR_CENTIMES ? "soleils" : "soleil"}.
+          {avoir.expire_le
+            ? ` Valable jusqu'au ${new Date(avoir.expire_le).toLocaleDateString("fr-FR", {
+                timeZone: "Europe/Paris",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}.`
+            : ""}
+        </p>
+      )}
+      {/* La boîte à soleils : tant qu'un avoir attend, et juste après un soleil cagnotté. */}
+      {(avoir || avoirPris === "soleils") && (
+        <BoiteASoleils nombre={restePack} peutCagnotter={!!avoir && avoir.amount_cents >= SOLEIL_AVOIR_CENTIMES} />
+      )}
     </PageShell>
   );
 }

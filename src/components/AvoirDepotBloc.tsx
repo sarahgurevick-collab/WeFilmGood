@@ -2,7 +2,6 @@ import formStyles from "@/components/form.module.css";
 import { euros } from "@/lib/euros";
 import { SOLEIL_AVOIR_CENTIMES, type AvoirDepot } from "@/lib/avoir-depot";
 import { prendreSoleilsAvecAvoir } from "@/app/projet/[id]/documents/actions";
-import { prendreSoleilAvecAvoir } from "@/app/soleils/actions";
 
 /**
  * L'avoir du dépôt, dit à l'adhérent (09/12/2026) : ce qu'il a, jusqu'à
@@ -15,13 +14,9 @@ export default function AvoirDepotBloc({
   demande,
   centre = false,
   mesProjets = false,
-  soleils = false,
 }: {
   avoir: AvoirDepot;
-  /** Le projet d'où l'on vient ; inutile sur la page « Mes soleils ». */
-  projectId?: string;
-  /** Sur la page « Mes soleils » (11/12) : sans projet, on y revient après l'échange. */
-  soleils?: boolean;
+  projectId: string;
   /** Sur la page de retour du paiement : la demande, pour y revenir. */
   demande?: string;
   centre?: boolean;
@@ -45,8 +40,8 @@ export default function AvoirDepotBloc({
         {jusquAu ? ` Valable jusqu'au ${jusquAu}.` : ""}
       </p>
       {avoir.amount_cents >= SOLEIL_AVOIR_CENTIMES && (
-      <form action={soleils ? prendreSoleilAvecAvoir : prendreSoleilsAvecAvoir} style={{ marginTop: 12 }}>
-        {projectId && <input type="hidden" name="project_id" value={projectId} />}
+      <form action={prendreSoleilsAvecAvoir} style={{ marginTop: 12 }}>
+        <input type="hidden" name="project_id" value={projectId} />
         {mesProjets && <input type="hidden" name="retour" value="mes-projets" />}
         {demande && (
           <>
