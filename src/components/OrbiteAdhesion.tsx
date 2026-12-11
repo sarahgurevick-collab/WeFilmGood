@@ -225,10 +225,10 @@ const SERVICES: Noeud[] = [
     nom: "Pack Soleils",
     icone: "gravity",
     texte:
-      "Pack Soleils : 5, 10 ou 20 soleils à utiliser quand tu veux, pour ouvrir d’autres projets et contacter leurs Talents. Prix dégressif pour tous.",
-    // Dégressif aussi sans adhésion depuis le 10/12 (Sarah : « Prix dégressif pour tous »).
+      "Pack Soleils : 5, 10 ou 20 soleils à utiliser quand tu veux, pour ouvrir d’autres projets et contacter leurs Talents.",
+    // « Prix dégressif pour tous. » retiré le 11/12 (Sarah : le pourcentage sous le prix le montre).
     texteZero:
-      "Pack Soleils : 5, 10 ou 20 soleils à utiliser quand tu veux, pour ouvrir d’autres projets et contacter leurs Talents. Prix dégressif pour tous.",
+      "Pack Soleils : 5, 10 ou 20 soleils à utiliser quand tu veux, pour ouvrir d’autres projets et contacter leurs Talents.",
     film: "pack-soleils",
     tutoriel: [
       "Dans la ligne « Pack Soleils », choisis 5, 10 ou 20.",
