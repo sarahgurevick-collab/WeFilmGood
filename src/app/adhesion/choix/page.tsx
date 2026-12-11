@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import CaseCguv from "@/components/CaseCguv";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import { modeHelloAsso, testeurPaiement } from "@/lib/helloasso";
@@ -28,16 +29,14 @@ export default async function ChoixAdhesionPage() {
 
   return (
     <PageShell eyebrow="Adhésion" title="J’adhère" connecte>
+      {/* Un seul formulaire : la case des CGUV vaut pour les deux boutons (11/12). */}
       <form action={adherer} className={formStyles.form} style={{ marginTop: 16 }}>
-        <input type="hidden" name="plan" value="mois_7" />
-        <button type="submit" className={formStyles.submitWide}>
+        <CaseCguv />
+        <button type="submit" name="plan" value="mois_7" className={formStyles.submitWide} style={{ marginTop: 8 }}>
           7 € par mois
         </button>
         <p className={formStyles.hint}>Prélevés chaque mois pendant un an (12 × 7 €).</p>
-      </form>
-      <form action={adherer} className={formStyles.form} style={{ marginTop: 24 }}>
-        <input type="hidden" name="plan" value="annee_75" />
-        <button type="submit" className={formStyles.submitWide}>
+        <button type="submit" name="plan" value="annee_75" className={formStyles.submitWide} style={{ marginTop: 16 }}>
           75 € à l’année (-10%)
         </button>
         <p className={formStyles.hint}>Payés en une fois.</p>

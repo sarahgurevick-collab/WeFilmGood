@@ -5,15 +5,24 @@ import { euros } from "@/lib/euros";
 import { createPortal, useFormStatus } from "react-dom";
 import { acheterSoleils, adhererEtAcheterSoleils } from "@/app/adhesion/actions";
 import { GRAVITY } from "@/lib/gravity-textes";
+import CaseCguv from "@/components/CaseCguv";
 import styles from "./couverture.module.css";
 
 export type PackAffiche = { nombre: number; prixSans: number; prixAvec: number };
 
 /** Un bouton de paiement qui se grise pendant le départ vers HelloAsso (pas de double paiement). */
-function Payer({ className, children }: { className: string; children: React.ReactNode }) {
+function Payer({
+  className,
+  children,
+  formAction,
+}: {
+  className: string;
+  children: React.ReactNode;
+  formAction?: (formData: FormData) => void;
+}) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={className} disabled={pending} aria-busy={pending}>
+    <button type="submit" className={className} disabled={pending} aria-busy={pending} formAction={formAction}>
       {children}
     </button>
   );
@@ -101,6 +110,7 @@ export default function FeuilleSoleils({
             {adherent ? (
               <form action={acheterSoleils}>
                 <input type="hidden" name="nombre" value={pack.nombre} />
+                <CaseCguv style={{ margin: "12px 0" }} />
                 <Payer className={styles.grand}>{GRAVITY.achat.acheter}</Payer>
               </form>
             ) : (
@@ -122,13 +132,14 @@ export default function FeuilleSoleils({
                 {GRAVITY.achat.avecAdhesion}
               </div>
             </div>
+            {/* Un seul formulaire : la case des CGUV vaut pour les deux boutons (11/12). */}
             <form action={adhererEtAcheterSoleils}>
               <input type="hidden" name="nombre" value={pack.nombre} />
+              <CaseCguv style={{ margin: "12px 0" }} />
               <Payer className={styles.grand}>{GRAVITY.achat.adhererEtPrendre}</Payer>
-            </form>
-            <form action={acheterSoleils}>
-              <input type="hidden" name="nombre" value={pack.nombre} />
-              <Payer className={styles.second}>{GRAVITY.achat.continuerSans(pack.prixSans)}</Payer>
+              <Payer className={styles.second} formAction={acheterSoleils}>
+                {GRAVITY.achat.continuerSans(pack.prixSans)}
+              </Payer>
             </form>
           </>
         )}

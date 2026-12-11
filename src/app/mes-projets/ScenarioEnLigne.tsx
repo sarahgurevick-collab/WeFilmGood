@@ -1,4 +1,5 @@
 import Link from "next/link";
+import EnvoiLectureCguv from "@/components/EnvoiLectureCguv";
 import { phraseAdherent } from "@/lib/adhesion-en-cours";
 import formStyles from "@/components/form.module.css";
 import ChampFichier from "@/components/ChampFichier";
@@ -130,9 +131,9 @@ export default async function ScenarioEnLigne({
   // En rouge, et seulement une fois le scénario choisi (05/12, Sarah) ; sans image de
   // présentation il reste là, barré, avec sa raison dessous (04/12, 05/12).
   const boutonEnvoi = !scenarioAEnvoyer ? null : vignette ? (
-    <button type="submit" name="envoyer" value="1" className={`${formStyles.submit} ${formStyles.submitRouge}`}>
+    <EnvoiLectureCguv className={`${formStyles.submit} ${formStyles.submitRouge}`} caseVisible={!enReserve}>
       Envoyer à la lecture
-    </button>
+    </EnvoiLectureCguv>
   ) : (
     <button type="button" disabled className={`${formStyles.submit} ${formStyles.submitRouge}`}>
       Envoyer à la lecture

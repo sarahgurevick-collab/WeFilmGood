@@ -14,6 +14,7 @@ import { ICONES } from "./AvantageAdhesion";
 import { useLangueDuGlobe } from "@/lib/langue-globe";
 import { EVENEMENT_CONTACT } from "./BoutonDevis";
 import { acheterSoleils } from "@/app/adhesion/actions";
+import CaseCguv from "./CaseCguv";
 import styles from "./OrbiteAdhesion.module.css";
 import formStyles from "./form.module.css";
 
@@ -1067,6 +1068,7 @@ export default function OrbiteAdhesion({
           connecte ? (
             <form action={acheterSoleils} className={styles.packAchat}>
               <input type="hidden" name="nombre" value={nombreCredits} />
+              <CaseCguv style={{ margin: "0 0 8px" }} />
               <button type="submit" className={`${formStyles.submitWide} ${styles.boutonCarte}`} style={plan === "oui" ? ROUGE_BOUTON : BLEU_BOUTON}>
                 Acheter
               </button>

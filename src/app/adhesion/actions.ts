@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADHESION_AU_MOIS } from "@/lib/adhesion-paiement";
+import { cguvCochees, noterAcceptationCguv } from "@/lib/acceptation-cguv";
 import { prixPackCentimes } from "@/lib/soleils-paiement";
 import { creerIntention, echeancesMensuelles, modeHelloAsso, testeurPaiement } from "@/lib/helloasso";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -24,6 +25,8 @@ export async function adherer(formData: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/connexion?next=/adhesion");
+  // La case des CGUV (11/12) : sans elle, pas de paiement.
+  if (!cguvCochees(formData)) redirect("/adhesion/choix");
 
   if (modeHelloAsso() === "sandbox") {
     const { data: estAdmin } = await supabase.rpc("is_admin");
@@ -57,6 +60,7 @@ export async function adherer(formData: FormData) {
     .select("id")
     .single();
   if (error || !adhesion) redirect("/adhesion?paiement=erreur");
+  await noterAcceptationCguv(admin, user.id, "adhesion", adhesion.id);
 
   const h = await headers();
   const hote = h.get("host") ?? "app.wefilmgood.com";
@@ -107,6 +111,8 @@ export async function acheterSoleils(formData: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/connexion?next=/adhesion");
+  // La case des CGUV (11/12) : sans elle, pas de paiement.
+  if (!cguvCochees(formData)) redirect("/adhesion");
 
   if (modeHelloAsso() === "sandbox") {
     const { data: estAdmin } = await supabase.rpc("is_admin");
@@ -129,6 +135,7 @@ export async function acheterSoleils(formData: FormData) {
     .select("id")
     .single();
   if (error || !achat) redirect("/adhesion?paiement=erreur");
+  await noterAcceptationCguv(admin, user.id, "soleils", achat.id);
 
   const h = await headers();
   const origine = `https://${h.get("host") ?? "app.wefilmgood.com"}`;
@@ -171,6 +178,8 @@ export async function adhererEtAcheterSoleils(formData: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/connexion?next=/adhesion");
+  // La case des CGUV (11/12) : sans elle, pas de paiement.
+  if (!cguvCochees(formData)) redirect("/adhesion");
 
   if (modeHelloAsso() === "sandbox") {
     const { data: estAdmin } = await supabase.rpc("is_admin");
@@ -214,6 +223,7 @@ export async function adhererEtAcheterSoleils(formData: FormData) {
     await admin.from("memberships").update({ status: "annulee" }).eq("id", adhesion.id);
     redirect("/adhesion?paiement=erreur");
   }
+  await noterAcceptationCguv(admin, user.id, "adhesion_soleils", adhesion.id);
 
   const h = await headers();
   const origine = `https://${h.get("host") ?? "app.wefilmgood.com"}`;

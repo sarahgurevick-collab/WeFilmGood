@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { creerIntention, modeHelloAsso, testeurPaiement } from "@/lib/helloasso";
 import { prixLectureCentimes } from "@/lib/lecture-paiement";
+import { cguvCochees, noterAcceptationCguv } from "@/lib/acceptation-cguv";
 import { avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { chargerProjetAModifier } from "../../blocs";
@@ -257,6 +258,10 @@ export async function envoyerALaLecture(formData: FormData) {
     }
   }
 
+  // La case des CGUV (11/12) : sans elle, pas de paiement. Une lecture en
+  // réserve (déjà payée sur WFG 1) n'en a pas besoin.
+  if (!cguvCochees(formData)) redirect(page);
+
   // 60 €, ou 50 € si le porteur du projet est adhérent (11/11, Sarah).
   const { data: adherent } = await supabase.rpc("a_une_adhesion_active", {
     p_profile_id: projet.owner_id,
@@ -280,6 +285,7 @@ export async function envoyerALaLecture(formData: FormData) {
     .select("id")
     .single();
   if (error || !demande) redirect(`${page}?paiement=erreur`);
+  await noterAcceptationCguv(admin, user?.id ?? projet.owner_id, "lecture", demande.id);
 
   const h = await headers();
   const origine = `https://${h.get("host") ?? "app.wefilmgood.com"}`;

@@ -1,4 +1,5 @@
 import { phraseAdherent } from "@/lib/adhesion-en-cours";
+import EnvoiLectureCguv from "@/components/EnvoiLectureCguv";
 import Link from "next/link";
 import formStyles from "@/components/form.module.css";
 import ChampFichier from "@/components/ChampFichier";
@@ -233,9 +234,9 @@ export default async function DocumentsPage({
                   )}
                   {scenarioAEnvoyer && vignette ? (
                     <div style={{ marginTop: 12 }}>
-                      <button type="submit" name="envoyer" value="1" className={formStyles.submit}>
+                      <EnvoiLectureCguv className={formStyles.submit} caseVisible={!enReserve}>
                         Envoyer
-                      </button>
+                      </EnvoiLectureCguv>
                     </div>
                   ) : (
                     <p className={formStyles.hint}>
