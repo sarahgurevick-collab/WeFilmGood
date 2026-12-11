@@ -59,7 +59,6 @@ export default async function MesSoleilsPage({ searchParams }: { searchParams: P
           taille={132}
           soleil
           brille
-          arcEnCiel
         />
         <div className={recap.lignes}>
           {adhesion && (

@@ -26,8 +26,6 @@ const ETOILE = { rayons: 8, debut: 27, long: 41, court: 34 }; // debut : distanc
  */
 const SOLEIL = { rayons: 12, debut: 31, long: 43, court: 38 };
 const DISQUE = 25;
-/** Du rouge (dehors) au violet (dedans). */
-const ARC_EN_CIEL = ["#e8453c", "#f28c28", "#f5d000", "#3fae49", "#2f80ed", "#8e44ad"];
 
 function ecrire(n: number): string {
   if (n < 1000) return String(n);
@@ -47,7 +45,6 @@ export default function EtoileSpark({
   brille = false,
   vif = false,
   fort = false,
-  arcEnCiel = false,
 }: {
   nombre: number;
   taille?: number;
@@ -70,12 +67,6 @@ export default function EtoileSpark({
    * `lent` l'adoucit encore.
    */
   brille?: boolean;
-  /**
-   * ESSAI du 11/12 (Sarah : « Essaie l'arc-en-ciel par-dessus le soleil. Juste pour voir ») :
-   * un arc-en-ciel posé au-dessus du soleil, hors de ses rayons. Pour le retirer : ôter la prop
-   * là où elle est passée (page « Mes soleils »).
-   */
-  arcEnCiel?: boolean;
   /** Avec `brille` : rayons plus amples et lueur plus forte, pour un petit soleil (barre du site, 11/12 : « on ne voit toujours pas bien l'animation »). */
   fort?: boolean;
   /** Avec `brille` : un rythme plus soutenu, pour signaler quelque chose (un avoir qui attend). */
@@ -97,7 +88,7 @@ export default function EtoileSpark({
       viewBox="-50 -50 100 100"
       width={taille}
       height={taille}
-      className={[soleil && styles.soleil, scintille && !vivant && styles.scintille, vivant && styles.vivant, brille && styles.brille, arcEnCiel && styles.avecArc, brille && vif && styles.vif, brille && fort && styles.fort, (vivant || brille) && lent && styles.lent].filter(Boolean).join(" ") || undefined}
+      className={[soleil && styles.soleil, scintille && !vivant && styles.scintille, vivant && styles.vivant, brille && styles.brille, brille && vif && styles.vif, brille && fort && styles.fort, (vivant || brille) && lent && styles.lent].filter(Boolean).join(" ") || undefined}
       style={vivant ? ({ "--n": forme.rayons } as CSSProperties) : undefined}
       aria-hidden="true"
     >
@@ -117,19 +108,6 @@ export default function EtoileSpark({
             </g>
           ))}
         </g>
-        {arcEnCiel &&
-          ARC_EN_CIEL.map((couleur, i) => {
-            const r = 63 - i * 2.6;
-            return (
-              <path
-                key={couleur}
-                className={styles.arc}
-                style={{ "--i": i } as CSSProperties}
-                d={`M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0`}
-                stroke={couleur}
-              />
-            );
-          })}
         {soleil && <circle className={styles.disque} cx={0} cy={0} r={DISQUE} />}
         <text className={styles.nombre} fontSize={corps} x={0} y={0} textAnchor="middle" dominantBaseline="central">
           {texte}
