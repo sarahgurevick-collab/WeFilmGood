@@ -55,7 +55,7 @@ export default function AvoirDepotBloc({
           </>
         )}
         <button type="submit" className={formStyles.submit}>
-          Prendre 1 soleil
+          Je cagnotte 1 soleil
         </button>
       </form>
       )}

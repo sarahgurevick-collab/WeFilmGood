@@ -306,7 +306,7 @@ export default function Finder({
           <input
             type="search"
             className={styles.champModesInput}
-            placeholder="Chercher un projet, un thème, un mot-clé…"
+            placeholder="Cherche un projet, un thème, un mot-clé…"
             value={requete}
             onChange={(e) => {
               setRequete(e.target.value);
