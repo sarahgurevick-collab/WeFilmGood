@@ -41,6 +41,7 @@ export default function EtoileSpark({
   soleil = false,
   vague = 0,
   vivant = false,
+  lent = false,
 }: {
   nombre: number;
   taille?: number;
@@ -56,6 +57,8 @@ export default function EtoileSpark({
    * ralentie pour qu'on ne croie pas à un chargement. Le nombre ne tourne pas.
    */
   vivant?: boolean;
+  /** Avec `vivant` : le même mouvement, bien plus lent (11/12, Sarah, soleil de la barre : « il n'est pas obligé de tourner vite »). */
+  lent?: boolean;
   /** Compteur tenu par le parent : chaque fois qu'il augmente, la vague repart (étoile donnée ailleurs que par le clic interne). */
   vague?: number;
 }) {
@@ -71,7 +74,7 @@ export default function EtoileSpark({
       viewBox="-50 -50 100 100"
       width={taille}
       height={taille}
-      className={[soleil && styles.soleil, scintille && !vivant && styles.scintille, vivant && styles.vivant].filter(Boolean).join(" ") || undefined}
+      className={[soleil && styles.soleil, scintille && !vivant && styles.scintille, vivant && styles.vivant, vivant && lent && styles.lent].filter(Boolean).join(" ") || undefined}
       style={vivant ? ({ "--n": forme.rayons } as CSSProperties) : undefined}
       aria-hidden="true"
     >

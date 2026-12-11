@@ -125,12 +125,12 @@
 .vivant .tour {
   transform-box: view-box;
   transform-origin: 50% 50%;
-  animation: sparkTourner 16s linear infinite;
+  animation: sparkTourner var(--tour, 16s) linear infinite;
 }
 
 .vivant .rayon {
-  animation: sparkEvaser 1400ms infinite;
-  animation-delay: calc(var(--i) * -1400ms / var(--n, 8));
+  animation: sparkEvaser var(--evaser, 1400ms) infinite;
+  animation-delay: calc(var(--i) * -1 * var(--evaser, 1400ms) / var(--n, 8));
 }
 
 @keyframes sparkTourner {
@@ -156,4 +156,10 @@
   .vivant .rayon {
     animation: none;
   }
+}
+
+/* Le même mouvement au ralenti, pour le soleil de la barre : il vit sans attirer l'œil. */
+.lent {
+  --tour: 48s;
+  --evaser: 3600ms;
 }
