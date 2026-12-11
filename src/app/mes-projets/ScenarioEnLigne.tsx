@@ -221,6 +221,7 @@ export default async function ScenarioEnLigne({
         <div className={formStyles.field}>
           <Explication
             repliee
+            lumiere
             devant={
               scenario && scenarioVisible
                 ? "Remplacer le scénario (PDF)"

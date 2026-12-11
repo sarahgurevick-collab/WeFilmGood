@@ -1,4 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
+"use client";
+
+import { useState, type CSSProperties, type ReactNode } from "react";
 import styles from "./Explication.module.css";
 
 /**
@@ -11,26 +13,31 @@ export default function Explication({
   repliee,
   style,
   devant,
+  lumiere = false,
   children,
 }: {
   /** Le bloc est rempli : la phrase se range derrière le « ? ». */
   repliee: boolean;
   /** Un libellé écrit devant le « ? », sur la même ligne (11/12, Sarah : « À côté mettre la bulle "?" »). */
   devant?: ReactNode;
+  /** Le « ? » en rouge avec un halo qui bat, jusqu'à sa première ouverture (11/12, Sarah). */
+  lumiere?: boolean;
   /** La marge de la phrase, reportée sur le « ? » une fois rangée. */
   style?: CSSProperties;
   children: ReactNode;
 }) {
+  const [vu, setVu] = useState(false);
   if (!repliee) return <>{children}</>;
+  const allume = lumiere && !vu;
   return (
-    <details className={styles.repli} style={style}>
+    <details className={styles.repli} style={style} onToggle={(e) => e.currentTarget.open && setVu(true)}>
       {devant ? (
         <summary className={styles.avecLibelle}>
           <span>{devant}</span>
-          <i aria-label="Explication">?</i>
+          <i aria-label="Explication" className={allume ? styles.rondLumiere : undefined}>?</i>
         </summary>
       ) : (
-        <summary aria-label="Explication">?</summary>
+        <summary aria-label="Explication" className={allume ? styles.rondLumiere : undefined}>?</summary>
       )}
       {children}
     </details>

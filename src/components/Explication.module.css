@@ -121,3 +121,10 @@
     box-shadow: 0 0 0 3px rgba(218, 44, 37, 0.25);
   }
 }
+
+/* La même lumière sur le « ? » d'un libellé ou d'une explication rangée (11/12). */
+.repli > summary.rondLumiere,
+.repli > summary.avecLibelle > i.rondLumiere {
+  color: #da2c25;
+  border-color: #da2c25;
+}
