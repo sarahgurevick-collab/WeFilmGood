@@ -203,7 +203,7 @@ const SERVICES: Noeud[] = [
     icone: "nuage",
     // 60 € sans adhésion, 50 € adhérent (11/11, Sarah) ; texte du 15/11.
     texte:
-      "50 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages) + note d’intention. Optionnel : annexes.\nParticipation automatique aux appels à projets.",
+      "50 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages) + note d’intention. Optionnel : annexes.\nParticipation automatique aux appels à projets.\n7 € d’avoir à utiliser sur ton prochain dépôt ou à convertir en soleils.",
     texteZero:
       "60 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages) + note d’intention. Optionnel : annexes.\nParticipation automatique aux appels à projets.",
     tutoriel: [
@@ -745,6 +745,8 @@ const RECAP: LigneRecap[] = [
     bulles: ["analyse"],
     non: "60 €",
     oui: "50 €",
+    // L'avoir du dépôt (11/12, Sarah : « on a oublié de mentionner les 7 € de crédit ajouté au 50 € »).
+    ouiNote: "+ 7 € d’avoir",
   },
   {
     nom: "Accompagnement personnalisé",
