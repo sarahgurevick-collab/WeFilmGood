@@ -7,7 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * mes-projets/page.tsx : une règle changée là-bas se change ici.
  */
 export async function lignesARemplir(supabase: SupabaseClient, projectId: string): Promise<string[]> {
-  const [{ data: projet }, { data: fichiers }, { data: mots }, { count: personnages }, { count: films }, { data: pitch }, { data: parti }] =
+  const [{ data: projet }, { data: fichiers }, { data: mots }, { count: personnages }, { count: films }, { data: pitch }, { data: parti }, { count: payees }] =
     await Promise.all([
       supabase
         .from("projects")
@@ -30,6 +30,12 @@ export async function lignesARemplir(supabase: SupabaseClient, projectId: string
         .maybeSingle<{ videopitch_fr: string | null; videopitch_en: string | null }>(),
       // Le scénario parti en lecture n'est plus montré à son auteur : il compte quand même.
       supabase.rpc("scenario_deja_parti_en_lecture", { p_project_id: projectId }),
+      // La coche de « Scénario » : le projet envoyé en lecture, pas le PDF déposé (11/12, Sarah).
+      supabase
+        .from("lecture_demandes")
+        .select("id", { count: "exact", head: true })
+        .eq("project_id", projectId)
+        .eq("status", "payee"),
     ]);
   const genres = (fichiers ?? []).map((f) => f.kind);
   const motsComplets =
@@ -43,7 +49,7 @@ export async function lignesARemplir(supabase: SupabaseClient, projectId: string
     !motsComplets && "Mots-clés",
     !(genres.includes("moodboard") && (films ?? 0) >= 3) && "Moodboard & références",
     !((personnages ?? 0) > 0) && "Les personnages",
-    !(genres.includes("scenario") || parti === true) && "Scénario",
+    !(parti === true || (payees ?? 0) > 0) && "Scénario",
     !(pitch?.videopitch_fr || pitch?.videopitch_en) && "Le StoryPitch",
   ].filter((v): v is string => typeof v === "string");
 }

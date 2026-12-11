@@ -545,7 +545,9 @@ export default function FicheEnLigne({
           ]
             .filter(Boolean)
             .join(" · ")}
-          fait={etat.scenario}
+          // La coche : seulement une fois le projet envoyé en lecture (11/12, Sarah) — un PDF
+          // déposé sans être parti laissait croire que tout était fait.
+          fait={etat.scenarioEnvoye}
           ouverte={ouverte === "scenario" || ouverte === "prix"}
           surClic={() => basculer("scenario")}
           large
