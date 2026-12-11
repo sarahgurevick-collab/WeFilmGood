@@ -44,6 +44,7 @@ export default function EtoileSpark({
   lent = false,
   brille = false,
   vif = false,
+  fort = false,
 }: {
   nombre: number;
   taille?: number;
@@ -66,6 +67,8 @@ export default function EtoileSpark({
    * `lent` l'adoucit encore.
    */
   brille?: boolean;
+  /** Avec `brille` : rayons plus amples et lueur plus forte, pour un petit soleil (barre du site, 11/12 : « on ne voit toujours pas bien l'animation »). */
+  fort?: boolean;
   /** Avec `brille` : un rythme plus soutenu, pour signaler quelque chose (un avoir qui attend). */
   vif?: boolean;
   /** Avec `vivant` ou `brille` : le même mouvement, bien plus lent (11/12, Sarah, soleil de la barre : « il n'est pas obligé de tourner vite »). */
@@ -85,7 +88,7 @@ export default function EtoileSpark({
       viewBox="-50 -50 100 100"
       width={taille}
       height={taille}
-      className={[soleil && styles.soleil, scintille && !vivant && styles.scintille, vivant && styles.vivant, brille && styles.brille, brille && vif && styles.vif, (vivant || brille) && lent && styles.lent].filter(Boolean).join(" ") || undefined}
+      className={[soleil && styles.soleil, scintille && !vivant && styles.scintille, vivant && styles.vivant, brille && styles.brille, brille && vif && styles.vif, brille && fort && styles.fort, (vivant || brille) && lent && styles.lent].filter(Boolean).join(" ") || undefined}
       style={vivant ? ({ "--n": forme.rayons } as CSSProperties) : undefined}
       aria-hidden="true"
     >

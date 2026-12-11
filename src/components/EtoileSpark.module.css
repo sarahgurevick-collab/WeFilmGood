@@ -213,3 +213,32 @@
     animation: none;
   }
 }
+
+/* Le petit soleil de la barre : le même souffle, plus ample et plus lumineux pour se voir. */
+.brille.fort {
+  animation-name: lueurForte;
+}
+
+.brille.fort .rayon {
+  animation-name: respirerFort;
+}
+
+@keyframes respirerFort {
+  0%,
+  100% {
+    transform: scaleY(0.6);
+  }
+  50% {
+    transform: scaleY(1.4);
+  }
+}
+
+@keyframes lueurForte {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 1px rgba(245, 179, 1, 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 6px rgba(245, 179, 1, 1)) drop-shadow(0 0 14px rgba(245, 179, 1, 0.75));
+  }
+}

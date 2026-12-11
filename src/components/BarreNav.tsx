@@ -288,7 +288,7 @@ export default async function BarreNav({
               (« faire briller le soleil sans qu'il se déplace ») : il brille au rythme de la page (« le minimum,
               c'est ce que tu as utilisé pour la page » : plus lent, on ne voyait rien), plus vite tant
               qu'un avoir attend d'être cagnotté. */}
-          <EtoileSpark nombre={(soleils.jour ? 1 : 0) + soleils.pack} taille={42} soleil brille vif={avoirEnAttente} />
+          <EtoileSpark nombre={(soleils.jour ? 1 : 0) + soleils.pack} taille={54} soleil brille fort vif={avoirEnAttente} />
         </Link>
       )}
 

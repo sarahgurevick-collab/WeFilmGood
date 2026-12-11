@@ -262,14 +262,23 @@
   color: var(--fg);
   white-space: nowrap;
   /* Mira et le globe sont posés en position fixe au bout de la barre : on leur laisse la place. */
-  margin-right: 96px;
+  margin: -9px 96px -9px 0;
+}
+/* Plus gros que les onglets (11/12, Sarah) sans épaissir la barre : il déborde sur ses marges. */
+.soleils svg {
+  width: 54px;
+  height: 54px;
 }
 .soleils:hover {
   filter: drop-shadow(0 0 4px rgba(245, 179, 1, 0.6));
 }
 @media (max-width: 720px) {
   .soleils {
-    margin-right: 0;
+    margin: -6px 0;
+  }
+  .soleils svg {
+    width: 46px;
+    height: 46px;
   }
 }
 
