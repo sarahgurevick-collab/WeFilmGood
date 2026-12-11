@@ -1,62 +1,4 @@
-/* La boîte à soleils (11/12) : un bocal au trait jaune, son bouton jaune dessous. */
-.boite {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  width: fit-content;
-  margin-top: 20px;
-}
-
-.bocal {
-  width: 132px;
-  height: auto;
-  overflow: visible;
-}
-
-.trait {
-  fill: none;
-  stroke: #f5b301;
-  stroke-width: 2.2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.fente {
-  stroke: #f5b301;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-
-.disque {
-  fill: #f5b301;
-}
-
-.rayon {
-  stroke: #f5b301;
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-
-/* Le soleil qui tombe par la fente, jusqu'au fond du bocal. */
-.tombe {
-  animation: tombe 0.75s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
-}
-
-@keyframes tombe {
-  0% {
-    transform: translateY(-18px);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(112px);
-    opacity: 1;
-  }
-}
-
+/* Le bouton « Je cagnotte 1 soleil » de la page « Mes soleils » (11/12). */
 /* Jaune soleil, et non le rouge des boutons d'action ; rond comme tous les boutons (05/12). */
 .bouton {
   border: 0;
@@ -82,10 +24,4 @@
 .bouton:disabled {
   cursor: default;
   opacity: 0.7;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tombe {
-    animation-duration: 0.01s;
-  }
 }

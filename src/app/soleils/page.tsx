@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
-import BoiteASoleils from "./BoiteASoleils";
+import EtoileSpark from "@/components/EtoileSpark";
+import { prendreSoleilAvecAvoir } from "./actions";
+import boite from "./boite.module.css";
 import formStyles from "@/components/form.module.css";
 import { euros } from "@/lib/euros";
 import profilStyles from "@/app/profil/profil.module.css";
@@ -44,14 +46,21 @@ export default async function MesSoleilsPage({ searchParams }: { searchParams: P
   // Le dernier mois : la phrase de renouvellement (validée par Sarah le 02/12).
   const aRenouveler = adhesion?.fin && adhesion.joursRestants !== null && adhesion.joursRestants <= 31;
   const restePack = typeof pack === "number" ? pack : 0;
+  const peutCagnotter = !!avoir && avoir.amount_cents >= SOLEIL_AVOIR_CENTIMES;
 
   return (
     <PageShell title="Mes soleils" connecte>
       <section className={recap.bloc}>
-        <p className={recap.compte}>
-          <span className={recap.soleil} aria-hidden="true">☀</span>
-          {(jour === true ? 1 : 0) + restePack}
-        </p>
+        {/* Le soleil animé, le nombre sur son disque (11/12, Sarah : « reprendre cette animation
+            avec un gros 3 dedans » — le modèle Spark, déjà sur le site). Ses rayons vivent doucement
+            tant qu'un avoir attend ; la vague passe quand un soleil vient d'être cagnotté. */}
+        <EtoileSpark
+          nombre={(jour === true ? 1 : 0) + restePack}
+          taille={132}
+          soleil
+          scintille={peutCagnotter}
+          vague={avoirPris === "soleils" ? 1 : 0}
+        />
         <div className={recap.lignes}>
           {adhesion && (
             <p className={recap.fort}>
@@ -92,10 +101,13 @@ export default async function MesSoleilsPage({ searchParams }: { searchParams: P
             : ""}
         </p>
       )}
-      {/* La boîte à soleils : tant qu'un avoir attend, et juste après un soleil cagnotté. Elle montre
-          le même total que le gros chiffre — soleil du jour compris (11/12, Sarah : « Bah non… c'est 3 ? »). */}
-      {(avoir || avoirPris === "soleils") && (
-        <BoiteASoleils nombre={(jour === true ? 1 : 0) + restePack} peutCagnotter={!!avoir && avoir.amount_cents >= SOLEIL_AVOIR_CENTIMES} />
+      {/* Le bouton jaune, et non le rouge des boutons d'action : ici on met de côté. */}
+      {peutCagnotter && (
+        <form action={prendreSoleilAvecAvoir} style={{ marginTop: 16 }}>
+          <button type="submit" className={boite.bouton}>
+            Je cagnotte 1 soleil
+          </button>
+        </form>
       )}
     </PageShell>
   );
