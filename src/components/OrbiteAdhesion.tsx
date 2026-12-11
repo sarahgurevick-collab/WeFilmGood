@@ -182,9 +182,9 @@ const ADHESION: Noeud[] = [
     nom: "ScénarioLab (spectateur)",
     icone: "oeil",
     texte:
-      "Glisse-toi dans les coulisses de la création : viens voir 3 ou 4 auteurs de talent réécrire leurs histoires en direct et participe à l’évolution de leurs scénarios ! Accès gratuit pour les adhérents (50 places maximum)",
+      "Glisse-toi dans les coulisses de la création : viens voir 3 ou 4 auteurs de talent réécrire leurs histoires en direct et participe à l’évolution de leurs scénarios ! (50 places maximum) **Accès gratuit pour les adhérents.**",
     texteZero:
-      "Glisse-toi dans les coulisses de la création : viens voir 3 ou 4 auteurs de talent réécrire leurs histoires en direct et participe à l’évolution de leurs scénarios ! 5 €",
+      "Glisse-toi dans les coulisses de la création : viens voir 3 ou 4 auteurs de talent réécrire leurs histoires en direct et participe à l’évolution de leurs scénarios ! 5 € (50 places maximum)",
     aZero: "payant",
   },
 ];
@@ -203,7 +203,7 @@ const SERVICES: Noeud[] = [
     icone: "nuage",
     // 60 € sans adhésion, 50 € adhérent (11/11, Sarah) ; texte du 15/11.
     texte:
-      "50 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages) + note d’intention.\nOptionnel : annexes.\nParticipation automatique aux appels à projets.\n7 € d’avoir à utiliser sur ton prochain dépôt ou à convertir en soleils.",
+      "50 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages) + note d’intention.\nOptionnel : annexes.\nParticipation automatique aux appels à projets.\n**7 € d’avoir à utiliser sur ton prochain dépôt ou à convertir en soleils.**",
     texteZero:
       "60 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages) + note d’intention.\nOptionnel : annexes.\nParticipation automatique aux appels à projets.",
     tutoriel: [
