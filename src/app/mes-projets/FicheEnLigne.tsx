@@ -73,7 +73,7 @@ export default function FicheEnLigne({
   bandeau: ReactNode;
   /** Les lignes d'état sous le chapeau (statut, lecture d'archive…), rendues par la page. */
   infos: ReactNode;
-  etat: { motsCles: number; motsClesComplets: boolean; scenario: boolean; moodboard: number; personnages: number; films: number; storyPitch: boolean; equipe: number };
+  etat: { motsCles: number; motsClesComplets: boolean; scenario: boolean; scenarioEnvoye: boolean; scenarioAEnvoyer: boolean; scenarioEnvoyeLe: string | null; moodboard: number; personnages: number; films: number; storyPitch: boolean; equipe: number };
   /** L'outil des mots-clés et le Moodboard, préparés par la page, dans leur ligne. */
   motsCles: ReactNode;
   moodboard: ReactNode;
@@ -533,12 +533,38 @@ export default function FicheEnLigne({
         </Ligne>
         <Ligne
           titre="Scénario"
-          resume={[...selections, textes.awards_detail].filter(Boolean).join(" · ")}
+          resume={[
+            // L'envoi à la lecture, dit sur la ligne fermée (11/12, textes validés par Sarah).
+            etat.scenarioAEnvoyer
+              ? "À envoyer à la lecture"
+              : etat.scenarioEnvoyeLe
+                ? `Envoyé à la lecture le ${etat.scenarioEnvoyeLe}`
+                : "",
+            ...selections,
+            textes.awards_detail,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
           fait={etat.scenario}
           ouverte={ouverte === "scenario" || ouverte === "prix"}
           surClic={() => basculer("scenario")}
           large
-          marque={marque("has_awards") ?? marque("awards_detail")}
+          marque={
+            <>
+              {marque("has_awards") ?? marque("awards_detail")}
+              {/* L'avion de « Envoyer » (11/12, Sarah : « une icône qui dit aussi envoi de document ») :
+                  rouge tant que le projet n'est pas parti en lecture, gris ensuite ; il ne bouge pas. */}
+              <svg
+                className={etat.scenarioEnvoye ? s.avion : `${s.avion} ${s.avionRouge}`}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M21.5 2.5 2.5 10.2l7.1 2.6 2.6 7.1 9.3-17.4Z" />
+                <path d="M9.6 12.8 21.5 2.5" />
+              </svg>
+            </>
+          }
         >
           {scenario}
           {/* Les prix et sélections, sous le scénario (05/12, Sarah : « il n'y a pas grand-chose

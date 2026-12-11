@@ -245,6 +245,21 @@ export default async function MesProjetsPage({
     .from("characters")
     .select("id", { count: "exact", head: true })
     .eq("project_id", courant.id);
+  // L'envoi à la lecture, dit sur la ligne « Scénario » fermée (11/12, Sarah) :
+  // le scénario est-il parti, et quand la dernière lecture a-t-elle été payée.
+  const [{ data: scenarioPartiCourant }, { data: demandesCourant }] = await Promise.all([
+    supabase.rpc("scenario_deja_parti_en_lecture", { p_project_id: courant.id }),
+    supabase
+      .from("lecture_demandes")
+      .select("paid_at")
+      .eq("project_id", courant.id)
+      .eq("status", "payee")
+      .order("paid_at", { ascending: false })
+      .limit(1)
+      .returns<{ paid_at: string | null }[]>(),
+  ]);
+  const envoyeLe = (demandesCourant ?? [])[0]?.paid_at ?? null;
+  const scenarioEnvoye = scenarioPartiCourant === true || !!envoyeLe;
   // Les films proches cités et le StoryPitch en ligne : pour la coche de leur ligne.
   const [{ count: filmsCites }, { data: storyPitchEnLigne }] = await Promise.all([
     supabase.from("projet_films_proches").select("id", { count: "exact", head: true }).eq("project_id", courant.id),
@@ -336,6 +351,16 @@ export default async function MesProjetsPage({
                 (p.postures ?? []).length > 0 &&
                 (p.techniques ?? []).length > 0,
               scenario: etats[0].aScenario,
+              scenarioEnvoye,
+              scenarioAEnvoyer: !scenarioEnvoye && courant.files.some((f) => f.kind === "scenario"),
+              scenarioEnvoyeLe: envoyeLe
+                ? new Date(envoyeLe).toLocaleDateString("fr-FR", {
+                    timeZone: "Europe/Paris",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })
+                : null,
               moodboard: p.files.filter((f) => f.kind === "moodboard").length,
               personnages: personnagesCourant ?? 0,
               films: filmsCites ?? 0,

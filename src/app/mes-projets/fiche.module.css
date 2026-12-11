@@ -612,3 +612,19 @@ a.ligne:hover,
     opacity: 0.5;
   }
 }
+
+/* L'avion de la ligne « Scénario » (11/12) : l'envoi à la lecture. */
+.avion {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.avionRouge {
+  stroke: #da2c25;
+}
