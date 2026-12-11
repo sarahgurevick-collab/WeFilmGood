@@ -40,11 +40,22 @@ export async function adhesionEnCours(
   };
 }
 
+/**
+ * « Ton adhésion annuelle te transporte jusqu'au … » (11/12/2026, Sarah, à la place de
+ * « Tu es adhérent·e annuel·le jusqu'au … »). Sans point final : la phrase peut se poursuivre.
+ * Une adhésion sans date de fin garde l'ancienne tournure.
+ */
+export function phraseAdhesion(a: { annuelle: boolean; fin: string | null }): string {
+  return a.fin
+    ? `Ton adhésion${a.annuelle ? " annuelle" : ""} te transporte jusqu’au ${a.fin}`
+    : `Tu es adhérent·e${a.annuelle ? " annuel·le" : ""}`;
+}
+
 export async function phraseAdherent(supabase: SupabaseClient, profileId: string): Promise<string | null> {
   const a = await adhesionEnCours(supabase, profileId);
   if (!a) return null;
   const prix = (centimes: number) => `${centimes / 100} €`;
-  return `Tu es adhérent·e${a.annuelle ? " annuel·le" : ""}${a.fin ? ` jusqu’au ${a.fin}` : ""} : la lecture de ton scénario est à ${prix(
+  return `${phraseAdhesion(a)} : la lecture de ton scénario est à ${prix(
     PRIX_LECTURE_ADHERENT_CENTIMES
   )} au lieu de ${prix(PRIX_LECTURE_CENTIMES)}.`;
 }

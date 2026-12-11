@@ -9,7 +9,7 @@ import formStyles from "@/components/form.module.css";
 import { euros } from "@/lib/euros";
 import profilStyles from "@/app/profil/profil.module.css";
 import recap from "@/app/favoris/recap.module.css";
-import { adhesionEnCours } from "@/lib/adhesion-en-cours";
+import { adhesionEnCours, phraseAdhesion } from "@/lib/adhesion-en-cours";
 import { avoirDisponible, avoirOuvert, SOLEIL_AVOIR_CENTIMES } from "@/lib/avoir-depot";
 import { createClient } from "@/lib/supabase/server";
 
@@ -63,8 +63,7 @@ export default async function MesSoleilsPage({ searchParams }: { searchParams: P
         <div className={recap.lignes}>
           {adhesion && (
             <p className={recap.fort}>
-              Tu es adhérent·e{adhesion.annuelle ? " annuel·le" : ""}
-              {adhesion.fin ? ` jusqu’au ${adhesion.fin}` : ""}.
+              {phraseAdhesion(adhesion)}.
             </p>
           )}
           {aRenouveler && (
