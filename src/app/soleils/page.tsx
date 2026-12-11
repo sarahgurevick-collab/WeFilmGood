@@ -79,7 +79,7 @@ export default async function MesSoleilsPage({ searchParams }: { searchParams: P
           )}
           <p className={recap.liens}>
             <Link href="/adhesion#pack-soleils">Pack Soleils</Link>
-            {(factures ?? 0) > 0 && <Link href="/profil/compte">Mes factures</Link>}
+            {(factures ?? 0) > 0 && <Link href="/profil/parametres">Mes factures</Link>}
             <Link href="/adhesion">Adhésion</Link>
           </p>
         </div>

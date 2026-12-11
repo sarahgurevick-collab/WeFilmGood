@@ -272,7 +272,7 @@ export async function quitterLaPlateforme(formData: FormData) {
   const { supabase, user } = await requireUser();
 
   if (formData.get("confirmation") !== "1") {
-    redirect("/profil/compte");
+    redirect("/profil/parametres");
   }
 
   await supabase.rpc("mark_profile_departed", {
@@ -506,5 +506,5 @@ export async function reglerMessagerie(formData: FormData) {
   if (surveille === true) {
     await supabase.from("profiles").update({ messages_ouverts: formData.get("ouvrir") === "1" }).eq("id", user.id);
   }
-  redirect("/profil/compte?messagerie=1");
+  redirect("/profil/parametres?messagerie=1");
 }

@@ -32,8 +32,8 @@ export default async function MenuPage() {
             {isAdmin && <Link href="/admin">Administration</Link>}
             <p className={formStyles.hint}>Connecté·e : {user.email}</p>
             {/* Discret : avec le lien magique, on reste connecté. */}
-            <Link href="/profil/compte" className={formStyles.hint}>
-              Réglages du compte
+            <Link href="/profil/parametres" className={formStyles.hint}>
+              Paramètres du profil
             </Link>
           </>
         ) : (

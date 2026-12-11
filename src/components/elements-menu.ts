@@ -38,7 +38,7 @@ export function elementsDuMenu(avecFilmProche: boolean) {
  */
 export const MENU_DU_MEMBRE: { label: string; href: string }[] = [
   { label: "Mon profil", href: "/profil" },
-  { label: "Réglages du compte", href: "/profil/compte" },
+  { label: "Paramètres du profil", href: "/profil/parametres" },
 ];
 const HORS_BARRE_MEMBRE = ["/association", "/presse", "/tutoriels", "/temoignages"];
 

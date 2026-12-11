@@ -45,7 +45,7 @@ export default async function AdhesionPage({
       enTeteAnime
       connecte={!!user}
     >
-      {/* « Mes factures » est passé dans « Réglages du compte » (15/11, Sarah). */}
+      {/* « Mes factures » est passé dans « Paramètres du profil » (15/11, Sarah). */}
       {/* Le bouton « Aller aux Galaxies » des adhérents est retiré (15/11, Sarah) :
           la carte à 0 € porte « J'explore les Galaxies ». */}
       {rappelAdherent && <p style={{ textAlign: "center", marginBottom: 16 }}>{rappelAdherent}</p>}

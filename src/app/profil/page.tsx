@@ -207,7 +207,7 @@ export default async function ProfilPage({
           reste connecté avec le lien magique, un gros bouton faisait
           cliquer par réflexe. */}
       <p className={styles.reglages}>
-        <Link href="/profil/compte">Réglages du compte</Link>
+        <Link href="/profil/parametres">Paramètres du profil</Link>
       </p>
     </PageShell>
   );
