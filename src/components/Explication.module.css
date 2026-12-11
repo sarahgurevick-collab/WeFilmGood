@@ -54,3 +54,43 @@
   font-style: normal;
   line-height: 1;
 }
+
+/* Le « ? » à côté d'un bouton (11/12) : son texte s'ouvre dessous. */
+.aCote {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.rond {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--dim);
+  border-radius: 50%;
+  background: none;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.rond:hover,
+.rondOuvert {
+  color: var(--text, inherit);
+  border-color: currentColor;
+}
+
+.texteACote {
+  margin-top: 10px;
+}
+
+.texteACote p {
+  margin: 0 0 6px;
+}

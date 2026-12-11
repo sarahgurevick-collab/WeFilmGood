@@ -3,6 +3,7 @@ import { phraseAdherent } from "@/lib/adhesion-en-cours";
 import formStyles from "@/components/form.module.css";
 import ChampFichier from "@/components/ChampFichier";
 import Explication from "@/components/Explication";
+import ExplicationACote from "@/components/ExplicationACote";
 import profilStyles from "@/app/profil/profil.module.css";
 import { chargerProjetAModifier } from "@/app/projet/blocs";
 import { enregistrerDocuments } from "@/app/projet/[id]/documents/actions";
@@ -105,29 +106,48 @@ export default async function ScenarioEnLigne({
   const nouvelleAnalyse = !dejaEnvoye && etatLecture === "disponible";
   const scenarioAEnvoyer = !!scenario && scenarioDejaLu !== true;
 
+  const prixAffiche = avoir
+    ? `${euros((prixLectureCentimes(true) - avoir.amount_cents) / 100)} € avec ton avoir de ${euros(avoir.amount_cents / 100)} €`
+    : adherent === true
+      ? "50 €"
+      : "60 €";
+  const textesPrix = (
+    <>
+      {rappelAdherent && <p style={{ marginBottom: 8 }}>{rappelAdherent}</p>}
+      <p className={formStyles.hint}>
+        {nouvelleAnalyse ? "Nouvelle lecture et analyse de ton scénario retravaillé" : "Lecture et analyse de ton scénario"}
+        {enReserve ? "." : ` : ${prixAffiche}.`}
+      </p>
+      {!enReserve && <p className={formStyles.hint}>Le paiement passe par HelloAsso.</p>}
+      {/* Le prix adhérent, dit aux non-adhérents (04/12, phrase validée par Sarah). */}
+      {!enReserve && adherent !== true && (
+        <p className={formStyles.hint}>
+          50 € pour les adhérents (<Link href="/adhesion">adhésion</Link> : 7 € par mois pendant un an).
+        </p>
+      )}
+    </>
+  );
+  // En rouge, et seulement une fois le scénario choisi (05/12, Sarah) ; sans image de
+  // présentation il reste là, barré, avec sa raison dessous (04/12, 05/12).
+  const boutonEnvoi = !scenarioAEnvoyer ? null : vignette ? (
+    <button type="submit" name="envoyer" value="1" className={`${formStyles.submit} ${formStyles.submitRouge}`}>
+      Envoyer à la lecture
+    </button>
+  ) : (
+    <button type="button" disabled className={`${formStyles.submit} ${formStyles.submitRouge}`}>
+      Envoyer à la lecture
+    </button>
+  );
+
   const blocEnvoi =
     peutPayer && !dejaEnvoye && (!dejaLu || nouvelleAnalyse) ? (
       <div style={{ marginTop: 8 }}>
         {/* Plus de titre « Envoyer à la lecture » : le bouton le dit (04/12, Sarah). */}
         {dejaEnvoye ? null : (
           <>
-            {rappelAdherent && <p style={{ marginBottom: 8 }}>{rappelAdherent}</p>}
-            <p className={formStyles.hint}>
-              {nouvelleAnalyse
-                ? "Nouvelle lecture et analyse de ton scénario retravaillé"
-                : "Lecture et analyse de ton scénario"}
-              {enReserve
-                ? "."
-                : avoir
-                  ? ` : ${euros((prixLectureCentimes(true) - avoir.amount_cents) / 100)} € avec ton avoir de ${euros(avoir.amount_cents / 100)} €. Le paiement passe par HelloAsso.`
-                  : ` : ${adherent === true ? "50 €" : "60 €"}. Le paiement passe par HelloAsso.`}
-            </p>
-            {/* Le prix adhérent, dit aux non-adhérents (04/12, phrase validée par Sarah). */}
-            {!enReserve && adherent !== true && (
-              <p className={formStyles.hint}>
-                50 € pour les adhérents (<Link href="/adhesion">adhésion</Link> : 7 € par mois pendant un an).
-              </p>
-            )}
+            {/* Le prix : sous les yeux du non-adhérent (avec le prix adhérent), derrière le « ? »
+                du bouton pour l'adhérent (11/12, Sarah). */}
+            {adherent !== true && textesPrix}
             {/* Phrase de Sarah (11/12), en trois versions selon ce qui manque ; le bouton reste actif. */}
             {(sansMoodboard || sansPersonnages) && (
               <p className={formStyles.avertissement} style={{ marginTop: 12 }}>
@@ -140,29 +160,16 @@ export default async function ScenarioEnLigne({
                 C&apos;est un vrai « plus » pour les lecteurs.
               </p>
             )}
-            {scenarioAEnvoyer && vignette ? (
-              <div style={{ marginTop: 12 }}>
-                {/* En rouge, et seulement une fois le scénario choisi (05/12, Sarah : « on se doute
-                    que s'il n'y a pas de scénario choisi, rien ne peut être envoyé »). */}
-                <button type="submit" name="envoyer" value="1" className={`${formStyles.submit} ${formStyles.submitRouge}`}>
-                  Envoyer à la lecture
-                </button>
-              </div>
-            ) : !scenarioAEnvoyer ? null : (
-              <>
-              {/* Le bouton reste là, barré, avec sa raison dessous (04/12, Sarah :
-                  « il devrait être barré avec la raison »). */}
-              <div style={{ marginTop: 12 }}>
-                {/* Impossible d'envoyer : le même rouge, devenu rose clair (05/12, Sarah : « ta ligne
-                    barrée ne se voit pas du tout »). */}
-                <button type="button" disabled className={`${formStyles.submit} ${formStyles.submitRouge}`}>
-                  Envoyer à la lecture
-                </button>
-              </div>
+            {boutonEnvoi &&
+              (adherent === true ? (
+                <ExplicationACote texte={textesPrix}>{boutonEnvoi}</ExplicationACote>
+              ) : (
+                <div style={{ marginTop: 12 }}>{boutonEnvoi}</div>
+              ))}
+            {scenarioAEnvoyer && !vignette && (
               <p className={formStyles.hint}>
                 Enregistre d&apos;abord l&apos;image de présentation de ton projet pour l&apos;envoyer à la lecture.
               </p>
-              </>
             )}
             {test && (
               <p className={formStyles.hint} style={{ marginTop: 8 }}>
