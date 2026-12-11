@@ -186,12 +186,15 @@ export default async function ProfilMembrePage({
   const peutEcrire = membre.id !== user.id;
   let adherent = false;
   let indisponible: string | undefined;
+  // Messagerie fermée du talent : à dire aussi avant la dépense d'un soleil.
+  let messagerieFermee = false;
   if (peutEcrire) {
     const [{ data: a }, { data: fermee }] = await Promise.all([
       supabase.rpc("a_une_adhesion_active", { p_profile_id: user.id }),
       supabase.rpc("messagerie_fermee", { uid: membre.id }),
     ]);
     adherent = a === true;
+    messagerieFermee = fermee === true;
     if (fermee === true && (adherent || estAdmin)) {
       indisponible = `${(await clientProfils(supabase).from("profiles").select("first_name").eq("id", membre.id).maybeSingle<{ first_name: string | null }>()).data?.first_name ?? "Ce talent"} est indisponible momentanément, messagerie saturée.`;
     }
@@ -205,9 +208,14 @@ export default async function ProfilMembrePage({
       supabase.rpc("soleils_pack_restants"),
     ]);
     const restePack = typeof pack === "number" ? pack : 0;
+    // Talent en OFF (11/12, Sarah : « préviens avant la dépense ») : on le dit
+    // au-dessus du bouton, sans le prénom puisque le profil est encore fermé.
     soleil =
       jour === true || restePack > 0 ? (
         <div style={{ marginTop: 16 }}>
+          {messagerieFermee && (
+            <p className={formStyles.hint}>Ce talent est indisponible momentanément, messagerie saturée.</p>
+          )}
           <form action={ouvrirProfilAvecSoleil}>
             <input type="hidden" name="membre" value={membre.id} />
             <button type="submit" className={formStyles.submit}>
