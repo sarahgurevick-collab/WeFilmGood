@@ -469,3 +469,56 @@
   font-size: 26px;
   line-height: 1;
 }
+
+/* Le moodboard, les références et les personnages du projet, sous les yeux du lecteur (11/12). */
+.moodboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.moodboard img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.references {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.personnages {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.personnages li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.personnages img {
+  flex: none;
+  width: 72px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.personnages p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+}

@@ -10,6 +10,8 @@ import ScoreSlider from "./ScoreSlider";
 import { prenomsDesAuteurs } from "@/lib/prenom-auteur";
 import { nomDeLangue } from "@/lib/langues";
 import { lienPdfAuLieuDe } from "@/lib/coffre";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { ordonnerPersonnages } from "@/app/projet/[id]/ordre-personnages";
 
 type Assignment = {
   id: string;
@@ -62,7 +64,7 @@ export default async function RedactionFichePage({
     .from("project_files")
     .select("storage_path, original_name, kind")
     .eq("project_id", assignment.project.id)
-    .in("kind", ["scenario", "vignette"]);
+    .in("kind", ["scenario", "vignette", "moodboard"]);
 
   const scenario = files?.find((f) => f.kind === "scenario");
   // La même image que sur « Mes lectures » (16/11, Sarah).
@@ -88,6 +90,62 @@ export default async function RedactionFichePage({
       telecharger: scenario.original_name ?? "scenario.pdf",
     });
   }
+
+  // Le moodboard, les références et les personnages du projet, à consulter
+  // pendant la lecture (11/12, Sarah : « Rendre visible le moodboard et les
+  // Références aux lecteurs pour qu'ils puissent les consulter »). Le lecteur
+  // est celui de cette lecture (vérifié plus haut) : le serveur lit pour lui
+  // les références et les personnages, que la base réserve au porteur.
+  const lectureOuverte = ["proposee", "en_cours", "rendue"].includes(assignment.status);
+  const admin = lectureOuverte ? createAdminClient() : null;
+  const [{ data: referencesBrutes }, { data: personnagesBruts }] = admin
+    ? await Promise.all([
+        admin
+          .from("projet_films_proches")
+          .select("titre, film:films_cnc(annee_sortie, annee_agrement, realisateur)")
+          .eq("project_id", assignment.project.id)
+          .order("created_at", { ascending: true })
+          .returns<
+            { titre: string; film: { annee_sortie: number | null; annee_agrement: number | null; realisateur: string | null } | null }[]
+          >(),
+        admin
+          .from("characters")
+          .select("id, name, actor_name, photo_path, photo_x, photo_y, character_type, gender, biography, legacy_id, created_at")
+          .eq("project_id", assignment.project.id)
+          .returns<
+            {
+              id: string;
+              name: string;
+              actor_name: string | null;
+              photo_path: string | null;
+              photo_x: number | null;
+              photo_y: number | null;
+              character_type: string | null;
+              gender: string | null;
+              biography: string | null;
+              legacy_id: string | null;
+              created_at: string;
+            }[]
+          >(),
+      ])
+    : [{ data: null }, { data: null }];
+  const references = (referencesBrutes ?? []).map((r) =>
+    [r.titre, r.film?.annee_sortie ?? r.film?.annee_agrement, r.film?.realisateur].filter(Boolean).join(" · "),
+  );
+  const personnages = ordonnerPersonnages(personnagesBruts ?? []);
+  const cheminsImages = [
+    ...(files ?? []).filter((f) => f.kind === "moodboard").map((f) => f.storage_path),
+    ...personnages.map((c) => c.photo_path).filter((c): c is string => Boolean(c)),
+  ];
+  const { data: imagesSignees } = cheminsImages.length
+    ? await (admin ?? supabase).storage.from("project-media").createSignedUrls(cheminsImages, 60 * 60)
+    : { data: null };
+  const urlImage = new Map<string, string>();
+  for (const s of imagesSignees ?? []) if (s.path && s.signedUrl) urlImage.set(s.path, s.signedUrl);
+  const moodboard = (files ?? [])
+    .filter((f) => f.kind === "moodboard")
+    .map((f) => urlImage.get(f.storage_path))
+    .filter((u): u is string => Boolean(u));
 
   return (
     <PageShell eyebrow="Fiche de lecture" title={assignment.project.title} theme="clair">
@@ -119,6 +177,54 @@ export default async function RedactionFichePage({
         </div>
       ) : (
         <p className={formStyles.hint}>Aucun document PDF n&apos;est rattaché à ce projet.</p>
+      )}
+
+      {moodboard.length > 0 && (
+        <>
+          <h2 className={styles.subhead}>Moodboard</h2>
+          <div className={styles.moodboard}>
+            {moodboard.map((u) => (
+              <a key={u} href={u} target="_blank" rel="noopener noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={u} alt="" loading="lazy" />
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+      {references.length > 0 && (
+        <>
+          <h2 className={styles.subhead}>Références</h2>
+          <ul className={styles.references}>
+            {references.map((r, i) => (
+              <li key={i}>{r}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {personnages.length > 0 && (
+        <>
+          <h2 className={styles.subhead}>Les personnages</h2>
+          <ul className={styles.personnages}>
+            {personnages.map((c) => (
+              <li key={c.id}>
+                {c.photo_path && urlImage.get(c.photo_path) && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={urlImage.get(c.photo_path)}
+                    alt=""
+                    loading="lazy"
+                    style={{ objectPosition: `${c.photo_x ?? 50}% ${c.photo_y ?? 50}%` }}
+                  />
+                )}
+                <div>
+                  <strong>{c.name}</strong>
+                  {c.biography?.trim() && <p>{c.biography.trim()}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       <form className={formStyles.form} action={submitReadingReport} style={{ marginTop: 32 }}>

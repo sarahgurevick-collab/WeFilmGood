@@ -520,6 +520,17 @@ export default function FicheEnLigne({
           <strong className={s.sousTitre}>Mes références</strong>
           {films}
         </Ligne>
+        {/* Les personnages avant le scénario (11/12, Sarah : remplis avant de déposer). */}
+        <Ligne
+          titre="Les personnages"
+          resume=""
+          fait={etat.personnages > 0}
+          ouverte={ouverte === "personnages"}
+          surClic={() => basculer("personnages")}
+          large
+        >
+          {personnages}
+        </Ligne>
         <Ligne
           titre="Scénario"
           resume={[...selections, textes.awards_detail].filter(Boolean).join(" · ")}
@@ -586,16 +597,6 @@ export default function FicheEnLigne({
           surClic={() => basculer("storypitch")}
         >
           {storyPitch}
-        </Ligne>
-        <Ligne
-          titre="Les personnages"
-          resume=""
-          fait={etat.personnages > 0}
-          ouverte={ouverte === "personnages"}
-          surClic={() => basculer("personnages")}
-          large
-        >
-          {personnages}
         </Ligne>
         <Ligne
           titre="Mon équipe"
