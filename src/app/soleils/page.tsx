@@ -92,9 +92,10 @@ export default async function MesSoleilsPage({ searchParams }: { searchParams: P
             : ""}
         </p>
       )}
-      {/* La boîte à soleils : tant qu'un avoir attend, et juste après un soleil cagnotté. */}
+      {/* La boîte à soleils : tant qu'un avoir attend, et juste après un soleil cagnotté. Elle montre
+          le même total que le gros chiffre — soleil du jour compris (11/12, Sarah : « Bah non… c'est 3 ? »). */}
       {(avoir || avoirPris === "soleils") && (
-        <BoiteASoleils nombre={restePack} peutCagnotter={!!avoir && avoir.amount_cents >= SOLEIL_AVOIR_CENTIMES} />
+        <BoiteASoleils nombre={(jour === true ? 1 : 0) + restePack} peutCagnotter={!!avoir && avoir.amount_cents >= SOLEIL_AVOIR_CENTIMES} />
       )}
     </PageShell>
   );
