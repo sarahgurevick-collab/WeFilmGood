@@ -269,8 +269,19 @@ export default async function FicheLecteurPage({
       ) : (
         <>
           <p className={formStyles.hint}>
-            {(anciennes ?? []).length} fiches, réglées sur l&apos;ancien site :
-            pour mémoire, sans paiement à suivre ici.
+            {(anciennes ?? []).some((f) => f.facturable_le) ? (
+              <>
+                {(anciennes ?? []).length} fiches. Celles marquées «&nbsp;Due&nbsp;»
+                ou «&nbsp;✓ Payée&nbsp;» n&apos;avaient pas été réglées sur
+                l&apos;ancien site : le lecteur les met sur sa facture. Les
+                autres sont là pour mémoire.
+              </>
+            ) : (
+              <>
+                {(anciennes ?? []).length} fiches, réglées sur l&apos;ancien
+                site : pour mémoire, sans paiement à suivre ici.
+              </>
+            )}
           </p>
           <table className={`${adminStyles.table} ${adminStyles.tableLecteur}`}>
             <thead>
