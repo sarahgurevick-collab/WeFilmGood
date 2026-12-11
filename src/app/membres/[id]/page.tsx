@@ -208,14 +208,14 @@ export default async function ProfilMembrePage({
       supabase.rpc("soleils_pack_restants"),
     ]);
     const restePack = typeof pack === "number" ? pack : 0;
-    // Talent en OFF (11/12, Sarah : « préviens avant la dépense ») : on le dit
-    // au-dessus du bouton, sans le prénom puisque le profil est encore fermé.
-    soleil =
+    // Talent en OFF (11/12, Sarah : « Retire le bouton soleil quand le talent
+    // est indisponible ») : la mention seule, sans le prénom puisque le profil
+    // est fermé, et pas de bouton — on ne dépense pas un soleil pour rien.
+    soleil = messagerieFermee ? (
+      <p className={formStyles.hint} style={{ marginTop: 16 }}>Ce talent est indisponible.</p>
+    ) :
       jour === true || restePack > 0 ? (
         <div style={{ marginTop: 16 }}>
-          {messagerieFermee && (
-            <p className={formStyles.hint}>Ce talent est indisponible.</p>
-          )}
           <form action={ouvrirProfilAvecSoleil}>
             <input type="hidden" name="membre" value={membre.id} />
             <button type="submit" className={formStyles.submit}>
