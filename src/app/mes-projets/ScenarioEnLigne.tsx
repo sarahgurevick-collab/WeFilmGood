@@ -38,11 +38,18 @@ export default async function ScenarioEnLigne({
     .from("project_files")
     .select("id, kind, storage_path, original_name")
     .eq("project_id", id)
-    .in("kind", ["scenario", "vignette"])
+    .in("kind", ["scenario", "vignette", "moodboard"])
     .order("uploaded_at", { ascending: true })
     .returns<{ id: string; kind: string; storage_path: string; original_name: string | null }[]>();
   const scenario = (fichiers ?? []).filter((f) => f.kind === "scenario").at(-1) ?? null;
   const vignette = (fichiers ?? []).some((f) => f.kind === "vignette");
+  // Ce qui manque à la fiche avant l'envoi (11/12, Sarah) : dit au-dessus du bouton, sans bloquer.
+  const sansMoodboard = !(fichiers ?? []).some((f) => f.kind === "moodboard");
+  const { count: nbPersonnages } = await supabase
+    .from("characters")
+    .select("id", { count: "exact", head: true })
+    .eq("project_id", id);
+  const sansPersonnages = (nbPersonnages ?? 0) === 0;
 
   // Le scénario se relit dans la page (22/11). Lien signé une heure.
   let lienScenario: string | null = null;
@@ -119,6 +126,18 @@ export default async function ScenarioEnLigne({
             {!enReserve && adherent !== true && (
               <p className={formStyles.hint}>
                 50 € pour les adhérents (<Link href="/adhesion">adhésion</Link> : 7 € par mois pendant un an).
+              </p>
+            )}
+            {/* Phrase de Sarah (11/12), en trois versions selon ce qui manque ; le bouton reste actif. */}
+            {(sansMoodboard || sansPersonnages) && (
+              <p className={formStyles.avertissement} style={{ marginTop: 12 }}>
+                {sansMoodboard && sansPersonnages
+                  ? "Il manque les photos à glisser dans le moodboard (une par une) ainsi que tes fiches personnages (avec photo)."
+                  : sansMoodboard
+                    ? "Il manque les photos à glisser dans le moodboard (une par une)."
+                    : "Il manque tes fiches personnages (avec photo)."}{" "}
+                C&apos;est dommage d&apos;envoyer ton projet à la lecture sans avoir complété l&apos;ensemble.
+                C&apos;est un vrai « plus » pour les lecteurs.
               </p>
             )}
             {scenarioAEnvoyer && vignette ? (
