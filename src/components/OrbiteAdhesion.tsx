@@ -809,6 +809,15 @@ export default function OrbiteAdhesion({
   const [mode, setMode] = useState<Mode>("adhesion");
   const [choix, setChoix] = useState<Rond | null>(null);
   const [nombreCredits, setNombreCredits] = useState(5);
+  // Arrivée par un lien « Pack Soleils » (/adhesion#pack-soleils) : on amène la ligne du pack
+  // au milieu de l'écran (11/12, Sarah : « j'arrive sur la page adhésion », en haut).
+  useEffect(() => {
+    if (window.location.hash !== "#pack-soleils") return;
+    const t = window.setTimeout(() => {
+      document.getElementById("pack-soleils")?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, []);
   // La ligne du tableau dont l'explication est ouverte (11/11).
   const [bulle, setBulle] = useState<string | null>(null);
   // L'explication s'ouvre sous sa ligne : si elle sort de l'écran, la page

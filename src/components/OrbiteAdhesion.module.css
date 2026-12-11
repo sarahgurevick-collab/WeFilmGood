@@ -1283,12 +1283,13 @@
 }
 
 /* Les boutons des cartes, au style de la plateforme (form.module.css),
-   posés sur le blanc : texte foncé au repos, blanc au survol (15/11). */
+   posés sur le blanc. Le bouton est bleu nuit depuis le 03/12 : son texte
+   est blanc (11/12, Sarah : « on ne lit pas Acheter »). */
 .cellule .boutonCarte {
   display: block;
   margin-top: 8px;
   font-size: 15px;
-  color: #1a1a1a;
+  color: #ffffff;
   text-decoration: none;
 }
 
@@ -1304,6 +1305,10 @@
 }
 .packAchat .boutonCarte {
   margin-top: 0;
+}
+/* Le lien « CGUV » de la case à cocher : foncé, la carte est blanche (11/12). */
+.packAchat a:not(.boutonCarte) {
+  color: #1a1a1a;
 }
 
 /* Le tutoriel pas à pas, déroulé sous les boutons (16/11). */
