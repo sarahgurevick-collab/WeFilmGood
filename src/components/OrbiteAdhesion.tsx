@@ -203,9 +203,9 @@ const SERVICES: Noeud[] = [
     icone: "nuage",
     // 60 € sans adhésion, 50 € adhérent (11/11, Sarah) ; texte du 15/11.
     texte:
-      "50 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 15 pages environ). Optionnel : note d’intention, annexes.\nParticipation automatique aux appels à projets.",
+      "50 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages). Optionnel : note d’intention, annexes.\nParticipation automatique aux appels à projets.",
     texteZero:
-      "60 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 15 pages environ). Optionnel : note d’intention, annexes.\nParticipation automatique aux appels à projets.",
+      "60 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages). Optionnel : note d’intention, annexes.\nParticipation automatique aux appels à projets.",
     tutoriel: [
       "Dans ta fiche, ouvre « Documents ».",
       "Ajoute ton scénario en PDF et clique sur « Enregistrer ».",
