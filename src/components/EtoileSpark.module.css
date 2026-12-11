@@ -242,3 +242,34 @@
     filter: drop-shadow(0 0 6px rgba(245, 179, 1, 1)) drop-shadow(0 0 14px rgba(245, 179, 1, 0.75));
   }
 }
+
+/* ESSAI (11/12) : l'arc-en-ciel au-dessus du soleil. Chaque bande s'éclaire à son tour, doucement. */
+.arc {
+  fill: none;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  animation: arcLuire 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 160ms);
+}
+
+@keyframes arcLuire {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc {
+    animation: none;
+  }
+}
+
+/* L'arc dépasse du cadre du soleil : on lui laisse la place autour. */
+.avecArc {
+  overflow: visible;
+  margin: 14px 20px 0;
+}
