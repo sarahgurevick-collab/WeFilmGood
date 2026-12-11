@@ -350,7 +350,7 @@ export default async function DocumentsPage({
         {scenarioModifiable && (
           <>
             <label className={formStyles.field}>
-              <span>{scenario && scenarioVisible ? "Remplacer le scénario (PDF)" : "Scénario (PDF)"}</span>
+              <span>{scenario && scenarioVisible ? "Remplacer le document PDF" : "Scénario (PDF)"}</span>
               <ChampFichier name="scenario" accept="application/pdf" />
               <span className={formStyles.hint}>
                 Confidentiel : seuls toi, les lecteurs qui en seront chargés et

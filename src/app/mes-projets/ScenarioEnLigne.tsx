@@ -225,8 +225,8 @@ export default async function ScenarioEnLigne({
             lumiere
             devant={
               scenario && scenarioVisible
-                ? "Remplacer le scénario (PDF)"
-                : "Scénario, traitement, prébible : 1 seul fichier PDF"
+                ? "Remplacer le document PDF"
+                : "Scénario, traitement, prébible : 1 seul document PDF"
             }
           >
             <p className={formStyles.hint}>
@@ -247,7 +247,7 @@ export default async function ScenarioEnLigne({
               name="scenario"
               accept="application/pdf"
               envoiAuto
-              aria-label="Scénario, traitement, prébible : 1 seul fichier PDF"
+              aria-label="Scénario, traitement, prébible : 1 seul document PDF"
             />
             <span className={formStyles.hint}>
               Confidentiel : seuls toi, les lecteurs qui en seront chargés et

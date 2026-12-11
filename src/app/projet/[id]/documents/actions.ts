@@ -43,7 +43,7 @@ export async function enregistrerDocuments(formData: FormData) {
   }
   const scenario = formData.get("scenario") as File | null;
   if (scenario && scenario.size > 0 && scenario.type !== "application/pdf") {
-    echec("Le scénario doit être un fichier PDF.");
+    echec("Le document doit être au format PDF.");
   }
 
   // Plus de limite au nombre de photos du Moodboard (14/10, Sarah) : autant

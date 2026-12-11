@@ -942,6 +942,15 @@ export default function OrbiteAdhesion({
   const prixSansAdhesion =
     GRILLE_CREDITS.find((g) => g.nombre === nombreCredits)?.sans ?? 0;
 
+  // La réduction du pack choisi par rapport au prix du soleil dans le plus petit pack
+  // (11/12, Sarah : « rajouter le % de réduction dans le pack à chaque fois »).
+  const reductionPack = (plan: "oui" | "non") => {
+    const cle = plan === "oui" ? "prix" : "sans";
+    const base = GRILLE_CREDITS[0][cle] / GRILLE_CREDITS[0].nombre;
+    const pack = GRILLE_CREDITS.find((g) => g.nombre === nombreCredits);
+    return pack ? Math.round((1 - pack[cle] / pack.nombre / base) * 100) : 0;
+  };
+
   const couleurChoix = choix ? cercleDe(choix, mode) : "adhesion";
 
   // Le récapitulatif en deux cartes de tarif, à la manière de Brevo (15/11,
@@ -1029,7 +1038,10 @@ export default function OrbiteAdhesion({
       </>
     );
     const valeur = l.pack ? (
-      <strong>{euros(plan === "oui" ? prixAdherent : prixSansAdhesion)} €</strong>
+      <>
+          <strong>{euros(plan === "oui" ? prixAdherent : prixSansAdhesion)} €</strong>
+          {reductionPack(plan) > 0 && <small>− {reductionPack(plan)} %</small>}
+        </>
     ) : l.fiches && plan === "oui" ? (
       VALEUR_FICHES[l.fiches]
     ) : l.commun ? (
@@ -1181,7 +1193,10 @@ export default function OrbiteAdhesion({
     );
     const valeur = (plan: "non" | "oui") =>
       l.pack ? (
-        <strong>{euros(plan === "oui" ? prixAdherent : prixSansAdhesion)} €</strong>
+        <>
+          <strong>{euros(plan === "oui" ? prixAdherent : prixSansAdhesion)} €</strong>
+          {reductionPack(plan) > 0 && <small>− {reductionPack(plan)} %</small>}
+        </>
       ) : (
         <>
           <strong>
