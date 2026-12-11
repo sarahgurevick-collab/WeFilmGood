@@ -118,3 +118,42 @@
     animation: none;
   }
 }
+
+/* Le mouvement du « Spark » d'origine (Pedro Lunet, loadsv, MIT) : chaque rayon s'évase puis
+   se resserre (mêmes valeurs et mêmes courbes), l'un après l'autre autour de la couronne, qui
+   tourne lentement. */
+.vivant .tour {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: sparkTourner 16s linear infinite;
+}
+
+.vivant .rayon {
+  animation: sparkEvaser 1400ms infinite;
+  animation-delay: calc(var(--i) * -1400ms / var(--n, 8));
+}
+
+@keyframes sparkTourner {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes sparkEvaser {
+  0%,
+  100% {
+    transform: scaleY(0.707);
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  25% {
+    transform: scaleY(1.414);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vivant .tour,
+  .vivant .rayon {
+    animation: none;
+  }
+}

@@ -40,6 +40,7 @@ export default function EtoileSpark({
   scintille = false,
   soleil = false,
   vague = 0,
+  vivant = false,
 }: {
   nombre: number;
   taille?: number;
@@ -48,6 +49,13 @@ export default function EtoileSpark({
   scintille?: boolean;
   /** Dessine le soleil (la monnaie) au lieu de l'étoile. */
   soleil?: boolean;
+  /**
+   * Le mouvement du modèle (11/12, Sarah, page « Mes soleils ») : les rayons s'évasent en vague
+   * pendant que la couronne tourne lentement, sans fin. Mêmes temps et mêmes courbes que le
+   * « Spark » de Pedro Lunet (loadsv, licence MIT), dont elle a fourni le code ; la rotation est
+   * ralentie pour qu'on ne croie pas à un chargement. Le nombre ne tourne pas.
+   */
+  vivant?: boolean;
   /** Compteur tenu par le parent : chaque fois qu'il augmente, la vague repart (étoile donnée ailleurs que par le clic interne). */
   vague?: number;
 }) {
@@ -63,7 +71,8 @@ export default function EtoileSpark({
       viewBox="-50 -50 100 100"
       width={taille}
       height={taille}
-      className={[soleil && styles.soleil, scintille && styles.scintille].filter(Boolean).join(" ") || undefined}
+      className={[soleil && styles.soleil, scintille && !vivant && styles.scintille, vivant && styles.vivant].filter(Boolean).join(" ") || undefined}
+      style={vivant ? ({ "--n": forme.rayons } as CSSProperties) : undefined}
       aria-hidden="true"
     >
       {/* La clé change à chaque étoile donnée : la vague repart de zéro. */}
