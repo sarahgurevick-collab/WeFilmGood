@@ -184,7 +184,7 @@ const ADHESION: Noeud[] = [
     texte:
       "Glisse-toi dans les coulisses de la création : viens voir 3 ou 4 auteurs de talent réécrire leurs histoires en direct et participe à l’évolution de leurs scénarios ! Accès gratuit pour les adhérents (50 places maximum)",
     texteZero:
-      "Glisse-toi dans les coulisses de la création : viens voir 3 ou 4 auteurs de talent réécrire leurs histoires en direct et participe à l’évolution de leurs scénarios ! 5 € (accès non prioritaire)",
+      "Glisse-toi dans les coulisses de la création : viens voir 3 ou 4 auteurs de talent réécrire leurs histoires en direct et participe à l’évolution de leurs scénarios ! 5 €",
     aZero: "payant",
   },
 ];
@@ -733,7 +733,7 @@ const RECAP: LigneRecap[] = [
     avecIcone: true,
     bulles: ["scenariolab-spectateur"],
     precision: "Spectateur",
-    // « 5 € » seul ; à 7 €, une coche verte (accès prioritaire) et ▶ vert
+    // « 5 € » seul ; à 7 €, une coche verte (accès gratuit) et ▶ vert
     // (la vidéo de la séance, offerte) (15/11, Sarah).
     non: "5 €",
     oui: "✓ ▶",
