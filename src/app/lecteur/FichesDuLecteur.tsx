@@ -196,9 +196,26 @@ export default async function FichesDuLecteur({
             Coche les fiches à facturer. Celles qui portent déjà un numéro ont
             été facturées : elles ne peuvent pas l&apos;être une seconde fois.
           </p>
-          <button type="submit" className={formStyles.submit}>
-            Établir ma facture
-          </button>
+          {/* Le titre du document se choisit ici, en cliquant (11/12) : sur
+              le document lui-même, il ne reste plus rien à valider. */}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+            <button
+              type="submit"
+              name="type"
+              value="facture"
+              className={formStyles.submit}
+            >
+              Établir ma facture
+            </button>
+            <button
+              type="submit"
+              name="type"
+              value="note_honoraires"
+              className={formStyles.submit}
+            >
+              Établir ma note d&apos;honoraires
+            </button>
+          </div>
         </form>
       )}
 

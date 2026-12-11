@@ -33,5 +33,15 @@ export async function etablirFacture(formData: FormData) {
   });
 
   if (!facture) redirect("/lecteur/mes-fiches?erreur=impossible");
+
+  // Le titre du document se choisit par le bouton cliqué (11/12) :
+  // « Établir ma facture » ou « Établir ma note d'honoraires ».
+  const type = formData.get("type");
+  if (type === "facture" || type === "note_honoraires") {
+    await supabase.rpc("choisir_type_facture", {
+      p_facture: facture,
+      p_type: type,
+    });
+  }
   redirect(`/lecteur/factures/${facture}`);
 }

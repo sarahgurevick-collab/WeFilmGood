@@ -103,24 +103,15 @@ export default async function FacturePage({
 
   return (
     <PageShell eyebrow="Espace lecteur" title={TITRES[facture.type_document] ?? TITRES.facture} theme="clair">
-      {/* Le lecteur choisit le titre de son document ; le bouton ne
-          s'imprime pas. Seul le lecteur lui-même le voit. */}
+      {/* Le document est fait dès qu'il s'affiche : on le dit, pour que le
+          lecteur ne cherche pas un bouton « valider » (11/12). Ne s'imprime
+          pas ; seul le lecteur lui-même le voit. */}
       {user.id === facture.reader_id && (
-        <form action={choisirTypeFacture} className={styles.choixTitre}>
-          <input type="hidden" name="facture_id" value={facture.id} />
-          {(Object.keys(TITRES) as (keyof typeof TITRES)[]).map((t) => (
-            <button
-              key={t}
-              type="submit"
-              name="type"
-              value={t}
-              className={t === facture.type_document ? styles.choixActif : styles.choix}
-              aria-pressed={t === facture.type_document}
-            >
-              {TITRES[t]}
-            </button>
-          ))}
-        </form>
+        <p className={styles.confirmation}>
+          {facture.type_document === "note_honoraires"
+            ? "Ta note d’honoraires est enregistrée : WeFilmGood l’a reçue, tu n’as rien à envoyer."
+            : "Ta facture est enregistrée : WeFilmGood l’a reçue, tu n’as rien à envoyer."}
+        </p>
       )}
       <div className={styles.entete}>
         <div>
@@ -222,9 +213,26 @@ export default async function FacturePage({
         </form>
 
         <p className={formStyles.hint} style={{ marginTop: 20 }}>
-          Pour obtenir le PDF : imprime cette page et choisis
+          Pour en garder une copie : imprime cette page et choisis
           «&nbsp;Enregistrer au format PDF&nbsp;» comme destination.
         </p>
+
+        {/* S'il s'est trompé de titre en établissant son document. */}
+        {user.id === facture.reader_id && (
+          <form action={choisirTypeFacture} style={{ marginTop: 12 }}>
+            <input type="hidden" name="facture_id" value={facture.id} />
+            <button
+              type="submit"
+              name="type"
+              value={facture.type_document === "note_honoraires" ? "facture" : "note_honoraires"}
+              className={styles.changerTitre}
+            >
+              {facture.type_document === "note_honoraires"
+                ? "Changer en facture"
+                : "Changer en note d’honoraires"}
+            </button>
+          </form>
+        )}
       </div>
     </PageShell>
   );
