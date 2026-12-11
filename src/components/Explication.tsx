@@ -13,14 +13,15 @@ export default function Explication({
   repliee,
   style,
   devant,
-  lumiere = false,
+  lumiere = true,
   children,
 }: {
   /** Le bloc est rempli : la phrase se range derrière le « ? ». */
   repliee: boolean;
   /** Un libellé écrit devant le « ? », sur la même ligne (11/12, Sarah : « À côté mettre la bulle "?" »). */
   devant?: ReactNode;
-  /** Le « ? » en rouge avec un halo qui bat, jusqu'à sa première ouverture (11/12, Sarah). */
+  /** Le « ? » en rouge avec un halo qui bat, jusqu'à sa première ouverture (11/12, Sarah :
+      « sur tous les "?" un petit halo » — allumé partout, sauf demande contraire). */
   lumiere?: boolean;
   /** La marge de la phrase, reportée sur le « ? » une fois rangée. */
   style?: CSSProperties;
