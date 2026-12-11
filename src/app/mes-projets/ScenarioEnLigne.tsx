@@ -145,9 +145,8 @@ export default async function ScenarioEnLigne({
         {/* Plus de titre « Envoyer à la lecture » : le bouton le dit (04/12, Sarah). */}
         {dejaEnvoye ? null : (
           <>
-            {/* Le prix : sous les yeux du non-adhérent (avec le prix adhérent), derrière le « ? »
-                du bouton pour l'adhérent (11/12, Sarah). */}
-            {adherent !== true && textesPrix}
+            {/* Le prix est derrière le « ? » du bouton, pour l'adhérent comme pour le
+                non-adhérent (11/12, Sarah : « Oui, range-le aussi »). */}
             {/* Phrase de Sarah (11/12), en trois versions selon ce qui manque ; le bouton reste actif. */}
             {(sansMoodboard || sansPersonnages) && (
               <p className={formStyles.avertissement} style={{ marginTop: 12 }}>
@@ -160,12 +159,7 @@ export default async function ScenarioEnLigne({
                 C&apos;est un vrai « plus » pour les lecteurs.
               </p>
             )}
-            {boutonEnvoi &&
-              (adherent === true ? (
-                <ExplicationACote texte={textesPrix}>{boutonEnvoi}</ExplicationACote>
-              ) : (
-                <div style={{ marginTop: 12 }}>{boutonEnvoi}</div>
-              ))}
+            {boutonEnvoi && <ExplicationACote texte={textesPrix}>{boutonEnvoi}</ExplicationACote>}
             {scenarioAEnvoyer && !vignette && (
               <p className={formStyles.hint}>
                 Enregistre d&apos;abord l&apos;image de présentation de ton projet pour l&apos;envoyer à la lecture.
