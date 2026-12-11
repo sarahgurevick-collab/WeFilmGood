@@ -128,7 +128,7 @@ const ADHESION: Noeud[] = [
     nom: "CinéMatch",
     icone: "cercles",
     texte:
-      "Découvre chaque jour qui sera le talent qui vibre sur la même longueur d’onde que toi grâce à un portrait chinois en 20 questions. Contacte-le si tu le souhaites.",
+      "Découvre chaque jour qui sera le talent qui vibre sur la même longueur d’onde que toi grâce à un portrait chinois en 20 questions. **Contacte-le si tu le souhaites.**",
     texteZero:
       "Chaque jour un nouveau talent vibre sur la même longueur d’onde que toi grâce à un portrait chinois en 20 questions. Le contact coûte 1 soleil.",
     aZero: "payant",
@@ -584,6 +584,14 @@ function BulleFilm({ film, nom, onFermer }: { film: string; nom: string; onFerme
     </div>,
     document.body,
   );
+}
+
+/**
+ * Le gras dans le texte d'une bulle : ce qui est entre ** ** (11/12, Sarah : « Cette partie
+ * pourrait être en gras. C'est la différence avec les non adhérents »).
+ */
+function avecGras(texte: string) {
+  return texte.split("**").map((m, i) => (i % 2 ? <strong key={i}>{m}</strong> : <Fragment key={i}>{m}</Fragment>));
 }
 
 function NomLigne({ nom }: { nom: string }) {
@@ -1152,7 +1160,7 @@ export default function OrbiteAdhesion({
                                 {(plan === "non" && r.texteZero && r.id !== "galaxies"
                                   ? r.texteZero
                                   : r.texte
-                                ).split("\n").map((ligne, i) => <p key={i}>{ligne}</p>)}
+                                ).split("\n").map((ligne, i) => <p key={i}>{avecGras(ligne)}</p>)}
                               </div>
                               <ActionsBulle nom={r.nom} etapes={r.tutoriel} film={r.film} connecte={connecte} />
                             </div>
@@ -1296,12 +1304,12 @@ export default function OrbiteAdhesion({
                                       {r.texteZero}
                                     </p>
                                     <p>
-                                      <strong>Adhésion :</strong> {r.texte}
+                                      <strong>Adhésion :</strong> {avecGras(r.texte)}
                                     </p>
                                   </>
                                 ) : (
                                   r.texte.split("\n").map((ligne, i) => (
-                                    <p key={i}>{ligne}</p>
+                                    <p key={i}>{avecGras(ligne)}</p>
                                   ))
                                 )}
                               </div>
@@ -1416,7 +1424,7 @@ export default function OrbiteAdhesion({
                 )
                   .split("\n")
                   .map((ligne, i) => (
-                    <p key={i}>{ligne}</p>
+                    <p key={i}>{avecGras(ligne)}</p>
                   ))}
               </div>
               <ActionsBulle key={choix.id} nom={titre(choix, mode)} etapes={choix.tutoriel} film={choix.film} connecte={connecte} />
