@@ -1390,28 +1390,3 @@
   color: #da2c25;
   border-color: #da2c25;
 }
-
-.aideLumiere {
-  color: #da2c25;
-  border-color: #da2c25;
-  font-weight: 700;
-  animation: aideLumiere 1.8s ease-out infinite;
-}
-
-@keyframes aideLumiere {
-  0% {
-    box-shadow: 0 0 0 0 rgba(218, 44, 37, 0.55);
-  }
-  70% {
-    box-shadow: 0 0 0 10px rgba(218, 44, 37, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(218, 44, 37, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aideLumiere {
-    animation: none;
-  }
-}

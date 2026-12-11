@@ -203,9 +203,9 @@ const SERVICES: Noeud[] = [
     icone: "nuage",
     // 60 € sans adhésion, 50 € adhérent (11/11, Sarah) ; texte du 15/11.
     texte:
-      "50 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages) + note d’intention. Optionnel : annexes.\nParticipation automatique aux appels à projets.\n7 € d’avoir à utiliser sur ton prochain dépôt ou à convertir en soleils.",
+      "50 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages) + note d’intention.\nOptionnel : annexes.\nParticipation automatique aux appels à projets.\n7 € d’avoir à utiliser sur ton prochain dépôt ou à convertir en soleils.",
     texteZero:
-      "60 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages) + note d’intention. Optionnel : annexes.\nParticipation automatique aux appels à projets.",
+      "60 € : 1 analyse de document PDF (LM : traitement de 8 à 10 pages – CM : analyse du scénario – Série : une prébible de 8 à 10 pages) + note d’intention.\nOptionnel : annexes.\nParticipation automatique aux appels à projets.",
     tutoriel: [
       "Dans ta fiche, ouvre « Documents ».",
       "Ajoute ton scénario en PDF et clique sur « Enregistrer ».",
@@ -778,9 +778,6 @@ const RECAP: LigneRecap[] = [
   },
 ];
 
-/** Les lignes où l'on paie : leur « ? » a le halo rouge. */
-const LIGNES_PAYANTES = ["Dépôt de projet + Analyse", "Pack Soleils", "Accompagnement personnalisé"];
-
 // La grille dégressive des adhérents : 3,50 € le soleil au départ (Sarah, 09/12 ; le 08/12 : 2,50 € ; avant : 22, 40, 70 €) ; les non-adhérents paient 5 € le soleil (décision du 10/11).
 // Sans adhésion : 25, 45, 80 €, dégressif aussi (Sarah, 10/12).
 const GRILLE_CREDITS: { nombre: number; prix: number; sans: number }[] = [
@@ -827,13 +824,11 @@ export default function OrbiteAdhesion({
   const [bulle, setBulle] = useState<string | null>(null);
   // Le « ? » des explications, comme partout sur le site (11/12, Sarah : « les explications sont
   // partout données avec un ? […] ce serait bien d'avoir le même système ici, quitte à l'avoir en
-  // double »). Le clic sur l'icône ou le nom ouvre toujours la bulle. Le halo rouge ne bat que sur
-  // les lignes payantes, jusqu'au premier clic : sur toutes, la page clignoterait.
-  const [aidesVues, setAidesVues] = useState<string[]>([]);
-  const aide = (l: LigneRecap, ouverte: boolean) => {
-    const lumiere = LIGNES_PAYANTES.includes(l.nom) && !aidesVues.includes(l.nom) && !ouverte;
+  // double »). Le clic sur l'icône ou le nom ouvre toujours la bulle. Pas de halo rouge ici
+  // (11/12, Sarah : « Les ? sont partout et on comprend très bien sans cela »).
+  const aide = (ouverte: boolean) => {
     return (
-      <span className={`${styles.aide} ${ouverte ? styles.aideOuverte : ""} ${lumiere ? styles.aideLumiere : ""}`} aria-hidden="true">
+      <span className={`${styles.aide} ${ouverte ? styles.aideOuverte : ""}`} aria-hidden="true">
         ?
       </span>
     );
@@ -1040,10 +1035,7 @@ export default function OrbiteAdhesion({
         type="button"
         className={styles.recapBouton}
         aria-expanded={ouverte}
-        onClick={() => {
-          setBulle(ouverte ? null : cle);
-          setAidesVues((v) => (v.includes(l.nom) ? v : [...v, l.nom]));
-        }}
+        onClick={() => setBulle(ouverte ? null : cle)}
       >
         <span
           className={`${styles.recapIcone} ${styles.recapRond} ${styles[ronds[0].origine]}`}
@@ -1051,7 +1043,7 @@ export default function OrbiteAdhesion({
           {ICONES[l.icone]}
         </span>
         <NomLigne nom={l.nom} />
-        {aide(l, ouverte)}
+        {aide(ouverte)}
       </button>
     ) : (
       <>
@@ -1198,10 +1190,7 @@ export default function OrbiteAdhesion({
         type="button"
         className={styles.recapBouton}
         aria-expanded={ouverte}
-        onClick={() => {
-          setBulle(ouverte ? null : cle);
-          setAidesVues((v) => (v.includes(l.nom) ? v : [...v, l.nom]));
-        }}
+        onClick={() => setBulle(ouverte ? null : cle)}
       >
         <span
           className={`${styles.recapIcone} ${styles.recapRond} ${styles[ronds[0].origine]}`}
@@ -1209,7 +1198,7 @@ export default function OrbiteAdhesion({
           {ICONES[l.icone]}
         </span>
         <NomLigne nom={l.nom} />
-        {aide(l, ouverte)}
+        {aide(ouverte)}
       </button>
     ) : (
       <>
