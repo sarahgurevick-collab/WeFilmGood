@@ -265,7 +265,7 @@ function OrbiteEquipe({
                   {a.m.nom}
                   {(a.m.enAttente || a.m.role) && <em>{a.m.enAttente ?? activites(a.m.role?.split(" · ")[0])}</em>}
                   {/* Messagerie fermée (11/12, Sarah : « Montre aussi qui est indisponible sur la fiche du projet »). */}
-                  {a.m.contact?.indisponible && <em>Indisponible momentanément</em>}
+                  {a.m.contact?.indisponible && <em>Indisponible</em>}
                 </span>
               )}
             </>,

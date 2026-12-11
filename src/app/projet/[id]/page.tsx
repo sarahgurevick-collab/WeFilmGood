@@ -422,7 +422,7 @@ export default async function ProjetPage({
     if (idsFermes.length) {
       const { data: prenoms } = await clientProfils(supabase).from("profiles").select("id, first_name").in("id", idsFermes);
       for (const pr of prenoms ?? []) {
-        fermees.set(pr.id as string, `${(pr.first_name as string | null) ?? "Ce talent"} est indisponible momentanément, messagerie saturée.`);
+        fermees.set(pr.id as string, `${(pr.first_name as string | null) ?? "Ce talent"} est indisponible.`);
       }
     }
   }

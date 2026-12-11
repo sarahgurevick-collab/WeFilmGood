@@ -196,7 +196,7 @@ export default async function ProfilMembrePage({
     adherent = a === true;
     messagerieFermee = fermee === true;
     if (fermee === true && (adherent || estAdmin)) {
-      indisponible = `${(await clientProfils(supabase).from("profiles").select("first_name").eq("id", membre.id).maybeSingle<{ first_name: string | null }>()).data?.first_name ?? "Ce talent"} est indisponible momentanément, messagerie saturée.`;
+      indisponible = `${(await clientProfils(supabase).from("profiles").select("first_name").eq("id", membre.id).maybeSingle<{ first_name: string | null }>()).data?.first_name ?? "Ce talent"} est indisponible.`;
     }
   }
   // Profil masqué : l'ouvrir avec un soleil (16/11, Sarah : contacter un
@@ -214,7 +214,7 @@ export default async function ProfilMembrePage({
       jour === true || restePack > 0 ? (
         <div style={{ marginTop: 16 }}>
           {messagerieFermee && (
-            <p className={formStyles.hint}>Ce talent est indisponible momentanément, messagerie saturée.</p>
+            <p className={formStyles.hint}>Ce talent est indisponible.</p>
           )}
           <form action={ouvrirProfilAvecSoleil}>
             <input type="hidden" name="membre" value={membre.id} />

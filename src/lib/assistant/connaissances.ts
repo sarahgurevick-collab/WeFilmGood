@@ -112,7 +112,7 @@ Galaxies (l'ancienne Pitchothèque)
 
 Messagerie (« Mes messages »)
 - Écrire : sur une fiche projet, chaque membre de l'équipe a une petite enveloppe ; il y en a une aussi sur le profil d'un talent, sous sa photo. On arrive sur « Écrire à… », avec un champ « Objet » (le titre de son projet le plus souvent), « Ton message » et « Envoyer ».
-- L'enveloppe est barrée tant qu'on n'a pas d'adhésion (« Pour contacter cet auteur, tu as besoin d'une adhésion. »). Elle est barrée aussi quand la personne a fermé momentanément sa messagerie (« … est indisponible momentanément, messagerie saturée. »).
+- L'enveloppe est barrée tant qu'on n'a pas d'adhésion (« Pour contacter cet auteur, tu as besoin d'une adhésion. »). Elle est barrée aussi quand la personne a fermé momentanément sa messagerie (« … est indisponible. »).
 - Le destinataire reçoit un email qui le prévient d'un message, sans le texte ni le nom de l'expéditeur.
 - « Mes messages » regroupe les échanges en conversations (messages reçus et envoyés, une ligne par correspondant et par projet) et on peut y répondre.
 - Pour lire et répondre, il faut une adhésion active. Sans adhésion, on voit qu'un message attend, à propos de quel projet, mais pas qui l'a écrit : « Un membre t'a écrit. Ton adhésion doit être active pour lire ce message. »
