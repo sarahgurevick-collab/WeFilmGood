@@ -2,19 +2,53 @@ import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import NavAdmin from "../../NavAdmin";
 import formStyles from "@/components/form.module.css";
+import adminStyles from "../../admin.module.css";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import Factures, { SELECTION_FACTURES, versFactures } from "../Factures";
+import { ajouterAnciennesFactures } from "./actions";
 
 export const metadata = { title: "Factures payées — WeFilmGood" };
+
+type AncienneFacture = {
+  id: string;
+  lecteur: string | null;
+  annee: number | null;
+  mois: number | null;
+  fichier: string;
+  fichier_nom: string;
+};
+
+const MOIS = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+];
 
 /**
  * Toutes les factures des lecteurs déjà payées, de tous les lecteurs, la plus
  * récente en tête : ce que Sarah garde en comptabilité (12/12). Une facture
  * quitte « Factures à payer » (Fiches à valider) dès qu'elle est marquée
  * payée ; elle se retrouve ici et sur la fiche de son lecteur.
+ *
+ * En dessous, les anciennes factures (avant WFG 2) : les documents d'origine
+ * que les lecteurs envoyaient, rangés ici pour ne pas les perdre (0410).
  */
-export default async function FacturesPayeesPage() {
+export default async function FacturesPayeesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const sp = await searchParams;
   const supabase = await createClient();
   const { data: isAdmin } = await supabase.rpc("is_admin");
   if (!isAdmin) redirect("/");
@@ -27,6 +61,32 @@ export default async function FacturesPayeesPage() {
         .order("created_at", { ascending: false })
     : { data: null };
   const payees = versFactures(facturesBrutes).filter((f) => f.payee);
+
+  const { data: anciennesBrutes } = admin
+    ? await admin
+        .from("anciennes_factures_lecteurs")
+        .select("id, lecteur, annee, mois, fichier, fichier_nom")
+        .order("annee", { ascending: false, nullsFirst: true })
+        .order("mois", { ascending: false, nullsFirst: true })
+        .order("lecteur")
+        .returns<AncienneFacture[]>()
+    : { data: null };
+  const anciennes = anciennesBrutes ?? [];
+
+  // Les documents sont sous clé : un lien valable une heure pour chacun.
+  const liens = new Map<string, string>();
+  if (admin && anciennes.length > 0) {
+    const { data } = await admin.storage
+      .from("factures-lecteurs")
+      .createSignedUrls(
+        anciennes.map((a) => a.fichier),
+        60 * 60,
+      );
+    for (const d of data ?? [])
+      if (d.path && d.signedUrl) liens.set(d.path, d.signedUrl);
+  }
+
+  const recues = sp.recues != null ? Number(sp.recues) : null;
 
   return (
     <PageShell
@@ -44,6 +104,72 @@ export default async function FacturesPayeesPage() {
           avecLecteur
         />
       )}
+
+      <h2 className={adminStyles.subhead}>Anciennes factures</h2>
+
+      {recues != null && (
+        <p className={formStyles.hint}>
+          {Number(sp.ajoutees ?? 0)} ajoutée(s) sur {recues}
+          {Number(sp.deja ?? 0) > 0 && `, ${Number(sp.deja)} déjà rangée(s)`}.
+        </p>
+      )}
+
+      {anciennes.length === 0 ? (
+        <p className={formStyles.hint}>Aucune facture.</p>
+      ) : (
+        <table className={adminStyles.table}>
+          <thead>
+            <tr>
+              <th>Lecteur</th>
+              <th>Mois</th>
+              <th>Facture</th>
+            </tr>
+          </thead>
+          <tbody>
+            {anciennes.map((a) => (
+              <tr key={a.id}>
+                <td>{a.lecteur ?? "—"}</td>
+                <td>
+                  {a.annee
+                    ? `${a.mois ? `${MOIS[a.mois - 1]} ` : ""}${a.annee}`
+                    : "—"}
+                </td>
+                <td>
+                  {liens.has(a.fichier) ? (
+                    <a
+                      href={liens.get(a.fichier)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {a.fichier_nom}
+                    </a>
+                  ) : (
+                    a.fichier_nom
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <form action={ajouterAnciennesFactures} style={{ marginTop: 24, maxWidth: 520 }}>
+        <label className={formStyles.field}>
+          <span>Lecteur</span>
+          <input type="text" name="lecteur" />
+        </label>
+        <label className={formStyles.field}>
+          <span>Mois</span>
+          <input type="month" name="mois" />
+        </label>
+        <label className={formStyles.field}>
+          <span>Facture</span>
+          <input type="file" name="fichiers" multiple required />
+        </label>
+        <button type="submit" className={formStyles.submit}>
+          Ajouter
+        </button>
+      </form>
     </PageShell>
   );
 }
