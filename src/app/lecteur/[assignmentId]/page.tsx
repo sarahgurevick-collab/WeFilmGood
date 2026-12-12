@@ -11,6 +11,7 @@ import { prenomsDesAuteurs } from "@/lib/prenom-auteur";
 import { nomDeLangue } from "@/lib/langues";
 import { lienPdfAuLieuDe } from "@/lib/coffre";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { afficheDuFilm, filmsCitesReconnus } from "@/lib/affiches-films";
 import { ordonnerPersonnages } from "@/app/projet/[id]/ordre-personnages";
 
 type Assignment = {
@@ -129,9 +130,22 @@ export default async function RedactionFichePage({
           >(),
       ])
     : [{ data: null }, { data: null }];
-  const references = (referencesBrutes ?? []).map((r) =>
-    [r.titre, r.film?.annee_sortie ?? r.film?.annee_agrement, r.film?.realisateur].filter(Boolean).join(" · "),
-  );
+  // L'affiche de chaque film cité, quand il en a une (12/12, Sarah) : même
+  // ordre que les références, servie par la même adresse que la fiche projet.
+  const affiches =
+    admin && referencesBrutes?.length
+      ? await Promise.all(
+          (await filmsCitesReconnus(admin, assignment.project.id)).map(
+            async (f) => f.filmId != null && (await afficheDuFilm(admin, f.filmId, true)) !== null,
+          ),
+        )
+      : [];
+  const projetId = assignment.project.id;
+  const references = (referencesBrutes ?? []).map((r, n) => ({
+    titre: r.titre,
+    detail: [r.film?.annee_sortie ?? r.film?.annee_agrement, r.film?.realisateur].filter(Boolean).join(" · "),
+    affiche: affiches[n] ? `/api/films/affiche-inspiration?projet=${projetId}&n=${n}` : null,
+  }));
   const personnages = ordonnerPersonnages(personnagesBruts ?? []);
   const cheminsImages = [
     ...(files ?? []).filter((f) => f.kind === "moodboard").map((f) => f.storage_path),
@@ -197,7 +211,16 @@ export default async function RedactionFichePage({
           <h2 className={styles.subhead}>Références</h2>
           <ul className={styles.references}>
             {references.map((r, i) => (
-              <li key={i}>{r}</li>
+              <li key={i}>
+                {r.affiche ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={r.affiche} alt="" loading="lazy" />
+                ) : (
+                  <span className={styles.sansAffiche} aria-hidden="true" />
+                )}
+                <strong>{r.titre}</strong>
+                {r.detail && <span>{r.detail}</span>}
+              </li>
             ))}
           </ul>
         </>

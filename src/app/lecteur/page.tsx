@@ -156,42 +156,35 @@ export default async function LecteurPage() {
                 </p>
               </div>
 
-              {a.status === "proposee" ? (
-                <div className={styles.actions}>
+              {/* Un seul bouton (12/12, Sarah) : plus d'« Accepter » d'abord.
+                  Ouvrir un projet proposé, c'est l'accepter. */}
+              <div className={styles.actions}>
+                {a.status === "proposee" ? (
                   <form action={respondToAssignment}>
                     <input type="hidden" name="assignment_id" value={a.id} />
                     <input type="hidden" name="decision" value="accepte" />
                     <button type="submit" className={formStyles.submit}>
-                      Accepter
+                      J&apos;accède au projet et je rédige la fiche
                     </button>
                   </form>
+                ) : (
+                  <Link href={`/lecteur/${a.id}`} className={formStyles.submit}>
+                    J&apos;accède au projet et je rédige la fiche
+                  </Link>
+                )}
+                {/* Une confirmation avant de refuser, pour qu'un clic de trop
+                    ne fasse pas perdre le projet. */}
+                <details>
+                  <summary className={styles.linkButton}>Refuser le projet</summary>
                   <form action={respondToAssignment}>
                     <input type="hidden" name="assignment_id" value={a.id} />
                     <input type="hidden" name="decision" value="refuse" />
                     <button type="submit" className={styles.linkButton}>
-                      Refuser
+                      Confirmer le refus
                     </button>
                   </form>
-                </div>
-              ) : (
-                <div className={styles.actions}>
-                  <Link href={`/lecteur/${a.id}`} className={formStyles.submit}>
-                    J&apos;accède au projet et je rédige la fiche
-                  </Link>
-                  {/* Refuser un projet déjà accepté : une confirmation d'abord,
-                      pour qu'un clic de trop ne le fasse pas perdre. */}
-                  <details>
-                    <summary className={styles.linkButton}>Refuser le projet</summary>
-                    <form action={respondToAssignment}>
-                      <input type="hidden" name="assignment_id" value={a.id} />
-                      <input type="hidden" name="decision" value="refuse" />
-                      <button type="submit" className={styles.linkButton}>
-                        Confirmer le refus
-                      </button>
-                    </form>
-                  </details>
-                </div>
-              )}
+                </details>
+              </div>
             </li>
           ))}
         </ul>

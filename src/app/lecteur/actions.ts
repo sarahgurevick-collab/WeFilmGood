@@ -84,7 +84,14 @@ export async function respondToAssignment(formData: FormData) {
     .eq("reader_id", user.id)
     .maybeSingle<{ status: string }>();
 
-  await supabase
+  // Une page restée ouverte : une lecture déjà refusée ou rendue ne se rouvre pas.
+  if (avant?.status !== "proposee" && avant?.status !== "en_cours") {
+    revalidatePath("/lecteur");
+    return;
+  }
+  if (accepte && avant.status === "en_cours") redirect(`/lecteur/${assignmentId}`);
+
+  const { error } = await supabase
     .from("reading_assignments")
     .update({
       status: accepte ? "en_cours" : "refusee",
@@ -102,6 +109,8 @@ export async function respondToAssignment(formData: FormData) {
   }
 
   revalidatePath("/lecteur");
+  // Accepter ouvre aussitôt le projet (12/12, Sarah).
+  if (accepte && !error) redirect(`/lecteur/${assignmentId}`);
 }
 
 /** Les langues que le lecteur accepte de lire, cochées depuis son profil (16/10). */

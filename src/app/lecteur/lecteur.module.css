@@ -486,11 +486,35 @@
   border-radius: 10px;
 }
 
+/* Les affiches côte à côte, le texte en dessous (12/12). */
 .references {
+  list-style: none;
   margin: 12px 0 0;
-  padding-left: 18px;
-  font-size: 14px;
-  line-height: 1.7;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 20px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.references li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.references img,
+.sansAffiche {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 4px;
+  background: var(--surface-actif);
 }
 
 .personnages {

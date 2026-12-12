@@ -24,12 +24,21 @@ export async function GET(request: Request) {
   const admin = createAdminClient();
   if (!admin) return new Response(null, { status: 404 });
 
-  // Un projet en ligne, ou le sien, ou l'administration.
+  // Un projet en ligne, ou le sien, ou celui qu'on a en lecture (12/12), ou l'administration.
   const { data: fiche } = await admin.from("projects").select("owner_id, is_public").eq("id", projet).maybeSingle<{ owner_id: string; is_public: boolean }>();
   if (!fiche) return new Response(null, { status: 404 });
   if (!fiche.is_public && fiche.owner_id !== user.id) {
-    const { data: estAdmin } = await supabase.rpc("is_admin");
-    if (estAdmin !== true) return new Response(null, { status: 404 });
+    const { data: lecture } = await admin
+      .from("reading_assignments")
+      .select("id")
+      .eq("project_id", projet)
+      .eq("reader_id", user.id)
+      .in("status", ["proposee", "en_cours", "rendue"])
+      .limit(1);
+    if (!lecture?.length) {
+      const { data: estAdmin } = await supabase.rpc("is_admin");
+      if (estAdmin !== true) return new Response(null, { status: 404 });
+    }
   }
 
   const filmId = (await filmsCitesReconnus(admin, projet))[n]?.filmId;
