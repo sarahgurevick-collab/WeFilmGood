@@ -189,8 +189,6 @@ export default function MotsClesAuteur({
   // Un clic sur une ligne ouvre le nuage de ce thème (fermé au départ, 23/11).
   const SEUIL_MATCH = match?.seuil ?? 3;
   const [ouvert, setOuvert] = useState<CleNuage | null>(null);
-  // Le dernier mot posé, sur fond rouge dans sa ligne : on voit où il est allé.
-  const [dernier, setDernier] = useState<string | null>(null);
   const [combien, setCombien] = useState(DEFAUT);
   const [saisie, setSaisie] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -237,10 +235,9 @@ export default function MotsClesAuteur({
       return { ...avant, [cle]: [...liste, mot] };
     });
 
-  const choisir = (cle: CleNuage, mot: string) => {
-    if (!choisis[cle].includes(mot)) setDernier(mot);
-    basculer(cle, mot);
-  };
+  // Pas de fond rouge sur le dernier mot posé (12/12, Sarah : « tu peux laisser tomber le bouton
+  // rouge » — l'autre mot semblait avoir perdu le sien).
+  const choisir = basculer;
 
   // La lumière qui passe d'un ovale à l'autre tant que rien n'est choisi
   // (05/12, Sarah : « le halo rouge qui alterne entre fiction ou documentaire »).
@@ -466,7 +463,7 @@ export default function MotsClesAuteur({
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.8 }}
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className={`${styles.tag} ${m === dernier ? styles.tagNouveau : ""}`}
+                      className={styles.tag}
                       data-theme={cle}
                       onClick={(e) => {
                         e.stopPropagation();

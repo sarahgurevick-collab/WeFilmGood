@@ -311,13 +311,6 @@
   background: currentColor;
 }
 
-/* Le dernier mot posé : fond rouge, pour voir dans quelle ligne il est allé. */
-.tag.tagNouveau,
-.tag.tagNouveau:hover {
-  background: var(--rouge-wfg);
-  color: #ffffff;
-}
-
 @media (max-width: 520px) {
   .ligneTete {
     min-width: 0;
