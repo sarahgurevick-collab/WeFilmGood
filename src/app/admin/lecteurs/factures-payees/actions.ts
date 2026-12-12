@@ -8,12 +8,24 @@ import { createClient } from "@/lib/supabase/server";
 
 const PAGE = "/admin/lecteurs/factures-payees";
 
+/** Le nom d'un fichier sans ce que le Drive ou le Mac modifient au passage
+ * (accents décomposés, apostrophes remplacées, espaces, « (1) »). */
+function nomCompare(nom: string) {
+  return nom
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ ?\(\d+\)(?=\.[a-z0-9]+$)/i, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
 /**
  * Range une ou plusieurs anciennes factures de lecteurs (12/12/2026) : le
  * document d'origine va dans le bucket factures-lecteurs, une ligne par
  * fichier. Le lecteur et le mois saisis valent pour tous les fichiers de
  * l'envoi ; laissés vides, ils se complètent plus tard. Un fichier déjà
- * rangé (même empreinte) est ignoré.
+ * rangé (même empreinte) est ignoré. Un fichier attendu (ligne annoncée sans
+ * document, 0411) se range sur sa ligne, d'après son nom.
  */
 export async function ajouterAnciennesFactures(formData: FormData) {
   const supabase = await createClient();
@@ -31,6 +43,25 @@ export async function ajouterAnciennesFactures(formData: FormData) {
   const fichiers = formData
     .getAll("fichiers")
     .filter((f): f is File => f instanceof File && f.size > 0);
+
+  const { data: sansFichier } = await admin
+    .from("anciennes_factures_lecteurs")
+    .select("id, fichier_nom")
+    .is("fichier", null);
+  const attendues = new Map(
+    (sansFichier ?? []).map((a) => [nomCompare(a.fichier_nom), a.id as string]),
+  );
+
+  // Le nom choisi dans la liste désigne un profil, s'il n'y en a qu'un.
+  let lecteurId: string | null = null;
+  if (lecteur) {
+    const { data: profils } = await admin
+      .from("profile_roles")
+      .select("profile_id, profile:profiles!inner(full_name)")
+      .eq("role_slug", "lecteur")
+      .eq("profile.full_name", lecteur);
+    if (profils?.length === 1) lecteurId = profils[0].profile_id;
+  }
 
   let ajoutees = 0;
   let dejaLa = 0;
@@ -58,16 +89,23 @@ export async function ajouterAnciennesFactures(formData: FormData) {
       console.error("Ancienne facture refusée :", f.name, error.message);
       continue;
     }
-    const { error: erreurLigne } = await admin
-      .from("anciennes_factures_lecteurs")
-      .insert({
-        lecteur,
-        annee,
-        mois,
-        fichier: chemin,
-        fichier_nom: f.name,
-        empreinte,
-      });
+    const cle = nomCompare(f.name);
+    const attendue = attendues.get(cle);
+    const { error: erreurLigne } = attendue
+      ? await admin
+          .from("anciennes_factures_lecteurs")
+          .update({ fichier: chemin, empreinte })
+          .eq("id", attendue)
+      : await admin.from("anciennes_factures_lecteurs").insert({
+          lecteur,
+          reader_id: lecteurId,
+          annee,
+          mois,
+          fichier: chemin,
+          fichier_nom: f.name,
+          empreinte,
+        });
+    if (!erreurLigne) attendues.delete(cle);
     if (erreurLigne) {
       console.error("Ancienne facture non rangée :", f.name, erreurLigne.message);
       continue;

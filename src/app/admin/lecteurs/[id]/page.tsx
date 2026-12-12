@@ -81,7 +81,19 @@ export default async function FicheLecteurPage({
     admin.auth.admin.getUserById(id),
     admin.from("profile_private_details").select("phone, address, postal_code").eq("profile_id", id).maybeSingle(),
   ]);
-  if (!profil || !role) notFound();
+  if (!profil) notFound();
+  // Un ancien lecteur devenu auteur (Marc Berthier) n'a plus le rôle, mais
+  // ses fiches et leurs factures se consultent toujours ici.
+  if (!role) {
+    const { count } =
+      profil.legacy_user_id != null
+        ? await admin
+            .from("legacy_reading_reports")
+            .select("legacy_review_id", { count: "exact", head: true })
+            .eq("reader_legacy_id", profil.legacy_user_id)
+        : { count: 0 };
+    if (!count) notFound();
+  }
 
   const [{ data: nouvelles }, { data: anciennes }, { data: facturesBrutes }] =
     await Promise.all([
@@ -108,7 +120,7 @@ export default async function FicheLecteurPage({
         ? admin
             .from("legacy_reading_reports")
             .select(
-              "legacy_review_id, final_mark, read_at, statut, author_rating, facturable_le, payee_le, facture:reader_invoices(numero), project:projects(id, title)",
+              "legacy_review_id, final_mark, read_at, statut, author_rating, facturable_le, payee_le, facture:reader_invoices(numero), ancienne_facture:anciennes_factures_lecteurs(fichier_nom), project:projects(id, title)",
             )
             .eq("reader_legacy_id", profil.legacy_user_id)
             .neq("statut", 0)
@@ -123,6 +135,7 @@ export default async function FicheLecteurPage({
                 facturable_le: string | null;
                 payee_le: string | null;
                 facture: { numero: string } | null;
+                ancienne_facture: { fichier_nom: string } | null;
                 project: { id: string; title: string } | null;
               }[]
             >()
@@ -272,9 +285,9 @@ export default async function FicheLecteurPage({
             {(anciennes ?? []).some((f) => f.facturable_le) ? (
               <>
                 {(anciennes ?? []).length} fiches. Celles marquées «&nbsp;Due&nbsp;»
-                ou «&nbsp;✓ Payée&nbsp;» n&apos;avaient pas été réglées sur
-                l&apos;ancien site : le lecteur les met sur sa facture. Les
-                autres sont là pour mémoire.
+                sont à mettre par le lecteur sur sa facture, celles marquées
+                «&nbsp;✓ Payée&nbsp;» sont sur une facture réglée. Les autres
+                sont là pour mémoire.
               </>
             ) : (
               <>
@@ -317,7 +330,15 @@ export default async function FicheLecteurPage({
                   <td>
                     {f.payee_le ? "✓ Payée" : f.facturable_le ? "Due" : "—"}
                   </td>
-                  <td>{f.facture?.numero ?? "—"}</td>
+                  <td>
+                    {f.ancienne_facture ? (
+                      <Link href="/admin/lecteurs/factures-payees">
+                        {f.ancienne_facture.fichier_nom}
+                      </Link>
+                    ) : (
+                      (f.facture?.numero ?? "—")
+                    )}
+                  </td>
                   <td>
                     <Link
                       href={`/admin/fiches/ancienne/${f.legacy_review_id}`}

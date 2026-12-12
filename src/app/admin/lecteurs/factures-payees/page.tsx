@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import NavAdmin from "../../NavAdmin";
@@ -15,8 +16,11 @@ type AncienneFacture = {
   lecteur: string | null;
   annee: number | null;
   mois: number | null;
-  fichier: string;
+  // Vide tant que le document n'a pas été déposé (0411).
+  fichier: string | null;
   fichier_nom: string;
+  reader_id: string | null;
+  fiches: { count: number }[];
 };
 
 const MOIS = [
@@ -65,7 +69,7 @@ export default async function FacturesPayeesPage({
   const { data: anciennesBrutes } = admin
     ? await admin
         .from("anciennes_factures_lecteurs")
-        .select("id, lecteur, annee, mois, fichier, fichier_nom")
+        .select("id, lecteur, annee, mois, fichier, fichier_nom, reader_id, fiches:legacy_reading_reports(count)")
         .order("annee", { ascending: false, nullsFirst: true })
         .order("mois", { ascending: false, nullsFirst: true })
         .order("lecteur")
@@ -75,16 +79,43 @@ export default async function FacturesPayeesPage({
 
   // Les documents sont sous clé : un lien valable une heure pour chacun.
   const liens = new Map<string, string>();
-  if (admin && anciennes.length > 0) {
+  const chemins = anciennes
+    .map((a) => a.fichier)
+    .filter((c): c is string => Boolean(c));
+  if (admin && chemins.length > 0) {
     const { data } = await admin.storage
       .from("factures-lecteurs")
-      .createSignedUrls(
-        anciennes.map((a) => a.fichier),
-        60 * 60,
-      );
+      .createSignedUrls(chemins, 60 * 60);
     for (const d of data ?? [])
       if (d.path && d.signedUrl) liens.set(d.path, d.signedUrl);
   }
+
+  // Tous les lecteurs, pour que le nom se propose dès la première lettre :
+  // ceux du nouveau site, puis les anciens qui n'y ont pas de profil.
+  const [{ data: actifs }, { data: anciensLecteurs }] = admin
+    ? await Promise.all([
+        admin
+          .from("profile_roles")
+          .select("profile:profiles(full_name)")
+          .eq("role_slug", "lecteur")
+          .returns<{ profile: { full_name: string | null } | null }[]>(),
+        admin
+          .from("legacy_profiles")
+          .select("full_name")
+          .eq("role_slug", "lecteur"),
+      ])
+    : [{ data: null }, { data: null }];
+  const noms = new Map<string, string>();
+  for (const n of [
+    ...(actifs ?? []).map((l) => l.profile?.full_name),
+    ...(anciensLecteurs ?? []).map((l) => l.full_name as string | null),
+  ]) {
+    const nom = n?.trim();
+    if (nom && !noms.has(nom.toLowerCase())) noms.set(nom.toLowerCase(), nom);
+  }
+  const lecteurs = [...noms.values()].sort((a, b) =>
+    a.localeCompare(b, "fr", { sensitivity: "base" }),
+  );
 
   const recues = sp.recues != null ? Number(sp.recues) : null;
 
@@ -122,20 +153,30 @@ export default async function FacturesPayeesPage({
             <tr>
               <th>Lecteur</th>
               <th>Mois</th>
+              <th>Fiches</th>
               <th>Facture</th>
             </tr>
           </thead>
           <tbody>
             {anciennes.map((a) => (
               <tr key={a.id}>
-                <td>{a.lecteur ?? "—"}</td>
+                <td>
+                  {a.reader_id ? (
+                    <Link href={`/admin/lecteurs/${a.reader_id}`}>
+                      {a.lecteur ?? "—"}
+                    </Link>
+                  ) : (
+                    (a.lecteur ?? "—")
+                  )}
+                </td>
                 <td>
                   {a.annee
                     ? `${a.mois ? `${MOIS[a.mois - 1]} ` : ""}${a.annee}`
                     : "—"}
                 </td>
+                <td>{a.fiches[0]?.count || "—"}</td>
                 <td>
-                  {liens.has(a.fichier) ? (
+                  {a.fichier && liens.has(a.fichier) ? (
                     <a
                       href={liens.get(a.fichier)}
                       target="_blank"
@@ -156,7 +197,12 @@ export default async function FacturesPayeesPage({
       <form action={ajouterAnciennesFactures} style={{ marginTop: 24, maxWidth: 520 }}>
         <label className={formStyles.field}>
           <span>Lecteur</span>
-          <input type="text" name="lecteur" />
+          <input type="text" name="lecteur" list="lecteurs" autoComplete="off" />
+          <datalist id="lecteurs">
+            {lecteurs.map((nom) => (
+              <option key={nom} value={nom} />
+            ))}
+          </datalist>
         </label>
         <label className={formStyles.field}>
           <span>Mois</span>
