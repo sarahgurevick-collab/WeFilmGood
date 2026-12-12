@@ -1,4 +1,4 @@
-/* Le bouton des thèmes et le champ, dans une même gélule, comme le Finder (07/11/2026). */
+/* La barre où l'on tape, dans une gélule, comme le Finder (07/11/2026). */
 .champModes {
   display: flex;
   flex-wrap: wrap;
@@ -13,55 +13,6 @@
 
 .champModes:focus-within {
   border-color: var(--fg);
-}
-
-/* La roulette des thèmes, à gauche de la barre (essai du 01/12/2026) : pas de
-   bouton, les trois titres écrits l'un sous l'autre ; celui en cours au milieu,
-   ses voisins à demi visibles au-dessus et en dessous, estompés. */
-.roulette {
-  position: relative;
-  flex: none;
-  display: grid;
-  align-items: center;
-  height: 50px;
-  margin: -5px 0;
-  padding: 0 10px 0 14px;
-  border: none;
-  background: none;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 24px;
-  white-space: nowrap;
-  text-align: left;
-  cursor: pointer;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 66%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 66%, transparent 100%);
-}
-
-.rouletteGabarit {
-  grid-area: 1 / 1;
-  visibility: hidden;
-}
-
-.rouletteMot {
-  position: absolute;
-  left: 14px;
-  top: 13px;
-  height: 24px;
-  transform-origin: left center;
-  color: var(--rouge-wfg);
-  will-change: transform;
-}
-
-/* Une couleur par thème, les tons du Finder. */
-.rouletteMot[data-theme="sujets"] {
-  color: #e25a54;
-}
-
-.rouletteMot[data-theme="univers"] {
-  color: #eb8b87;
 }
 
 /* Le champ dans la gélule : sans le cadre des autres champs du formulaire. */
@@ -115,12 +66,6 @@
   border-radius: 0;
   background: transparent;
   padding: 8px 10px 8px 4px;
-}
-
-/* « 3 mots minimum » en rouge tant que le thème n'a pas ses trois mots (05/12). */
-.champModes .champRouge::placeholder {
-  color: var(--rouge-wfg);
-  opacity: 1;
 }
 
 /* Le dessin du nuage, au bout de la barre : il ouvre le nuage d'idées (05/12). */
@@ -278,26 +223,106 @@
   text-underline-offset: 4px;
 }
 
-/* Un emplacement encore vide du cran affiché : un ovale en pointillés. */
-.vide {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 46px;
-  padding: 3px 12px;
-  border: 1.5px dashed var(--bordure-forte);
-  border-radius: 999px;
-  color: var(--dim);
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-/* Les ovales d'un cran de forme, sous la barre. */
-.formes {
+/* Les lignes des thèmes, sous la barre (12/12/2026) : le titre, les ronds à remplir,
+   puis les mots que le site y range. Un clic sur la ligne ouvre son nuage. */
+.lignes {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
   margin-top: 12px;
+}
+
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-height: 50px;
+  padding: 5px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: 26px;
+  cursor: pointer;
+}
+
+.ligne:hover,
+.ligneOuverte {
+  border-color: var(--fg);
+}
+
+.ligneFixe {
+  cursor: default;
+}
+
+.ligneFixe:hover {
+  border-color: var(--bordure);
+}
+
+/* Le titre et ses ronds : même largeur sur toutes les lignes, pour que les ronds s'alignent. */
+.ligneTete {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 262px;
+  margin-right: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--rouge-wfg);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: left;
+  white-space: nowrap;
+  cursor: inherit;
+}
+
+/* Une couleur par thème, les tons du Finder. */
+.ligne[data-theme="sujets"] .ligneTete {
+  color: #e25a54;
+}
+
+.ligne[data-theme="univers"] .ligneTete {
+  color: #eb8b87;
+}
+
+.ligne[data-theme="formes"] .ligneTete {
+  color: var(--fg);
+}
+
+.ronds {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.rond {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transition: background 0.3s ease;
+}
+
+.rondPlein {
+  background: currentColor;
+}
+
+/* Le dernier mot posé : fond rouge, pour voir dans quelle ligne il est allé. */
+.tag.tagNouveau,
+.tag.tagNouveau:hover {
+  background: var(--rouge-wfg);
+  color: #ffffff;
+}
+
+@media (max-width: 520px) {
+  .ligneTete {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
 }
 
 .forme {

@@ -9,7 +9,7 @@ import s from "./fiche.module.css";
 
 /**
  * Les mots-clés dans leur ligne de « Mes projets » (04/12/2026) : le même
- * outil que dans le formulaire (roulette, barre, nuage), mais sans bouton
+ * outil que dans le formulaire (barre, lignes des thèmes, nuage), mais sans bouton
  * « Enregistrer ». Il écrit ses mots dans des champs cachés ; on les
  * surveille, et un instant après le dernier changement ils sont enregistrés.
  */
@@ -21,7 +21,7 @@ export default function MotsClesEnLigne({
   posture,
   techniques,
 }: {
-  /** Fiction ou documentaire et la technique de la fiche : deux crans de la roue (04/12). */
+  /** Fiction ou documentaire et la technique de la fiche : deux lignes de plus (04/12). */
   posture: string;
   techniques: string[];
   projectId: string;

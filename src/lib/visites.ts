@@ -103,9 +103,9 @@ export const VISITE_NOUVELLE_FICHE: EtapeVisite[] = [
   {
     cible: '[data-visite="mots-cles"]',
     titre: "Tes mots-clés",
-    texte: "Trois thèmes : sous-genres et styles, sujets et personnages, univers et lieux. Tape un mot, dix par thème au plus. Ils aident les producteurs à trouver ton projet.",
+    texte: "Trois thèmes : sous-genres et styles, sujets et personnages, univers et lieux. Tape un mot, il se range tout seul dans son thème. Ils aident les producteurs à trouver ton projet.",
     titreEn: "Your keywords",
-    texteEn: "Three themes: sub-genres and styles, subjects and characters, worlds and places. Type a word or pick from the cloud, ten per theme at most. They help producers find your project.",
+    texteEn: "Three themes: sub-genres and styles, subjects and characters, worlds and places. Type a word, it goes into its theme by itself. They help producers find your project.",
   },
   {
     cible: '[data-visite="creer-fiche"]',
