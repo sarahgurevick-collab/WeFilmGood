@@ -183,21 +183,13 @@
   border: none;
   border-radius: 999px;
   background: none;
-  color: var(--rouge-wfg);
+  color: var(--fg);
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-}
-
-.tag[data-theme="sujets"] {
-  color: #e25a54;
-}
-
-.tag[data-theme="univers"] {
-  color: #eb8b87;
 }
 
 .tag:hover {
@@ -258,7 +250,8 @@
 }
 
 /* Le titre et ses ronds : même largeur sur toutes les lignes, pour que les ronds s'alignent. */
-.ligneTete {
+/* Tout en noir (12/12, Sarah : « les couleurs ne servent plus », « c'est mieux en noir »). */
+.ligne .ligneTete {
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -269,7 +262,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--rouge-wfg);
+  color: var(--fg);
   font-family: inherit;
   font-size: 16px;
   font-weight: 700;
@@ -279,19 +272,6 @@
   text-align: left;
   white-space: nowrap;
   cursor: inherit;
-}
-
-/* Une couleur par thème, les tons du Finder. */
-.ligne[data-theme="sujets"] .ligneTete {
-  color: #e25a54;
-}
-
-.ligne[data-theme="univers"] .ligneTete {
-  color: #eb8b87;
-}
-
-.ligne[data-theme="formes"] .ligneTete {
-  color: var(--fg);
 }
 
 .ronds {
