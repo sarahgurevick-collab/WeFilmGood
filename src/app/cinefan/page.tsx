@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import { photoNette } from "@/lib/photo";
@@ -64,6 +66,12 @@ export default async function CineFanPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // CinéCrush fermé (12/12, Sarah) : la page ne s'ouvre qu'à l'administration, pour ses essais.
+  if (!CINECRUSH_OUVERT) {
+    const { data: administre } = user ? await supabase.rpc("is_admin") : { data: false };
+    if (administre !== true) redirect("/");
+  }
 
   if (!user) {
     return (

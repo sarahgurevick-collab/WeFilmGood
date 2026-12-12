@@ -1,3 +1,4 @@
+import { CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
 /**
  * Les séquences filmées des tutoriels (08/11/2026, Sarah : « Peux-tu mettre
  * ces vidéos dans l'onglet tutoriel ? »). Les fichiers MP4 et leur image
@@ -11,7 +12,7 @@
  */
 export type Tutoriel = { slug: string; titre: string; titreEn: string; membres: boolean };
 
-export const TUTORIELS: Tutoriel[] = [
+const TOUS_LES_TUTORIELS: Tutoriel[] = [
   { slug: "se-connecter", titre: "Se connecter", titreEn: "Log in", membres: false },
   // Films longs du 24/11 (Sarah : « un film un peu plus long qui répond à la
   // question Qu'est-ce que je peux faire avec WFG 2 »), tournés avec « My Project ».
@@ -39,6 +40,11 @@ export const TUTORIELS: Tutoriel[] = [
   { slug: "comedypitch", titre: "ComedyPitch", titreEn: "ComedyPitch", membres: true },
   { slug: "musicpitch", titre: "MusicPitch", titreEn: "MusicPitch", membres: true },
 ];
+
+/** CinéCrush fermé (12/12, Sarah) : son film ne se montre pas (cinecrush-ouvert.ts). */
+export const TUTORIELS: Tutoriel[] = CINECRUSH_OUVERT
+  ? TOUS_LES_TUTORIELS
+  : TOUS_LES_TUTORIELS.filter((t) => t.slug !== "cinecrush");
 
 /**
  * Les mêmes films existent en anglais (site traduit par le globe), fichiers

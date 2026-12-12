@@ -1,5 +1,6 @@
 "use client";
 
+import { CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
 import Link from "next/link";
 import { euros } from "@/lib/euros";
 import {
@@ -87,7 +88,7 @@ const GALAXIES_ZERO =
 
 // Les phrases sont celles de Sarah (06/10), au « tu » : « le tu rapproche, le
 // vous met de la distance ». Un retour à la ligne (\n) fait un paragraphe.
-const ADHESION: Noeud[] = [
+const ADHESION_TOUS: Noeud[] = [
   {
     id: "galaxies",
     nom: "Crédit Soleil",
@@ -188,6 +189,9 @@ const ADHESION: Noeud[] = [
     aZero: "payant",
   },
 ];
+
+// CinéCrush fermé (12/12, Sarah) : sa bulle sort de l'orbite (cinecrush-ouvert.ts).
+const ADHESION: Noeud[] = CINECRUSH_OUVERT ? ADHESION_TOUS : ADHESION_TOUS.filter((n) => n.id !== "cinecrush");
 
 const SERVICES: Noeud[] = [
   {
@@ -676,7 +680,7 @@ type LigneRecap = {
 };
 
 // Le récapitulatif du pricing, avec les mots de Sarah (10/11).
-const RECAP: LigneRecap[] = [
+const RECAP_TOUT: LigneRecap[] = [
   // CinéMatch et CinéCrush en tête des deux cartes (15/11, Sarah). À 0 €
   // ils sont ensemble, chacun sa coche ; à 7 €, chacun sa coche et son
   // enveloppe (0280 ; l'accolade retirée le 15/11).
@@ -785,6 +789,9 @@ const RECAP: LigneRecap[] = [
     commun: "120 € Court Métrage\n150 € Long Métrage",
   },
 ];
+
+// CinéCrush fermé (12/12, Sarah) : sa ligne sort du récapitulatif.
+const RECAP: LigneRecap[] = CINECRUSH_OUVERT ? RECAP_TOUT : RECAP_TOUT.filter((l) => !l.bulles?.includes("cinecrush"));
 
 // La grille dégressive des adhérents : 3,50 € le soleil au départ (Sarah, 09/12 ; le 08/12 : 2,50 € ; avant : 22, 40, 70 €) ; les non-adhérents paient 5 € le soleil (décision du 10/11).
 // Sans adhésion : 25, 45, 80 €, dégressif aussi (Sarah, 10/12).

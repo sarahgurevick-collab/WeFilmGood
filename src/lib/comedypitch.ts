@@ -1,3 +1,4 @@
+import { CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -46,6 +47,8 @@ export async function aCocheLeMetier(admin: Admin, userId: string, metier: "come
 
 /** Ce projet est-il le CinéCrush de la semaine en cours ? */
 export async function estLeCinecrush(admin: Admin, projectId: string): Promise<boolean> {
+  // CinéCrush fermé (12/12, Sarah) : une semaine d'essai programmée n'ouvre rien aux membres.
+  if (!CINECRUSH_OUVERT) return false;
   const { data: dimanche } = await admin.rpc("dimanche_de_la_semaine");
   if (!dimanche) return false;
   const { data } = await admin

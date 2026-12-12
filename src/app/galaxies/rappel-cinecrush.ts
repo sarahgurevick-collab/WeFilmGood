@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cadreValide, type Cadre } from "@/lib/cinecrush-cadres";
+import { CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
 
 /**
  * Le rappel du CinéCrush sur les Galaxies (24/11/2026, Sarah). La fenêtre
@@ -25,6 +26,8 @@ export async function crushARappeler(supabase: SupabaseClient, userId: string): 
     supabase.rpc("is_admin"),
   ]);
   if (!crush?.project_id) return null;
+  // CinéCrush fermé (12/12, Sarah) : seule l'administration voit encore la carte, pour ses essais.
+  if (!CINECRUSH_OUVERT && admin !== true) return null;
   if (visite && admin !== true) return null;
   return { id: crush.project_id, cadre: cadreValide(crush.cadre) };
 }
