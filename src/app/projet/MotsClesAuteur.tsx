@@ -386,24 +386,6 @@ export default function MotsClesAuteur({
               />
             )}
           </span>
-          {/* Le dessin du nuage (05/12, Sarah : « tu remets le dessin du nuage, ils iront
-              cliquer dessus ») : il ouvre le nuage du premier thème encore incomplet ; on
-              tape d'abord, le nuage reste une aide. */}
-          <button
-            type="button"
-            className={`${styles.nuageBouton} ${ouvert ? styles.nuageBoutonOuvert : ""} ${
-              inconnu && !ouvert && saisie.trim().length >= 2 ? styles.nuageBoutonAllume : ""
-            }`}
-            aria-expanded={!!ouvert}
-            aria-controls="mots-cles-auteur-nuage"
-            aria-label={en ? "Need ideas?" : "Besoin d'idées ?"}
-            title={en ? "Need ideas?" : "Besoin d'idées ?"}
-            onClick={() => setOuvert((o) => (o ? null : premierManquant))}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z" />
-            </svg>
-          </button>
         </span>
         {inconnu && saisie.trim().length >= 2 && (
           <div className={styles.inconnu}>
@@ -478,6 +460,22 @@ export default function MotsClesAuteur({
                     </motion.button>
                   ))}
                 </AnimatePresence>
+                {/* Le dessin du nuage, au bout de la ligne de son thème (12/12, Sarah : « plus logique
+                    de mettre le nuage sur sa ligne. Et pas sur celle où l'on écrit ») ; il s'allume
+                    quand le mot tapé n'existe pas (05/12). Le clic est celui de la ligne. */}
+                <button
+                  type="button"
+                  className={`${styles.nuageBouton} ${ouvert === cle ? styles.nuageBoutonOuvert : ""} ${
+                    inconnu && !ouvert && saisie.trim().length >= 2 ? styles.nuageBoutonAllume : ""
+                  }`}
+                  aria-expanded={ouvert === cle}
+                  aria-label={en ? "Need ideas?" : "Besoin d'idées ?"}
+                  title={en ? "Need ideas?" : "Besoin d'idées ?"}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z" />
+                  </svg>
+                </button>
               </div>
               {/* Le nuage du thème, celui du Finder, juste sous sa ligne. */}
               {ouvert === cle && (
