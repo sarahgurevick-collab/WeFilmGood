@@ -126,6 +126,9 @@ export default async function FichesAValiderPage() {
       ) : (
         <Factures factures={aPayer} retour="/admin/fiches-a-valider" avecLecteur />
       )}
+      <p className={formStyles.hint}>
+        <Link href="/admin/lecteurs/factures-payees">Factures payées</Link>
+      </p>
 
       <h2 className={adminStyles.subhead}>Fiches à valider</h2>
       {(pendingReports ?? []).length === 0 &&
