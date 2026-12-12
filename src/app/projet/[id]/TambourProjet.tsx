@@ -1,5 +1,6 @@
 "use client";
 
+import { prenomAvantNom } from "@/lib/nom-realisateur";
 import { activites, metiersCourts } from "@/lib/lettre-metier";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -1120,13 +1121,13 @@ export default function TambourProjet({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`${fiche.f.affiche}&g=1`} alt="" />
               <h2 className={fiche.f.titre.length > 18 ? styles.nomLong : ""}>{fiche.f.titre}</h2>
-              <p>{[fiche.f.annee, fiche.f.realisateur].filter(Boolean).join(" · ")}</p>
+              <p>{[fiche.f.annee, prenomAvantNom(fiche.f.realisateur)].filter(Boolean).join(" · ")}</p>
             </div>
           )}
           {fiche.genre === "film" && !fiche.f.affiche && (
             <div className={`${styles.hero} ${styles.heroVide}`} data-l={initiale(fiche.f.titre)}>
               <h2 className={`${styles.nomPlein} ${fiche.f.titre.length > 18 ? styles.nomLong : ""}`}>{fiche.f.titre}</h2>
-              <p className={styles.typePlein}>{[fiche.f.annee, fiche.f.realisateur].filter(Boolean).join(" · ")}</p>
+              <p className={styles.typePlein}>{[fiche.f.annee, prenomAvantNom(fiche.f.realisateur)].filter(Boolean).join(" · ")}</p>
             </div>
           )}
         </div>

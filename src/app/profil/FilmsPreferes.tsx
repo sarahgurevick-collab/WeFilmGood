@@ -1,5 +1,6 @@
 "use client";
 
+import { prenomAvantNom } from "@/lib/nom-realisateur";
 import { useEffect, useRef, useState, useTransition } from "react";
 import formStyles from "@/components/form.module.css";
 import AffichePreferee from "@/components/AffichePreferee";
@@ -57,7 +58,7 @@ export default function FilmsPreferes({ depart }: { depart: FilmPrefere[] }) {
 
   const bouton = { background: "none", border: 0, padding: 0, color: "inherit", font: "inherit", textDecoration: "underline", cursor: "pointer" } as const;
   const ligne = { display: "flex", alignItems: "center", gap: 12, padding: "6px 0" } as const;
-  const detail = (f: { annee: number | null; realisateur: string | null }) => [f.annee, f.realisateur].filter(Boolean).join(", ");
+  const detail = (f: { annee: number | null; realisateur: string | null }) => [f.annee, prenomAvantNom(f.realisateur)].filter(Boolean).join(", ");
 
   return (
     <div>

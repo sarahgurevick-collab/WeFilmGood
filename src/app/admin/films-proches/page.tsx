@@ -1,3 +1,4 @@
+import { prenomAvantNom } from "@/lib/nom-realisateur";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
@@ -324,7 +325,7 @@ export default async function FilmsProchesPage({
             </Link>
           </h2>
           <p className={formStyles.hint}>
-            {[film.annee, film.realisateur].filter(Boolean).join(" · ")}
+            {[film.annee, prenomAvantNom(film.realisateur)].filter(Boolean).join(" · ")}
             {motsFilm.length > 0 && <br />}
             {motsFilm.length > 0 && `Ses mots-clés : ${motsFilm.join(", ")}`}
           </p>
@@ -455,7 +456,7 @@ export default async function FilmsProchesPage({
                     <strong>{x.titre}</strong>
                     <span style={{ color: "var(--dim)" }}>
                       {" "}
-                      {[x.annee, x.realisateur, x.source === "tmdb-serie" ? "série" : null]
+                      {[x.annee, prenomAvantNom(x.realisateur), x.source === "tmdb-serie" ? "série" : null]
                         .filter(Boolean)
                         .join(" · ")}
                       {" "}— par son titre
@@ -495,7 +496,7 @@ export default async function FilmsProchesPage({
                           <span style={{ color: "var(--dim)" }}>
                             {[
                               f.annee,
-                              f.realisateur,
+                              prenomAvantNom(f.realisateur),
                               paysEnFrancais(f.pays),
                               f.source === "tmdb-serie" ? "série" : null,
                               f.genre,

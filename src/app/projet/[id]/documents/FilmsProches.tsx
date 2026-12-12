@@ -1,5 +1,6 @@
 "use client";
 
+import { prenomAvantNom } from "@/lib/nom-realisateur";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import formStyles from "@/components/form.module.css";
@@ -65,7 +66,7 @@ export default function FilmsProches({ projectId, films }: { projectId: string; 
     cursor: "pointer",
   } as const;
   const detail = (f: { annee: number | null; realisateur: string | null }) =>
-    [f.annee, f.realisateur].filter(Boolean).join(", ");
+    [f.annee, prenomAvantNom(f.realisateur)].filter(Boolean).join(", ");
 
   return (
     <div>

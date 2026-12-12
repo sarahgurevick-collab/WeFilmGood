@@ -1,3 +1,4 @@
+import { prenomAvantNom } from "@/lib/nom-realisateur";
 import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
 import { chargerFilmsAVoir } from "@/app/projet/[id]/FilmsAVoir";
@@ -87,7 +88,7 @@ export default async function PanneauFilmsAVoir({ projectId, retour }: { project
           {films.map((f) => (
             <li key={f.id} style={{ marginBottom: 12 }}>
               <strong>{f.titre}</strong>{" "}
-              <span className={formStyles.hint}>{[f.annee, f.realisateur].filter(Boolean).join(" · ")}</span>
+              <span className={formStyles.hint}>{[f.annee, prenomAvantNom(f.realisateur)].filter(Boolean).join(" · ")}</span>
               <form action={commenterFilmAVoir} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 4 }}>
                 <input type="hidden" name="id" value={f.id} />
                 <input type="hidden" name="retour" value={retour} />
@@ -114,7 +115,7 @@ export default async function PanneauFilmsAVoir({ projectId, retour }: { project
             {[...citesFilms.values()].map((f) => (
               <li key={f.id} style={{ marginBottom: 6 }}>
                 <strong>{f.titre}</strong>{" "}
-                <span className={formStyles.hint}>{[f.serie ? "série" : null, f.annee, f.realisateur].filter(Boolean).join(" · ")}</span>
+                <span className={formStyles.hint}>{[f.serie ? "série" : null, f.annee, prenomAvantNom(f.realisateur)].filter(Boolean).join(" · ")}</span>
                 {f.extrait && <span style={{ display: "block", fontSize: 13 }}>« {f.extrait} »</span>}
                 <form action={ajouterFilmAVoir} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   <input type="hidden" name="project_id" value={projectId} />
@@ -139,7 +140,7 @@ export default async function PanneauFilmsAVoir({ projectId, retour }: { project
           <ul style={{ paddingLeft: 18 }}>
             {(reals ?? []).map((r) => (
               <li key={r.realisateur} style={{ marginBottom: 6 }}>
-                <strong>{r.realisateur}</strong>
+                <strong>{prenomAvantNom(r.realisateur)}</strong>
                 {r.extrait && <span style={{ display: "block", fontSize: 13 }}>« {r.extrait} »</span>}
                 <form action={retirerRealisateurCite}>
                   <input type="hidden" name="project_id" value={projectId} />

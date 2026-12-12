@@ -1,3 +1,4 @@
+import { prenomAvantNom } from "@/lib/nom-realisateur";
 import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
 
@@ -35,7 +36,7 @@ export default function FilmsAVoir({ films }: { films: FilmAVoir[] }) {
             <strong>{f.titre}</strong>
             <span className={formStyles.hint}>
               {" "}
-              {[f.annee, f.realisateur].filter(Boolean).join(" · ")}
+              {[f.annee, prenomAvantNom(f.realisateur)].filter(Boolean).join(" · ")}
             </span>
             {f.commentaire && <p style={{ margin: "2px 0 0", whiteSpace: "pre-wrap" }}>{f.commentaire}</p>}
           </li>

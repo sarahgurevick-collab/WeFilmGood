@@ -1,5 +1,6 @@
 "use client";
 
+import { prenomAvantNom } from "@/lib/nom-realisateur";
 import Link from "next/link";
 import { useState } from "react";
 import formStyles from "@/components/form.module.css";
@@ -110,7 +111,7 @@ export default function Cercles({
                 {film.nouveau && <span className={styles.badge}>{TEXTES.nouveau}</span>}
               </h2>
               <p className={styles.detailLigne}>
-                {[film.annee, film.realisateur, film.serie ? TEXTES.serie : null].filter(Boolean).join(" · ")}
+                {[film.annee, prenomAvantNom(film.realisateur), film.serie ? TEXTES.serie : null].filter(Boolean).join(" · ")}
               </p>
               <p className={styles.detailCercle} data-cercle={film.cercle}>
                 {film.cercle === 1 ? TEXTES.tresProche : TEXTES.moinsProche}

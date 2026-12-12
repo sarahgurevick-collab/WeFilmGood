@@ -1,3 +1,4 @@
+import { prenomAvantNom } from "@/lib/nom-realisateur";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
@@ -143,7 +144,7 @@ export default async function RedactionFichePage({
   const projetId = assignment.project.id;
   const references = (referencesBrutes ?? []).map((r, n) => ({
     titre: r.titre,
-    detail: [r.film?.annee_sortie ?? r.film?.annee_agrement, r.film?.realisateur].filter(Boolean).join(" · "),
+    detail: [r.film?.annee_sortie ?? r.film?.annee_agrement, prenomAvantNom(r.film?.realisateur)].filter(Boolean).join(" · "),
     affiche: affiches[n] ? `/api/films/affiche-inspiration?projet=${projetId}&n=${n}` : null,
   }));
   const personnages = ordonnerPersonnages(personnagesBruts ?? []);
