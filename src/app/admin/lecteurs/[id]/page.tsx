@@ -100,7 +100,7 @@ export default async function FicheLecteurPage({
       admin
         .from("reading_reports")
         .select(
-          "id, score, status, payment_status, submitted_at, facture:reader_invoices(numero), project:projects(id, title), rating:reading_report_ratings(stars)",
+          "id, score, status, payment_status, submitted_at, facture:reader_invoices(numero), ancienne_facture:anciennes_factures_lecteurs(fichier_nom), project:projects(id, title), rating:reading_report_ratings(stars)",
         )
         .eq("reader_id", id)
         .order("submitted_at", { ascending: false })
@@ -112,6 +112,7 @@ export default async function FicheLecteurPage({
             payment_status: string;
             submitted_at: string;
             facture: { numero: string } | null;
+            ancienne_facture: { fichier_nom: string } | null;
             project: { id: string; title: string } | null;
             rating: { stars: number } | null;
           }[]
@@ -255,7 +256,9 @@ export default async function FicheLecteurPage({
                     {STATUTS[f.status] ?? f.status}
                   </Link>
                 </td>
-                <td>{f.facture?.numero ?? "—"}</td>
+                <td>
+                  {f.facture?.numero ?? f.ancienne_facture?.fichier_nom ?? "—"}
+                </td>
               </tr>
             ))}
           </tbody>

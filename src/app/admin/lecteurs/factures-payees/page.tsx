@@ -22,6 +22,7 @@ type AncienneFacture = {
   reader_id: string | null;
   nature: "facture" | "virement" | "rib";
   fiches: { count: number }[];
+  nouvelles: { count: number }[];
 };
 
 const NATURES = { facture: "Facture", virement: "Virement", rib: "RIB" };
@@ -72,7 +73,7 @@ export default async function FacturesPayeesPage({
   const { data: anciennesBrutes } = admin
     ? await admin
         .from("anciennes_factures_lecteurs")
-        .select("id, lecteur, annee, mois, fichier, fichier_nom, reader_id, nature, fiches:legacy_reading_reports(count)")
+        .select("id, lecteur, annee, mois, fichier, fichier_nom, reader_id, nature, fiches:legacy_reading_reports(count), nouvelles:reading_reports(count)")
         .order("annee", { ascending: false, nullsFirst: true })
         .order("mois", { ascending: false, nullsFirst: true })
         .order("lecteur")
@@ -182,7 +183,7 @@ export default async function FacturesPayeesPage({
                     ? `${a.mois ? `${MOIS[a.mois - 1]} ` : ""}${a.annee}`
                     : "—"}
                 </td>
-                <td>{a.fiches[0]?.count || "—"}</td>
+                <td>{(a.fiches[0]?.count ?? 0) + (a.nouvelles[0]?.count ?? 0) || "—"}</td>
                 <td>{NATURES[a.nature]}</td>
                 <td>
                   {a.fichier && liens.has(a.fichier) ? (

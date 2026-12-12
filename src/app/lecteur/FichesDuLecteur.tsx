@@ -91,7 +91,9 @@ export default async function FichesDuLecteur({
   const lectures = anciennes ?? [];
   // Les anciennes fiches jamais réglées, débloquées par l'administration
   // (0408) : elles se cochent avec celles du nouveau site.
-  const aFacturer = lectures.filter((f) => f.facturable_le);
+  const aFacturer = lectures.filter(
+    (f) => f.facturable_le && (f.invoice_id || !f.payee_le),
+  );
 
   const notes = [...(reports ?? []).map((r) => r.rating?.stars), ...lectures.map((f) => positionDepuisCinq(f.author_rating))];
 
@@ -128,14 +130,14 @@ export default async function FichesDuLecteur({
               {(reports ?? []).map((r) => (
                 <tr
                   key={r.id}
-                  className={r.invoice_id ? styles.paid : undefined}
+                  className={r.invoice_id || r.payment_status === "payee" ? styles.paid : undefined}
                 >
                   <td>
                     {r.invoice_id ? (
                       <span className={formStyles.hint}>
                         {r.facture?.numero}
                       </span>
-                    ) : r.status === "validee_admin" ? (
+                    ) : r.status === "validee_admin" && r.payment_status === "due" ? (
                       <input type="checkbox" name="report_id" value={r.id} />
                     ) : (
                       <span className={formStyles.hint}>—</span>
