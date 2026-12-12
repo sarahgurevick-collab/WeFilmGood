@@ -22,7 +22,7 @@ function nomCompare(nom: string) {
 /** Sarah range aussi les avis de virement (« virt », « vir », « AvisDOperation ») et les RIB. */
 function natureDe(nom: string) {
   if (/(^|[^a-z])rib([^a-z]|$)/i.test(nom)) return "rib";
-  if (/^v(ir|irt|rit|irement)([^a-z]|$)/i.test(nom)) return "virement";
+  if (/^(virt|vrit|virement|vir(?![a-z]))/i.test(nom)) return "virement";
   if (/avis.?d.?op/i.test(nom)) return "virement";
   return "facture";
 }
