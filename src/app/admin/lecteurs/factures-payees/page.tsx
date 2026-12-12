@@ -20,8 +20,11 @@ type AncienneFacture = {
   fichier: string | null;
   fichier_nom: string;
   reader_id: string | null;
+  nature: "facture" | "virement" | "rib";
   fiches: { count: number }[];
 };
+
+const NATURES = { facture: "Facture", virement: "Virement", rib: "RIB" };
 
 const MOIS = [
   "janvier",
@@ -69,13 +72,17 @@ export default async function FacturesPayeesPage({
   const { data: anciennesBrutes } = admin
     ? await admin
         .from("anciennes_factures_lecteurs")
-        .select("id, lecteur, annee, mois, fichier, fichier_nom, reader_id, fiches:legacy_reading_reports(count)")
+        .select("id, lecteur, annee, mois, fichier, fichier_nom, reader_id, nature, fiches:legacy_reading_reports(count)")
         .order("annee", { ascending: false, nullsFirst: true })
         .order("mois", { ascending: false, nullsFirst: true })
         .order("lecteur")
         .returns<AncienneFacture[]>()
     : { data: null };
-  const anciennes = anciennesBrutes ?? [];
+  // Les RIB n'ont pas de mois : à la fin, pas en tête avec ce qui reste à classer.
+  const anciennes = [
+    ...(anciennesBrutes ?? []).filter((a) => a.nature !== "rib"),
+    ...(anciennesBrutes ?? []).filter((a) => a.nature === "rib"),
+  ];
 
   // Les documents sont sous clé : un lien valable une heure pour chacun.
   const liens = new Map<string, string>();
@@ -154,7 +161,8 @@ export default async function FacturesPayeesPage({
               <th>Lecteur</th>
               <th>Mois</th>
               <th>Fiches</th>
-              <th>Facture</th>
+              <th>Document</th>
+              <th>Fichier</th>
             </tr>
           </thead>
           <tbody>
@@ -175,6 +183,7 @@ export default async function FacturesPayeesPage({
                     : "—"}
                 </td>
                 <td>{a.fiches[0]?.count || "—"}</td>
+                <td>{NATURES[a.nature]}</td>
                 <td>
                   {a.fichier && liens.has(a.fichier) ? (
                     <a

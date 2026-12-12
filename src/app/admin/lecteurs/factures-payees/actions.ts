@@ -19,6 +19,13 @@ function nomCompare(nom: string) {
     .replace(/[^a-z0-9]/g, "");
 }
 
+/** Sarah range aussi les avis de virement (« virt », « vir ») et les RIB. */
+function natureDe(nom: string) {
+  if (/(^|[^a-z])rib([^a-z]|$)/i.test(nom)) return "rib";
+  if (/^v(ir|irt|rit|irement)([^a-z]|$)/i.test(nom)) return "virement";
+  return "facture";
+}
+
 /**
  * Range une ou plusieurs anciennes factures de lecteurs (12/12/2026) : le
  * document d'origine va dans le bucket factures-lecteurs, une ligne par
@@ -103,6 +110,7 @@ export async function ajouterAnciennesFactures(formData: FormData) {
           mois,
           fichier: chemin,
           fichier_nom: f.name,
+          nature: natureDe(f.name),
           empreinte,
         });
     if (!erreurLigne) attendues.delete(cle);
