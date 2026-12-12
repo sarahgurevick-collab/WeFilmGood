@@ -17,6 +17,12 @@ export type Match = {
   motsCommuns: string[] | null;
   nouveau: boolean;
   projet: { id: string; titre: string; tagline: string | null; vignette: string | null } | null;
+  /** Le projet de l'auteur, pour demander le match offert du mois (/api/projets/match-offert). */
+  projetId: string;
+  /** La fiche du match est déjà ouverte à l'auteur (soleil, ou match offert d'un mois). */
+  ouvert: boolean;
+  /** Le match offert du mois d'adhésion n'a pas encore servi (0446, 12/12). */
+  offert: boolean;
   /**
    * Sans adhésion : l'adresse de la vignette du match floutée par le serveur
    * (/api/projets/match-flou), demandée avec SON projet. null si le match n'a pas d'image.
@@ -31,6 +37,8 @@ type Brut = {
   mots_communs?: string[];
   nouveau?: boolean;
   change_le?: string;
+  ouvert?: boolean;
+  offert?: boolean;
   projet?: { id: string; titre: string; tagline: string | null } | null;
 };
 
@@ -79,5 +87,8 @@ export async function chargerMatch(
     nouveau: brut.nouveau === true,
     projet: brut.projet ? { id: brut.projet.id, titre: brut.projet.titre, tagline: brut.projet.tagline, vignette } : null,
     vignetteFloue,
+    projetId: projectId,
+    ouvert: brut.ouvert === true,
+    offert: brut.offert === true,
   };
 }

@@ -135,7 +135,7 @@ export async function createProject(formData: FormData) {
       p_themes: formData.getAll("mots_cles_auteur_theme").map(String),
     });
     if (sansMots) console.error("Mots-clés de l'auteur non enregistrés :", sansMots.message);
-    // Le match du projet (23/11) : recalculé dès que ses mots-clés changent.
+    // Le match du projet (23/11) : recalculé dès que ses mots-clés changent (la fiche du match, elle, n'est offerte qu'une fois par mois : 0446).
     await supabase.rpc("calculer_match", { p_project: project.id });
   }
 

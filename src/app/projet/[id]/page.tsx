@@ -378,8 +378,9 @@ export default async function ProjetPage({
   // Sarah : « l'adhésion donnerait les contacts partout ») : équipe et
   // contact. La base applique la même règle (0280) ; la semaine finie, la
   // fiche redevient restreinte tant qu'il n'y a pas dépensé de soleil.
-  // Pareil pour le match d'un de ses projets (23/11, Sarah : « Sans soleil
-  // pour l'adhérent ») ; la base applique la même règle (0318).
+  // Le match d'un de ses projets n'ouvre plus rien tout seul (12/12, 0446) : le
+  // match offert du mois ouvre la fiche pour de bon, comme un soleil ; cette
+  // question à la base répond donc toujours non.
   const { data: matchOuvert } =
     user && adherent === true && !chezSoi && !ouverture
       ? await supabase.rpc("match_ouvert_pour_moi", { p_project_id: id })

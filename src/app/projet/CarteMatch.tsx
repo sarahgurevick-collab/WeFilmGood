@@ -16,7 +16,12 @@ const THEMES: { cle: keyof ThemesMatch; titre: string }[] = [
  *    match : rien (04/12, Sarah : « les auteurs n'ont pas à savoir cela. Ils
  *    remplissent ce qu'on leur demande et verront le match ») — plus de
  *    jauge ni d'invitation ;
- *  · adhérent : le projet, les mots en commun, la fiche et le message ;
+ *  · adhérent : le projet et les mots en commun ; la fiche et le message pour
+ *    UN match par mois d'adhésion (12/12, Sarah : « une fois par mois, à
+ *    chaque 7 euros, pour les adhérents seulement » — avant, chaque match
+ *    ouvrait sa fiche, et on changeait ses mots-clés pour changer de match) ;
+ *    les autres matchs du mois : « Voir la fiche » seul, la fiche s'ouvre
+ *    avec un soleil ;
  *  · sans adhésion : les mots en commun, la vignette du match floutée par
  *    le serveur dans l'image elle-même (même verrou que les photos des
  *    talents ; une image neutre si le match n'a pas de vignette), et l'adhésion.
@@ -88,12 +93,36 @@ export default function CarteMatch({
               </p>
               {match.projet ? (
                 <div className={styles.boutons}>
-                  <Link href={`/projet/${match.projet.id}`} className={styles.bouton} {...cible}>
-                    Voir la fiche
-                  </Link>
-                  <Link href={`/mes-messages/nouveau?projet=${match.projet.id}`} className={styles.boutonPlein} {...cible}>
-                    Écrire à l&apos;auteur
-                  </Link>
+                  {match.ouvert ? (
+                    <>
+                      <Link href={`/projet/${match.projet.id}`} className={styles.bouton} {...cible}>
+                        Voir la fiche
+                      </Link>
+                      <Link href={`/mes-messages/nouveau?projet=${match.projet.id}`} className={styles.boutonPlein} {...cible}>
+                        Écrire à l&apos;auteur
+                      </Link>
+                    </>
+                  ) : match.offert ? (
+                    // Le match offert du mois : des liens simples (pas de Link, qui chargerait
+                    // la page d'avance et dépenserait le match du mois sans clic).
+                    <>
+                      <a href={`/api/projets/match-offert?projet=${match.projetId}`} className={styles.bouton} {...cible}>
+                        Voir la fiche
+                      </a>
+                      <a
+                        href={`/api/projets/match-offert?projet=${match.projetId}&vers=message`}
+                        className={styles.boutonPlein}
+                        {...cible}
+                      >
+                        Écrire à l&apos;auteur
+                      </a>
+                    </>
+                  ) : (
+                    // Le match du mois a déjà servi : la fiche, comme pour tout membre (elle s'ouvre avec un soleil).
+                    <Link href={`/projet/${match.projet.id}`} className={styles.bouton} {...cible}>
+                      Voir la fiche
+                    </Link>
+                  )}
                 </div>
               ) : (
                 <>
