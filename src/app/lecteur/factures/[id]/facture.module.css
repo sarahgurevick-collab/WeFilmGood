@@ -97,3 +97,13 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Le bouton du PDF, au-dessus du complément. */
+.telecharger {
+  margin: 0 0 24px;
+}
+
+.telecharger a {
+  display: inline-block;
+  text-decoration: none;
+}

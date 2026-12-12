@@ -37,6 +37,7 @@ export default function Factures({
           <th>Fiches</th>
           <th>Montant</th>
           <th></th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -74,6 +75,11 @@ export default function Factures({
                   </button>
                 </form>
               )}
+            </td>
+            <td>
+              <a href={`/lecteur/factures/${f.id}/pdf`} download>
+                Télécharger en PDF
+              </a>
             </td>
           </tr>
         ))}

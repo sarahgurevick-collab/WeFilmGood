@@ -2,27 +2,9 @@ import { notFound, redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { choisirTypeFacture, noterFacture } from "./actions";
+import { lireFacture, TITRES } from "./lire";
 import styles from "./facture.module.css";
-
-type Facture = {
-  id: string;
-  numero: string;
-  tarif_cents: number;
-  created_at: string;
-  reader_id: string;
-  note: string | null;
-  type_document: "facture" | "note_honoraires";
-};
-
-/** Les deux titres possibles du document, au choix du lecteur (21/11). */
-const TITRES = {
-  facture: "Facture lecture",
-  note_honoraires: "Note d’honoraires lecture",
-} as const;
-
-type Ligne = { id: string; submitted_at: string; project: { title: string } | null };
 
 /**
  * La facture d'un lecteur, prête à imprimer ou à enregistrer en PDF.
@@ -43,63 +25,9 @@ export default async function FacturePage({
   } = await supabase.auth.getUser();
   if (!user) redirect(`/connexion?next=/lecteur/factures/${id}`);
 
-  const { data: facture } = await supabase
-    .from("reader_invoices")
-    .select("id, numero, tarif_cents, created_at, reader_id, note, type_document")
-    .eq("id", id)
-    .maybeSingle<Facture>();
-
-  if (!facture) notFound();
-
-  const [{ data: lignes }, { data: profil }, { data: prive }] = await Promise.all([
-    supabase
-      .from("reading_reports")
-      .select("id, submitted_at, project:projects(title)")
-      .eq("invoice_id", id)
-      .order("submitted_at")
-      .returns<Ligne[]>(),
-    supabase
-      .from("profiles")
-      .select("full_name, city, country")
-      .eq("id", facture.reader_id)
-      .maybeSingle<{ full_name: string | null; city: string | null; country: string | null }>(),
-    supabase
-      .from("profile_private_details")
-      .select("address, postal_code")
-      .eq("profile_id", facture.reader_id)
-      .maybeSingle<{ address: string | null; postal_code: string | null }>(),
-  ]);
-
-  // Les anciennes fiches (WFG 1) portées sur cette facture : leur table
-  // n'est lisible que de l'administration, on la lit donc côté serveur —
-  // la facture, elle, vient d'être lue avec les droits du visiteur.
-  const service = createAdminClient();
-  const { data: anciennes } = service
-    ? await service
-        .from("legacy_reading_reports")
-        .select("legacy_review_id, read_at, project:projects(title)")
-        .eq("invoice_id", id)
-        .order("read_at")
-        .returns<
-          { legacy_review_id: number; read_at: string | null; project: { title: string } | null }[]
-        >()
-    : { data: null };
-  const toutes = [
-    ...(anciennes ?? []).map((a) => ({
-      id: `ancienne-${a.legacy_review_id}`,
-      date: a.read_at,
-      titre: a.project?.title ?? "—",
-    })),
-    ...(lignes ?? []).map((l) => ({
-      id: l.id,
-      date: l.submitted_at as string | null,
-      titre: l.project?.title ?? "—",
-    })),
-  ];
-
-  const nb = toutes.length;
-  const total = (nb * facture.tarif_cents) / 100;
-  const euros = (c: number) => (c / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2 });
+  const lue = await lireFacture(id);
+  if (!lue) notFound();
+  const { facture, profil, prive, toutes, nb, total, euros } = lue;
 
   return (
     <PageShell eyebrow="Espace lecteur" title={TITRES[facture.type_document] ?? TITRES.facture} theme="clair">
@@ -197,6 +125,12 @@ export default async function FacturePage({
       {facture.note && <p className={styles.note}>{facture.note}</p>}
 
       <div className={styles.horsImpression}>
+        <p className={styles.telecharger}>
+          <a href={`/lecteur/factures/${facture.id}/pdf`} className={formStyles.submit} download>
+            Télécharger en PDF
+          </a>
+        </p>
+
         <form action={noterFacture}>
           <input type="hidden" name="facture_id" value={facture.id} />
           <label className={formStyles.field}>
@@ -204,18 +138,13 @@ export default async function FacturePage({
             <textarea name="note" rows={3} defaultValue={facture.note ?? ""} />
             <span className={formStyles.hint}>
               Ce texte figurera sur la facture. Enregistre-le avant de
-              l&apos;imprimer ou de l&apos;enregistrer en PDF.
+              télécharger le PDF.
             </span>
           </label>
           <button type="submit" className={formStyles.submit}>
             Enregistrer le complément
           </button>
         </form>
-
-        <p className={formStyles.hint} style={{ marginTop: 20 }}>
-          Pour en garder une copie : imprime cette page et choisis
-          «&nbsp;Enregistrer au format PDF&nbsp;» comme destination.
-        </p>
 
         {/* S'il s'est trompé de titre en établissant son document. */}
         {user.id === facture.reader_id && (
