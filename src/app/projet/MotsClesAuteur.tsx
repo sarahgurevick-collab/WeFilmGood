@@ -510,13 +510,13 @@ export default function MotsClesAuteur({
             </Fragment>
           );
         })}
-        {/* Fiction ou documentaire et la technique : leurs ovales sont dans la ligne, un clic choisit. */}
+        {/* Fiction ou documentaire et la technique : leurs ovales sont dans la ligne, un clic choisit. 
+            Pas de rond ici (12/12, Sarah : « les points ne semblent pas utiles ») : l'ovale rouge dit déjà le choix. */}
         {formes && (
           <>
             <div className={`${styles.ligne} ${styles.ligneFixe}`} data-theme="formes">
               <span className={`${styles.ligneTete} notranslate`} translate="no">
                 <span>{en ? "Fiction or documentary" : "Fiction ou documentaire"}</span>
-                {ronds(formes.posture ? 1 : 0, 1)}
               </span>
               {POSTURES.map((p, i) => (
                 <button
@@ -533,7 +533,6 @@ export default function MotsClesAuteur({
             <div className={`${styles.ligne} ${styles.ligneFixe}`} data-theme="formes">
               <span className={`${styles.ligneTete} notranslate`} translate="no">
                 <span>Technique</span>
-                {ronds(formes.techniques.length ? 1 : 0, 1)}
               </span>
               {TECHNIQUES.map((t, i) => (
                 <button
