@@ -129,9 +129,9 @@ const ADHESION_TOUS: Noeud[] = [
     nom: "CinéVibe",
     icone: "cercles",
     texte:
-      "Découvre chaque jour qui sera le talent qui vibre sur la même longueur d’onde que toi grâce à un portrait chinois en 20 questions. **Contacte-le si tu le souhaites.**",
+      "Découvre qui sera le talent qui vibre sur la même longueur d’onde que toi grâce à un portrait chinois en 20 questions. **Contacte-le si tu le souhaites.**",
     texteZero:
-      "Chaque jour un nouveau talent vibre sur la même longueur d’onde que toi grâce à un portrait chinois en 20 questions. Le contact coûte 1 soleil.",
+      "Découvre qui sera le talent qui vibre sur la même longueur d’onde que toi grâce à un portrait chinois en 20 questions. Le contact coûte 1 soleil.",
     aZero: "payant",
     film: "cinematch",
     tutoriel: [
