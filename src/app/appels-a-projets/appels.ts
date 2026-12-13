@@ -19,6 +19,10 @@ export type Appel = {
   dateLimite: string;
   /** Heure limite, si elle est annoncée. */
   heureLimite?: string;
+  /** Dernier jour où l'appel reste en couleur sur la frise : la fin du mois du
+      festival (mois donnés par Sarah, data/festivals.ts). La date limite peut
+      être passée, le festival reste à venir (Sarah, 13/12/2026). */
+  finFestival: string;
   /** Ce qui attend les auteurs sélectionnés, en une ligne. */
   evenement: string;
 };
@@ -32,6 +36,7 @@ export const APPELS: Appel[] = [
     logo: "/festivals/clermont-ferrand.jpg",
     // Sarah, 09/11/2026 : « La deadline de Clermont est ce soir minuit ».
     dateLimite: "2026-11-09",
+    finFestival: "2027-02-28",
     heureLimite: "23h59 (heure française)",
     evenement: "Rencontres auteurs-producteurs pendant le festival",
   },
@@ -43,6 +48,7 @@ export const APPELS: Appel[] = [
     logo: "/festivals/marche-du-film.png",
     logoLarge: true,
     dateLimite: "2027-03-10",
+    finFestival: "2027-05-31",
     heureLimite: "23h59 (heure française)",
     evenement: "Pitch en direct devant les professionnels au Marché du Film",
   },
@@ -53,6 +59,7 @@ export const APPELS: Appel[] = [
     format: "Long métrage",
     logo: "/festivals/paris-courts-devant.png",
     dateLimite: "2026-10-26",
+    finFestival: "2027-01-31",
     evenement: "Présentation du projet aux professionnels du secteur",
   },
 ];

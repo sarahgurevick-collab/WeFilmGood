@@ -8,7 +8,7 @@ import Frise, { type EtapeFrise } from "./Frise";
 
 /*
  * La frise des appels à projets (22/10/2026) : une étape par appel, la
- * date limite en gros, le logo du festival ; les appels passés en retrait.
+ * date limite en gros, le logo du festival ; les festivals passés en retrait.
  * Page d'avant : étiquette git « appels-a-projets-avant-frise ».
  */
 export default function FriseAppels({
@@ -33,7 +33,9 @@ export default function FriseAppels({
         : `${annees[0]} — ${annees[annees.length - 1]}`;
 
   const etapes: EtapeFrise[] = appels.map((appel) => {
-    const passe = appel.dateLimite < aujourdHui;
+    // En gris seulement quand le festival lui-même est passé (Sarah, 13/12).
+    const passe = appel.finFestival < aujourdHui;
+    const ouvert = appel.dateLimite >= aujourdHui;
     return {
       id: appel.id,
       visuel: {
@@ -51,7 +53,7 @@ export default function FriseAppels({
           {appel.edition}
           <br />
           {appel.evenement}
-          {appel.heureLimite && !passe && (
+          {appel.heureLimite && ouvert && (
             <>
               <br />
               Jusqu&apos;à {appel.heureLimite}
