@@ -50,7 +50,6 @@ export const TEXTES = {
   voirProfil: "Voir son profil",
   reponsesVerrouillees:
     "Tes réponses sont mémorisées : elles ne se modifient plus. Tu peux répondre aux questions restées vides.",
-  enregistre: "Tes réponses sont enregistrées.",
   // Moins de 12 réponses : enregistrées, mais pas encore de match.
   aucuneReponse: "Aucune réponse n'est enregistrée. Réponds à au moins 12 questions pour découvrir ton meilleur match.",
   peuDeReponses: (n: number, manque: number) =>

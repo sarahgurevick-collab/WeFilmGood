@@ -26,9 +26,9 @@ import { TEXTES } from "./textes";
 export default async function CineMatchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ enregistre?: string; bienvenue?: string; erreur?: string }>;
+  searchParams: Promise<{ bienvenue?: string; erreur?: string }>;
 }) {
-  const { enregistre, bienvenue, erreur } = await searchParams;
+  const { bienvenue, erreur } = await searchParams;
 
   const supabase = await createClient();
   const {
@@ -86,27 +86,25 @@ export default async function CineMatchPage({
 
   return (
     <PageShell title={<TitreCineMatch />} theme="clair" enTeteAnime connecte>
-      {(enregistre || bienvenue) && <RemonterEnHaut />}
+      {bienvenue && <RemonterEnHaut />}
       <BulleCineMatch
         nomCache={assez && !!match && adherent && !nom}
         manquants={manquants}
         sansCategorie={!category}
       />
-      {/* L'état des réponses, tout en haut et visible d'emblée : le bouton
-          d'enregistrement est tout en bas, la page se recharge sur cet encadré. */}
+      {/* L'état des réponses, tout en haut et visible d'emblée ; il
+          suit les réponses, enregistrées une à une (TambourMembre). */}
       <div
         id="etat"
         role="status"
         style={{ scrollMarginTop: 100, margin: "0 0 16px", padding: "14px 18px", border: "2px solid var(--rouge-wfg, #da2c25)", borderRadius: 12 }}
-        hidden={!enregistre && !bienvenue && (nbReponses === 0 || assez)}
+        hidden={!bienvenue && (nbReponses === 0 || assez)}
       >
         <p className={formStyles.hint} style={{ margin: 0, fontWeight: 600 }}>
           {nbReponses === 0
             ? TEXTES.aucuneReponse
             : assez
-              ? bienvenue
-                ? TEXTES.retourBienvenue
-                : TEXTES.enregistre
+              ? TEXTES.retourBienvenue
               : TEXTES.peuDeReponses(nbReponses, MIN_REPONSES - nbReponses)}
         </p>
       </div>
@@ -121,7 +119,7 @@ export default async function CineMatchPage({
       {assez && (
         <ResultatMatch match={match} adherent={adherent || gratuit} nom={nom} photo={photo} connecte sansFiche={gratuit} films={filmsDuMatch} />
       )}
-      <QuestionnaireCineMatch userId={user.id} retour="/cinevibe" questionsMatchees={questionsMatchees} />
+      <QuestionnaireCineMatch userId={user.id} questionsMatchees={questionsMatchees} />
     </PageShell>
   );
 }

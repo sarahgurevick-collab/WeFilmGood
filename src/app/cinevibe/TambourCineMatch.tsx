@@ -19,10 +19,9 @@ import t from "./tambour.module.css";
  * question suivante en faisant glisser ou avec la flèche du bas.
  *
  * Deux usages :
- *  - dans un formulaire (page CinéVibe du Menu, visiteurs, ancien bloc du
- *    profil) : les vingt champs gardent leurs noms et partent avec
+ *  - dans un formulaire (visiteurs de la page CinéVibe) : les vingt champs gardent leurs noms et partent avec
  *    « Enregistrer » ;
- *  - `auto` (ligne CinéVibe de « Mon profil ») : chaque réponse
+ *  - `auto` (membres connectés : « Mon profil » et page CinéVibe) : chaque réponse
  *    s'enregistre en passant à la suivante, et le verrou se pose quand on
  *    referme la ligne ou qu'on quitte la page (« Oui, à la fermeture »).
  */

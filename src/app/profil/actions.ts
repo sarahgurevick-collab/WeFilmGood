@@ -2,8 +2,6 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { MIN_REPONSES, reponsesDuFormulaire } from "@/lib/cinematch";
-import { reponsesVerrouillees } from "@/lib/cinematch-constantes";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import sharp from "sharp";
@@ -215,56 +213,6 @@ export async function saveParcours(formData: FormData) {
   }
 
   revalidatePath("/profil");
-  redirect("/profil?enregistre=1");
-}
-
-/**
- * Bloc 3 — Mieux vous connaître : le portrait chinois, rien d'obligatoire. Une réponse libre l'emporte sur la
- * liste et s'enregistre « autre:… », en minuscules, comme les réponses
- * reprises de WFG 1 — c'est ce qui permet de rapprocher deux membres.
- */
-export async function saveGouts(formData: FormData) {
-  const { supabase, user } = await requireUser("/profil/cinevibe");
-
-  const [{ data: questions }, { data: fiche, error: erreurFiche }] = await Promise.all([
-    supabase.from("personality_questions").select("key"),
-    supabase
-      .from("profiles")
-      .select("personality_answers, personality_locked_at, personality_unlocked_at")
-      .eq("id", user.id)
-      .maybeSingle(),
-  ]);
-  const nouvelles = reponsesDuFormulaire(
-    formData,
-    (questions ?? []).map((q) => q.key as string),
-  );
-
-  // Les réponses déjà données sont verrouillées (20/10/2026) : on ne peut
-  // que répondre aux questions restées vides, sauf si l'administration a
-  // déverrouillé ce membre. Le verrou se pose quand on a fini (06/12 :
-  // l'envoi du formulaire vaut fermeture), à partir de 12 réponses.
-  // Une lecture ratée ne doit pas effacer les réponses déjà données.
-  if (erreurFiche) {
-    console.error("Réponses CinéVibe illisibles :", erreurFiche.message);
-    redirect("/profil?erreur=" + encodeURIComponent("Non enregistré. Réessaie."));
-  }
-  const anciennes = (fiche?.personality_answers ?? {}) as Record<string, string>;
-  const verrouille = reponsesVerrouillees(fiche);
-  const reponses = verrouille ? { ...nouvelles, ...anciennes } : nouvelles;
-  const assez = Object.keys(reponses).length >= MIN_REPONSES;
-
-  await supabase
-    .from("profiles")
-    .update({
-      personality_answers: reponses,
-      ...(assez ? { personality_locked_at: new Date().toISOString(), personality_unlocked_at: null } : {}),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", user.id);
-
-  revalidatePath("/profil");
-  // Depuis la page CinéVibe du Menu, on y revient plutôt que d'aller au sommaire.
-  if (formData.get("retour") === "/cinevibe") redirect("/cinevibe?enregistre=1#etat");
   redirect("/profil?enregistre=1");
 }
 

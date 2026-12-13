@@ -4,8 +4,8 @@ import { apercuCineMatch } from "@/app/cinevibe/actions";
 import BoutonEnregistrer from "@/app/cinevibe/BoutonEnregistrer";
 import BrouillonCineMatch from "@/app/cinevibe/BrouillonCineMatch";
 import TambourCineMatch, { type QuestionTambour } from "@/app/cinevibe/TambourCineMatch";
+import TambourMembre from "@/app/cinevibe/TambourMembre";
 import { joliLibelle, reponsesVerrouillees } from "@/lib/cinematch-constantes";
-import { saveGouts } from "../actions";
 import styles from "../profil.module.css";
 
 type Question = { key: string; label_fr: string; kind: string; position: number };
@@ -93,7 +93,7 @@ export async function questionsDuTambour(
  *
  * Le même formulaire sert au bloc 3 du profil (/profil/cinevibe) et à la page
  * CinéVibe du Menu (/cinevibe), ouverte à tout compte connecté, même
- * réduit à une adresse email. `retour` dit où revenir après l'envoi.
+ * réduit à une adresse email.
  *
  * `questionsMatchees` : les questions où la personne a répondu comme son
  * meilleur match prennent un cadre aux couleurs des engagements (21/10).
@@ -106,25 +106,37 @@ export async function questionsDuTambour(
  */
 export default async function QuestionnaireCineMatch({
   userId,
-  retour,
   questionsMatchees = [],
 }: {
   userId?: string;
-  retour?: "/cinevibe";
   questionsMatchees?: string[];
 }) {
   const supabase = await createClient();
   const questions = await questionsDuTambour(supabase, userId, questionsMatchees);
+  const intro = (
+    <p className={styles.portraitIntro}>
+      Le principe du portrait chinois consiste à définir une personne en l&apos;associant
+      à des métaphores, à travers une série de questions rituelles.
+    </p>
+  );
+
+  // Membre connecté : tout s'enregistre seul, sans bouton (13/12, Sarah).
+  if (userId) {
+    return (
+      <div className={formStyles.form} style={{ marginTop: 24 }}>
+        <div className={styles.portrait}>
+          {intro}
+          <TambourMembre questions={questions} />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <form className={formStyles.form} action={userId ? saveGouts : apercuCineMatch} style={{ marginTop: 24 }}>
-      {!userId && <BrouillonCineMatch />}
-      {retour && <input type="hidden" name="retour" value={retour} />}
+    <form className={formStyles.form} action={apercuCineMatch} style={{ marginTop: 24 }}>
+      <BrouillonCineMatch />
       <div className={styles.portrait}>
-        <p className={styles.portraitIntro}>
-          Le principe du portrait chinois consiste à définir une personne en l&apos;associant
-          à des métaphores, à travers une série de questions rituelles.
-        </p>
+        {intro}
         <TambourCineMatch questions={questions} />
       </div>
 

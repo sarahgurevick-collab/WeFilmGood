@@ -8,7 +8,7 @@ import { MIN_REPONSES, reponsesVerrouillees } from "@/lib/cinematch-constantes";
  * Le CinéVibe de « Mon profil » en tambour (06/12/2026) : chaque réponse
  * s'enregistre quand on passe à la question suivante, et le verrou se pose
  * quand on referme la ligne ou qu'on quitte la page (Sarah : « Oui, à la
- * fermeture »). Mêmes règles que le formulaire (saveGouts) : une réponse
+ * fermeture »). Une réponse
  * libre l'emporte sur la liste et s'enregistre « autre:… » en minuscules.
  */
 
