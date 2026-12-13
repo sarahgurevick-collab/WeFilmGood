@@ -12,7 +12,6 @@ export const PARTENAIRES: { nom: string; logo: string; largeur: number; hauteur:
   { nom: "Marché du Film – Festival de Cannes", logo: "/partenaires/marche-du-film.webp", largeur: 259, hauteur: 170 },
   { nom: "Festival du court métrage de Clermont-Ferrand", logo: "/partenaires/clermont-ferrand.webp", largeur: 148, hauteur: 150 },
   { nom: "Séries Mania", logo: "/partenaires/series-mania.webp", largeur: 150, hauteur: 150 },
-  { nom: "Valence Scénario", logo: "/partenaires/valence-scenario.webp", largeur: 150, hauteur: 150 },
   { nom: "Paris Courts Devant", logo: "/partenaires/paris-courts-devant.webp", largeur: 176, hauteur: 150 },
   { nom: "SATIS Screen4All", logo: "/partenaires/satis.webp", largeur: 300, hauteur: 104 },
   { nom: "Regards sur le cinéma du Monde", logo: "/partenaires/regards.webp", largeur: 136, hauteur: 170 },
@@ -38,4 +37,5 @@ export const PARTENAIRES: { nom: string; logo: string; largeur: number; hauteur:
   { nom: "Formatelier", logo: "/partenaires/formatelier.webp", largeur: 300, hauteur: 169 },
   { nom: "Mad Films", logo: "/partenaires/mad-films.webp", largeur: 155, hauteur: 150 },
   { nom: "Meilleurtaux Val d'Yerres", logo: "/partenaires/meilleurtaux.webp", largeur: 300, hauteur: 142 },
+  { nom: "Valence Scénario", logo: "/partenaires/valence-scenario.webp", largeur: 150, hauteur: 150 },
 ];
