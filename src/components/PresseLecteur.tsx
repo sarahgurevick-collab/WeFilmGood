@@ -8,9 +8,10 @@ import styles from "./PresseLecteur.module.css";
 
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
-/** « 2015-06-01 » → « 1 juin 2015 ». */
+/** « 2015-06-01 » → « 1er juin 2015 » ; « 2014-05 » → « mai 2014 ». */
 function dateLisible(iso: string): string {
   const [a, m, j] = iso.split("-").map(Number);
+  if (!j) return `${MOIS[m - 1]} ${a}`;
   return `${j === 1 ? "1er" : j} ${MOIS[m - 1]} ${a}`;
 }
 
@@ -39,7 +40,7 @@ export default function PresseLecteur({ articles }: { articles: ArticlePresse[] 
             « {c} »
           </blockquote>
         ))}
-        {actuel.auteur && <p className={styles.auteur}>Propos recueillis par {actuel.auteur}</p>}
+        {actuel.auteur && <p className={styles.auteur}>{actuel.entretien ? "Propos recueillis par" : "Par"} {actuel.auteur}</p>}
         {actuel.lien && (
           <a href={actuel.lien} target="_blank" rel="noopener noreferrer" className={`${formStyles.submit} ${styles.bouton}`}>
             Lire l’article
