@@ -298,7 +298,7 @@ export default async function Home() {
         <h2 className={`${styles.storiesTitre} ${styles.presseTitre}`}>Ils parlent de nous</h2>
         <ul className={`${styles.partenaires} ${styles.presse}`}>
           {PRESSE.map((p) => (
-            <li key={p.image} className={p.logoClair ? styles.carteSombre : undefined}>
+            <li key={p.image}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.image} alt={p.nom} title={p.nom} loading="lazy" />
             </li>
