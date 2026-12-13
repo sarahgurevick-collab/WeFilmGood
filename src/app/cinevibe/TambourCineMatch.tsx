@@ -354,6 +354,16 @@ export default function TambourCineMatch({
         </p>
       )}
 
+      {/* Les vingt réponses sont enregistrées (13/12, texte de Sarah). */}
+      {auto && faites.every(Boolean) && (
+        <p className={t.fin} role="status">
+          <span className={t.finCoche} aria-hidden="true">
+            ✓
+          </span>
+          Clap de fin ! C&apos;est dans la boîte, bravo !
+        </p>
+      )}
+
       <div className={t.fleches}>
         <button
           type="button"
