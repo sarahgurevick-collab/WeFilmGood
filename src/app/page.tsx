@@ -1,6 +1,5 @@
 import Link from "next/link";
-import PluieProducteurs from "./association/PluieProducteurs";
-import { PRODUCTEURS } from "@/data/association";
+import { PARTENAIRES } from "@/data/partenaires";
 import BarreNav from "@/components/BarreNav";
 import AnneauChiffres from "@/components/AnneauChiffres";
 import CouloirAffiches, { type FilmCouloir } from "@/components/CouloirAffiches";
@@ -278,15 +277,20 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Les producteurs qui font confiance à la Maison, en pluie, tout en bas
-          (01/12, Sarah) : la surprise après les témoignages. La liste est celle
-          de la page de l'association. Retour : étiquette
-          accueil-avant-pluie-producteurs. */}
+      {/* Les logos des partenaires de WFG 1, en mur immobile, tout en bas
+          (13/12, Sarah), à la place de la pluie des producteurs : composant
+          PluieProducteurs et liste PRODUCTEURS gardés en réserve. Retour :
+          étiquette accueil-avant-logos-partenaires. */}
       <section className={styles.stories}>
         <h2 className={styles.storiesTitre}>Ils nous font confiance</h2>
-        <div className={styles.pluieProducteurs}>
-          <PluieProducteurs producteurs={PRODUCTEURS} />
-        </div>
+        <ul className={styles.partenaires}>
+          {PARTENAIRES.map((p) => (
+            <li key={p.logo}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.logo} alt={p.nom} title={p.nom} width={p.largeur} height={p.hauteur} loading="lazy" />
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* La barre au pouce, sur téléphone : pour les membres seulement. Un

@@ -378,9 +378,49 @@ a.rejoins {
 }
 
 
-/* La pluie des producteurs, en bas de l'accueil (01/12). */
-.pluieProducteurs {
+/* Le mur des logos partenaires, en bas de l'accueil (13/12). Cartes blanches :
+   la plupart des logos ont un fond blanc. */
+.partenaires {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
   width: 100%;
-  max-width: 1100px;
-  text-align: left;
+  max-width: 1290px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partenaires li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 92px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.partenaires img {
+  width: auto;
+  height: auto;
+  max-width: 122px;
+  max-height: 68px;
+}
+
+@media (max-width: 720px) {
+  .partenaires {
+    gap: 8px;
+  }
+
+  .partenaires li {
+    width: 100px;
+    height: 64px;
+  }
+
+  .partenaires img {
+    max-width: 82px;
+    max-height: 46px;
+  }
 }
