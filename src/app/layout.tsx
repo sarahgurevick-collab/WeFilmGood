@@ -17,7 +17,8 @@ const sans = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "WeFilmGood",
+  // Le titre affiché par Google et dans l'onglet (texte de Sarah, 13/12/2026).
+  title: "WeFilmGood - La plateforme de rencontres Auteurs - Producteurs - Talents",
   description:
     "La plateforme de rencontres Auteurs — Producteurs de la Maison des Scénaristes.",
   applicationName: "WeFilmGood",
