@@ -278,25 +278,36 @@ export default async function Home() {
         </section>
       )}
 
-      {/* Les logos des partenaires de WFG 1, en mur immobile, tout en bas
-          (13/12, Sarah), à la place de la pluie des producteurs : composant
-          PluieProducteurs et liste PRODUCTEURS gardés en réserve. Retour :
-          étiquette accueil-avant-logos-partenaires. */}
-      <section className={styles.stories}>
+      {/* Les logos des partenaires de WFG 1 dans une bande blanche qui
+          défile (13/12, préférence de Nicolas). La liste est écrite deux fois
+          pour que la boucle soit sans couture ; la copie est cachée aux
+          lecteurs d'écran. Le mur immobile d'avant : étiquette
+          accueil-avant-bande-partenaires ; la pluie des producteurs
+          (PluieProducteurs, PRODUCTEURS, en réserve) : étiquette
+          accueil-avant-logos-partenaires. */}
+      <section className={`${styles.bandePartenaires} clair`}>
         <h2 className={styles.storiesTitre}>Ils nous font confiance</h2>
-        <ul className={styles.partenaires}>
-          {PARTENAIRES.map((p) => (
-            <li key={p.logo}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.logo} alt={p.nom} title={p.nom} width={p.largeur} height={p.hauteur} loading="lazy" />
-            </li>
-          ))}
-        </ul>
+        <div className={styles.defile}>
+          <div className={styles.defilePiste}>
+            {[false, true].map((copie) => (
+              <ul key={String(copie)} className={styles.defileListe} aria-hidden={copie || undefined}>
+                {PARTENAIRES.map((p) => (
+                  <li key={p.logo}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.logo} alt={copie ? "" : p.nom} title={p.nom} width={p.largeur} height={p.hauteur} />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </section>
 
+      <section className={styles.stories}>
         {/* La presse sous les partenaires (13/12, Sarah : « personne ne
             cliquera sur le bouton » du Menu). Logos de la page de la Maison. */}
-        <h2 className={`${styles.storiesTitre} ${styles.presseTitre}`}>Ils parlent de nous</h2>
-        <ul className={`${styles.partenaires} ${styles.presse}`}>
+        <h2 className={styles.storiesTitre}>Ils parlent de nous</h2>
+        <ul className={styles.logosPresse}>
           {PRESSE.map((p) => (
             <li key={p.image}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

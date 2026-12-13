@@ -378,21 +378,96 @@ a.rejoins {
 }
 
 
-/* Le mur des logos partenaires, en bas de l'accueil (13/12). Cartes blanches :
-   la plupart des logos ont un fond blanc. */
-.partenaires {
+/* Les partenaires en bande blanche qui défile (13/12). */
+.bandePartenaires {
+  position: relative;
+  z-index: 10;
+  padding: 56px 0;
+  overflow: hidden;
+  text-align: center;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.defile {
+  margin-top: 36px;
+  overflow: hidden;
+}
+
+.defilePiste {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  width: 100%;
-  max-width: 1290px;
+  width: max-content;
+  animation: defile-partenaires 110s linear infinite;
+}
+
+/* On s'arrête sous la souris, le temps de lire un logo. */
+.defile:hover .defilePiste {
+  animation-play-state: paused;
+}
+
+.defileListe {
+  display: flex;
+  flex-shrink: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.partenaires li {
+.defileListe li {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 210px;
+  height: 96px;
+}
+
+.defileListe img {
+  width: auto;
+  height: auto;
+  max-width: 150px;
+  max-height: 84px;
+}
+
+@keyframes defile-partenaires {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Moins d'animations : la liste posée en lignes, sans la copie. */
+@media (prefers-reduced-motion: reduce) {
+  .defilePiste {
+    width: auto;
+    justify-content: center;
+    animation: none;
+  }
+
+  .defileListe {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .defileListe[aria-hidden] {
+    display: none;
+  }
+}
+
+/* La presse : cinq logos par ligne, pour ne pas en laisser un seul en bas. */
+.logosPresse {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 800px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logosPresse li {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -402,16 +477,7 @@ a.rejoins {
   background: #fff;
 }
 
-/* La presse : cinq logos par ligne, pour ne pas en laisser un seul en bas. */
-.presseTitre {
-  margin-top: 40px;
-}
-
-.partenaires.presse {
-  max-width: 800px;
-}
-
-.partenaires img {
+.logosPresse img {
   width: auto;
   height: auto;
   max-width: 122px;
@@ -419,16 +485,30 @@ a.rejoins {
 }
 
 @media (max-width: 720px) {
-  .partenaires {
+  .defilePiste {
+    animation-duration: 80s;
+  }
+
+  .defileListe li {
+    width: 140px;
+    height: 72px;
+  }
+
+  .defileListe img {
+    max-width: 104px;
+    max-height: 60px;
+  }
+
+  .logosPresse {
     gap: 8px;
   }
 
-  .partenaires li {
+  .logosPresse li {
     width: 100px;
     height: 64px;
   }
 
-  .partenaires img {
+  .logosPresse img {
     max-width: 82px;
     max-height: 46px;
   }
