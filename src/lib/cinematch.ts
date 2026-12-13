@@ -191,6 +191,22 @@ export async function resultatCineMatch(
         ? (leMatch?.first_name?.trim() || leMatch?.full_name?.trim().split(/\s+/)[0] || null)
         : (leMatch?.full_name ?? leMatch?.first_name ?? null);
     }
+    // L'adhérent contacte son match sans soleil (13/12/2026, Sarah : « Oui,
+    // sans Soleil » ; 0457) : dès que son nom lui est montré, son profil est
+    // noté ouvert (origine « cinematch »), la fiche se montre en entier et la
+    // messagerie s'ouvre. Entre CinéFans il n'y a ni fiche ni message.
+    if (nomVisible && adherent && !cinefan) {
+      const { error: erreurOuverture } = await admin.from("soleil_profils").upsert(
+        {
+          profile_id: userId,
+          membre_id: match.profileId,
+          jour: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date()),
+          source: "cinematch",
+        },
+        { onConflict: "profile_id,membre_id", ignoreDuplicates: true },
+      );
+      if (erreurOuverture) console.error("CinéMatch : profil du match non ouvert", erreurOuverture.message);
+    }
     // Les 3 films préférés du match (09/12/2026, Sarah : « Oui, ajoute-les ») :
     // entre CinéFans, à la même condition que le prénom et la photo.
     if (cinefan && nomVisible) {
