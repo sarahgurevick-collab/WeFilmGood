@@ -805,10 +805,13 @@ a.manque:hover {
   pointer-events: none;
 }
 
-.lienPhoto {
+/* Trois fois la classe : la fiche en lignes (mes-projets/fiche.module.css)
+   peint tous ses boutons d'envoi en bleu ; celui-ci reste un lien gris. */
+.lienPhoto.lienPhoto.lienPhoto {
   padding: 0;
   border: 0;
   background: none;
+  box-shadow: none;
   color: var(--dim);
   font: inherit;
   font-size: 12px;
