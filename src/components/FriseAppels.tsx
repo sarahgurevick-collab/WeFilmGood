@@ -43,7 +43,8 @@ export default function FriseAppels({
         alt: appel.festival,
         forme: appel.logoLarge ? "carte" : "rond",
       },
-      etiquette: passe ? "Édition précédente" : "Date limite",
+      // « Appel clos » validé par Sarah le 13/12.
+      etiquette: passe ? "Édition précédente" : ouvert ? "Date limite" : "Appel clos",
       titre: dateEnLettres(appel.dateLimite),
       passe,
       detail: (
