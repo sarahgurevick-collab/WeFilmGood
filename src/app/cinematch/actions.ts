@@ -55,7 +55,7 @@ export async function demanderLeMatch(formData: FormData) {
     { category: "cinephile", reponses_cinematch: JSON.stringify(reponses) },
     "/cinematch?bienvenue=1",
   );
-  if (!resultat.ok) redirect("/cinematch/resultat?metier=non&erreur=email");
+  if (!resultat.ok) redirect(`/cinematch/resultat?metier=non&erreur=${/indisponible/.test(resultat.erreur) ? "pause" : "email"}`);
 
   redirect(`/cinematch/resultat?envoye=${encodeURIComponent(email)}`);
 }
@@ -85,7 +85,7 @@ export async function creerProfilMetier(formData: FormData) {
     { first_name: prenom, last_name: nom, reponses_cinematch: JSON.stringify(reponses) },
     "/cinematch?bienvenue=1",
   );
-  if (!resultat.ok) redirect("/cinematch/resultat?metier=oui&erreur=email");
+  if (!resultat.ok) redirect(`/cinematch/resultat?metier=oui&erreur=${/indisponible/.test(resultat.erreur) ? "pause" : "email"}`);
 
   redirect(`/cinematch/resultat?envoye=${encodeURIComponent(email)}`);
 }

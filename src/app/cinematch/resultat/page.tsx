@@ -79,7 +79,7 @@ export default async function ResultatCineMatchPage({
         <form className={formStyles.form} action={demanderLeMatch}>
           {PIEGE}
           <p className={formStyles.hint}>{TEXTES.emailExplication}</p>
-          {erreur && <p className={formStyles.error}>{TEXTES.emailInvalide}</p>}
+          {erreur && <p className={formStyles.error}>{erreur === "pause" ? "L'inscription est momentanément indisponible." : TEXTES.emailInvalide}</p>}
           <label className={formStyles.field}>
             <span>{TEXTES.emailChamp}</span>
             <input type="email" name="email" required autoComplete="email" placeholder="jeanne@exemple.com" />
@@ -101,7 +101,7 @@ export default async function ResultatCineMatchPage({
           {PIEGE}
           <p className={formStyles.hint}>{TEXTES.metierExplication}</p>
           {erreur && (
-            <p className={formStyles.error}>{erreur === "champs" ? "Tous les champs sont obligatoires." : TEXTES.emailInvalide}</p>
+            <p className={formStyles.error}>{erreur === "champs" ? "Tous les champs sont obligatoires." : erreur === "pause" ? "L'inscription est momentanément indisponible." : TEXTES.emailInvalide}</p>
           )}
           <label className={formStyles.field}>
             <span>{TEXTES.champPrenom}</span>

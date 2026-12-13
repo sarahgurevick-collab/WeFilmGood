@@ -78,6 +78,43 @@ async function visiteurTropActif(plafond: number, quoi: string) {
   return false;
 }
 
+/*
+ * Plafond pour tout le site (13/12/2026, Sarah) : un robot qui change
+ * d'adresse IP passe sous la limite par visiteur. On compte donc les comptes
+ * créés depuis une heure, dans la base (le compte survit à un redémarrage).
+ * Au-delà, plus aucun nouveau compte par les formulaires et un email part à
+ * la Maison, un par heure au plus. Les membres se connectent normalement.
+ */
+const MAX_INSCRIPTIONS_DU_SITE_PAR_HEURE = 60;
+let derniereAlerte = 0;
+
+async function siteTropSollicite(admin: NonNullable<ReturnType<typeof createAdminClient>>) {
+  const { data, error } = await admin.rpc("inscriptions_derniere_heure");
+  if (error) {
+    // Un compteur en panne ne doit pas fermer les inscriptions.
+    console.error("Lien magique : compteur d'inscriptions indisponible", error.message);
+    return false;
+  }
+  const nombre = Number(data);
+  if (nombre < MAX_INSCRIPTIONS_DU_SITE_PAR_HEURE) return false;
+
+  console.warn(`Lien magique : plafond du site atteint, ${nombre} inscriptions en une heure`);
+  const destinataire = process.env.ADMIN_REPLY_TO;
+  if (destinataire && Date.now() - derniereAlerte >= FENETRE) {
+    derniereAlerte = Date.now();
+    const parti = await envoyerEmail({
+      to: [{ email: destinataire }],
+      subject: "Alerte WeFilmGood : trop d'inscriptions en une heure",
+      htmlContent:
+        `<p>${nombre} comptes ont été créés depuis une heure (plafond : ${MAX_INSCRIPTIONS_DU_SITE_PAR_HEURE}).</p>` +
+        "<p>Les nouvelles inscriptions sont en pause. Elles reprennent seules quand le nombre redescend. Les membres déjà inscrits se connectent normalement.</p>" +
+        "<p>Si ces comptes te semblent faux, préviens Claude.</p>",
+    });
+    if (!parti) derniereAlerte = 0;
+  }
+  return true;
+}
+
 /**
  * Vrai si le formulaire a été rempli par un robot : le champ piège (invisible
  * pour une personne, rempli par les robots qui complètent tout) contient
@@ -231,6 +268,16 @@ export async function envoyerLienDInscription(
 
   // Avant de créer le compte : au-delà du plafond, rien n'est créé.
   if (await visiteurTropActif(MAX_INSCRIPTIONS_PAR_HEURE, "inscription")) return { ok: true };
+
+  if (await siteTropSollicite(admin)) {
+    // Une adresse déjà inscrite reçoit quand même son lien de connexion.
+    const { data: connue } = await admin.rpc("adresse_deja_utilisee", { p_email: email });
+    if (connue) {
+      await envoyerLienDeConnexion(email, next);
+      return { ok: true };
+    }
+    return { ok: false, erreur: "L'inscription est momentanément indisponible." };
+  }
 
   const { data, error } = await admin.auth.admin.generateLink({
     type: "invite",
