@@ -536,7 +536,14 @@ export async function categorieDeDepart(): Promise<Categorie> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return "projets";
-  const { data } = await supabase.rpc("metiers_du_membre", { uid: user.id });
+  const [{ data }, { data: profil }] = await Promise.all([
+    supabase.rpc("metiers_du_membre", { uid: user.id }),
+    supabase.from("profiles").select("category").eq("id", user.id).maybeSingle(),
+  ]);
+  // Les métiers cochés sur WFG 2 n'ont pas d'ordre : « comédien » pouvait sortir
+  // en tête pour un producteur ou un auteur qui joue aussi (13/12, Sarah). Son
+  // « Je suis… » tranche : lui cherche d'abord un projet.
+  if (profil?.category === "producteur" || profil?.category === "auteur") return "projets";
   const metiers = (data ?? []) as string[];
   // Le métier principal seul : un réalisateur qui joue aussi garde les projets.
   return metiers[0] === "comedien" ? "personnages" : "projets";
