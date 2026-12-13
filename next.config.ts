@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Le site en marche et la version en construction ont chacun leur dossier
+  // (scripts/construire.sh et demarrer.sh). Sans la variable : le dossier habituel.
+  distDir: process.env.DOSSIER_VERSION || ".next",
   // Le modèle des vecteurs de sens (src/lib/vecteurs.ts) tourne dans Node,
   // pas dans le paquet du site : Next ne doit pas essayer de l'empaqueter.
   serverExternalPackages: ["@huggingface/transformers", "onnxruntime-node", "sharp", "pdfkit"],

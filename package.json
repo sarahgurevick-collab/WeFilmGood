@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "bash scripts/construire.sh",
+    "start": "bash scripts/demarrer.sh",
     "lint": "eslint"
   },
   "dependencies": {
