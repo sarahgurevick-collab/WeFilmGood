@@ -191,7 +191,7 @@ export default async function ProfilPage({
                 taille={36}
               />
               <span>
-                Ton match du jour : <strong>{cinematch.match.pourcentage} %</strong>
+                Ton match CinéVibe : <strong>{cinematch.match.pourcentage} %</strong>
                 {cinematch.nom
                   ? ` · ${cinematch.nom}`
                   : [cinematch.match.metier, cinematch.match.pays].filter(Boolean).length > 0
