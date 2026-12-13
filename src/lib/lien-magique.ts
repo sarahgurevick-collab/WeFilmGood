@@ -81,38 +81,50 @@ async function visiteurTropActif(plafond: number, quoi: string) {
 /*
  * Plafond pour tout le site (13/12/2026, Sarah) : un robot qui change
  * d'adresse IP passe sous la limite par visiteur. On compte donc les comptes
- * créés depuis une heure, dans la base (le compte survit à un redémarrage).
- * Au-delà, plus aucun nouveau compte par les formulaires et un email part à
- * la Maison, un par heure au plus. Les membres se connectent normalement.
+ * créés, dans la base (le compte survit à un redémarrage), sur une heure et
+ * sur 24 heures. Repères : 3 inscriptions par jour en moyenne, records à 26
+ * en une heure et 56 en un jour ; l'attaque de juin 2026 en faisait une
+ * centaine par jour.
+ * - ALERTE : un email part à la Maison, les inscriptions continuent.
+ * - PAUSE : plus aucun nouveau compte par les formulaires, et un email.
+ * Les membres se connectent normalement dans les deux cas.
  */
-const MAX_INSCRIPTIONS_DU_SITE_PAR_HEURE = 60;
-let derniereAlerte = 0;
+const ALERTE = { heure: 10, jour: 30 };
+const PAUSE = { heure: 30, jour: 100 };
+const DELAI_ENTRE_DEUX_ALERTES = 6 * 60 * 60_000;
+const dernieresAlertes = { alerte: 0, pause: 0 };
 
 async function siteTropSollicite(admin: NonNullable<ReturnType<typeof createAdminClient>>) {
-  const { data, error } = await admin.rpc("inscriptions_derniere_heure");
-  if (error) {
+  const { data, error } = await admin.rpc("inscriptions_recentes").single<{ heure: number; jour: number }>();
+  if (error || !data) {
     // Un compteur en panne ne doit pas fermer les inscriptions.
-    console.error("Lien magique : compteur d'inscriptions indisponible", error.message);
+    console.error("Lien magique : compteur d'inscriptions indisponible", error?.message);
     return false;
   }
-  const nombre = Number(data);
-  if (nombre < MAX_INSCRIPTIONS_DU_SITE_PAR_HEURE) return false;
+  const atteint = (seuil: typeof PAUSE) => data.heure >= seuil.heure || data.jour >= seuil.jour;
+  const enPause = atteint(PAUSE);
+  if (!enPause && !atteint(ALERTE)) return false;
 
-  console.warn(`Lien magique : plafond du site atteint, ${nombre} inscriptions en une heure`);
+  const niveau = enPause ? "pause" : "alerte";
+  console.warn(`Inscriptions, ${niveau} : ${data.heure} en une heure, ${data.jour} en 24 heures`);
   const destinataire = process.env.ADMIN_REPLY_TO;
-  if (destinataire && Date.now() - derniereAlerte >= FENETRE) {
-    derniereAlerte = Date.now();
+  if (destinataire && Date.now() - dernieresAlertes[niveau] >= DELAI_ENTRE_DEUX_ALERTES) {
+    dernieresAlertes[niveau] = Date.now();
     const parti = await envoyerEmail({
       to: [{ email: destinataire }],
-      subject: "Alerte WeFilmGood : trop d'inscriptions en une heure",
+      subject: enPause
+        ? "Alerte WeFilmGood : les inscriptions sont en pause"
+        : "Alerte WeFilmGood : beaucoup d'inscriptions",
       htmlContent:
-        `<p>${nombre} comptes ont été créés depuis une heure (plafond : ${MAX_INSCRIPTIONS_DU_SITE_PAR_HEURE}).</p>` +
-        "<p>Les nouvelles inscriptions sont en pause. Elles reprennent seules quand le nombre redescend. Les membres déjà inscrits se connectent normalement.</p>" +
+        `<p>Comptes créés : ${data.heure} depuis une heure, ${data.jour} depuis 24 heures.</p>` +
+        (enPause
+          ? `<p>Les nouvelles inscriptions sont en pause (plafond : ${PAUSE.heure} par heure ou ${PAUSE.jour} en 24 heures). Elles reprennent seules quand le nombre redescend. Les membres déjà inscrits se connectent normalement.</p>`
+          : `<p>Les inscriptions continuent. Elles se mettront en pause à ${PAUSE.heure} par heure ou ${PAUSE.jour} en 24 heures.</p>`) +
         "<p>Si ces comptes te semblent faux, préviens Claude.</p>",
     });
-    if (!parti) derniereAlerte = 0;
+    if (!parti) dernieresAlertes[niveau] = 0;
   }
-  return true;
+  return enPause;
 }
 
 /**
