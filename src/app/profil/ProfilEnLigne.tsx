@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import TambourCineMatch, { type QuestionTambour } from "@/app/cinematch/TambourCineMatch";
+import TambourCineMatch, { type QuestionTambour } from "@/app/cinevibe/TambourCineMatch";
 import { Ligne } from "@/app/mes-projets/FicheEnLigne";
 import s from "@/app/mes-projets/fiche.module.css";
 import deposer from "@/app/projet/deposer.module.css";
@@ -302,7 +302,7 @@ export default function ProfilEnLigne({
 
   // ---- Le CinéFan (07/12/2026, Sarah) : un profil à lui, sans rien du
   // métier — prénom, photo, ville, pays, année de naissance, étudiant ou à
-  // la retraite, CinéMatch. Étudiant et retraité ne vont pas ensemble : un
+  // la retraite, CinéVibe. Étudiant et retraité ne vont pas ensemble : un
   // « oui » remet l'autre à « non » ; deux « non », il est actif.
   const cinefan = donnees.category === "cinephile";
   const [situation, setSituation] = useState({ etudiant: donnees.etudiant, retraite: donnees.retraite });
@@ -637,7 +637,7 @@ export default function ProfilEnLigne({
         )}
 
         <Ligne
-          titre="CinéMatch"
+          titre="CinéVibe"
           resume={nbReponses >= 10 ? "" : "5 minutes · facultatif"}
           fait={nbReponses >= 10}
           ouverte={ouverte === "cinematch"}

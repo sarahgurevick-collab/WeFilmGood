@@ -327,7 +327,7 @@ export async function basculerLangue(code: string, coche: boolean): Promise<Reto
   return error ? { ok: false, message: "Non enregistré. Réessaie." } : fini();
 }
 
-/** Des réponses du tambour CinéMatch, enregistrées en passant à la suivante. */
+/** Des réponses du tambour CinéVibe, enregistrées en passant à la suivante. */
 export async function enregistrerReponsesCineMatch(reponses: ReponseTambour[]): Promise<Retour> {
   const { supabase, user } = await membre();
   if (!user) return { ok: false, message: "Connexion requise." };
@@ -335,7 +335,7 @@ export async function enregistrerReponsesCineMatch(reponses: ReponseTambour[]): 
   return refus ? { ok: false, message: refus } : { ok: true };
 }
 
-/** La ligne CinéMatch refermée : ce qui reste part, puis le verrou se pose. */
+/** La ligne CinéVibe refermée : ce qui reste part, puis le verrou se pose. */
 export async function quitterCineMatch(reponses: ReponseTambour[]): Promise<Retour> {
   const { supabase, user } = await membre();
   if (!user) return { ok: false };

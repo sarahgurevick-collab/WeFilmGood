@@ -1,11 +1,11 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { TEXTES } from "@/app/cinematch/textes";
+import { TEXTES } from "@/app/cinevibe/textes";
 import { MIN_REPONSES, reponsesVerrouillees } from "@/lib/cinematch-constantes";
 
 /**
- * Le CinéMatch de « Mon profil » en tambour (06/12/2026) : chaque réponse
+ * Le CinéVibe de « Mon profil » en tambour (06/12/2026) : chaque réponse
  * s'enregistre quand on passe à la question suivante, et le verrou se pose
  * quand on referme la ligne ou qu'on quitte la page (Sarah : « Oui, à la
  * fermeture »). Mêmes règles que le formulaire (saveGouts) : une réponse
@@ -27,7 +27,7 @@ function valeurDe({ liste, libre }: ReponseTambour): string | null {
 
 /**
  * Enregistre des réponses du tambour. Une réponse déjà donnée ne change
- * plus si le CinéMatch est verrouillé ; une question restée vide peut
+ * plus si le CinéVibe est verrouillé ; une question restée vide peut
  * toujours recevoir sa réponse. Renvoie le message d'un refus, ou rien.
  */
 export async function enregistrerReponses(
@@ -47,7 +47,7 @@ export async function enregistrerReponses(
   // Une lecture ratée ne doit jamais faire croire qu'il n'y a aucune
   // réponse : on écrirait par-dessus celles déjà données.
   if (erreurFiche || !fiche) {
-    if (erreurFiche) console.error("Réponses CinéMatch illisibles :", erreurFiche.message);
+    if (erreurFiche) console.error("Réponses CinéVibe illisibles :", erreurFiche.message);
     return "Non enregistré. Réessaie.";
   }
   const cles = new Set((questions ?? []).map((q) => q.key as string));
@@ -77,7 +77,7 @@ export async function enregistrerReponses(
       .update({ personality_answers: nouvelles, updated_at: new Date().toISOString() })
       .eq("id", userId);
     if (error) {
-      console.error("Réponse CinéMatch refusée :", error.message);
+      console.error("Réponse CinéVibe refusée :", error.message);
       return "Non enregistré. Réessaie.";
     }
   }

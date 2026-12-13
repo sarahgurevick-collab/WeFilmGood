@@ -21,7 +21,7 @@ const PIEGE = (
 /**
  * Après « Enregistrer vos réponses », pour un visiteur sans compte : le
  * résultat ne se montre pas encore, il s'ouvre par le lien magique, sur la
- * page liée à son profil (/cinematch). Ici : « Êtes-vous du métier ? ».
+ * page liée à son profil (/cinevibe). Ici : « Êtes-vous du métier ? ».
  *  - Non : l'adresse email seulement, et il devient CinéFan ;
  *  - Oui : l'inscription habituelle (prénom, nom, email), puis son profil.
  */
@@ -36,7 +36,7 @@ export default async function ResultatCineMatchPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user) redirect("/cinematch");
+  if (user) redirect("/cinevibe");
 
   if (envoye) {
     return (
@@ -47,7 +47,7 @@ export default async function ResultatCineMatchPage({
     );
   }
 
-  if (!(await lireBrouillon())) redirect("/cinematch");
+  if (!(await lireBrouillon())) redirect("/cinevibe");
 
   const mentionCgu = (
     <p className={formStyles.mentionCgu}>
@@ -65,10 +65,10 @@ export default async function ResultatCineMatchPage({
           <h2 style={{ fontSize: 18, margin: "0 0 4px" }}>{TEXTES.questionMetier}</h2>
           <p className={formStyles.hint}>{TEXTES.questionMetierPrecision}</p>
           <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 12 }}>
-            <Link href="/cinematch/resultat?metier=oui" className={formStyles.submit}>
+            <Link href="/cinevibe/resultat?metier=oui" className={formStyles.submit}>
               {TEXTES.reponseOui}
             </Link>
-            <Link href="/cinematch/resultat?metier=non" className={formStyles.submit}>
+            <Link href="/cinevibe/resultat?metier=non" className={formStyles.submit}>
               {TEXTES.reponseNon}
             </Link>
           </div>
@@ -90,7 +90,7 @@ export default async function ResultatCineMatchPage({
               {TEXTES.emailBouton}
             </button>
           </div>
-          <Link href="/cinematch/resultat" className={formStyles.hint}>
+          <Link href="/cinevibe/resultat" className={formStyles.hint}>
             {TEXTES.changerReponse}
           </Link>
         </form>
@@ -121,7 +121,7 @@ export default async function ResultatCineMatchPage({
               {TEXTES.metierBouton}
             </button>
           </div>
-          <Link href="/cinematch/resultat" className={formStyles.hint}>
+          <Link href="/cinevibe/resultat" className={formStyles.hint}>
             {TEXTES.changerReponse}
           </Link>
         </form>

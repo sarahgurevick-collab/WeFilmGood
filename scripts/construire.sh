@@ -30,7 +30,7 @@ fi
 # Les types des versions précédentes citent des pages peut-être supprimées
 # depuis ; le site en marche ne s'en sert pas. Les données gardées en cache
 # dans la cible datent de deux versions : on repart à neuf.
-rm -rf .next/types ".next/$autre/types" ".next/$cible/cache/fetch-cache"
+rm -rf .next/types .next/dev/types ".next/$autre/types" ".next/$cible/cache/fetch-cache"
 
 # La clé qui nomme les boutons et formulaires (Next la range dans le cache, 14
 # jours) doit être la même dans les deux dossiers : sinon, après chaque mise en

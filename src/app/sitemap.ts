@@ -9,7 +9,7 @@ const PAGES = [
   "/",
   "/appels-a-projets",
   "/adhesion",
-  "/cinematch",
+  "/cinevibe",
   "/succes",
   "/masterclass",
   "/notre-histoire",

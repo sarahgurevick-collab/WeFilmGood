@@ -9,7 +9,7 @@ export const ELEMENTS_MENU: { label: string; href: string; special?: boolean }[]
   // trois couleurs des engagements, Planet, Humanity, Education. Un
   // battement sur quatre, les deux mots sont au rouge : la fusion.
   { label: "CinéCrush", href: "/cinecrush", special: true },
-  { label: "CinéMatch", href: "/cinematch", special: true },
+  { label: "CinéVibe", href: "/cinevibe", special: true },
   { label: "Adhésion", href: "/adhesion" },
   { label: "Nos appels à projets", href: "/appels-a-projets" },
   { label: "ScenarioLabs", href: "/scenariolab" },

@@ -2,7 +2,7 @@ import { enregistrerReponses, verrouillerSiAssez, type ReponseTambour } from "@/
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Le CinéMatch de « Mon profil » quand on quitte la page (onglet fermé,
+ * Le CinéVibe de « Mon profil » quand on quitte la page (onglet fermé,
  * page rechargée) : le navigateur envoie ici, en partant, les réponses pas
  * encore enregistrées, puis le verrou se pose (06/12/2026, Sarah : « Oui, à
  * la fermeture »). Une route plutôt qu'une action serveur : seul l'envoi

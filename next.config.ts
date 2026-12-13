@@ -18,7 +18,14 @@ const nextConfig: NextConfig = {
   },
   // Les adresses de WFG 1 mènent à leur page ici (13/12/2026).
   async redirects() {
-    return RENVOIS_ANCIEN_SITE;
+    return [
+      ...RENVOIS_ANCIEN_SITE,
+      // Le portrait chinois s'appelle CinéVibe (13/12/2026, Sarah) : l'ancienne
+      // adresse, gardée en favori et dans d'anciens emails, mène à la nouvelle.
+      { source: "/cinematch", destination: "/cinevibe", permanent: true },
+      { source: "/cinematch/:reste*", destination: "/cinevibe/:reste*", permanent: true },
+      { source: "/profil/cinematch", destination: "/profil/cinevibe", permanent: true },
+    ];
   },
   // Pages renommées pendant la construction de WFG 2 (07/11/2026, Sarah) : WFG 2
   // n'étant pas encore ouvert, les pages renommées (/pitchotheque devenue

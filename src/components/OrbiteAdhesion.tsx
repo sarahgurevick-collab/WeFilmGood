@@ -126,7 +126,7 @@ const ADHESION_TOUS: Noeud[] = [
   },
   {
     id: "cinematch",
-    nom: "CinéMatch",
+    nom: "CinéVibe",
     icone: "cercles",
     texte:
       "Découvre chaque jour qui sera le talent qui vibre sur la même longueur d’onde que toi grâce à un portrait chinois en 20 questions. **Contacte-le si tu le souhaites.**",
@@ -135,7 +135,7 @@ const ADHESION_TOUS: Noeud[] = [
     aZero: "payant",
     film: "cinematch",
     tutoriel: [
-      "Ouvre le « Menu » et choisis « CinéMatch ».",
+      "Ouvre le « Menu » et choisis « CinéVibe ».",
       "Réponds à au moins 12 questions « si j’étais… », puis clique sur « Enregistrer ».",
       "Découvre ton meilleur match : le pourcentage, le métier et le pays.",
       "Clique sur « Voir son profil » pour le découvrir.",
@@ -681,11 +681,11 @@ type LigneRecap = {
 
 // Le récapitulatif du pricing, avec les mots de Sarah (10/11).
 const RECAP_TOUT: LigneRecap[] = [
-  // CinéMatch et CinéCrush en tête des deux cartes (15/11, Sarah). À 0 €
+  // CinéVibe et CinéCrush en tête des deux cartes (15/11, Sarah). À 0 €
   // ils sont ensemble, chacun sa coche ; à 7 €, chacun sa coche et son
   // enveloppe (0280 ; l'accolade retirée le 15/11).
   {
-    nom: "CinéMatch",
+    nom: "CinéVibe",
     icone: "cercles",
     avecIcone: true,
     bulles: ["cinematch"],
@@ -706,7 +706,7 @@ const RECAP_TOUT: LigneRecap[] = [
   // s'ouvrent plus sans adhésion (décision de Sarah du 12/11).
   { nom: "Galaxie de Projets et Finder", icone: "galaxie", non: "✓", oui: "✓" },
   // Les fiches sur deux lignes, chacune son icône et sa bulle, l'œil (lire)
-  // et l'infini (créer) sans accolade ; plus d'accolade CinéMatch/CinéCrush
+  // et l'infini (créer) sans accolade ; plus d'accolade CinéVibe/CinéCrush
   // non plus, chaque ligne a son enveloppe (15/11, Sarah ; retour : étiquette
   // adhesion-avant-sans-accolades).
   {

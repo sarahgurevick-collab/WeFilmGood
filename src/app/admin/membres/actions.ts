@@ -195,7 +195,7 @@ export async function supprimerMembre(profileId: string): Promise<string | null>
 }
 
 /**
- * Déverrouille les réponses CinéMatch d'un membre (20/10/2026) : sa prochaine
+ * Déverrouille les réponses CinéVibe d'un membre (20/10/2026) : sa prochaine
  * sauvegarde pourra modifier celles déjà données, puis le verrou se remet.
  * Renvoie un message d'erreur, ou rien.
  */
@@ -212,7 +212,7 @@ export async function deverrouillerCineMatch(profileId: string): Promise<string 
     .update({ personality_unlocked_at: new Date().toISOString() })
     .eq("id", profileId);
   if (error) {
-    console.error("Déverrouillage CinéMatch refusé :", error.message);
+    console.error("Déverrouillage CinéVibe refusé :", error.message);
     return "Le déverrouillage a échoué.";
   }
   revalidatePath("/admin/membres");

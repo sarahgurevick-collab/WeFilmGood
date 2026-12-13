@@ -5,7 +5,7 @@ import formStyles from "@/components/form.module.css";
 import { deverrouillerCineMatch } from "./actions";
 
 /**
- * « Déverrouiller CinéMatch » (20/10/2026) : les réponses données sont
+ * « Déverrouiller CinéVibe » (20/10/2026) : les réponses données sont
  * verrouillées pour le jeu ; ce bouton permet au membre de les corriger une
  * fois, à sa prochaine sauvegarde.
  */
@@ -15,7 +15,7 @@ export default function DeverrouillerCineMatch({ profileId }: { profileId: strin
   const [enCours, demarrer] = useTransition();
   const lien = { cursor: "pointer", background: "none", border: 0, padding: 0, textDecoration: "underline" } as const;
 
-  if (fait) return <span className={formStyles.hint} style={{ display: "block", marginTop: 6 }}>CinéMatch déverrouillé</span>;
+  if (fait) return <span className={formStyles.hint} style={{ display: "block", marginTop: 6 }}>CinéVibe déverrouillé</span>;
   return (
     <span style={{ display: "block", marginTop: 6 }}>
       <button
@@ -31,7 +31,7 @@ export default function DeverrouillerCineMatch({ profileId }: { profileId: strin
           })
         }
       >
-        {enCours ? "Déverrouillage…" : "Déverrouiller CinéMatch"}
+        {enCours ? "Déverrouillage…" : "Déverrouiller CinéVibe"}
       </button>
       {erreur && <span className={formStyles.error} style={{ display: "block", fontSize: 12 }}>{erreur}</span>}
     </span>

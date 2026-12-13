@@ -563,7 +563,7 @@
 }
 
 /* Le match du jour (21/10, Sarah) : la photo du match et le pourcentage,
-   sous la réplique, vers CinéMatch. */
+   sous la réplique, vers CinéVibe. */
 .matchDuJour {
   display: flex;
   align-items: center;
@@ -823,7 +823,7 @@ a.manque:hover {
   text-transform: none;
 }
 
-/* CinéMatch (21/10, Sarah) : au départ, aucun cadre — vingt cadres qui
+/* CinéVibe (21/10, Sarah) : au départ, aucun cadre — vingt cadres qui
    changent de couleur, c'était trop. Seules les questions où la personne a
    répondu comme son meilleur match prennent le cadre aux couleurs des
    engagements (.matchee). */
@@ -846,7 +846,7 @@ a.manque:hover {
 }
 
 /* Le même rose des champs remplis que dans « Mon profil » (règle .colonne
-   ci-dessus), pour le questionnaire CinéMatch quand il est hors du profil
+   ci-dessus), pour le questionnaire CinéVibe quand il est hors du profil
    (page du Menu, 21/10, Sarah : « la même chose aux deux endroits »). */
 .portrait select:has(option:checked:not([value=""])),
 .portrait input[type="text"]:not(:placeholder-shown) {
@@ -854,7 +854,7 @@ a.manque:hover {
   background: rgba(218, 44, 37, 0.08);
 }
 
-/* Le champ libre de CinéMatch et sa liste de réponses des autres (21/10) :
+/* Le champ libre de CinéVibe et sa liste de réponses des autres (21/10) :
    la liste s'ouvre sous le champ dès le premier clic. */
 .champLibre {
   position: relative;

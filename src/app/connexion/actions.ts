@@ -45,7 +45,7 @@ export async function continuer(formData: FormData) {
   }
 
   // « Rejoins les CinéFans » (07/12, Sarah : « exactement le même profil que
-  // si la personne met son email dans CinéMatch ») : pas d'écran « Prénom /
+  // si la personne met son email dans CinéVibe ») : pas d'écran « Prénom /
   // Nom ». Le profil est réduit à l'adresse, rangé CinéFan (catégorie
   // « cinephile »), et le lien qui l'active part tout de suite. Une adresse
   // déjà connue est passée plus haut : elle garde sa catégorie.

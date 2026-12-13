@@ -1,5 +1,5 @@
 /**
- * Constantes de CinéMatch partagées entre le serveur (src/lib/cinematch.ts)
+ * Constantes de CinéVibe partagées entre le serveur (src/lib/cinematch.ts)
  * et le navigateur (le bouton du questionnaire) : ce fichier ne doit rien
  * importer de « server-only ».
  */
@@ -8,7 +8,7 @@
 export const MIN_REPONSES = 12;
 
 /**
- * Les réponses déjà données ne se changent plus une fois le CinéMatch
+ * Les réponses déjà données ne se changent plus une fois le CinéVibe
  * refermé avec au moins 12 réponses (06/12/2026, Sarah : « Oui, à la
  * fermeture »), sauf déverrouillage par l'administration.
  */

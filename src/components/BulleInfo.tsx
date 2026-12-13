@@ -6,7 +6,7 @@ import styles from "./BulleInfo.module.css";
 /**
  * Bulle d'information (16/11/2026, Sarah) : elle apparaît à l'arrivée sur
  * une page où quelque chose est limité — d'abord par un profil incomplet,
- * sur CinéMatch —, reste quelques secondes puis s'efface seule. La croix ×
+ * sur CinéVibe —, reste quelques secondes puis s'efface seule. La croix ×
  * la ferme avant. Elle ne remplace pas la phrase écrite dans la page : qui
  * a manqué la bulle la retrouve là.
  */

@@ -1,10 +1,10 @@
 /**
- * Les textes de la page CinéMatch du Menu, tous ici pour être relus d'un
+ * Les textes de la page CinéVibe du Menu, tous ici pour être relus d'un
  * coup. PROPOSITIONS : à faire valider par Sarah avant la mise en ligne
  * (aucun libellé nouveau en ligne sans son accord).
  */
 export const TEXTES = {
-  titre: "CinéMatch",
+  titre: "CinéVibe",
   introVisiteur:
     "Réponds aux questions « si j'étais… » : nous cherchons le profil de la plateforme dont les réponses ressemblent le plus aux tiennes.",
   boutonVisiteur: "Enregistrer tes réponses",

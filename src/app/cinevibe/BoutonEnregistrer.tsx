@@ -1,7 +1,7 @@
 import formStyles from "@/components/form.module.css";
 
 /**
- * Le bouton du questionnaire CinéMatch : « Enregistrer », à droite comme
+ * Le bouton du questionnaire CinéVibe : « Enregistrer », à droite comme
  * sur les autres pages (01/11/2026, Sarah). Du 21/10 au 01/11, il devenait
  * « Enregistrer et terminer » à partir de 12 réponses.
  */

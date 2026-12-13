@@ -26,11 +26,11 @@ const TOUS_LES_TUTORIELS: Tutoriel[] = [
   // Films des bulles de l'adhésion (16/11) : titre = nom de la bulle.
   { slug: "credit-soleil", titre: "Crédit Soleil", titreEn: "Sun credit", membres: true },
   { slug: "acces-fiches", titre: "Accès fiches projets & personnages", titreEn: "Project & character sheets", membres: true },
-  { slug: "cinematch", titre: "CinéMatch", titreEn: "CinéMatch", membres: true },
+  { slug: "cinematch", titre: "CinéVibe", titreEn: "CinéVibe", membres: true },
   { slug: "pack-soleils", titre: "Pack Soleils", titreEn: "Sun pack", membres: true },
   // Films courts du 24/11, découpés dans le même tournage (pas encore d'anglais :
   // la route sert le film français tant que le « -en » manque).
-  { slug: "mots-cles-match", titre: "Mots-clés et match du projet", titreEn: "Keywords and project match", membres: true },
+  { slug: "mots-cles-match", titre: "Mots-clés et CinéMatch du projet", titreEn: "Keywords and project CinéMatch", membres: true },
   { slug: "personnages", titre: "Les personnages", titreEn: "Characters", membres: true },
   { slug: "documents", titre: "Documents, moodboard, scénario, StoryPitch", titreEn: "Documents, moodboard, script, StoryPitch", membres: true },
   { slug: "talent-partage", titre: "Ajouter un talent et partager le projet", titreEn: "Add a talent and share the project", membres: true },

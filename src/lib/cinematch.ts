@@ -7,7 +7,7 @@ import { nomDuPays } from "@/lib/pays";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * CinéMatch : les vingt questions « si j'étais… » et le meilleur match
+ * CinéVibe : les vingt questions « si j'étais… » et le meilleur match
  * (le profil qui a le plus de réponses identiques). Voir la migration 0175.
  */
 
@@ -54,7 +54,7 @@ export async function garderBrouillon(reponses: Reponses) {
     httpOnly: true,
     secure: true,
     sameSite: "lax",
-    path: "/cinematch",
+    path: "/cinevibe",
     maxAge: DUREE_BROUILLON_S,
   });
 }
@@ -78,7 +78,7 @@ export async function lireBrouillon(): Promise<Reponses | null> {
 
 export async function oublierBrouillon() {
   const jar = await cookies();
-  jar.delete({ name: COOKIE_BROUILLON, path: "/cinematch" });
+  jar.delete({ name: COOKIE_BROUILLON, path: "/cinevibe" });
 }
 
 export type Match = {
@@ -102,7 +102,7 @@ export async function meilleurMatch(reponses: Reponses, exclure?: string): Promi
     p_limite: 1,
   });
   if (error) {
-    console.error("CinéMatch : calcul du match impossible", error.message);
+    console.error("CinéVibe : calcul du match impossible", error.message);
     return null;
   }
   const ligne = (
@@ -146,7 +146,7 @@ export type ResultatCineMatch = {
 };
 
 /**
- * Tout ce que la page CinéMatch et le bloc 3 du profil montrent à un membre
+ * Tout ce que la page CinéVibe et le bloc 3 du profil montrent à un membre
  * connecté : ses réponses, son meilleur match, et ce qu'il a le droit d'en
  * voir (21/10/2026, Sarah : photo, réponses communes mises en couleur).
  */
@@ -205,7 +205,7 @@ export async function resultatCineMatch(
         },
         { onConflict: "profile_id,membre_id", ignoreDuplicates: true },
       );
-      if (erreurOuverture) console.error("CinéMatch : profil du match non ouvert", erreurOuverture.message);
+      if (erreurOuverture) console.error("CinéVibe : profil du match non ouvert", erreurOuverture.message);
     }
     // Les 3 films préférés du match (09/12/2026, Sarah : « Oui, ajoute-les ») :
     // entre CinéFans, à la même condition que le prénom et la photo.

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
-import QuestionnaireCineMatch from "@/app/profil/cinematch/QuestionnaireCineMatch";
+import QuestionnaireCineMatch from "@/app/profil/cinevibe/QuestionnaireCineMatch";
 import { MIN_REPONSES, lireBrouillon, resultatCineMatch, type Reponses } from "@/lib/cinematch";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -13,14 +13,14 @@ import TitreCineMatch from "./TitreCineMatch";
 import { TEXTES } from "./textes";
 
 /**
- * CinéMatch (ex-CinéFusion, 08/10) : la page du Menu donne les mêmes
- * vingt questions que le bloc « CinéMatch » du profil (/profil/cinematch), et
+ * CinéVibe (ex-CinéFusion, 08/10) : la page du Menu donne les mêmes
+ * vingt questions que le bloc « CinéVibe » du profil (/profil/cinevibe), et
  * le meilleur match de la personne.
  *
  * Elle est ouverte à tout compte connecté, même un profil réduit à une
  * adresse email (catégorie CinéFan). Un visiteur sans compte répond
  * d'abord, voit son pourcentage, puis donne son adresse email
- * (/cinematch/resultat) : ses réponses arrivent sur son profil quand il
+ * (/cinevibe/resultat) : ses réponses arrivent sur son profil quand il
  * clique sur le lien reçu.
  */
 export default async function CineMatchPage({
@@ -38,7 +38,7 @@ export default async function CineMatchPage({
   if (!user) {
     // Déjà répondu : les réponses sont mémorisées, on ne refait pas le jeu
     // pour voir ce que ça donne (ni pour gonfler son match).
-    if (await lireBrouillon()) redirect("/cinematch/resultat");
+    if (await lireBrouillon()) redirect("/cinevibe/resultat");
     return (
       <PageShell title={<TitreCineMatch />} theme="clair" enTeteAnime connecte={false}>
         <p className={formStyles.hint}>{TEXTES.introVisiteur}</p>
@@ -110,7 +110,7 @@ export default async function CineMatchPage({
               : TEXTES.peuDeReponses(nbReponses, MIN_REPONSES - nbReponses)}
         </p>
       </div>
-      {/* Une personne du métier arrivée par CinéMatch n'a pas encore choisi sa
+      {/* Une personne du métier arrivée par CinéVibe n'a pas encore choisi sa
           catégorie : tant que son profil n'est pas complété, elle n'entre pas
           dans les matchs des autres. */}
       {!category && (
@@ -121,7 +121,7 @@ export default async function CineMatchPage({
       {assez && (
         <ResultatMatch match={match} adherent={adherent || gratuit} nom={nom} photo={photo} connecte sansFiche={gratuit} films={filmsDuMatch} />
       )}
-      <QuestionnaireCineMatch userId={user.id} retour="/cinematch" questionsMatchees={questionsMatchees} />
+      <QuestionnaireCineMatch userId={user.id} retour="/cinevibe" questionsMatchees={questionsMatchees} />
     </PageShell>
   );
 }

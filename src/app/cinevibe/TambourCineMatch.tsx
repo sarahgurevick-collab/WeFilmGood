@@ -8,7 +8,7 @@ import { TEXTES } from "./textes";
 import t from "./tambour.module.css";
 
 /**
- * Les vingt questions de CinéMatch en tambour (06/12/2026, Sarah : « on sait
+ * Les vingt questions de CinéVibe en tambour (06/12/2026, Sarah : « on sait
  * qu'il y a 20 questions et on les découvre au fur et à mesure », « Oui, le
  * tambour »). La question en cours est nette entre deux traits, ses
  * voisines floues ; on fait tourner au pouce, de haut en bas. Les deux
@@ -19,10 +19,10 @@ import t from "./tambour.module.css";
  * question suivante en faisant glisser ou avec la flèche du bas.
  *
  * Deux usages :
- *  - dans un formulaire (page CinéMatch du Menu, visiteurs, ancien bloc du
+ *  - dans un formulaire (page CinéVibe du Menu, visiteurs, ancien bloc du
  *    profil) : les vingt champs gardent leurs noms et partent avec
  *    « Enregistrer » ;
- *  - `auto` (ligne CinéMatch de « Mon profil ») : chaque réponse
+ *  - `auto` (ligne CinéVibe de « Mon profil ») : chaque réponse
  *    s'enregistre en passant à la suivante, et le verrou se pose quand on
  *    referme la ligne ou qu'on quitte la page (« Oui, à la fermeture »).
  */

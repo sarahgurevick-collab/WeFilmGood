@@ -3,7 +3,7 @@ import BulleInfo from "@/components/BulleInfo";
 import { TEXTES } from "./textes";
 
 /**
- * Ce qu'un profil incomplet limite sur CinéMatch, dit dans une bulle à
+ * Ce qu'un profil incomplet limite sur CinéVibe, dit dans une bulle à
  * l'arrivée (16/11/2026, Sarah) :
  *  - adhérent mais profil incomplet : le nom et la photo du match restent
  *    cachés — la bulle liste ce qui manque ;

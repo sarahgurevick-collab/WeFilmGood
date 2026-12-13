@@ -224,7 +224,7 @@ export async function saveParcours(formData: FormData) {
  * reprises de WFG 1 — c'est ce qui permet de rapprocher deux membres.
  */
 export async function saveGouts(formData: FormData) {
-  const { supabase, user } = await requireUser("/profil/cinematch");
+  const { supabase, user } = await requireUser("/profil/cinevibe");
 
   const [{ data: questions }, { data: fiche, error: erreurFiche }] = await Promise.all([
     supabase.from("personality_questions").select("key"),
@@ -245,7 +245,7 @@ export async function saveGouts(formData: FormData) {
   // l'envoi du formulaire vaut fermeture), à partir de 12 réponses.
   // Une lecture ratée ne doit pas effacer les réponses déjà données.
   if (erreurFiche) {
-    console.error("Réponses CinéMatch illisibles :", erreurFiche.message);
+    console.error("Réponses CinéVibe illisibles :", erreurFiche.message);
     redirect("/profil?erreur=" + encodeURIComponent("Non enregistré. Réessaie."));
   }
   const anciennes = (fiche?.personality_answers ?? {}) as Record<string, string>;
@@ -263,8 +263,8 @@ export async function saveGouts(formData: FormData) {
     .eq("id", user.id);
 
   revalidatePath("/profil");
-  // Depuis la page CinéMatch du Menu, on y revient plutôt que d'aller au sommaire.
-  if (formData.get("retour") === "/cinematch") redirect("/cinematch?enregistre=1#etat");
+  // Depuis la page CinéVibe du Menu, on y revient plutôt que d'aller au sommaire.
+  if (formData.get("retour") === "/cinevibe") redirect("/cinevibe?enregistre=1#etat");
   redirect("/profil?enregistre=1");
 }
 

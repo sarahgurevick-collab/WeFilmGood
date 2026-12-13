@@ -13,7 +13,7 @@ import styles from "./CaseEmailAvion.module.css";
  * `next` : la page où mène le lien reçu par email.
  * `cinefan` (« Rejoins les CinéFans », sous l'orbite de l'accueil) : une
  * adresse nouvelle reçoit tout de suite son lien d'activation, pour un profil
- * réduit à l'adresse et rangé CinéFan — le même que celui de CinéMatch.
+ * réduit à l'adresse et rangé CinéFan — le même que celui de CinéVibe.
  */
 export default function CaseEmailAvion({
   label,

@@ -52,7 +52,7 @@ export default function CarteMatch({
     <section className={styles.carte} aria-labelledby="match-titre">
       <div className={styles.entete}>
         <h3 id="match-titre" className={styles.titre}>
-          Le match de ton projet
+          Le CinéMatch de ton projet
         </h3>
       </div>
 

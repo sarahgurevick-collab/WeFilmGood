@@ -8,7 +8,7 @@ import { resultatCineMatch } from "@/lib/cinematch";
 import { lettreDuMetier } from "@/lib/lettre-metier";
 import { createClient } from "@/lib/supabase/server";
 import { calculerCompletion } from "./completion";
-import { questionsDuTambour } from "./cinematch/QuestionnaireCineMatch";
+import { questionsDuTambour } from "./cinevibe/QuestionnaireCineMatch";
 import ChampPhoto from "./identite/ChampPhoto";
 import { urlOriginal } from "./identite/original";
 import { METIERS_TOUS } from "./metiers";
@@ -24,7 +24,7 @@ const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
  * « Mon profil » sur une seule page (06/12/2026, Sarah : « plus simple et
  * surtout mieux sur téléphone », le modèle de « Mes projets »). En haut, la
  * jauge et ce qui manque ; puis le chapeau (photo, nom) et les lignes qui se déroulent. Les anciennes
- * pages des blocs (/profil/identite, /profil/parcours, /profil/cinematch)
+ * pages des blocs (/profil/identite, /profil/parcours, /profil/cinevibe)
  * existent toujours.
  */
 export default async function ProfilPage({
@@ -69,7 +69,7 @@ export default async function ProfilPage({
     questionsDuTambour(supabase, user.id),
   ]);
 
-  // Le match du jour (21/10, Sarah) : dans le chapeau, avec un lien vers CinéMatch.
+  // Le match du jour (21/10, Sarah) : dans le chapeau, avec un lien vers CinéVibe.
   const cinematch = await resultatCineMatch(supabase, user.id);
 
   const prenom = profil?.first_name ?? profil?.full_name?.split(" ")[0] ?? null;
@@ -184,7 +184,7 @@ export default async function ProfilPage({
         }
         matchDuJour={
           cinematch.match ? (
-            <Link href="/cinematch" className={styles.matchDuJour}>
+            <Link href="/cinevibe" className={styles.matchDuJour}>
               <AvatarMembre
                 src={cinematch.photo}
                 lettre={lettreDuMetier(cinematch.match.metier)}

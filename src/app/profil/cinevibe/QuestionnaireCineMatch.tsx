@@ -1,9 +1,9 @@
 import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
-import { apercuCineMatch } from "@/app/cinematch/actions";
-import BoutonEnregistrer from "@/app/cinematch/BoutonEnregistrer";
-import BrouillonCineMatch from "@/app/cinematch/BrouillonCineMatch";
-import TambourCineMatch, { type QuestionTambour } from "@/app/cinematch/TambourCineMatch";
+import { apercuCineMatch } from "@/app/cinevibe/actions";
+import BoutonEnregistrer from "@/app/cinevibe/BoutonEnregistrer";
+import BrouillonCineMatch from "@/app/cinevibe/BrouillonCineMatch";
+import TambourCineMatch, { type QuestionTambour } from "@/app/cinevibe/TambourCineMatch";
 import { joliLibelle, reponsesVerrouillees } from "@/lib/cinematch-constantes";
 import { saveGouts } from "../actions";
 import styles from "../profil.module.css";
@@ -14,7 +14,7 @@ type Option = { question_key: string; option_slug: string; label_fr: string; pos
 /**
  * Les vingt questions prêtes pour le tambour (06/12/2026) : la liste, les
  * réponses des autres pour le champ libre, la réponse déjà donnée et son
- * verrou. Partagé par le questionnaire et la ligne CinéMatch de « Mon profil ».
+ * verrou. Partagé par le questionnaire et la ligne CinéVibe de « Mon profil ».
  */
 export async function questionsDuTambour(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -44,12 +44,12 @@ export async function questionsDuTambour(
     ]);
 
   // Des réponses illisibles ne s'affichent pas vides : on s'arrête là.
-  if (erreurProfil) throw new Error(`Réponses CinéMatch illisibles : ${erreurProfil.message}`);
+  if (erreurProfil) throw new Error(`Réponses CinéVibe illisibles : ${erreurProfil.message}`);
   const reponses = ((profil as { personality_answers?: unknown } | null)?.personality_answers ?? {}) as Record<
     string,
     string
   >;
-  // Une réponse donnée est verrouillée une fois le CinéMatch refermé avec
+  // Une réponse donnée est verrouillée une fois le CinéVibe refermé avec
   // assez de réponses (06/12), sauf déverrouillage de l'administration.
   const verrouille = reponsesVerrouillees(
     profil as { personality_locked_at?: string | null; personality_unlocked_at?: string | null } | null,
@@ -87,12 +87,12 @@ export async function questionsDuTambour(
 }
 
 /**
- * Les vingt questions « si j'étais… » de CinéMatch (le portrait chinois de
+ * Les vingt questions « si j'étais… » de CinéVibe (le portrait chinois de
  * WFG 1). Chaque question propose une liste, et un champ libre pour répondre
  * autre chose (enregistré « autre:… », comme les réponses reprises de WFG 1).
  *
- * Le même formulaire sert au bloc 3 du profil (/profil/cinematch) et à la page
- * CinéMatch du Menu (/cinematch), ouverte à tout compte connecté, même
+ * Le même formulaire sert au bloc 3 du profil (/profil/cinevibe) et à la page
+ * CinéVibe du Menu (/cinevibe), ouverte à tout compte connecté, même
  * réduit à une adresse email. `retour` dit où revenir après l'envoi.
  *
  * `questionsMatchees` : les questions où la personne a répondu comme son
@@ -110,7 +110,7 @@ export default async function QuestionnaireCineMatch({
   questionsMatchees = [],
 }: {
   userId?: string;
-  retour?: "/cinematch";
+  retour?: "/cinevibe";
   questionsMatchees?: string[];
 }) {
   const supabase = await createClient();

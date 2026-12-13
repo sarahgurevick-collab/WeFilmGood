@@ -21,7 +21,7 @@ export const BLOCS: { cle: Bloc; numero: number; titre: string; resume: string; 
   {
     cle: "cinematch",
     numero: 3,
-    titre: "CinéMatch",
+    titre: "CinéVibe",
     resume: "Ton portrait chinois : vingt questions « si j'étais… ».",
     duree: "5 minutes · facultatif",
   },
@@ -100,7 +100,7 @@ export async function calculerCompletion(
   // poussait les talents à mettre leur propre nom (Sarah, 09/10/2026).
   const metierRenseigne = (metiers ?? 0) > 0 || !!profil?.autre_metier_actif;
   // Les genres de prédilection ne comptent plus (06/12/2026, Sarah : « cela
-  // ne sert à rien », « redondant avec le CinéMatch ») : la ligne est
+  // ne sert à rien », « redondant avec le CinéVibe ») : la ligne est
   // retirée de « Mon profil », les réponses restent en base.
   const reseauxRenseignes = profil?.reseaux_reponse === false || (reseaux ?? 0) > 0;
 
@@ -110,7 +110,7 @@ export async function calculerCompletion(
     profil?.category === "auteur" ? profil?.site_reponse === false || !!profil?.website : !!profil?.website;
 
   // Chaque repère porte l'intitulé du champ dans « Mon profil » : la bulle
-  // de CinéMatch dit au membre ce qui lui manque (Sarah, 16/11/2026).
+  // de CinéVibe dit au membre ce qui lui manque (Sarah, 16/11/2026).
   // Un CinéFan (07/12/2026, Sarah) a son propre profil, sans rien du
   // métier : sa jauge ne compte que ce qu'on lui demande.
   const reperes: [boolean, string][] = profil?.category === "cinephile" ? [
@@ -119,7 +119,7 @@ export async function calculerCompletion(
     [!!profil?.city, "Ville"],
     [!!profil?.country, "Pays"],
     [!!profil?.annee_naissance, "Année de naissance"],
-    [portrait >= 10, "CinéMatch"],
+    [portrait >= 10, "CinéVibe"],
   ] : [
     // La photo compte dans la jauge depuis le 17/11/2026 (Sarah) : sans
     // elle, le profil n'est pas complet.
@@ -131,7 +131,7 @@ export async function calculerCompletion(
     [siteRenseigne, profil?.category === "auteur" ? "Site internet" : "Ta référence professionnelle"],
     [metierRenseigne, "Mes autres compétences"],
     [(langues ?? 0) > 0, "Langues parlées"],
-    [portrait >= 10, "CinéMatch"],
+    [portrait >= 10, "CinéVibe"],
   ];
   const manquants = reperes.filter(([fait]) => !fait).map(([, intitule]) => intitule);
   const pourcent = Math.round(((reperes.length - manquants.length) / reperes.length) * 100);

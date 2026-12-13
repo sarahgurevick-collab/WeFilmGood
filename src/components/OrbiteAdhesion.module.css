@@ -955,7 +955,7 @@
   color: #ededed;
 }
 
-/* L'accolade du contact (15/11, Sarah) : à 7 €, CinéMatch et CinéCrush
+/* L'accolade du contact (15/11, Sarah) : à 7 €, CinéVibe et CinéCrush
    réunis devant une seule enveloppe. Posée par-dessus les deux lignes de la
    carte de droite, sans prendre de place dans la grille. */
 .plans {
@@ -1210,7 +1210,7 @@
 }
 
 /* L'explication dans une carte étroite : icône et croix plus petites pour
-   que le nom (CinéMatch, CinéCrush) ne passe pas sous la croix (15/11). */
+   que le nom (CinéVibe, CinéCrush) ne passe pas sous la croix (15/11). */
 .planBulle .fiche.ficheTableau {
   padding: 14px 12px;
 }

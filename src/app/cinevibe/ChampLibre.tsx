@@ -6,7 +6,7 @@ import styles from "@/app/profil/profil.module.css";
 const MAX_VISIBLES = 8;
 
 /**
- * Le champ « ou autre chose… » de CinéMatch, avec les réponses des autres
+ * Le champ « ou autre chose… » de CinéVibe, avec les réponses des autres
  * (21/10/2026, Sarah). La liste du navigateur (<datalist>) ne s'ouvrait
  * qu'au deuxième clic : on remplissait sans jamais la voir. Ici elle
  * s'ouvre dès qu'on entre dans le champ, les plus fréquentes en premier, et
