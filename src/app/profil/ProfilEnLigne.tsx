@@ -108,6 +108,10 @@ export default function ProfilEnLigne({
 }) {
   const router = useRouter();
 
+  // Suit les réponses CinéVibe pendant qu'on répond : la ligne passe au vert
+  // sans attendre qu'on la referme (13/12).
+  const [reponsesGardees, setReponsesGardees] = useState(nbReponses);
+
   // ---- Les champs de texte : ce qui est enregistré, et ce qui est affiché.
   const initiaux: Record<ChampProfil, string> = {
     first_name: donnees.first_name,
@@ -638,15 +642,15 @@ export default function ProfilEnLigne({
 
         <Ligne
           titre="CinéVibe"
-          resume={nbReponses >= 10 ? "" : "5 minutes · facultatif"}
-          fait={nbReponses >= 10}
+          resume={reponsesGardees >= 10 ? "" : "5 minutes · facultatif"}
+          fait={reponsesGardees >= 10}
           ouverte={ouverte === "cinematch"}
           surClic={() => basculer("cinematch")}
           large
         >
           {/* Refermer la ligne (ou quitter la page) pose le verrou des
               réponses (06/12, Sarah : « Oui, à la fermeture »). */}
-          <TambourCineMatch questions={questions} auto apresFermeture={() => router.refresh()} />
+          <TambourCineMatch questions={questions} auto apresFermeture={() => router.refresh()} surEnregistrees={setReponsesGardees} />
         </Ligne>
 
         <Ligne

@@ -42,6 +42,10 @@ export type QuestionTambour = {
 
 type Valeurs = { liste: string; libre: string };
 
+/** « liste|libre » pour chaque question, telle qu'elle est en base. */
+const empreintes = (questions: QuestionTambour[]): Record<string, string> =>
+  Object.fromEntries(questions.map((q) => [q.key, `${q.liste.trim()}|${q.texteLibre.trim()}`]));
+
 const HAUTEUR = 56;
 const SEUIL_GLISSE = 24;
 
@@ -49,11 +53,14 @@ export default function TambourCineMatch({
   questions,
   auto = false,
   apresFermeture,
+  surEnregistrees,
 }: {
   questions: QuestionTambour[];
   auto?: boolean;
   /** Mode `auto` : appelé une fois les réponses enregistrées et le verrou posé. */
   apresFermeture?: () => void;
+  /** Mode `auto` : le nombre de réponses bien enregistrées, à chaque changement. */
+  surEnregistrees?: (nombre: number) => void;
 }) {
   const boite = useRef<HTMLDivElement>(null);
   const premiere = Math.max(
@@ -61,7 +68,19 @@ export default function TambourCineMatch({
     questions.findIndex((q) => !q.liste && !q.texteLibre && !q.verrouillee),
   );
   const [cran, setCran] = useState(premiere);
-  const [repondues, setRepondues] = useState<boolean[]>(() => questions.map((q) => !!(q.liste || q.texteLibre)));
+  // Ce qui est dans les champs, et ce que le serveur a confirmé (« liste|libre »).
+  const [valeurs, setValeurs] = useState<Record<string, string>>(() => empreintes(questions));
+  const [gardees, setGardees] = useState<Record<string, string>>(() => empreintes(questions));
+  /**
+   * Une question est faite quand sa réponse est enregistrée (mode auto) ou
+   * remplie (formulaire). 13/12/2026, Sarah : sur la dernière, « il reste un
+   * morceau de ligne rouge et rien ne dit que cette réponse est bien prise
+   * en compte » → la question en cours passe elle aussi au vert, avec une coche.
+   */
+  const faites = questions.map((q) => {
+    const v = valeurs[q.key] ?? "|";
+    return v !== "|" && (!auto || gardees[q.key] === v);
+  });
   const [refus, setRefus] = useState("");
 
   /** Ce que contiennent les champs d'une question, lu dans la page. */
@@ -73,10 +92,14 @@ export default function TambourCineMatch({
 
   const relire = useCallback(() => {
     const noeud = boite.current;
-    setRepondues(questions.map((q) => {
-      const v = lire(noeud, q.key);
-      return !!(v.liste || v.libre);
-    }));
+    setValeurs(
+      Object.fromEntries(
+        questions.map((q) => {
+          const v = lire(noeud, q.key);
+          return [q.key, `${v.liste}|${v.libre}`];
+        }),
+      ),
+    );
   }, [questions, lire]);
 
   // ---------------------------------------------------------- Enregistrement (mode auto)
@@ -110,12 +133,22 @@ export default function TambourCineMatch({
         const retour = await enregistrerReponsesCineMatch(reponses);
         setRefus(retour.ok ? "" : retour.message || "Non enregistré. Réessaie.");
         if (!retour.ok) for (const r of reponses) delete sauves.current[r.cle];
+        else
+          setGardees((avant) => ({
+            ...avant,
+            ...Object.fromEntries(reponses.map((r) => [r.cle, `${r.liste}|${r.libre}`])),
+          }));
       } catch {
         setRefus("Non enregistré. Réessaie.");
         for (const r of reponses) delete sauves.current[r.cle];
       }
     });
   }, [auto, aEnvoyer]);
+
+  const nbGardees = Object.values(gardees).filter((v) => v !== "|").length;
+  useEffect(() => {
+    surEnregistrees?.(nbGardees);
+  }, [nbGardees, surEnregistrees]);
 
   // En partant : la ligne refermée ou une autre page du site (le composant
   // disparaît), l'onglet fermé ou rechargé (pagehide). Ce qui n'est pas
@@ -182,7 +215,7 @@ export default function TambourCineMatch({
       const v = lire(noeud, q.key);
       return !!(v.liste || v.libre);
     });
-    setRepondues(etats);
+    relire();
     const vide = etats.findIndex((r, i) => !r && !questions[i].verrouillee);
     if (vide >= 0) setCran(vide);
     // Une seule fois, à l'arrivée.
@@ -237,7 +270,7 @@ export default function TambourCineMatch({
           <button
             key={q.key}
             type="button"
-            className={i === cran ? t.cranCourant : repondues[i] ? t.cranFait : t.cran}
+            className={i === cran ? (faites[i] ? t.cranCourantFait : t.cranCourant) : faites[i] ? t.cranFait : t.cran}
             aria-label={`Question ${i + 1}`}
             aria-current={i === cran ? "step" : undefined}
             onClick={() => allerA(i)}
@@ -281,6 +314,11 @@ export default function TambourCineMatch({
             </p>
           );
         })}
+        {auto && faites[cran] && (
+          <span className={t.coche} role="status" aria-label="Enregistré">
+            ✓
+          </span>
+        )}
       </div>
 
       {questions.map((q, i) => (
