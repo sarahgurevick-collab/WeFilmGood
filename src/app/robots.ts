@@ -25,5 +25,6 @@ export default function robots(): MetadataRoute.Robots {
         "/auth",
       ],
     },
+    sitemap: "https://app.wefilmgood.com/sitemap.xml",
   };
 }

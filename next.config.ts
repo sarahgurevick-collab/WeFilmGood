@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { RENVOIS_ANCIEN_SITE } from "./src/data/anciennes-adresses";
 
 const nextConfig: NextConfig = {
   // Le site en marche et la version en construction ont chacun leur dossier
@@ -15,7 +16,11 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "25mb",
     },
   },
-  // Aucune redirection d'anciennes adresses (07/11/2026, Sarah) : WFG 2
+  // Les adresses de WFG 1 mènent à leur page ici (13/12/2026).
+  async redirects() {
+    return RENVOIS_ANCIEN_SITE;
+  },
+  // Pages renommées pendant la construction de WFG 2 (07/11/2026, Sarah) : WFG 2
   // n'étant pas encore ouvert, les pages renommées (/pitchotheque devenue
   // /galaxies, /projets, /deposer…) ont changé d'adresse sans renvoi.
   // Le service worker ne doit jamais être gardé en cache : chaque

@@ -1,0 +1,7 @@
+# À poser À L'OUVERTURE chez o2switch, dans ~/wefilmgood.com/.htaccess, à la
+# place de la règle du bloc MAINTENANCE-WFG qui affiche la page 503 (garder les
+# conditions du laissez-passer de Sarah). Chaque adresse part, inchangée, vers le
+# nouveau site, qui la mène à la bonne page (src/data/anciennes-adresses.ts).
+# Restent chez o2switch : /assets (images des emails), /.well-known, robots.txt.
+RewriteCond %{REQUEST_URI} !^/(assets/|\.well-known/|robots\.txt$)
+RewriteRule ^(.*)$ https://app.wefilmgood.com/$1 [R=301,L]
