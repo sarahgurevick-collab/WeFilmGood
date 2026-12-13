@@ -102,7 +102,8 @@ export function anneeDePhoto(album: string, priseLe: string | null): number | nu
   return priseLe ? new Date(priseLe).getFullYear() : null;
 }
 
-export type PhotoAnnee = { vignette: string; grand: string; alt: string };
+/** ordre : le moment de la prise de vue, pour ranger l'album de l'année. */
+export type PhotoAnnee = { vignette: string; grand: string; alt: string; ordre: number };
 
 /**
  * Les photos cochées par Sarah, rangées par année, pour la frise « Notre
@@ -126,7 +127,7 @@ export async function photosCocheesParAnnee(): Promise<Record<number, PhotoAnnee
     const vignette = liens.get(l.chemin_vignette);
     const grand = liens.get(l.chemin);
     if (!annee || !vignette || !grand) continue;
-    (resultat[annee] ??= []).push({ vignette, grand, alt: l.album });
+    (resultat[annee] ??= []).push({ vignette, grand, alt: l.album, ordre: l.prise_le ? Date.parse(l.prise_le) : 0 });
   }
   for (const liste of Object.values(resultat)) {
     for (let i = liste.length - 1; i > 0; i--) {

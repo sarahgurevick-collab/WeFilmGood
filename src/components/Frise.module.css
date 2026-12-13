@@ -456,37 +456,163 @@
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
 
-/* Les photos cochées de l'année (« Notre histoire », 24/10/2026) :
-   une petite rangée sous l'étape, qui s'ouvre en grand. */
-.photosAnnee {
-  position: absolute;
-  left: 3vw;
-  display: flex;
-  gap: 0.5vw;
-}
-
-.haut .photosAnnee {
-  top: calc(50% + 1.6vw);
-}
-
-.bas .photosAnnee {
-  bottom: calc(50% + 1.6vw);
-}
-
-.boutonPhoto,
-.plusPhotos {
-  flex: 0 0 auto;
-  width: 4.2vw;
-  height: 4.2vw;
+/* La pile de photos (« Notre histoire », 13/12/2026) : le visuel de l'année
+   posé sur trois tirages, qui s'écartent sous la souris. Tout se mesure à
+   partir de --h, la hauteur de l'affiche. */
+.pile {
+  --h: 8vw;
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: fit-content;
   padding: 0;
   border: 0;
-  border-radius: 0.4vw;
-  overflow: hidden;
-  cursor: zoom-in;
-  background: rgba(255, 255, 255, 0.08);
+  background: none;
+  cursor: pointer;
 }
 
-.boutonPhoto img {
+.tirage {
+  position: absolute;
+  top: calc(var(--h) * 0.22);
+  left: 0;
+  width: calc(var(--h) * 0.8);
+  height: calc(var(--h) * 0.56);
+  border: calc(var(--h) * 0.025) solid #fff;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tirage:nth-of-type(1) {
+  transform: translate(calc(var(--h) * -0.13), calc(var(--h) * -0.08)) rotate(-11deg);
+}
+
+.tirage:nth-of-type(2) {
+  transform: translate(calc(var(--h) * 0.16), calc(var(--h) * -0.06)) rotate(10deg);
+}
+
+.tirage:nth-of-type(3) {
+  transform: translate(calc(var(--h) * 0.14), calc(var(--h) * 0.2)) rotate(14deg);
+}
+
+.dessusPile {
+  position: relative;
+}
+
+/* Sans affiche (à partir de 2020), une photo de l'année fait la couverture,
+   au format d'une affiche. */
+.dessusPile.couverture {
+  width: calc(var(--h) * 0.7);
+  height: var(--h);
+  object-fit: cover;
+}
+
+.pile:hover .tirage:nth-of-type(1),
+.pile:focus-visible .tirage:nth-of-type(1),
+.pileOuverte .tirage:nth-of-type(1) {
+  transform: translate(calc(var(--h) * 0.62), calc(var(--h) * -0.24)) rotate(-7deg);
+}
+
+.pile:hover .tirage:nth-of-type(2),
+.pile:focus-visible .tirage:nth-of-type(2),
+.pileOuverte .tirage:nth-of-type(2) {
+  transform: translate(calc(var(--h) * 1.3), calc(var(--h) * -0.08)) rotate(5deg);
+}
+
+.pile:hover .tirage:nth-of-type(3),
+.pile:focus-visible .tirage:nth-of-type(3),
+.pileOuverte .tirage:nth-of-type(3) {
+  transform: translate(calc(var(--h) * 0.78), calc(var(--h) * 0.26)) rotate(-3deg);
+}
+
+.pastille {
+  position: absolute;
+  right: calc(var(--h) * -0.14);
+  bottom: calc(var(--h) * -0.06);
+  padding: 0.35em 0.9em;
+  border-radius: 999px;
+  background: var(--actif);
+  color: #fff;
+  font-size: max(11px, 0.85vw);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* L'album de l'année, en plein écran par-dessus la frise. */
+.album {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 32px max(24px, calc(50vw - 600px)) 64px;
+  border: 0;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--fg);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.fermerAlbum {
+  position: fixed;
+  top: 16px;
+  right: 24px;
+  z-index: 2;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: #e2231a;
+  font-size: 44px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.albumEntete {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+}
+
+.albumAffiche {
+  display: block;
+  width: auto;
+  height: 180px;
+  border-radius: 8px;
+}
+
+.albumAnnee {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.albumEvenement {
+  margin: 36px 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.albumGrille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.albumPhoto {
+  aspect-ratio: 3 / 2;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: zoom-in;
+}
+
+.albumPhoto img {
   display: block;
   width: 100%;
   height: 100%;
@@ -494,16 +620,16 @@
   transition: transform 0.3s ease;
 }
 
-.boutonPhoto:hover img,
-.boutonPhoto:focus-visible img {
-  transform: scale(1.08);
+.albumPhoto:hover img,
+.albumPhoto:focus-visible img {
+  transform: scale(1.05);
 }
 
-.plusPhotos {
-  color: #fff;
-  font-size: 1vw;
-  font-weight: 700;
-  cursor: pointer;
+@media (prefers-reduced-motion: reduce) {
+  .tirage,
+  .albumPhoto img {
+    transition: none;
+  }
 }
 
 .flecheGrande {
@@ -530,28 +656,30 @@
 }
 
 @media (max-width: 600px) {
-  .photosAnnee {
-    left: 7vw;
-    gap: 1.5vw;
+  .pile {
+    --h: 22vw;
   }
 
-  .haut .photosAnnee {
-    top: calc(50% + 4vw);
+  .album {
+    padding: 20px 16px 48px;
   }
 
-  .bas .photosAnnee {
-    bottom: calc(50% + 4vw);
+  .fermerAlbum {
+    top: 8px;
+    right: 10px;
   }
 
-  .boutonPhoto,
-  .plusPhotos {
-    width: 12vw;
-    height: 12vw;
-    border-radius: 1.2vw;
+  .albumAffiche {
+    height: 120px;
   }
 
-  .plusPhotos {
-    font-size: 3.4vw;
+  .albumAnnee {
+    font-size: 40px;
+  }
+
+  .albumGrille {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
   }
 }
 

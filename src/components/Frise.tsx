@@ -2,6 +2,7 @@
 
 import {
   type CSSProperties,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -32,6 +33,8 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, SplitText);
 }
 
+export type PhotoFrise = { vignette: string; grand: string; alt: string; ordre?: number };
+
 export type EtapeFrise = {
   id: string;
   /** L'image de l'étape : un logo rond, un logo large sur carte blanche,
@@ -43,9 +46,12 @@ export type EtapeFrise = {
   titre: string;
   /** Le détail, en lignes (festival, format, phrase…). */
   detail?: ReactNode;
-  /** Une rangée de petites photos sous l'étape, qui s'ouvrent en grand
-      (les photos cochées de l'année, « Notre histoire », 24/10). */
-  photos?: { vignette: string; grand: string; alt: string }[];
+  /** Les photos de l'année (« Notre histoire ») : trois tirages dépassent
+      derrière le visuel, une pastille donne leur nombre, et un clic ouvre
+      l'album de l'année, rangé par événement (alt = l'événement). Sarah,
+      13/12/2026. Avant, une rangée de petites vignettes : étiquette git
+      « notre-histoire-avant-pile ». */
+  photos?: PhotoFrise[];
   /** true pour une étape passée, en retrait (gris). */
   passe?: boolean;
   /** Une petite règle des douze mois sous le titre : chaque nom est posé
@@ -67,6 +73,17 @@ export type EtapeFrise = {
 };
 
 export type FeuilleFrise = { libelle: string; contenu: ReactNode };
+
+/** Les photos rangées par événement, dans l'ordre où elles ont été prises. */
+function parEvenement(photos: PhotoFrise[]) {
+  const groupes = new Map<string, PhotoFrise[]>();
+  for (const ph of [...photos].sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0))) {
+    const g = groupes.get(ph.alt);
+    if (g) g.push(ph);
+    else groupes.set(ph.alt, [ph]);
+  }
+  return [...groupes.entries()];
+}
 
 const REQUETE_MOINS_D_ANIMATIONS = "(prefers-reduced-motion: reduce)";
 
@@ -235,7 +252,24 @@ export default function Frise({
   const [grande, setGrande] = useState<{ src: string; alt: string } | null>(null);
   // Les photos de l'année ouverte en grand, pour passer de l'une à l'autre.
   const [serie, setSerie] = useState<{ photos: { grand: string; alt: string }[]; i: number } | null>(null);
+  // L'album de l'année, ouvert par-dessus la frise : en le fermant, on
+  // retrouve la frise à la même année.
+  const albumRef = useRef<HTMLDialogElement>(null);
+  const [album, setAlbum] = useState<EtapeFrise | null>(null);
   const statique = useMoinsDAnimations();
+
+  // Sans souris (téléphone), les tirages s'écartent d'eux-mêmes quand la
+  // pile arrive au milieu de l'écran.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !window.matchMedia("(hover: none)").matches) return;
+    const io = new IntersectionObserver(
+      (entrees) => entrees.forEach((e) => e.target.classList.toggle(styles.pileOuverte, e.isIntersecting)),
+      { rootMargin: "0px -25% 0px -15%", threshold: 0.6 },
+    );
+    section.querySelectorAll(`.${styles.pile}`).forEach((p) => io.observe(p));
+    return () => io.disconnect();
+  }, [etapes.length]);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -302,7 +336,7 @@ export default function Frise({
         const point = colonne.querySelector<HTMLElement>(`.${styles.point}`);
         const date = colonne.querySelector<HTMLElement>(`.${styles.date}`);
         const detail = colonne.querySelector<HTMLElement>(`.${styles.detail}`);
-        const logo = colonne.querySelector<HTMLElement>(`.${styles.logo}`);
+        const logo = colonne.querySelector<HTMLElement>(`.${styles.pile}, .${styles.logo}`);
         const calendrier = colonne.querySelector<HTMLElement>(`.${styles.calendrier}`);
         if (!tige || !point || !date) return;
 
@@ -381,6 +415,11 @@ export default function Frise({
     grandeRef.current?.showModal();
   };
   const refermerGrande = () => grandeRef.current?.close();
+  const ouvrirAlbum = (etape: EtapeFrise) => {
+    setAlbum(etape);
+    albumRef.current?.showModal();
+    albumRef.current?.scrollTo(0, 0);
+  };
   const ouvrirSerie = (photos: { grand: string; alt: string }[], i: number) => {
     setSerie({ photos, i });
     setGrande({ src: photos[i].grand, alt: photos[i].alt });
@@ -456,7 +495,30 @@ export default function Frise({
                       <span className={styles.point} aria-hidden="true" />
                       <span className={styles.tige} aria-hidden="true" />
                       <div className={styles.contenu}>
-                        {etape.visuel && etape.visuel.forme === "affiche" ? (
+                        {etape.visuel && etape.photos && etape.photos.length > 0 ? (
+                          <button
+                            type="button"
+                            className={styles.pile}
+                            onClick={() => ouvrirAlbum(etape)}
+                            aria-label={`Voir les photos de ${etape.titre}`}
+                          >
+                            {etape.photos
+                              .filter((ph) => ph.vignette !== etape.visuel!.src)
+                              .slice(0, 3)
+                              .map((ph) => (
+                                <img key={ph.vignette} src={ph.vignette} alt="" className={styles.tirage} draggable={false} />
+                              ))}
+                            <img
+                              src={etape.visuel.src}
+                              alt={etape.visuel.alt}
+                              className={`${classeVisuel(etape.visuel.forme)} ${styles.dessusPile} ${etape.photos.some((ph) => ph.vignette === etape.visuel!.src) ? styles.couverture : ""}`}
+                              draggable={false}
+                            />
+                            <span className={styles.pastille}>
+                              {etape.photos.length} photo{etape.photos.length > 1 ? "s" : ""}
+                            </span>
+                          </button>
+                        ) : etape.visuel && etape.visuel.forme === "affiche" ? (
                           <button
                             type="button"
                             className={styles.boutonAffiche}
@@ -487,32 +549,6 @@ export default function Frise({
                         )}
                         {etape.detail && <p className={styles.detail}>{etape.detail}</p>}
                       </div>
-                      {/* De l'autre côté de la ligne, là où la colonne est vide. */}
-                      {etape.photos && etape.photos.length > 0 && (
-                        <div className={styles.photosAnnee}>
-                          {etape.photos.slice(0, 4).map((ph, j) => (
-                            <button
-                              key={ph.vignette}
-                              type="button"
-                              className={styles.boutonPhoto}
-                              onClick={() => ouvrirSerie(etape.photos!, j)}
-                              aria-label={`Voir en grand : ${ph.alt}`}
-                            >
-                              <img src={ph.vignette} alt={ph.alt} draggable={false} loading="lazy" />
-                            </button>
-                          ))}
-                          {etape.photos.length > 4 && (
-                            <button
-                              type="button"
-                              className={styles.plusPhotos}
-                              onClick={() => ouvrirSerie(etape.photos!, 4)}
-                              aria-label={`Voir les ${etape.photos.length} photos de ${etape.titre}`}
-                            >
-                              +{etape.photos.length - 4}
-                            </button>
-                          )}
-                        </div>
-                      )}
                     </li>
                   );
                 })}
@@ -521,6 +557,57 @@ export default function Frise({
           </div>
         </div>
       </section>
+
+      <dialog
+        ref={albumRef}
+        className={styles.album}
+        aria-label={album ? `Photos de ${album.titre}` : "Photos"}
+        onClose={() => setAlbum(null)}
+      >
+        {album && (
+          <>
+            <button
+              type="button"
+              className={styles.fermerAlbum}
+              onClick={() => albumRef.current?.close()}
+              aria-label="Fermer"
+            >
+              ×
+            </button>
+            <div className={styles.albumEntete}>
+              {album.visuel?.forme === "affiche" && !album.photos?.some((ph) => ph.vignette === album.visuel!.src) && (
+                <button
+                  type="button"
+                  className={styles.boutonAffiche}
+                  onClick={() => agrandir(album.visuel!)}
+                  aria-label={`Voir en grand : ${album.visuel.alt}`}
+                >
+                  <img src={album.visuel.src} alt={album.visuel.alt} className={styles.albumAffiche} draggable={false} />
+                </button>
+              )}
+              <h2 className={styles.albumAnnee}>{album.titre}</h2>
+            </div>
+            {parEvenement(album.photos ?? []).map(([evenement, photos]) => (
+              <section key={evenement}>
+                <h3 className={styles.albumEvenement}>{evenement}</h3>
+                <div className={styles.albumGrille}>
+                  {photos.map((ph, j) => (
+                    <button
+                      key={ph.vignette}
+                      type="button"
+                      className={styles.albumPhoto}
+                      onClick={() => ouvrirSerie(photos, j)}
+                      aria-label={`Voir en grand : ${ph.alt}, photo ${j + 1}`}
+                    >
+                      <img src={ph.vignette} alt="" loading="lazy" draggable={false} />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </>
+        )}
+      </dialog>
 
       <dialog
         ref={grandeRef}
