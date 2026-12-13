@@ -123,12 +123,13 @@ export const RENCONTRES: { image: string; legende: string }[] = [
   "Paris Courts Devant", "Paris Courts Devant", "Paris Courts Devant",
 ].map((legende, i) => ({ image: `/association/rencontres/${String(i + 1).padStart(2, "0")}.jpg`, legende }));
 
-export const PRESSE: { nom: string; image: string }[] = [
+/** logoClair : logo presque blanc, posé sur une carte sombre sur l'accueil. */
+export const PRESSE: { nom: string; image: string; logoClair?: boolean }[] = [
   { nom: "Le Devoir", image: "/association/presse/le-devoir.png" },
   { nom: "CTVM", image: "/association/presse/ctvm.png" },
   { nom: "La Presse", image: "/association/presse/la-presse.png" },
   { nom: "Ouest-France", image: "/association/presse/ouest-france.png" },
-  { nom: "Cineuropa", image: "/association/presse/cineuropa.png" },
+  { nom: "Cineuropa", image: "/association/presse/cineuropa.png", logoClair: true },
   { nom: "France 3 Auvergne", image: "/association/presse/france-3-auvergne.png" },
   { nom: "The Hollywood Reporter", image: "/association/presse/the-hollywood-reporter.png" },
   { nom: "WGGB", image: "/association/presse/wggb.png" },

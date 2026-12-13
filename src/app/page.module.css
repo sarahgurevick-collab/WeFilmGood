@@ -402,6 +402,19 @@ a.rejoins {
   background: #fff;
 }
 
+/* La presse : cinq logos par ligne, pour ne pas en laisser un seul en bas. */
+.presseTitre {
+  margin-top: 40px;
+}
+
+.partenaires.presse {
+  max-width: 800px;
+}
+
+.partenaires li.carteSombre {
+  background: #2a2a2a;
+}
+
 .partenaires img {
   width: auto;
   height: auto;

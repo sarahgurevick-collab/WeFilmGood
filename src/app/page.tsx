@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PRESSE } from "@/data/association";
 import { PARTENAIRES } from "@/data/partenaires";
 import BarreNav from "@/components/BarreNav";
 import AnneauChiffres from "@/components/AnneauChiffres";
@@ -288,6 +289,18 @@ export default async function Home() {
             <li key={p.logo}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.logo} alt={p.nom} title={p.nom} width={p.largeur} height={p.hauteur} loading="lazy" />
+            </li>
+          ))}
+        </ul>
+
+        {/* La presse sous les partenaires (13/12, Sarah : « personne ne
+            cliquera sur le bouton » du Menu). Logos de la page de la Maison. */}
+        <h2 className={`${styles.storiesTitre} ${styles.presseTitre}`}>Ils parlent de nous</h2>
+        <ul className={`${styles.partenaires} ${styles.presse}`}>
+          {PRESSE.map((p) => (
+            <li key={p.image} className={p.logoClair ? styles.carteSombre : undefined}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.image} alt={p.nom} title={p.nom} loading="lazy" />
             </li>
           ))}
         </ul>
