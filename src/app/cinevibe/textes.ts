@@ -48,8 +48,10 @@ export const TEXTES = {
     "Ton adhésion est active. Pour voir le nom et la photo de ton match, il reste à compléter ton profil :",
   voirAdhesion: "Découvrir l'adhésion",
   voirProfil: "Voir son profil",
-  reponsesVerrouillees:
-    "Tes réponses sont mémorisées : elles ne se modifient plus. Tu peux répondre aux questions restées vides.",
+  // La seconde phrase seulement s'il reste des questions vides (13/12, Sarah).
+  reponsesVerrouillees: (toutRepondu: boolean) =>
+    "Tes réponses sont mémorisées : elles ne se modifient plus." +
+    (toutRepondu ? "" : " Tu peux répondre aux questions restées vides."),
   // Moins de 12 réponses : enregistrées, mais pas encore de match.
   aucuneReponse: "Aucune réponse n'est enregistrée. Réponds à au moins 12 questions pour découvrir ton meilleur match.",
   peuDeReponses: (n: number, manque: number) =>

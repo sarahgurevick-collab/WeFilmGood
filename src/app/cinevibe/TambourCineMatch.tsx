@@ -81,6 +81,13 @@ export default function TambourCineMatch({
     return v !== "|" && (!auto || gardees[q.key] === v);
   });
   const [refus, setRefus] = useState("");
+  // Réponses déjà mémorisées : une question restée vide se remplit une seule
+  // fois. Elle s'enregistre donc quand on sort du champ, pas pendant la
+  // frappe (13/12 : une pause au milieu d'un nom figeait le début du mot),
+  // puis elle se ferme comme les autres.
+  const verrou = questions.some((q) => q.verrouillee);
+  const fermee = (q: QuestionTambour) =>
+    q.verrouillee || (auto && verrou && (gardees[q.key] ?? "|") !== "|");
 
   /** Ce que contiennent les champs d'une question, lu dans la page. */
   const lire = useCallback((noeud: HTMLElement | null, key: string): Valeurs => {
@@ -230,19 +237,16 @@ export default function TambourCineMatch({
   // passait AVANT le champ libre : il redessinait le tambour pendant la
   // frappe, React remettait le champ à son ancienne valeur et la lettre
   // tapée disparaissait (Serge Lequeau : « quand il écrit, cela disparaît »).
-  const surChangement = useCallback(
-    (cible: EventTarget) => {
-      relire();
-      if (cible instanceof HTMLSelectElement) {
-        enregistrer();
-        if (cible.value) window.setTimeout(() => allerA(cranCourant.current + 1), 350);
-      } else if (auto && cible instanceof HTMLInputElement) {
-        if (attente.current) window.clearTimeout(attente.current);
-        attente.current = window.setTimeout(enregistrer, 900);
-      }
-    },
-    [auto, relire, enregistrer, allerA],
-  );
+  const surChangement = (cible: EventTarget) => {
+    relire();
+    if (cible instanceof HTMLSelectElement) {
+      enregistrer();
+      if (cible.value) window.setTimeout(() => allerA(cranCourant.current + 1), 350);
+    } else if (auto && !verrou && cible instanceof HTMLInputElement) {
+      if (attente.current) window.clearTimeout(attente.current);
+      attente.current = window.setTimeout(enregistrer, 900);
+    }
+  };
 
   // Le pouce (ou la souris) : glisser vers le haut = question suivante.
   const depart = useRef<number | null>(null);
@@ -258,11 +262,16 @@ export default function TambourCineMatch({
     else if (dy > SEUIL_GLISSE) allerA(cran - 1);
   };
 
-  const verrou = questions.some((q) => q.verrouillee);
-
   return (
-    <div ref={boite} className={t.tambour} onChange={(e) => surChangement(e.target)}>
-      {verrou && <p className={t.note}>{TEXTES.reponsesVerrouillees}</p>}
+    <div
+      ref={boite}
+      className={t.tambour}
+      onChange={(e) => surChangement(e.target)}
+      onBlur={(e) => {
+        if (verrou && e.target instanceof HTMLInputElement) enregistrer();
+      }}
+    >
+      {verrou && <p className={t.note}>{TEXTES.reponsesVerrouillees(faites.every(Boolean))}</p>}
 
       <div className={t.crans}>
         {questions.map((q, i) => (
@@ -327,7 +336,7 @@ export default function TambourCineMatch({
           className={`${t.reponse} ${q.matchee ? `${profilStyles.question} ${profilStyles.matchee}` : ""}`}
         >
           {!q.libre && (
-            <select name={`q_${q.key}`} defaultValue={q.liste} disabled={q.verrouillee} aria-label={q.label}>
+            <select name={`q_${q.key}`} defaultValue={q.liste} disabled={fermee(q)} aria-label={q.label}>
               <option value="">Choisir…</option>
               {q.options.map((o) => (
                 <option key={o.slug} value={o.slug}>
@@ -341,8 +350,11 @@ export default function TambourCineMatch({
             defaultValue={q.texteLibre}
             placeholder={q.libre ? "Réel ou imaginaire, qui inviterais-tu ?" : "ou autre chose…"}
             suggestions={q.suggestions}
-            disabled={q.verrouillee}
-            surEntree={() => allerA(i + 1)}
+            disabled={fermee(q)}
+            surEntree={() => {
+              enregistrer();
+              allerA(i + 1);
+            }}
           />
         </div>
       ))}

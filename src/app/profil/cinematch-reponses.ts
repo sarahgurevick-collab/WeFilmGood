@@ -54,7 +54,7 @@ export async function enregistrerReponses(
   const anciennes = ((fiche?.personality_answers ?? {}) as Record<string, string>) ?? {};
   const verrou = reponsesVerrouillees(fiche);
   const nouvelles = { ...anciennes };
-  let refus: string | null = null;
+  let refuse = false;
   let change = false;
 
   for (const r of reponses) {
@@ -63,7 +63,7 @@ export async function enregistrerReponses(
     const avant = anciennes[r.cle];
     if ((valeur ?? undefined) === avant) continue;
     if (verrou && avant) {
-      refus = TEXTES.reponsesVerrouillees;
+      refuse = true;
       continue;
     }
     if (valeur) nouvelles[r.cle] = valeur;
@@ -81,7 +81,7 @@ export async function enregistrerReponses(
       return "Non enregistré. Réessaie.";
     }
   }
-  return refus;
+  return refuse ? TEXTES.reponsesVerrouillees([...cles].every((c) => nouvelles[c])) : null;
 }
 
 /**
