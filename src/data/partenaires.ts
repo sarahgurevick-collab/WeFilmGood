@@ -5,6 +5,9 @@
  * viennent de public/festivals. Originaux : ~/imports/logos-partenaires-wfg1.
  */
 export const PARTENAIRES: { nom: string; logo: string; largeur: number; hauteur: number }[] = [
+  // SACD et copie privée ensemble sur la ligne 1 (13/12, Sarah) : en tête, pour que ce soit vrai sur tous les écrans.
+  { nom: "SACD", logo: "/partenaires/sacd.webp", largeur: 300, hauteur: 150 },
+  { nom: "La culture avec la copie privée", logo: "/partenaires/copie-privee.webp", largeur: 300, hauteur: 126 },
   { nom: "Marché du Film – Festival de Cannes", logo: "/partenaires/marche-du-film.webp", largeur: 259, hauteur: 170 },
   { nom: "Festival du court métrage de Clermont-Ferrand", logo: "/partenaires/clermont-ferrand.webp", largeur: 148, hauteur: 150 },
   { nom: "Séries Mania", logo: "/partenaires/series-mania.webp", largeur: 150, hauteur: 150 },
@@ -16,9 +19,7 @@ export const PARTENAIRES: { nom: string; logo: string; largeur: number; hauteur:
   { nom: "Paris Art & Movie Awards", logo: "/partenaires/paris-art-and-movie.webp", largeur: 208, hauteur: 150 },
   { nom: "Festival du Cinéma Européen de Lille", logo: "/partenaires/cinema-europeen-lille.webp", largeur: 150, hauteur: 150 },
   { nom: "Global Cinema Festival", logo: "/partenaires/global-cinema-festival.webp", largeur: 159, hauteur: 170 },
-  { nom: "SACD", logo: "/partenaires/sacd.webp", largeur: 300, hauteur: 150 },
   { nom: "Sacem", logo: "/partenaires/sacem.webp", largeur: 300, hauteur: 167 },
-  { nom: "La culture avec la copie privée", logo: "/partenaires/copie-privee.webp", largeur: 300, hauteur: 126 },
   { nom: "Film France", logo: "/partenaires/film-france.webp", largeur: 225, hauteur: 150 },
   { nom: "Union des Compositeurs de Musiques de Films", logo: "/partenaires/ucmf.webp", largeur: 300, hauteur: 150 },
   { nom: "Writers' Guild of South Africa", logo: "/partenaires/wgsa.webp", largeur: 300, hauteur: 100 },
