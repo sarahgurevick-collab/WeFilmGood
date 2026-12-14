@@ -103,7 +103,7 @@ export default function GalaxieAccueil({
           aria-label={`${n.nom}, ${n.etiquette}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={n.image} alt="" />
+          <img src={n.image} alt="" style={n.cadrage ? { objectPosition: n.cadrage } : undefined} />
         </button>
         {nomEnVedette === n.id && (
           <span className={styles.bulle} aria-hidden="true">
@@ -189,7 +189,7 @@ export default function GalaxieAccueil({
               <div className={styles.fiche} role="dialog" aria-label={choix.nom}>
                 <div className={styles.ficheHaut}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={choix.image} alt="" className={styles.ficheImage} />
+                  <img src={choix.image} alt="" className={styles.ficheImage} style={choix.cadrage ? { objectPosition: choix.cadrage } : undefined} />
                   <div className={styles.ficheNoms}>
                     <span className={`${styles.bulleEtiquette} ${styles[choix.famille]}`}>
                       {activites(choix.etiquette)}

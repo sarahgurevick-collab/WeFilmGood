@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { CINECRUSH_OUVERT, PROJET_VITRINE } from "@/lib/cinecrush-ouvert";
+import { CINECRUSH_OUVERT, projetVitrineDuJour } from "@/lib/cinecrush-ouvert";
 import { photoNette } from "@/lib/photo";
 
 export type NoeudOrbite = {
@@ -10,6 +10,8 @@ export type NoeudOrbite = {
   /** « Personnage » ou le métier du talent. */
   etiquette: string;
   image: string;
+  /** Le cadrage choisi pour la photo (object-position) ; au centre sinon. */
+  cadrage?: string;
   bio: string;
   /** Profil du talent ; absent pour un personnage. */
   lien?: string;
@@ -52,7 +54,7 @@ export async function chargerProjetOrbite(): Promise<ProjetOrbite | null> {
   const admin = createAdminClient();
   if (!admin) return null;
 
-  // CinéCrush fermé (12/12, Sarah) : le projet d'exemple « MY PROJECT ».
+  // CinéCrush fermé (12/12, Sarah) : un des trois projets d'exemple, un par jour (14/12).
   if (!CINECRUSH_OUVERT) {
     const vitrine = await chargerProjetVitrine(admin);
     if (vitrine) return vitrine;
@@ -97,26 +99,27 @@ export async function chargerProjetOrbite(): Promise<ProjetOrbite | null> {
 }
 
 /**
- * Le projet d'exemple du haut de l'accueil tant que le CinéCrush est fermé
+ * Le projet d'exemple du jour, en haut de l'accueil, tant que le CinéCrush est fermé
  * (12/12/2026, Sarah : « le projet de Nicolas qui sert à faire les tuto »).
  * Tous ses personnages qui ont une photo, même à la description courte, et
  * son porteur. Rien d'un vrai projet ni d'un vrai membre.
  */
 async function chargerProjetVitrine(admin: NonNullable<ReturnType<typeof createAdminClient>>): Promise<ProjetOrbite | null> {
+  const vitrine = projetVitrineDuJour();
   const [{ data: projet }, { data: persos }] = await Promise.all([
     admin
       .from("projects")
       .select("id, title, tagline, owner_id, genre:genres(label_fr)")
-      .eq("id", PROJET_VITRINE)
+      .eq("id", vitrine)
       .maybeSingle<{ id: string; title: string; tagline: string | null; owner_id: string; genre: { label_fr: string } | null }>(),
     admin
       .from("characters")
-      .select("name, biography, photo_path")
-      .eq("project_id", PROJET_VITRINE)
+      .select("name, biography, photo_path, photo_x, photo_y")
+      .eq("project_id", vitrine)
       .not("photo_path", "is", null)
       .order("position")
       .limit(6)
-      .returns<{ name: string; biography: string | null; photo_path: string }[]>(),
+      .returns<{ name: string; biography: string | null; photo_path: string; photo_x: number | null; photo_y: number | null }[]>(),
   ]);
   if (!projet) return null;
 
@@ -159,6 +162,7 @@ async function chargerProjetVitrine(admin: NonNullable<ReturnType<typeof createA
         nom: p.name,
         etiquette: "Personnage",
         image: url.get(p.photo_path) ?? "",
+        cadrage: `${p.photo_x ?? 50}% ${p.photo_y ?? 20}%`,
         bio: (p.biography ?? "").replace(/\s+/g, " ").slice(0, 220),
       }))
       .filter((p) => p.image),
