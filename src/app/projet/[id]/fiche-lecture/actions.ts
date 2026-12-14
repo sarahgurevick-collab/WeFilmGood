@@ -52,8 +52,8 @@ export async function rateReport(formData: FormData) {
 }
 
 /**
- * L'auteur note une ancienne fiche (WFG 1) jamais notée sur WFG 1, s'il le
- * souhaite, et peut changer la note donnée ici (14/12, migration 0470) ;
+ * L'auteur note une ancienne fiche (WFG 1), s'il le souhaite, et peut changer
+ * sa note, même donnée sur WFG 1 (14/12, Sarah, migration 0472) ;
  * aucun rappel pour ces fiches (24/11, Sarah, migration 0328).
  */
 export async function rateLegacyReport(formData: FormData) {

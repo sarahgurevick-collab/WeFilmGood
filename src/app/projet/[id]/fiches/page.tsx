@@ -156,7 +156,7 @@ export default async function FichesDuProjetPage({
                   <p style={{ whiteSpace: "pre-wrap", margin: 0 }}><Surligne texte={f.avis} mots={mots} /></p>
                 </>
               )}
-              {noteDe.has(f.cle) && (!estAuteur || f.noteFigee) ? (
+              {noteDe.has(f.cle) && !estAuteur ? (
                 <p className={formStyles.hint} style={{ marginTop: 24 }}>
                   Tu as attribué <Etoiles note={noteDe.get(f.cle)} taille={20} /> à cette
                   fiche de lecture.

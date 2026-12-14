@@ -12,8 +12,6 @@ export type FicheAffichee = {
   avis: string | null;
   /** La note de l'auteur sur une ancienne fiche, de 1 à 5 (sinon vide). */
   noteAuteur?: number | null;
-  /** Note donnée sur WFG 1 : elle ne change plus. */
-  noteFigee?: boolean;
 };
 
 /**
@@ -39,7 +37,6 @@ export async function chargerFiches(
       wfg_review: string | null;
       read_at: string | null;
       author_rating: number | null;
-      note_auteur_le: string | null;
     }[])
       // Une lecture attribuée sur WFG 1 mais jamais rédigée là-bas laisse
       // une fiche vide (ni texte, ni avis, note à 0) : elle n'est ni
@@ -53,7 +50,6 @@ export async function chargerFiches(
       html: true,
       avis: f.wfg_review,
       noteAuteur: noteSatisfaction(f.author_rating),
-      noteFigee: Boolean(f.author_rating) && !f.note_auteur_le,
     })),
     ...((publiees ?? []) as {
       report_id: string;
