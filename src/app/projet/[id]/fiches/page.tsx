@@ -156,7 +156,7 @@ export default async function FichesDuProjetPage({
                   <p style={{ whiteSpace: "pre-wrap", margin: 0 }}><Surligne texte={f.avis} mots={mots} /></p>
                 </>
               )}
-              {noteDe.has(f.cle) ? (
+              {noteDe.has(f.cle) && (!estAuteur || f.noteFigee) ? (
                 <p className={formStyles.hint} style={{ marginTop: 24 }}>
                   Tu as attribué <JaugeSatisfaction position={noteDe.get(f.cle)!} taille={36} /> à cette
                   fiche de lecture.
@@ -165,16 +165,28 @@ export default async function FichesDuProjetPage({
                 // Le cercle sous chaque analyse sans note, ancienne (WFG 1,
                 // sans rappel) ou nouvelle : chaque lecteur a sa note, une
                 // bonne fiche ne paie pas pour une autre (24/11, Sarah).
-                <form action={f.cle.startsWith("p") ? rateReport : rateLegacyReport} style={{ marginTop: 24 }}>
+                // La note donnée reste modifiable : il suffit de cliquer sur un
+                // autre quart (14/12, Sarah).
+                <form key={noteDe.get(f.cle) ?? 0} action={f.cle.startsWith("p") ? rateReport : rateLegacyReport} style={{ marginTop: 24 }}>
                   <input type="hidden" name={f.cle.startsWith("p") ? "report_id" : "legacy_review_id"} value={f.cle.slice(1)} />
                   <input type="hidden" name="project_id" value={id} />
                   <input type="hidden" name="retour" value={`/projet/${id}/fiches`} />
-                  <div className={formStyles.field}>
-                    <span>Note cette analyse</span>
-                    <div>
-                      <ChoixJauge taille={132} envoiDirect />
+                  {noteDe.has(f.cle) ? (
+                    <p className={formStyles.hint}>
+                      Tu as attribué{" "}
+                      <span style={{ display: "inline-block", verticalAlign: "middle", margin: "0 8px" }}>
+                        <ChoixJauge taille={132} envoiDirect actuelle={noteDe.get(f.cle)} />
+                      </span>{" "}
+                      à cette fiche de lecture.
+                    </p>
+                  ) : (
+                    <div className={formStyles.field}>
+                      <span>Note cette analyse</span>
+                      <div>
+                        <ChoixJauge taille={132} envoiDirect />
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </form>
               ) : null}
             </details>

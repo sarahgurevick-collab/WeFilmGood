@@ -21,11 +21,15 @@ export async function rateReport(formData: FormData) {
     redirect(`/projet/${projectId}/fiche-lecture`);
   }
 
-  await supabase.from("reading_report_ratings").insert({
+  // L'auteur peut revenir sur sa note : la dernière remplace la précédente
+  // (14/12, Sarah, migration 0470).
+  const { error } = await supabase.from("reading_report_ratings").upsert({
     reading_report_id: reportId,
     rated_by: user.id,
     stars,
+    rated_at: new Date().toISOString(),
   });
+  if (error) console.error("rateReport", error.message);
 
   revalidatePath(`/projet/${projectId}/fiche-lecture`);
   // Depuis le bandeau « Notez votre fiche de lecture » (04/11) : retour à la page d'où l'on vient.
@@ -37,7 +41,8 @@ export async function rateReport(formData: FormData) {
 }
 
 /**
- * L'auteur note une ancienne fiche (WFG 1) jamais notée, s'il le souhaite ;
+ * L'auteur note une ancienne fiche (WFG 1) jamais notée sur WFG 1, s'il le
+ * souhaite, et peut changer la note donnée ici (14/12, migration 0470) ;
  * aucun rappel pour ces fiches (24/11, Sarah, migration 0328).
  */
 export async function rateLegacyReport(formData: FormData) {

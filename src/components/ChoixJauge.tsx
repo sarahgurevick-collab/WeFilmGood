@@ -21,24 +21,30 @@ const QUARTS = [
  *
  * `envoiDirect` : le clic envoie le formulaire, sans bouton (le bandeau).
  * Sinon la note est choisie, puis envoyée avec le bouton du formulaire.
+ *
+ * `actuelle` : la note déjà donnée, que l'auteur peut changer d'un clic
+ * (14/12, Sarah) ; les autres quarts restent visibles dans leur couleur.
  */
 export default function ChoixJauge({
   taille = 120,
   envoiDirect = false,
   surDisque = false,
+  actuelle = null,
 }: {
   taille?: number;
   envoiDirect?: boolean;
   surDisque?: boolean;
+  actuelle?: number | null;
 }) {
   const [choix, setChoix] = useState<number | null>(null);
   const [survol, setSurvol] = useState<number | null>(null);
   const boutons = useRef<(HTMLButtonElement | null)[]>([]);
-  const montre = envoiDirect && choix ? choix : (survol ?? choix);
+  const enCours = envoiDirect && choix ? choix : (survol ?? choix);
+  const montre = enCours ?? actuelle;
 
   const choisir = (q: number) => {
     if (envoiDirect) {
-      if (choix) return;
+      if (choix || q === actuelle) return;
       setChoix(q);
       // Le temps de voir le cercle se remplir, puis la note part.
       window.setTimeout(() => boutons.current[q - 1]?.click(), 450);
@@ -49,7 +55,7 @@ export default function ChoixJauge({
 
   return (
     <span
-      className={[styles.choix, surDisque && styles.surDisque, montre && styles.choisi].filter(Boolean).join(" ")}
+      className={[styles.choix, surDisque && styles.surDisque, enCours && styles.choisi].filter(Boolean).join(" ")}
       role={envoiDirect ? "group" : "radiogroup"}
       aria-label="Note cette analyse"
     >

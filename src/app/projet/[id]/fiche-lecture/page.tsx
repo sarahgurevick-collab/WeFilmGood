@@ -1,6 +1,5 @@
 import Link from "next/link";
 import ChoixJauge from "@/components/ChoixJauge";
-import JaugeSatisfaction from "@/components/JaugeSatisfaction";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
@@ -75,11 +74,17 @@ export default async function FicheLecturePage({
       <h2 className={styles.subhead}>Ta satisfaction</h2>
 
       {rating ? (
-        <p className={formStyles.hint}>
-          Tu as attribué{" "}
-          <JaugeSatisfaction position={rating.stars} taille={36} />{" "}
-          à cette fiche de lecture.
-        </p>
+        <form key={rating.stars} action={rateReport}>
+          <input type="hidden" name="report_id" value={report.report_id} />
+          <input type="hidden" name="project_id" value={id} />
+          <p className={formStyles.hint}>
+            Tu as attribué{" "}
+            <span style={{ display: "inline-block", verticalAlign: "middle", margin: "0 8px" }}>
+              <ChoixJauge taille={132} envoiDirect actuelle={rating.stars} />
+            </span>{" "}
+            à cette fiche de lecture.
+          </p>
+        </form>
       ) : (
         <form className={formStyles.form} action={rateReport}>
           <input type="hidden" name="report_id" value={report.report_id} />
