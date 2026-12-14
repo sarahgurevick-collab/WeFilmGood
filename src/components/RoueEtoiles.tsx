@@ -88,9 +88,14 @@ export default function RoueEtoiles({ actuelle = null }: { actuelle?: number | n
             geste.current = null;
             setEnMain(false);
             if (g.bouge) return aller(position);
-            // Un simple clic : la ligne touchée vient au centre.
+            // Un simple clic : la ligne touchée vient au centre. Sur la ligne
+            // du centre, l'étoile touchée donne la note.
             const r = e.currentTarget.getBoundingClientRect();
-            aller(note - Math.round((e.clientY - r.top - r.height / 2) / CRAN));
+            const lignes = Math.round((e.clientY - r.top - r.height / 2) / CRAN);
+            if (lignes) return aller(note - lignes);
+            // Le chiffre puis cinq étoiles, centrés : 24 + 5 × 26 + 5 × 6 = 184 px.
+            const etoile = Math.floor((e.clientX - (r.left + r.width / 2 - 92 + 27)) / 32) + 1;
+            if (etoile >= 1 && etoile <= MAX) aller(etoile);
           }}
           onPointerCancel={() => {
             geste.current = null;

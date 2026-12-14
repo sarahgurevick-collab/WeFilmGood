@@ -15,7 +15,9 @@
 
 .roue {
   position: relative;
-  flex: 0 1 250px;
+  /* Une vraie largeur : avec « flex: 0 1 250px », la roue se réduisait à zéro. */
+  width: 250px;
+  flex: 0 1 auto;
   min-width: 0;
   height: 240px;
   overflow: hidden;
