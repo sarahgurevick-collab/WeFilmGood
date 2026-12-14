@@ -158,8 +158,7 @@ export default async function FichesDuProjetPage({
               )}
               {noteDe.has(f.cle) && !estAuteur ? (
                 <p className={formStyles.hint} style={{ marginTop: 24 }}>
-                  Tu as attribué <Etoiles note={noteDe.get(f.cle)} taille={20} /> à cette
-                  fiche de lecture.
+                  L&apos;auteur a attribué <Etoiles note={noteDe.get(f.cle)} taille={20} /> à cette fiche de lecture.
                 </p>
               ) : estAuteur ? (
                 // La roue sous chaque analyse sans note, ancienne (WFG 1,
