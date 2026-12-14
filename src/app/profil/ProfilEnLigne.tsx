@@ -341,6 +341,8 @@ export default function ProfilEnLigne({
   // ---- Ce que montre le chapeau, à jour de ce qu'on vient de choisir.
   const libelleCategorie = cinefan ? "CinéFan" : CATEGORIES.find((c) => c.value === categorie)?.label;
   const metiersRanges = [...METIERS_PRINCIPAUX, ...METIERS_SECONDAIRES].filter((m) => metiers.includes(m));
+  // Sans répéter la catégorie, comme sur la fiche du membre (« Producteur · Producteur », 14/12).
+  const metiersAffiches = metiersRanges.map((m) => libellesMetiers[m]).filter((l) => l !== libelleCategorie).slice(0, 3);
   // Un pays repris de WFG 1 en toutes lettres (« France ») reste affiché tel quel.
   const nomPays =
     PAYS.find((x) => x.code === textes.country)?.nom ??
@@ -401,9 +403,9 @@ export default function ProfilEnLigne({
         </Explication>}
 
         <div className={p.infos}>
-          {(libelleCategorie || metiersRanges.length > 0) && (
+          {(libelleCategorie || metiersAffiches.length > 0) && (
             <p className={profilStyles.afficheLigne}>
-              {[libelleCategorie, metiersRanges.slice(0, 3).map((m) => libellesMetiers[m]).join(", ")]
+              {[libelleCategorie, metiersAffiches.join(", ")]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
