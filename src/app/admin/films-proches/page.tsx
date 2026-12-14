@@ -257,6 +257,15 @@ export default async function FilmsProchesPage({
     filmsParTitre = (ft.data ?? []) as FilmTrouve[];
   }
 
+  // Documentaires venus de dokweb (14/12) : les sociétés à qui demander l'autorisation.
+  const { data: contacts } = films.length
+    ? await supabase.rpc("films_contacts_des", { p_ids: films.map((f) => f.film_id) })
+    : { data: [] };
+  const contactsDe = new Map<number, { societe: string; emails: string[] }[]>();
+  for (const c of (contacts ?? []) as { film_id: number; societe: string; emails: string[] }[]) {
+    contactsDe.set(c.film_id, [...(contactsDe.get(c.film_id) ?? []), c]);
+  }
+
   const pertinence = (n: number | null) => (
     <span style={{ fontWeight: 700, whiteSpace: "nowrap" }}>{n ?? 0} %</span>
   );
@@ -518,6 +527,17 @@ export default async function FilmsProchesPage({
                               · {autresMots.join(", ")}
                             </span>
                           )}
+                          {contactsDe.get(f.film_id)?.map((c, i) => (
+                            <span key={i} style={{ display: "block", fontSize: 13 }}>
+                              {c.societe}
+                              {c.emails.map((e) => (
+                                <span key={e}>
+                                  {" · "}
+                                  <a href={`mailto:${e}`}>{e}</a>
+                                </span>
+                              ))}
+                            </span>
+                          ))}
                           {f.cites && f.cites.length > 0 && (
                             <span style={{ display: "block", fontSize: 13 }}>
                               Cité dans la fiche de lecture de :{" "}
