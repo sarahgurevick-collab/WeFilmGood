@@ -188,9 +188,23 @@ export async function enregistrerChampProfil(champ: ChampProfil, valeur: string)
 export async function enregistrerOuiNon(
   question: "agent_reponse" | "site_reponse" | "reseaux_reponse",
   oui: boolean,
+  /** « Non » posé par le site, pas par le membre : ne vaut que sans réponse, et n'efface aucun lien (14/12). */
+  parDefaut = false,
 ): Promise<Retour> {
   const { supabase, user } = await membre();
   if (!user) return { ok: false, message: "Connexion requise." };
+
+  if (parDefaut) {
+    // Un lien posé entre-temps par l'administration vaut une réponse.
+    const { data: profil } = await supabase.from("profiles").select("website").eq("id", user.id).maybeSingle();
+    const { count } = await supabase
+      .from("profile_social_links")
+      .select("network", { count: "exact", head: true })
+      .eq("profile_id", user.id);
+    if (question === "site_reponse" ? profil?.website : count) return { ok: true };
+    const { error } = await supabase.from("profiles").update({ [question]: false }).eq("id", user.id).is(question, null);
+    return error ? { ok: false } : fini();
+  }
 
   let maj: Record<string, unknown> = { [question]: oui };
   if (question === "agent_reponse" && !oui) maj = { ...maj, agent_name: null };
@@ -248,16 +262,27 @@ export async function enregistrerCategorie(category: string, reference: string):
     };
   }
 
+  const { data: avant } = await supabase.from("profiles").select("category, website").eq("id", user.id).maybeSingle();
+  // L'auteur qui devient producteur ou autre talent garde son site : la
+  // référence va prendre sa place, il se range avec ses réseaux (14/12).
+  if (doitProuver && avant?.category === "auteur" && avant.website && avant.website !== website) {
+    const { error: refus } = await supabase
+      .from("profile_social_links")
+      .upsert({ profile_id: user.id, network: "site", url: avant.website }, { onConflict: "profile_id,network", ignoreDuplicates: true });
+    if (refus) return { ok: false, message: "Non enregistré. Réessaie." };
+  }
+
   const { error } = await supabase.rpc("choisir_categorie", { p_category: category });
   if (error) {
     console.error("Catégorie refusée :", error.message);
     return { ok: false, message: "Non enregistré. Réessaie." };
   }
   if (doitProuver) {
-    await supabase
+    const { error: refus } = await supabase
       .from("profiles")
       .update({ website, updated_at: new Date().toISOString() })
       .eq("id", user.id);
+    if (refus) return { ok: false, message: "Non enregistré. Réessaie." };
   }
   return fini();
 }

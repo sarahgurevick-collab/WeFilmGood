@@ -170,14 +170,16 @@ export default function ProfilEnLigne({
     // resterait dans « Il manque » sans qu'on puisse répondre non.
     if (retour.ok && champ === "biofilmo") {
       if (categorie === "auteur" && donnees.site_reponse === null && !ouiNon.site_reponse) {
-        enregistrerOuiNon("site_reponse", false).catch(() => undefined);
+        enregistrerOuiNon("site_reponse", false, true).catch(() => undefined);
       }
       if (donnees.reseaux_reponse === null && !ouiNon.reseaux_reponse) {
-        enregistrerOuiNon("reseaux_reponse", false).catch(() => undefined);
+        enregistrerOuiNon("reseaux_reponse", false, true).catch(() => undefined);
       }
     }
-    // Refusé (champ obligatoire vidé) : l'ancienne valeur revient.
-    else setTextes((avant) => ({ ...avant, [champ]: enregistres[champ] ?? "" }));
+    // Refusé (champ obligatoire vidé) : l'ancienne valeur revient. Seulement
+    // si c'est refusé : du 06 au 14/12, elle revenait aussi après un
+    // enregistrement réussi, et repartait par-dessus la nouvelle au passage suivant.
+    if (!retour.ok) setTextes((avant) => ({ ...avant, [champ]: enregistres[champ] ?? "" }));
     signe(champ, retour);
   };
   const ecrire = (champ: ChampProfil) => (e: { target: { value: string } }) =>
@@ -211,6 +213,8 @@ export default function ProfilEnLigne({
   // « Auteur » par erreur perdrait sa validation : il confirme d'un bouton.
   const choisir = (valeur: string) => {
     setChoix(valeur);
+    // L'IMDb déjà donné comme auteur devient la référence proposée (14/12, Sarah : Bruno Ballouard).
+    if ((valeur === "producteur" || valeur === "talent") && !reference.trim()) setReference((textes.imdb ?? "").trim());
     setSignes((avant) => ({ ...avant, categorie: "" }));
     if (valeur === "auteur" && !categorie) {
       enregistrerCategorie("auteur", "")
