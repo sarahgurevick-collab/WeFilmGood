@@ -7,7 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import NavAdmin from "../NavAdmin";
 import styles from "../admin.module.css";
 import PoserPhotoProfil from "./PoserPhotoProfil";
-import PageImdb from "./PageImdb";
+import LiensTalent from "./LiensTalent";
+import { liensDuTalent } from "./liens";
 import RienTrouve from "./RienTrouve";
 
 /**
@@ -83,15 +84,18 @@ export default async function BioSansPhotoPage({
   const page = Math.min(nbPages, Math.max(1, Number(sp.page) || 1));
   const visibles = lignes.slice((page - 1) * PAR_PAGE, page * PAR_PAGE);
 
-  // La page IMDb déjà donnée : avec les réseaux pour un auteur, en référence pour les autres.
-  const { data: liensImdb } = await admin!
+  // Les liens déjà donnés : page IMDb, Unifrance ou site.
+  const { data: reseaux } = await admin!
     .from("profile_social_links")
-    .select("profile_id, url")
-    .eq("network", "imdb")
+    .select("profile_id, network, url")
+    .in("network", ["imdb", "site"])
     .in("profile_id", visibles.map((l) => l.id));
-  const imdbAuteurs = new Map((liensImdb ?? []).map((l) => [l.profile_id as string, l.url as string]));
-  const imdbDe = (l: Ligne) =>
-    l.category === "auteur" ? (imdbAuteurs.get(l.id) ?? "") : /imdb\.com/i.test(l.website ?? "") ? l.website! : "";
+  const liensDe = (l: Ligne) =>
+    liensDuTalent(
+      l.category,
+      l.website,
+      ((reseaux ?? []) as { profile_id: string; network: string; url: string }[]).filter((r) => r.profile_id === l.id),
+    );
 
   return (
     <PageShell nav="admin" avantTitre={<NavAdmin />} title="Bio sans photo" theme="clair">
@@ -156,7 +160,7 @@ export default async function BioSansPhotoPage({
                       Chercher une photo
                     </a>
                   )}
-                  <PageImdb profileId={l.id} depart={imdbDe(l)} />
+                  <LiensTalent profileId={l.id} depart={liensDe(l)} />
                   <RienTrouve profileId={l.id} />
                 </td>
                 <td style={{ fontSize: 13, verticalAlign: "top" }}>
