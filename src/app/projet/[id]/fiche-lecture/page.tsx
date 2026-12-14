@@ -1,5 +1,6 @@
 import Link from "next/link";
-import ChoixJauge from "@/components/ChoixJauge";
+import Etoiles from "@/components/Etoiles";
+import RoueEtoiles from "@/components/RoueEtoiles";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
@@ -73,35 +74,19 @@ export default async function FicheLecturePage({
 
       <h2 className={styles.subhead}>Ta satisfaction</h2>
 
-      {rating ? (
-        <form key={rating.stars} action={rateReport}>
-          <input type="hidden" name="report_id" value={report.report_id} />
-          <input type="hidden" name="project_id" value={id} />
+      <form key={rating?.stars ?? 0} className={formStyles.form} action={rateReport}>
+        <input type="hidden" name="report_id" value={report.report_id} />
+        <input type="hidden" name="project_id" value={id} />
+        {rating && (
           <p className={formStyles.hint}>
-            Tu as attribué{" "}
-            <span style={{ display: "inline-block", verticalAlign: "middle", margin: "0 8px" }}>
-              <ChoixJauge taille={132} envoiDirect actuelle={rating.stars} />
-            </span>{" "}
-            à cette fiche de lecture.
+            Tu as attribué <Etoiles note={rating.stars} taille={20} /> à cette fiche de lecture.
           </p>
-        </form>
-      ) : (
-        <form className={formStyles.form} action={rateReport}>
-          <input type="hidden" name="report_id" value={report.report_id} />
-          <input type="hidden" name="project_id" value={id} />
-          <div className={formStyles.field}>
-            <span>Note cette analyse</span>
-            {/* Un cercle à quatre positions, aux couleurs du logo, à la place des
-                cinq emojis (21/11, Sarah) ; la note va de 1 à 4. */}
-            <div>
-              <ChoixJauge taille={132} />
-            </div>
-          </div>
-          <button type="submit" className={formStyles.submit}>
-            Envoyer
-          </button>
-        </form>
-      )}
+        )}
+        <div className={formStyles.field}>
+          {!rating && <span>Note cette analyse</span>}
+          <RoueEtoiles actuelle={rating?.stars} />
+        </div>
+      </form>
 
       <p className={formStyles.linkRow} style={{ marginTop: 32 }}>
         <Link href={`/projet/${id}`}>Retour au projet</Link>

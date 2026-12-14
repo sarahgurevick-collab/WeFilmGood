@@ -1,5 +1,5 @@
 import { ficheHeriteeEnHtml } from "@/lib/sanitize";
-import { positionDepuisCinq } from "@/lib/satisfaction";
+import { noteSatisfaction } from "@/lib/satisfaction";
 import type { createClient } from "@/lib/supabase/server";
 
 export type FicheAffichee = {
@@ -10,7 +10,7 @@ export type FicheAffichee = {
   contenu: string | null;
   html: boolean;
   avis: string | null;
-  /** La note de l'auteur sur une ancienne fiche, de 1 à 4 (sinon vide). */
+  /** La note de l'auteur sur une ancienne fiche, de 1 à 5 (sinon vide). */
   noteAuteur?: number | null;
   /** Note donnée sur WFG 1 : elle ne change plus. */
   noteFigee?: boolean;
@@ -52,7 +52,7 @@ export async function chargerFiches(
       contenu: ficheHeriteeEnHtml(f.content),
       html: true,
       avis: f.wfg_review,
-      noteAuteur: positionDepuisCinq(f.author_rating),
+      noteAuteur: noteSatisfaction(f.author_rating),
       noteFigee: Boolean(f.author_rating) && !f.note_auteur_le,
     })),
     ...((publiees ?? []) as {

@@ -1,6 +1,6 @@
 import CoeurNote from "@/components/CoeurNote";
-import ChoixJauge from "@/components/ChoixJauge";
-import JaugeSatisfaction from "@/components/JaugeSatisfaction";
+import RoueEtoiles from "@/components/RoueEtoiles";
+import Etoiles from "@/components/Etoiles";
 import { rateLegacyReport, rateReport } from "../fiche-lecture/actions";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -158,35 +158,28 @@ export default async function FichesDuProjetPage({
               )}
               {noteDe.has(f.cle) && (!estAuteur || f.noteFigee) ? (
                 <p className={formStyles.hint} style={{ marginTop: 24 }}>
-                  Tu as attribué <JaugeSatisfaction position={noteDe.get(f.cle)!} taille={36} /> à cette
+                  Tu as attribué <Etoiles note={noteDe.get(f.cle)} taille={20} /> à cette
                   fiche de lecture.
                 </p>
               ) : estAuteur ? (
-                // Le cercle sous chaque analyse sans note, ancienne (WFG 1,
+                // La roue sous chaque analyse sans note, ancienne (WFG 1,
                 // sans rappel) ou nouvelle : chaque lecteur a sa note, une
                 // bonne fiche ne paie pas pour une autre (24/11, Sarah).
-                // La note donnée reste modifiable : il suffit de cliquer sur un
-                // autre quart (14/12, Sarah).
+                // La note donnée reste modifiable : la roue s'ouvre
+                // dessus (14/12, Sarah).
                 <form key={noteDe.get(f.cle) ?? 0} action={f.cle.startsWith("p") ? rateReport : rateLegacyReport} style={{ marginTop: 24 }}>
                   <input type="hidden" name={f.cle.startsWith("p") ? "report_id" : "legacy_review_id"} value={f.cle.slice(1)} />
                   <input type="hidden" name="project_id" value={id} />
                   <input type="hidden" name="retour" value={`/projet/${id}/fiches`} />
-                  {noteDe.has(f.cle) ? (
+                  {noteDe.has(f.cle) && (
                     <p className={formStyles.hint}>
-                      Tu as attribué{" "}
-                      <span style={{ display: "inline-block", verticalAlign: "middle", margin: "0 8px" }}>
-                        <ChoixJauge taille={132} envoiDirect actuelle={noteDe.get(f.cle)} />
-                      </span>{" "}
-                      à cette fiche de lecture.
+                      Tu as attribué <Etoiles note={noteDe.get(f.cle)} taille={20} /> à cette fiche de lecture.
                     </p>
-                  ) : (
-                    <div className={formStyles.field}>
-                      <span>Note cette analyse</span>
-                      <div>
-                        <ChoixJauge taille={132} envoiDirect />
-                      </div>
-                    </div>
                   )}
+                  <div className={formStyles.field}>
+                    {!noteDe.has(f.cle) && <span>Note cette analyse</span>}
+                    <RoueEtoiles actuelle={noteDe.get(f.cle)} />
+                  </div>
                 </form>
               ) : null}
             </details>

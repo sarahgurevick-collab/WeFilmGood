@@ -1,7 +1,7 @@
 import Link from "next/link";
 import RecapSatisfaction from "@/app/admin/lecteurs/RecapSatisfaction";
-import JaugeSatisfaction from "@/components/JaugeSatisfaction";
-import { positionDepuisCinq } from "@/lib/satisfaction";
+import Etoiles from "@/components/Etoiles";
+import { noteSatisfaction } from "@/lib/satisfaction";
 import formStyles from "@/components/form.module.css";
 import styles from "./lecteur.module.css";
 import { etablirFacture } from "./mes-fiches/actions";
@@ -95,7 +95,7 @@ export default async function FichesDuLecteur({
     (f) => f.facturable_le && (f.invoice_id || !f.payee_le),
   );
 
-  const notes = [...(reports ?? []).map((r) => r.rating?.stars), ...lectures.map((f) => positionDepuisCinq(f.author_rating))];
+  const notes = [...(reports ?? []).map((r) => r.rating?.stars), ...lectures.map((f) => noteSatisfaction(f.author_rating))];
 
   return (
     <>
@@ -156,7 +156,7 @@ export default async function FichesDuLecteur({
                   </td>
                   <td>{r.score ?? "—"} / 200</td>
                   <td>{STATUTS[r.status] ?? r.status}</td>
-                  <td className={styles.emojiCellule}><JaugeSatisfaction position={r.rating?.stars} /></td>
+                  <td className={styles.emojiCellule}><Etoiles note={r.rating?.stars} /></td>
                   <td>{r.payment_status === "payee" ? "Payée" : "Due"}</td>
                 </tr>
               ))}
@@ -186,7 +186,7 @@ export default async function FichesDuLecteur({
                   </td>
                   <td>{f.final_mark ?? "—"} / 200</td>
                   <td>{STATUTS.validee_admin}</td>
-                  <td className={styles.emojiCellule}><JaugeSatisfaction position={positionDepuisCinq(f.author_rating)} /></td>
+                  <td className={styles.emojiCellule}><Etoiles note={noteSatisfaction(f.author_rating)} /></td>
                   <td>{f.payee_le ? "Payée" : "Due"}</td>
                 </tr>
               ))}
@@ -252,7 +252,7 @@ export default async function FichesDuLecteur({
                       : "—"}
                   </td>
                   <td>{f.final_mark ?? "—"}</td>
-                  <td className={styles.emojiCellule}><JaugeSatisfaction position={positionDepuisCinq(f.author_rating)} /></td>
+                  <td className={styles.emojiCellule}><Etoiles note={noteSatisfaction(f.author_rating)} /></td>
                 </tr>
               ))}
             </tbody>

@@ -1,0 +1,25 @@
+/* La note de l'auteur en étoiles (14/12/2026, Sarah). */
+.etoiles {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.pleine,
+.vide {
+  flex: none;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.pleine {
+  fill: #f2c230;
+  stroke: #f2c230;
+}
+
+.vide {
+  fill: none;
+  stroke: var(--dim);
+}

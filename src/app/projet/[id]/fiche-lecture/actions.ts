@@ -2,7 +2,18 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { noteSatisfaction } from "@/lib/satisfaction";
 import { createClient } from "@/lib/supabase/server";
+
+/**
+ * La note choisie sur la roue, de 1 à 5 (champ « note », 14/12). Une page
+ * restée ouverte avec l'ancien cercle envoie encore « stars », de 1 à 4.
+ */
+function noteEnvoyee(formData: FormData): number | null {
+  const ancienne = Number(formData.get("stars"));
+  const note = formData.has("note") ? Number(formData.get("note")) : ancienne > 1 ? ancienne + 1 : ancienne;
+  return noteSatisfaction(note);
+}
 
 export async function rateReport(formData: FormData) {
   const supabase = await createClient();
@@ -12,12 +23,12 @@ export async function rateReport(formData: FormData) {
 
   const reportId = formData.get("report_id") as string;
   const projectId = formData.get("project_id") as string;
-  const stars = Number(formData.get("stars"));
+  const stars = noteEnvoyee(formData);
 
   if (!user) {
     redirect(`/connexion?next=/projet/${projectId}/fiche-lecture`);
   }
-  if (!Number.isInteger(stars) || stars < 1 || stars > 4) {
+  if (!stars) {
     redirect(`/projet/${projectId}/fiche-lecture`);
   }
 
@@ -52,10 +63,10 @@ export async function rateLegacyReport(formData: FormData) {
   } = await supabase.auth.getUser();
   const projectId = formData.get("project_id") as string;
   const legacyId = Number(formData.get("legacy_review_id"));
-  const stars = Number(formData.get("stars"));
+  const stars = noteEnvoyee(formData);
   const retour = `/projet/${projectId}/fiches`;
   if (!user) redirect(`/connexion?next=${retour}`);
-  if (Number.isInteger(legacyId) && Number.isInteger(stars) && stars >= 1 && stars <= 4) {
+  if (Number.isInteger(legacyId) && stars) {
     await supabase.rpc("noter_ancienne_fiche", { p_legacy_review_id: legacyId, p_position: stars });
   }
   revalidatePath(retour);

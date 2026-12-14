@@ -40,8 +40,9 @@
 
 .emoji {
   position: absolute;
-  bottom: -38px;
-  line-height: 0;
+  bottom: -32px;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .legende {

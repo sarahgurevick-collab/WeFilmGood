@@ -1,7 +1,7 @@
 import Link from "next/link";
 import formStyles from "@/components/form.module.css";
-import JaugeSatisfaction from "@/components/JaugeSatisfaction";
-import { COULEURS_SATISFACTION, positionDepuisCinq } from "@/lib/satisfaction";
+import Etoiles from "@/components/Etoiles";
+import { NOTES_SATISFACTION, noteSatisfaction } from "@/lib/satisfaction";
 import { createAdminClient } from "@/lib/supabase/admin";
 import adminStyles from "../admin.module.css";
 import styles from "./page.module.css";
@@ -37,7 +37,7 @@ export default async function AnciensLecteurs({ satisfaction }: { satisfaction: 
     const e = parAncien.get(f.reader_legacy_id) ?? { n: 0, derniere: null, notes: [] };
     e.n += 1;
     if (f.read_at && (!e.derniere || f.read_at > e.derniere)) e.derniere = f.read_at;
-    const position = positionDepuisCinq(f.author_rating);
+    const position = noteSatisfaction(f.author_rating);
     if (position) e.notes.push(position);
     parAncien.set(f.reader_legacy_id, e);
   }
@@ -101,11 +101,11 @@ export default async function AnciensLecteurs({ satisfaction }: { satisfaction: 
                 {satisfaction && (
                   <td className={styles.satisfaction}>
                     <Link href={`/admin/lecteurs/ancien/${l.id}`}>
-                      {COULEURS_SATISFACTION.map((couleur, i) => {
-                        const n = l.notes.filter((x) => x === i + 1).length;
+                      {NOTES_SATISFACTION.map((note) => {
+                        const n = l.notes.filter((x) => x === note).length;
                         return (
-                          <span key={couleur} className={n ? undefined : styles.satisfactionZero}>
-                            <JaugeSatisfaction position={i + 1} taille={18} sansChiffre /> {n}
+                          <span key={note} className={n ? undefined : styles.satisfactionZero}>
+                            <Etoiles note={note} courte taille={14} /> {n}
                           </span>
                         );
                       })}

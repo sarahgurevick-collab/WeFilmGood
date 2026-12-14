@@ -10,8 +10,8 @@ import { prendreLaPlace } from "../profils/prise-de-place";
 import styles from "./page.module.css";
 import CasesAffichage from "./CasesAffichage";
 import AnciensLecteurs from "./AnciensLecteurs";
-import JaugeSatisfaction from "@/components/JaugeSatisfaction";
-import { COULEURS_SATISFACTION, positionDepuisCinq, positionSatisfaction } from "@/lib/satisfaction";
+import Etoiles from "@/components/Etoiles";
+import { NOTES_SATISFACTION, noteSatisfaction } from "@/lib/satisfaction";
 import FiltresAuto from "./FiltresAuto";
 import FormatsLecteur from "./FormatsLecteur";
 import DisponibiliteLecteur from "./DisponibiliteLecteur";
@@ -220,8 +220,7 @@ export default async function MembresPage({
   // Pour les lecteurs (27/09, l'ancienne page Lecteurs rejoint celle-ci) :
   // le nombre de fiches et la date de la dernière, WFG 1 et WFG 2 réunis.
   // Et, derrière « Affichage », la satisfaction des auteurs (04/11) : combien
-  // de fiches ont reçu chaque position (quatre depuis le 21/11 ; les notes
-  // sur cinq de WFG 1 sont converties).
+  // de fiches ont reçu chaque note, de une à cinq étoiles (14/12).
   const fichesDe = new Map<string, { n: number; derniere: string | null; notes: number[] }>();
   if (service && (sp.metier === "Lecteur" || String(sp.aff ?? "").includes("satisfaction"))) {
     const ids = lignesLecteur.map((r) => r.profile_id);
@@ -240,7 +239,7 @@ export default async function MembresPage({
       if (date && (!e.derniere || date > e.derniere)) e.derniere = date;
       fichesDe.set(id, e);
     };
-    for (const f of nouvelles ?? []) ajoute(f.reader_id, f.submitted_at, positionSatisfaction(f.rating?.stars));
+    for (const f of nouvelles ?? []) ajoute(f.reader_id, f.submitted_at, noteSatisfaction(f.rating?.stars));
     const parAncien = new Map((anciensIds ?? []).map((p) => [p.legacy_user_id as number, p.id as string]));
     if (parAncien.size) {
       // Plus de 1 000 fiches : l'API n'en rend que 1 000 par lecture.
@@ -252,7 +251,7 @@ export default async function MembresPage({
           .neq("statut", 0)
           .order("legacy_review_id")
           .range(debut, debut + 999);
-        for (const f of anciennes ?? []) ajoute(parAncien.get(f.reader_legacy_id)!, f.read_at, positionDepuisCinq(f.author_rating));
+        for (const f of anciennes ?? []) ajoute(parAncien.get(f.reader_legacy_id)!, f.read_at, noteSatisfaction(f.author_rating));
         if (!anciennes || anciennes.length < 1000) break;
       }
     }
@@ -700,11 +699,11 @@ export default async function MembresPage({
                   <td className={styles.satisfaction}>
                     {fichesDe.has(m.profile_id) ? (
                       <Link href={`/admin/lecteurs/${m.profile_id}`}>
-                        {COULEURS_SATISFACTION.map((couleur, i) => {
-                          const n = fichesDe.get(m.profile_id)!.notes.filter((x) => x === i + 1).length;
+                        {NOTES_SATISFACTION.map((note) => {
+                          const n = fichesDe.get(m.profile_id)!.notes.filter((x) => x === note).length;
                           return (
-                            <span key={couleur} className={n ? undefined : styles.satisfactionZero}>
-                              <JaugeSatisfaction position={i + 1} taille={18} sansChiffre /> {n}
+                            <span key={note} className={n ? undefined : styles.satisfactionZero}>
+                              <Etoiles note={note} courte taille={14} /> {n}
                             </span>
                           );
                         })}

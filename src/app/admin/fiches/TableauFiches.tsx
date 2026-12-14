@@ -1,7 +1,7 @@
 "use client";
 
 import CoeurNote from "@/components/CoeurNote";
-import JaugeSatisfaction from "@/components/JaugeSatisfaction";
+import Etoiles from "@/components/Etoiles";
 import { useMemo, useState, type ReactNode } from "react";
 import MenuCases from "./MenuCases";
 import adminStyles from "../admin.module.css";
@@ -323,10 +323,10 @@ export default function TableauFiches({
                   <td
                     className={`${styles.serre} ${styles.etoiles}`}
                     aria-label={
-                      l.satisfaction ? `${l.satisfaction} sur 4` : "Pas de note"
+                      l.satisfaction ? `${l.satisfaction} sur 5` : "Pas de note"
                     }
                   >
-                    <JaugeSatisfaction position={l.satisfaction} taille={28} />
+                    <Etoiles note={l.satisfaction} taille={14} />
                   </td>
                   )}
                   {colonne === "bandeau" && (
