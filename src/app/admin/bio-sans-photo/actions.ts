@@ -49,3 +49,51 @@ export async function noterRienTrouve(profileId: string): Promise<string | null>
   }
   return null;
 }
+
+/**
+ * La page IMDb posée depuis « Bio sans photo » (14/12/2026, Sarah). Elle va
+ * là où le talent l'aurait mise lui-même : « Ton parcours » pour un auteur,
+ * la référence de « Je suis… » pour un producteur ou un autre talent. Une
+ * autre référence déjà donnée n'est jamais remplacée.
+ */
+export async function enregistrerPageImdb(
+  profileId: string,
+  saisie: string,
+): Promise<{ url: string } | { erreur: string }> {
+  const rate = { erreur: "Non enregistré. Réessaie." };
+  const supabase = await createClient();
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (isAdmin !== true) return { erreur: "Réservé à l'administration." };
+  const admin = createAdminClient();
+  if (!admin || !profileId) return rate;
+
+  const brut = String(saisie ?? "").trim();
+  const code = /imdb\.com\/.*?\b(nm\d{5,})/i.exec(brut)?.[1]?.toLowerCase();
+  if (brut && !code) return { erreur: "Colle l'adresse de sa page IMDb (imdb.com/name/nm…)." };
+  const url = code ? `https://www.imdb.com/name/${code}/` : "";
+
+  const { data: profil } = await admin.from("profiles").select("category, website").eq("id", profileId).maybeSingle();
+  if (!profil) return { erreur: "Ce profil n'existe plus." };
+
+  if (profil.category === "auteur") {
+    const { error } = url
+      ? await admin.from("profile_social_links").upsert({ profile_id: profileId, network: "imdb", url })
+      : await admin.from("profile_social_links").delete().eq("profile_id", profileId).eq("network", "imdb");
+    if (error) {
+      console.error("Page IMDb d'un auteur non enregistrée :", error.message);
+      return rate;
+    }
+    return { url };
+  }
+
+  const actuel = (profil.website as string | null)?.trim() ?? "";
+  if (actuel && !/imdb\.com/i.test(actuel)) {
+    return url ? { erreur: `Ce talent a déjà une référence : ${actuel}` } : { url: "" };
+  }
+  const { error } = await admin.from("profiles").update({ website: url || null }).eq("id", profileId);
+  if (error) {
+    console.error("Page IMDb non enregistrée :", error.message);
+    return rate;
+  }
+  return { url };
+}

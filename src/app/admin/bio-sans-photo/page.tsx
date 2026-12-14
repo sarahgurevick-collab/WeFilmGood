@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import NavAdmin from "../NavAdmin";
 import styles from "../admin.module.css";
 import PoserPhotoProfil from "./PoserPhotoProfil";
+import PageImdb from "./PageImdb";
 import RienTrouve from "./RienTrouve";
 
 /**
@@ -35,6 +36,7 @@ type Ligne = {
   category: string | null;
   societe: string | null;
   biofilmo: string | null;
+  website: string | null;
 };
 
 export default async function BioSansPhotoPage({
@@ -56,7 +58,7 @@ export default async function BioSansPhotoPage({
   for (let debut = 0; ; debut += 1000) {
     const { data } = await admin!
       .from("profiles")
-      .select("id, first_name, last_name, category, societe, biofilmo")
+      .select("id, first_name, last_name, category, societe, biofilmo, website")
       .is("avatar_url", null)
       .is("anonymized_at", null)
       .not("biofilmo", "is", null)
@@ -80,6 +82,16 @@ export default async function BioSansPhotoPage({
   const nbPages = Math.max(1, Math.ceil(lignes.length / PAR_PAGE));
   const page = Math.min(nbPages, Math.max(1, Number(sp.page) || 1));
   const visibles = lignes.slice((page - 1) * PAR_PAGE, page * PAR_PAGE);
+
+  // La page IMDb déjà donnée : avec les réseaux pour un auteur, en référence pour les autres.
+  const { data: liensImdb } = await admin!
+    .from("profile_social_links")
+    .select("profile_id, url")
+    .eq("network", "imdb")
+    .in("profile_id", visibles.map((l) => l.id));
+  const imdbAuteurs = new Map((liensImdb ?? []).map((l) => [l.profile_id as string, l.url as string]));
+  const imdbDe = (l: Ligne) =>
+    l.category === "auteur" ? (imdbAuteurs.get(l.id) ?? "") : /imdb\.com/i.test(l.website ?? "") ? l.website! : "";
 
   return (
     <PageShell nav="admin" avantTitre={<NavAdmin />} title="Bio sans photo" theme="clair">
@@ -144,6 +156,7 @@ export default async function BioSansPhotoPage({
                       Chercher une photo
                     </a>
                   )}
+                  <PageImdb profileId={l.id} depart={imdbDe(l)} />
                   <RienTrouve profileId={l.id} />
                 </td>
                 <td style={{ fontSize: 13, verticalAlign: "top" }}>
