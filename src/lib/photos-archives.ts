@@ -138,6 +138,38 @@ export async function photosCocheesParAnnee(): Promise<Record<number, PhotoAnnee
   return resultat;
 }
 
+/**
+ * Les photos cochées d'un festival, année par année, pour la bande à côté
+ * de son logo (/notre-histoire/[festival], Sarah, 15/12/2026). Le festival
+ * se reconnaît au nom de l'album (mots : « Cannes », « Clermont »…) ;
+ * dans l'ordre de la prise de vue.
+ */
+export async function photosCocheesDuFestivalParAnnee(mots: string[]): Promise<Record<number, PhotoAnnee[]>> {
+  const admin = createAdminClient();
+  if (!admin || mots.length === 0) return {};
+  const { data } = await admin
+    .from("photos_archives")
+    .select("album, prise_le, chemin, chemin_vignette")
+    .eq("en_ligne", true)
+    .limit(5000);
+  const cles = mots.map((m) => m.toLowerCase());
+  const lignes = ((data ?? []) as { album: string; prise_le: string | null; chemin: string; chemin_vignette: string }[]).filter(
+    (l) => cles.some((m) => l.album.toLowerCase().includes(m)),
+  );
+  if (lignes.length === 0) return {};
+  const liens = await liensSignes(lignes.flatMap((l) => [l.chemin_vignette, l.chemin]));
+  const resultat: Record<number, PhotoAnnee[]> = {};
+  for (const l of lignes) {
+    const annee = anneeDePhoto(l.album, l.prise_le);
+    const vignette = liens.get(l.chemin_vignette);
+    const grand = liens.get(l.chemin);
+    if (!annee || !vignette || !grand) continue;
+    (resultat[annee] ??= []).push({ vignette, grand, alt: l.album, ordre: l.prise_le ? Date.parse(l.prise_le) : 0 });
+  }
+  for (const liste of Object.values(resultat)) liste.sort((a, b) => a.ordre - b.ordre);
+  return resultat;
+}
+
 /** Liens temporaires (1 h) vers les images du bucket (privé). */
 export async function liensSignes(chemins: string[]) {
   const admin = createAdminClient();

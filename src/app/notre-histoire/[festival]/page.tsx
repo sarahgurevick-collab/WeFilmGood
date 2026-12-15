@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import { anneesDuFestival, festivalParId } from "@/data/festivals";
+import { photosCocheesDuFestivalParAnnee } from "@/lib/photos-archives";
 import { createClient } from "@/lib/supabase/server";
 import { photosDuFestivalParAnnee } from "../photos";
 import { rapprocherSelections, type LiensSelection } from "../rapprochement";
@@ -40,6 +41,18 @@ export default async function FestivalPage({
   // membres connectés seulement (rien n'est visible sans compte).
   const liens: LiensSelection = user ? await rapprocherSelections(supabase, f.selections) : {};
 
+  // La bande de photos à côté du logo : les photos déposées dans
+  // public/histoire, puis celles cochées dans /admin/photos.
+  const deposees = photosDuFestivalParAnnee(f);
+  const cochees = await photosCocheesDuFestivalParAnnee(f.motsPhotos);
+  const photosParAnnee: Record<number, { vignette: string; grand: string; alt: string }[]> = {};
+  for (const [a, liste] of Object.entries(deposees)) {
+    photosParAnnee[Number(a)] = liste.map((p) => ({ vignette: p.src, grand: p.src, alt: p.alt }));
+  }
+  for (const [a, liste] of Object.entries(cochees)) {
+    (photosParAnnee[Number(a)] ??= []).push(...liste.map((p) => ({ vignette: p.vignette, grand: p.grand, alt: p.alt })));
+  }
+
   return (
     <PageShell eyebrow="Notre histoire" title={f.nom} enTeteAnime connecte={!!user}>
       <VueFestival
@@ -51,7 +64,7 @@ export default async function FestivalPage({
         anneeInitiale={anneeInitiale}
         selections={f.selections}
         liens={liens}
-        photosParAnnee={photosDuFestivalParAnnee(f)}
+        photosParAnnee={photosParAnnee}
       />
     </PageShell>
   );

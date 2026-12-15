@@ -366,3 +366,102 @@
   cursor: pointer;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
+
+/* La bande de photos à droite du logo (15/12) : les photos de l'année
+   choisie sur une ligne, à la hauteur du logo ; ce qui dépasse est coupé,
+   la pastille en donne le nombre. */
+.bande {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 74px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  animation: fondu 0.5s ease-out;
+}
+
+.bande li {
+  flex: none;
+}
+
+.vignetteBande {
+  display: block;
+  width: 111px;
+  height: 74px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1c1c1c;
+  cursor: zoom-in;
+}
+
+.vignetteBande img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.vignetteBande:hover img {
+  transform: scale(1.06);
+}
+
+.pastilleBande {
+  flex: none;
+  padding: 0.35em 0.9em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rouge-wfg, #da2c25);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Sur un téléphone, la bande passe sous le logo. */
+@media (max-width: 720px) {
+  .entete {
+    flex-wrap: wrap;
+  }
+
+  .bande {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
+/* En grand : une flèche ronde de chaque côté de la photo. */
+.fleche {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin-top: -32px;
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fleche:hover {
+  background: var(--rouge-wfg, #da2c25);
+}
+
+.flecheGauche {
+  left: 10px;
+}
+
+.flecheDroite {
+  right: 10px;
+}

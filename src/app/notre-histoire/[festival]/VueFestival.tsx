@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import RoueAnnees from "@/components/RoueAnnees";
 import type { AnneeSelection } from "@/data/selectionsCannes";
-import type { PhotoEvenement } from "../photos";
 import { ancreProgramme, decouperLigne, morceauxAuteurs, type LienLigne, type LiensSelection } from "../rapprochement";
 import styles from "../notre-histoire.module.css";
 
@@ -18,7 +17,19 @@ import styles from "../notre-histoire.module.css";
  * membres connectés. La frise arrive sur une année (anneeInitiale) et un
  * programme (ancre). 23/10 : sous la liste, les photos de l'année choisie
  * (photosParAnnee), un clic ouvre la photo en grand.
+ *
+ * 15/12 (Sarah : « à côté du logo, il pourrait y avoir des photos de
+ * Cannes. Elles changent en fonction des années dans le tambour ? Avec
+ * l'option d'agrandir ») : les photos de l'année quittent le bas de la
+ * liste pour une bande à droite du logo, avec la pastille « N photos » de
+ * la frise ; en grand, deux flèches font défiler toute l'année. Retour :
+ * étiquette git « festival-avant-bande-photos ».
  */
+
+export type PhotoBande = { vignette: string; grand: string; alt: string };
+
+/** Les vignettes de la bande : les autres photos se voient en grand. */
+const VIGNETTES_MAX = 8;
 export default function VueFestival({
   nom,
   logo,
@@ -38,17 +49,32 @@ export default function VueFestival({
   anneeInitiale?: number;
   selections: AnneeSelection[];
   liens?: LiensSelection;
-  photosParAnnee?: Record<number, PhotoEvenement[]>;
+  photosParAnnee?: Record<number, PhotoBande[]>;
 }) {
   const [annee, setAnnee] = useState<number>(anneeInitiale ?? annees[0] ?? 0);
   const photos = photosParAnnee[annee] ?? [];
   const grandeRef = useRef<HTMLDialogElement>(null);
-  const [grande, setGrande] = useState<PhotoEvenement | null>(null);
-  const agrandir = (p: PhotoEvenement) => {
-    setGrande(p);
+  // La photo ouverte en grand : son rang dans l'année choisie.
+  const [rang, setRang] = useState<number | null>(null);
+  const grande = rang === null ? null : (photos[rang] ?? null);
+  const agrandir = (i: number) => {
+    setRang(i);
     grandeRef.current?.showModal();
   };
   const refermer = () => grandeRef.current?.close();
+  const passer = (pas: number) =>
+    setRang((r) => (r === null || photos.length === 0 ? r : (r + pas + photos.length) % photos.length));
+  // Les flèches du clavier font défiler aussi.
+  useEffect(() => {
+    if (rang === null) return;
+    const touche = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") passer(-1);
+      if (e.key === "ArrowRight") passer(1);
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rang === null, photos.length]);
   const choisie = selections.find((s) => s.annee === annee);
   // Les sélections sans année (SATIS…) s'affichent sous la liste.
   const sansAnnee = selections.filter((s) => s.annee === undefined);
@@ -59,18 +85,45 @@ export default function VueFestival({
         ← Tous les festivals
       </Link>
 
-      {logo && (
+      {(logo || photos.length > 0) && (
         <div className={styles.entete}>
-          <span className={
-              logoRond
-                ? styles.enteteLogoRond
-                : logoClair
-                  ? `${styles.enteteLogo} ${styles.enteteLogoClair}`
-                  : styles.enteteLogo
-            }>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logo} alt="" />
-          </span>
+          {logo && (
+            <span
+              className={
+                logoRond
+                  ? styles.enteteLogoRond
+                  : logoClair
+                    ? `${styles.enteteLogo} ${styles.enteteLogoClair}`
+                    : styles.enteteLogo
+              }
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logo} alt="" />
+            </span>
+          )}
+          {photos.length > 0 && (
+            <>
+              {/* key : la bande reparaît en fondu quand l'année change. */}
+              <ul key={annee} className={styles.bande} aria-label={`Photos ${annee}`}>
+                {photos.slice(0, VIGNETTES_MAX).map((p, i) => (
+                  <li key={p.vignette}>
+                    <button
+                      type="button"
+                      className={styles.vignetteBande}
+                      onClick={() => agrandir(i)}
+                      aria-label={`Voir en grand : ${p.alt}`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={p.vignette} alt={p.alt} loading="lazy" draggable={false} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className={styles.pastilleBande} onClick={() => agrandir(0)}>
+                {photos.length} photo{photos.length > 1 ? "s" : ""}
+              </button>
+            </>
+          )}
         </div>
       )}
 
@@ -94,23 +147,6 @@ export default function VueFestival({
               )),
             )}
 
-            {photos.length > 0 && (
-              <ul className={styles.photosAnnee} aria-label={`Photos ${annee}`}>
-                {photos.map((p) => (
-                  <li key={p.src}>
-                    <button
-                      type="button"
-                      className={styles.vignette}
-                      onClick={() => agrandir(p)}
-                      aria-label={`Voir en grand : ${p.alt}`}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.src} alt={p.alt} loading="lazy" draggable={false} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
         </div>
       )}
@@ -122,7 +158,7 @@ export default function VueFestival({
         onClick={(e) => {
           if (e.target === e.currentTarget) refermer();
         }}
-        onClose={() => setGrande(null)}
+        onClose={() => setRang(null)}
       >
         {grande && (
           <figure className={styles.grande}>
@@ -130,8 +166,21 @@ export default function VueFestival({
               ×
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={grande.src} alt={grande.alt} draggable={false} />
-            <figcaption>{grande.alt}</figcaption>
+            <img src={grande.grand} alt={grande.alt} draggable={false} />
+            {photos.length > 1 && (
+              <>
+                <button type="button" className={`${styles.fleche} ${styles.flecheGauche}`} onClick={() => passer(-1)} aria-label="Photo précédente">
+                  ‹
+                </button>
+                <button type="button" className={`${styles.fleche} ${styles.flecheDroite}`} onClick={() => passer(1)} aria-label="Photo suivante">
+                  ›
+                </button>
+              </>
+            )}
+            <figcaption>
+              {grande.alt}
+              {photos.length > 1 && ` · ${(rang ?? 0) + 1} / ${photos.length}`}
+            </figcaption>
           </figure>
         )}
       </dialog>
