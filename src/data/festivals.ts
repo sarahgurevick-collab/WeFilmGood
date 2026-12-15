@@ -36,6 +36,10 @@ export const FESTIVALS: Festival[] = [
   { id: "serie-mania", nom: "Série Mania", logo: "/festivals/serie-mania.jpg", logoRond: true, selections: SELECTIONS_SERIE_MANIA, motsPhotos: ["Série Mania", "Series Mania"] },
   { id: "valence", nom: "Valence", logo: "/festivals/valence.png", logoClair: true, selections: SELECTIONS_VALENCE, motsPhotos: ["Valence"] },
   { id: "satis-vr", nom: "SATIS/VR-360°", logo: "/festivals/satis.png", selections: SELECTIONS_SATIS_VR, motsPhotos: ["SATIS", "360"] },
+  // Locarno, en août (Sarah, 15/12 : « à rajouter sur la Frise. Août.
+  // Locarno », avec le logo) : pas de sélection, il paraît sur la frise les
+  // années où un dossier de photos porte son nom (« Locarno 2012 »).
+  { id: "locarno", nom: "Locarno", logo: "/festivals/locarno.webp", selections: [], motsPhotos: ["Locarno"] },
   // Festival partenaire (Sarah, 23/10) : visuel provisoire en attendant
   // le logo ; années, mois et sélections à venir. Le logo du festival (les
   // deux masques, Rouen) est posé le 19/11, détouré, sur la carte claire.
@@ -60,6 +64,8 @@ const MOIS_FESTIVAL: Record<string, { parDefaut?: number; parAnnee?: Record<numb
   valence: { parDefaut: 4 },
   // SATIS/VR-360° en novembre (Sarah, 23/10).
   "satis-vr": { parDefaut: 11 },
+  // Locarno en août (Sarah, 15/12).
+  locarno: { parDefaut: 8 },
   pcdv: {
     parAnnee: {
       2013: 11,

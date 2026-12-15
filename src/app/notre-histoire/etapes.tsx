@@ -50,7 +50,8 @@ export function etapesHistoire(
         .filter((b) => b.nb > 0);
       return { festival: f, programmes, mois: moisDuFestival(f, annee) };
     })
-      .filter((s) => s.programmes.length > 0)
+      // Un festival sans sélection (Locarno) paraît les années où il a des photos.
+      .filter((s) => s.programmes.length > 0 || (nombrePhotos[s.festival.id]?.[annee] ?? 0) > 0)
       // Dans l'ordre de l'année : février, mai, novembre… les mois
       // inconnus à la fin.
       .sort((a, b) => (a.mois ?? 99) - (b.mois ?? 99));
@@ -116,7 +117,9 @@ export function etapesHistoire(
           // Sarah, 15/12 : « mentionner Sélectionnés, N photos » sous le
           // logo ; les deux mènent à la page du festival, sur l'année.
           mentions: [
-            { texte: "Sélectionnés", href: `/notre-histoire/${s.festival.id}?annee=${annee}` },
+            ...(s.programmes.length > 0
+              ? [{ texte: "Sélectionnés", href: `/notre-histoire/${s.festival.id}?annee=${annee}` }]
+              : []),
             ...((nombrePhotos[s.festival.id]?.[annee] ?? 0) > 0
               ? [
                   {

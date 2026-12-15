@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import { FESTIVALS, anneesDuFestival, festivalParId } from "@/data/festivals";
-import { photosDuFestivalParAnnee as photosArchivesDuFestival } from "@/lib/photos-archives";
+import { nombrePhotosParFestival, photosDuFestivalParAnnee as photosArchivesDuFestival } from "@/lib/photos-archives";
 import { createClient } from "@/lib/supabase/server";
 import { photosDuFestivalParAnnee } from "../photos";
 import { rapprocherSelections, type LiensSelection } from "../rapprochement";
@@ -33,7 +33,12 @@ export default async function FestivalPage({
   // La frise de « Notre histoire » arrive sur une année précise
   // (?annee=2014#programme-…).
   const { annee } = await searchParams;
-  const annees = anneesDuFestival(f);
+  // Le tambour : les années des sélections et celles qui n'ont que des
+  // photos (Locarno n'a pas de sélection), de la plus récente à la plus ancienne.
+  const nombrePhotos = await nombrePhotosParFestival(FESTIVALS);
+  const anneesDe = (x: (typeof FESTIVALS)[number]) =>
+    [...new Set([...anneesDuFestival(x), ...Object.keys(nombrePhotos[x.id] ?? {}).map(Number)])].sort((a, b) => b - a);
+  const annees = anneesDe(f);
   const anneeDemandee = Number(annee);
   const anneeInitiale = annees.includes(anneeDemandee) ? anneeDemandee : annees[0];
 
@@ -60,13 +65,13 @@ export default async function FestivalPage({
       <VueFestival
         key={`${f.id}-${anneeInitiale ?? ""}`}
         id={f.id}
-        festivals={FESTIVALS.filter((x) => x.selections.length > 0).map((x) => ({
+        festivals={FESTIVALS.filter((x) => x.selections.length > 0 || anneesDe(x).length > 0).map((x) => ({
           id: x.id,
           nom: x.nom,
           logo: x.logo ?? null,
           logoRond: x.logoRond ?? false,
           logoClair: x.logoClair ?? false,
-          annees: anneesDuFestival(x),
+          annees: anneesDe(x),
         }))}
         nom={f.nom}
         logo={f.logo ?? null}
