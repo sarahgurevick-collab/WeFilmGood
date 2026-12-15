@@ -82,7 +82,7 @@ export default function VueFestival({
   return (
     <>
       <Link href="/notre-histoire" className={styles.retour}>
-        ← Tous les festivals
+        ← Notre histoire
       </Link>
 
       {(logo || photos.length > 0) && (
