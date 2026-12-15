@@ -43,7 +43,11 @@ export const FESTIVALS: Festival[] = [
   // Festival partenaire (Sarah, 23/10) : visuel provisoire en attendant
   // le logo ; années, mois et sélections à venir. Le logo du festival (les
   // deux masques, Rouen) est posé le 19/11, détouré, sur la carte claire.
-  { id: "regards", nom: "Regards sur le cinéma du Monde", logo: "/festivals/regards-rouen.png", selections: [], motsPhotos: ["Regards sur le cinéma"] },
+  { id: "regards", nom: "Regards sur le cinéma du Monde", logo: "/festivals/regards-rouen.png", selections: [],
+    // « Rouen » : le dossier de photos « Rouen 2013 » (Sarah, 15/12 : « il
+    // manque le festival des cinémas du monde »).
+    motsPhotos: ["Regards sur le cinéma", "Rouen"],
+  },
   { id: "maison-bleue", nom: "Résidence d'écriture « La Maison Bleue »", selections: [], motsPhotos: ["Maison Bleue"] },
 ];
 
@@ -64,6 +68,8 @@ const MOIS_FESTIVAL: Record<string, { parDefaut?: number; parAnnee?: Record<numb
   valence: { parDefaut: 4 },
   // SATIS/VR-360° en novembre (Sarah, 23/10).
   "satis-vr": { parDefaut: 11 },
+  // Regards sur le cinéma du Monde (Rouen) en février (Sarah, 15/12).
+  regards: { parDefaut: 2 },
   // Locarno en août (Sarah, 15/12).
   locarno: { parDefaut: 8 },
   pcdv: {
