@@ -138,7 +138,7 @@ export async function photosCocheesParAnnee(): Promise<Record<number, PhotoAnnee
   return resultat;
 }
 
-type LigneArchive = { album: string; prise_le: string | null; chemin: string; chemin_vignette: string };
+type LigneArchive = { album: string; prise_le: string | null; legende_site: string | null; chemin: string; chemin_vignette: string };
 
 /** Toutes les photos de l'archive (sauf les supprimées), cochées ou non, lues par paquets de 1 000. */
 async function toutesLesPhotos(): Promise<LigneArchive[]> {
@@ -148,7 +148,7 @@ async function toutesLesPhotos(): Promise<LigneArchive[]> {
   for (let debut = 0; debut < 50000; debut += 1000) {
     const { data } = await admin
       .from("photos_archives")
-      .select("album, prise_le, chemin, chemin_vignette")
+      .select("album, prise_le, legende_site, chemin, chemin_vignette")
       .is("supprimee_le", null)
       .order("id")
       .range(debut, debut + 999);
@@ -186,7 +186,12 @@ export async function photosDuFestivalParAnnee(mots: string[]): Promise<Record<n
     const vignette = liens.get(l.chemin_vignette);
     const grand = liens.get(l.chemin);
     if (!annee || !vignette || !grand) continue;
-    (resultat[annee] ??= []).push({ vignette, grand, alt: l.album, ordre: l.prise_le ? Date.parse(l.prise_le) : 0 });
+    (resultat[annee] ??= []).push({
+      vignette,
+      grand,
+      // La légende écrite par Sarah, sinon le nom du dossier.
+      alt: l.legende_site || l.album,
+      ordre: l.prise_le ? Date.parse(l.prise_le) : 0 });
   }
   for (const liste of Object.values(resultat)) {
     for (let i = liste.length - 1; i > 0; i--) {

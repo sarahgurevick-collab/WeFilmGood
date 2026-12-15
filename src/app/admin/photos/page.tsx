@@ -17,12 +17,13 @@ type Ligne = {
   album_le: string | null;
   prise_le: string | null;
   legende: string | null;
+  legende_site: string | null;
   chemin: string;
   chemin_vignette: string;
   en_ligne: boolean;
 };
 
-const COLONNES = "id, source, album, album_le, prise_le, legende, chemin, chemin_vignette, en_ligne";
+const COLONNES = "id, source, album, album_le, prise_le, legende, legende_site, chemin, chemin_vignette, en_ligne";
 const dateFr = (d: string | null) => (d ? new Date(d).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }) : null);
 
 /**
@@ -38,7 +39,7 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
 
   // Toutes les lignes (sans les liens) pour la liste des albums : quelques milliers au plus.
-  const toutes: Omit<Ligne, "legende" | "chemin" | "chemin_vignette">[] = [];
+  const toutes: Omit<Ligne, "legende" | "legende_site" | "chemin" | "chemin_vignette">[] = [];
   for (let debut = 0; ; debut += 1000) {
     const { data } = await a.from("photos_archives").select("id, source, album, album_le, prise_le, en_ligne").is("supprimee_le", null).range(debut, debut + 999);
     toutes.push(...((data ?? []) as typeof toutes));
@@ -82,6 +83,9 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
     vignette: liens.get(l.chemin_vignette) ?? null,
     grand: liens.get(l.chemin) ?? null,
     legende: l.legende,
+    legendeSite: l.legende_site,
+    dossier: l.album,
+    source: l.source,
     date: dateFr(l.prise_le),
     enLigne: l.en_ligne,
     album: vueCochees ? l.album : undefined,
@@ -132,7 +136,15 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
               </>
             )}
             {!vueCochees && !choisi && <p className={formStyles.hint}>Choisis un album.</p>}
-            {photos.length > 0 && <GrillePhotos key={choisi?.cle ?? "cochees"} photos={photos} />}
+            {photos.length > 0 && <GrillePhotos
+                key={choisi?.cle ?? "cochees"}
+                photos={photos}
+                dossiers={{
+                  mds: [...albums.values()].filter((al) => al.source === "mds").map((al) => al.nom).sort((x, y) => x.localeCompare(y, "fr")),
+                  wefilmgood: [...albums.values()].filter((al) => al.source === "wefilmgood").map((al) => al.nom).sort((x, y) => x.localeCompare(y, "fr")),
+                }}
+                quitteAuDeplacement={!!choisi}
+              />}
           </div>
         </>
       )}

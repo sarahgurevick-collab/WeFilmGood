@@ -52,3 +52,32 @@ export async function renommerAlbum(source: string, ancien: string, nouveau: str
   const { error } = await a.from("photos_archives").update({ album: nom }).eq("source", source).eq("album", ancien);
   return { ok: !error, cle: `${source}|${nom}` };
 }
+
+/** La légende d'une photo (15/12/2026, Sarah) : sur le site, elle remplace
+    le nom du dossier sous la photo. Vide = le nom du dossier revient. */
+export async function legenderPhoto(id: string, texte: string) {
+  if (!(await estAdmin())) return { ok: false };
+  const a = createAdminClient();
+  if (!a) return { ok: false };
+  const legende = texte.replace(/\s+/g, " ").trim().slice(0, 300);
+  const { error } = await a.from("photos_archives").update({ legende_site: legende || null }).eq("id", id);
+  return { ok: !error };
+}
+
+/** Déplace une photo dans un autre dossier de la même page Facebook, qui
+    est créé s'il n'existe pas (15/12/2026, Sarah). Le dossier d'origine de
+    Facebook est gardé dans album_origine. */
+export async function deplacerPhoto(id: string, dossier: string) {
+  if (!(await estAdmin())) return { ok: false };
+  const a = createAdminClient();
+  const nom = dossier.replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!a || !nom) return { ok: false };
+  const { data } = await a.from("photos_archives").select("album, album_origine").eq("id", id).maybeSingle();
+  if (!data) return { ok: false };
+  if (data.album === nom) return { ok: true };
+  const { error } = await a
+    .from("photos_archives")
+    .update({ album: nom, album_origine: data.album_origine ?? data.album })
+    .eq("id", id);
+  return { ok: !error };
+}

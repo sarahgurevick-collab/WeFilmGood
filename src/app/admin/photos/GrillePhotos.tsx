@@ -1,13 +1,18 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { cocherPhoto, supprimerPhoto } from "./actions";
+import { cocherPhoto, deplacerPhoto, legenderPhoto, supprimerPhoto } from "./actions";
 
 export type PhotoAffichee = {
   id: string;
   vignette: string | null;
   grand: string | null;
   legende: string | null;
+  /** La légende écrite par Sarah pour le site. */
+  legendeSite: string | null;
+  /** Le dossier de la photo et sa page Facebook (mds, wefilmgood). */
+  dossier: string;
+  source: string;
   date: string | null;
   enLigne: boolean;
   album?: string;
@@ -17,8 +22,21 @@ export type PhotoAffichee = {
  * Les photos d'un album, à cocher une à une (cochée = peut aller en
  * ligne). Un clic sur la photo l'ouvre en grand ; la croix referme.
  * « Supprimer » (15/12/2026, Sarah) retire la photo de la page et du site.
+ * Sous chaque photo (15/12, Sarah : « ajoute de quoi déplacer une photo et
+ * lui écrire sa légende ») : sa légende pour le site, enregistrée en
+ * quittant le champ, et son dossier, qu'on change avec « Déplacer ».
  */
-export default function GrillePhotos({ photos }: { photos: PhotoAffichee[] }) {
+export default function GrillePhotos({
+  photos,
+  dossiers = {},
+  quitteAuDeplacement = false,
+}: {
+  photos: PhotoAffichee[];
+  /** Les noms des dossiers de chaque page Facebook, proposés au déplacement. */
+  dossiers?: Record<string, string[]>;
+  /** true dans la vue d'un dossier : une photo déplacée quitte la grille. */
+  quitteAuDeplacement?: boolean;
+}) {
   const [coches, setCoches] = useState(() => new Map(photos.map((p) => [p.id, p.enLigne])));
   const [ouverte, setOuverte] = useState<PhotoAffichee | null>(null);
   const [supprimees, setSupprimees] = useState<Set<string>>(() => new Set());
@@ -48,6 +66,14 @@ export default function GrillePhotos({ photos }: { photos: PhotoAffichee[] }) {
 
   return (
     <>
+      {/* Les dossiers proposés au déplacement, une liste par page Facebook. */}
+      {Object.entries(dossiers).map(([source, noms]) => (
+        <datalist key={source} id={`dossiers-${source}`}>
+          {noms.map((d) => (
+            <option key={d} value={d} />
+          ))}
+        </datalist>
+      ))}
       <ul style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 14, listStyle: "none", padding: 0, margin: "16px 0" }}>
         {photos.filter((p) => !supprimees.has(p.id)).map((p) => {
           const coche = coches.get(p.id) ?? false;
@@ -75,6 +101,12 @@ export default function GrillePhotos({ photos }: { photos: PhotoAffichee[] }) {
                   Supprimer
                 </button>
               </div>
+              <ChampsPhoto
+                photo={p}
+                onDeplacee={() => {
+                  if (quitteAuDeplacement) setSupprimees((x) => new Set(x).add(p.id));
+                }}
+              />
               {(p.album || p.date) && (
                 <p style={{ margin: "0 4px 4px", fontSize: 12, color: "var(--dim, #666)" }}>
                   {[p.album, p.date].filter(Boolean).join(" · ")}
@@ -112,5 +144,91 @@ export default function GrillePhotos({ photos }: { photos: PhotoAffichee[] }) {
         </div>
       )}
     </>
+  );
+}
+
+const champ = { width: "100%", fontSize: 13, padding: "5px 8px", border: "1px solid #ccc", borderRadius: 6, background: "#fff", color: "#222", boxSizing: "border-box" } as const;
+
+/** La légende et le dossier d'une photo. */
+function ChampsPhoto({ photo, onDeplacee }: { photo: PhotoAffichee; onDeplacee: () => void }) {
+  const [legende, setLegende] = useState(photo.legendeSite ?? "");
+  const [gardee, setGardee] = useState(photo.legendeSite ?? "");
+  const [dossier, setDossier] = useState(photo.dossier);
+  const [actuel, setActuel] = useState(photo.dossier);
+  const [etat, setEtat] = useState<"" | "ok" | "echec">("");
+  const [, demarrer] = useTransition();
+  const liste = `dossiers-${photo.source}`;
+
+  const enregistrerLegende = () => {
+    if (legende.trim() === gardee.trim()) return;
+    demarrer(async () => {
+      const r = await legenderPhoto(photo.id, legende);
+      setEtat(r.ok ? "ok" : "echec");
+      if (r.ok) setGardee(legende);
+    });
+  };
+  const deplacer = () => {
+    const nom = dossier.trim();
+    if (!nom || nom === actuel) return;
+    demarrer(async () => {
+      const r = await deplacerPhoto(photo.id, nom);
+      setEtat(r.ok ? "ok" : "echec");
+      if (r.ok) {
+        setActuel(nom);
+        onDeplacee();
+      }
+    });
+  };
+  const change = dossier.trim() !== "" && dossier.trim() !== actuel;
+
+  return (
+    <div style={{ display: "grid", gap: 6, padding: "2px 4px 6px" }}>
+      <label style={{ display: "grid", gap: 2, fontSize: 12, color: "var(--dim, #666)" }}>
+        Légende
+        <input
+          value={legende}
+          onChange={(e) => {
+            setLegende(e.target.value);
+            setEtat("");
+          }}
+          onBlur={enregistrerLegende}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+          }}
+          maxLength={300}
+          placeholder={actuel}
+          style={champ}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 2, fontSize: 12, color: "var(--dim, #666)" }}>
+        Dossier
+        <input
+          value={dossier}
+          onChange={(e) => {
+            setDossier(e.target.value);
+            setEtat("");
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") deplacer();
+          }}
+          list={liste}
+          maxLength={200}
+          style={champ}
+        />
+      </label>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 26 }}>
+        {change && (
+          <button
+            type="button"
+            onClick={deplacer}
+            style={{ fontSize: 13, padding: "4px 12px", borderRadius: 999, border: 0, background: "#DA2C25", color: "#fff", fontWeight: 700, cursor: "pointer" }}
+          >
+            Déplacer
+          </button>
+        )}
+        {etat === "ok" && <span style={{ fontSize: 12, color: "#1a7f37" }}>Enregistré</span>}
+        {etat === "echec" && <span style={{ fontSize: 12, color: "#DA2C25" }}>Non enregistré</span>}
+      </div>
+    </div>
   );
 }
