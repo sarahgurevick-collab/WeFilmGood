@@ -6,7 +6,7 @@ import { ENGAGEMENTS, ROUGE_WFG } from "@/lib/engagements";
 import { useEngagement } from "@/lib/useEngagement";
 import styles from "./EnTeteAnime.module.css";
 import { EMPLACEMENT_ENTETE } from "./useEmplacementEntete";
-import { FILM_PROCHE, elementsDuMenu } from "./elements-menu";
+import { FILM_PROCHE, elementsDeLAccueil } from "./elements-menu";
 
 const ETATS = ENGAGEMENTS;
 
@@ -132,7 +132,7 @@ export default function EnTeteAnime({
 
           {menuOuvert && (
             <ul className={styles.menuDeroule}>
-              {elementsDuMenu(filmProche !== null).map((el) => (
+              {elementsDeLAccueil(filmProche !== null).map((el) => (
                 <li key={el.href}>
                   <Link href={el.href} onClick={() => setMenuOuvert(false)}>
                     {"special" in el && el.special ? (

@@ -26,6 +26,12 @@ export const FILM_PROCHE: { label: string; href: string; special?: boolean } = {
 /** Lu par les lecteurs d'écran à côté de la pastille. */
 export const FILM_PROCHE_NOUVEAU = "nouveau film proche";
 
+/** Le Menu de la bande blanche (accueil, visiteurs) : sans les Tutoriels,
+    réservés au Menu du membre connecté (15/12/2026, Sarah). */
+export function elementsDeLAccueil(avecFilmProche: boolean) {
+  return elementsDuMenu(avecFilmProche).filter((el) => el.href !== "/tutoriels");
+}
+
 export function elementsDuMenu(avecFilmProche: boolean) {
   // CinéCrush fermé (12/12, Sarah) : sa ligne sort du Menu (cinecrush-ouvert.ts).
   const base = CINECRUSH_OUVERT ? ELEMENTS_MENU : ELEMENTS_MENU.filter((el) => el.href !== "/cinecrush");
@@ -45,7 +51,10 @@ export const MENU_DU_MEMBRE: { label: string; href: string }[] = [
   { label: "Mon profil", href: "/profil" },
   { label: "Paramètres du profil", href: "/profil/parametres" },
 ];
-const HORS_BARRE_MEMBRE = ["/association", "/presse", "/tutoriels", "/temoignages"];
+// Les Tutoriels reviennent dans le Menu du membre connecté (15/12/2026,
+// Sarah : « peux tu mettre les tutos dans le menu interieur, c'est à dire
+// une fois connecté. Les enlever de la home page »).
+const HORS_BARRE_MEMBRE = ["/association", "/presse", "/temoignages"];
 
 /** Qui a un soleil dans sa barre (adhérent, ou Pack en cours : « adherent »
     ici) n'a plus la ligne « Adhésion » (02/12, Sarah) : le soleil ouvre un

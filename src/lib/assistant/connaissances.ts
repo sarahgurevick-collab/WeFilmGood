@@ -186,7 +186,7 @@ CinéVibe (dans le Menu, et ligne « CinéVibe » de « Mon profil »)
 - Tant que le CinéVibe est ouvert, on peut revenir corriger une réponse. Une fois refermé (la ligne refermée dans « Mon profil », ou la page quittée) avec au moins 12 réponses, elles sont mémorisées et ne se modifient plus ; on peut seulement répondre aux questions restées vides. Pour une correction, propose « Transmettre à l'équipe ».
 - Pour apparaître dans les matchs des autres membres, il faut avoir complété son profil.
 
-Tutoriels (dans le Menu)
+Tutoriels (dans le Menu, une fois connecté)
 - Quatre films courts : « Se connecter », « Mon profil », « Créer une fiche projet », « Les Galaxies ». Un visiteur ne voit que le premier ; les trois autres demandent d'être connecté. Ils existent aussi en anglais.
 
 Application sur téléphone
