@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageShell from "@/components/PageShell";
-import { anneesDuFestival, festivalParId } from "@/data/festivals";
+import { FESTIVALS, anneesDuFestival, festivalParId } from "@/data/festivals";
 import { photosDuFestivalParAnnee as photosArchivesDuFestival } from "@/lib/photos-archives";
 import { createClient } from "@/lib/supabase/server";
 import { photosDuFestivalParAnnee } from "../photos";
@@ -55,8 +55,19 @@ export default async function FestivalPage({
   }
 
   return (
-    <PageShell eyebrow="Notre histoire" title={f.nom} enTeteAnime connecte={!!user}>
+    <PageShell title={f.nom} enTeteAnime connecte={!!user}>
+      {/* key : en passant d'un festival à l'autre, la page repart de l'année demandée. */}
       <VueFestival
+        key={`${f.id}-${anneeInitiale ?? ""}`}
+        id={f.id}
+        festivals={FESTIVALS.filter((x) => x.selections.length > 0).map((x) => ({
+          id: x.id,
+          nom: x.nom,
+          logo: x.logo ?? null,
+          logoRond: x.logoRond ?? false,
+          logoClair: x.logoClair ?? false,
+          annees: anneesDuFestival(x),
+        }))}
         nom={f.nom}
         logo={f.logo ?? null}
         logoRond={f.logoRond ?? false}

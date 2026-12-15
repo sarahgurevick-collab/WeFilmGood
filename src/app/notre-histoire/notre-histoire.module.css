@@ -466,3 +466,74 @@
 .flecheDroite {
   right: 10px;
 }
+
+/* En haut de la page d'un festival : le retour à gauche, la rangée de
+   logos à droite pour passer d'un festival à l'autre (15/12). Le festival
+   ouvert est cerclé de rouge, les autres sont en retrait. */
+.haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 0 0 18px;
+}
+
+.haut .retour {
+  margin: 0;
+}
+
+.rangee {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.rangeeLien {
+  display: block;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  color: var(--fg);
+  font-size: 13px;
+  text-decoration: none;
+  opacity: 0.55;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.rangeeLien:hover,
+.rangeeLien:focus-visible {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.rangeeActif {
+  opacity: 1;
+  border-color: var(--rouge-wfg, #da2c25);
+}
+
+.rangeeLien img {
+  display: block;
+  height: 38px;
+}
+
+.rangeeCarte {
+  width: auto;
+  max-width: 62px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 6px;
+  padding: 3px;
+}
+
+.rangeeRond {
+  width: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.rangeeClair {
+  width: auto;
+  object-fit: contain;
+}

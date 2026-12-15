@@ -26,11 +26,23 @@ import styles from "../notre-histoire.module.css";
  * étiquette git « festival-avant-bande-photos ».
  */
 
+/** Un festival de la rangée de logos, en haut de la page. */
+export type FestivalRangee = {
+  id: string;
+  nom: string;
+  logo: string | null;
+  logoRond: boolean;
+  logoClair: boolean;
+  annees: number[];
+};
+
 export type PhotoBande = { vignette: string; grand: string; alt: string };
 
 /** Les vignettes de la bande : les autres photos se voient en grand. */
 const VIGNETTES_MAX = 8;
 export default function VueFestival({
+  id,
+  festivals = [],
   nom,
   logo,
   logoRond = false,
@@ -41,6 +53,9 @@ export default function VueFestival({
   liens = {},
   photosParAnnee = {},
 }: {
+  /** Le festival ouvert, et tous ceux de la rangée de logos (15/12). */
+  id?: string;
+  festivals?: FestivalRangee[];
   nom: string;
   logo: string | null;
   logoRond?: boolean;
@@ -79,11 +94,48 @@ export default function VueFestival({
   // Les sélections sans année (SATIS…) s'affichent sous la liste.
   const sansAnnee = selections.filter((s) => s.annee === undefined);
 
+  // La rangée de logos (Sarah, 15/12 : « fais la rangée de logos pour passer
+  // d'un festival à l'autre ») : on arrive sur la même année, sinon sur la
+  // plus proche que ce festival connaît.
+  const versFestival = (f: FestivalRangee) => {
+    if (f.annees.length === 0 || !annee) return `/notre-histoire/${f.id}`;
+    const proche = f.annees.reduce((m, a) => (Math.abs(a - annee) < Math.abs(m - annee) ? a : m), f.annees[0]);
+    return `/notre-histoire/${f.id}?annee=${proche}`;
+  };
+
   return (
     <>
-      <Link href="/notre-histoire" className={styles.retour}>
-        ← Notre histoire
-      </Link>
+      <div className={styles.haut}>
+        <Link href="/notre-histoire" className={styles.retour}>
+          ← Notre histoire
+        </Link>
+        {festivals.length > 1 && (
+          <nav className={styles.rangee} aria-label="Festivals">
+            {festivals.map((f) => (
+              <Link
+                key={f.id}
+                href={versFestival(f)}
+                className={`${styles.rangeeLien} ${f.id === id ? styles.rangeeActif : ""}`}
+                aria-label={f.nom}
+                aria-current={f.id === id ? "page" : undefined}
+                title={f.nom}
+              >
+                {f.logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={f.logo}
+                    alt=""
+                    className={f.logoRond ? styles.rangeeRond : f.logoClair ? styles.rangeeClair : styles.rangeeCarte}
+                    draggable={false}
+                  />
+                ) : (
+                  f.nom
+                )}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </div>
 
       {(logo || photos.length > 0) && (
         <div className={styles.entete}>
