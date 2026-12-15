@@ -163,10 +163,10 @@ export default function VueFestival({
                       type="button"
                       className={styles.vignetteBande}
                       onClick={() => agrandir(i)}
-                      aria-label={`Voir en grand : ${p.alt}`}
+                      aria-label={`Voir en grand : ${p.alt || `${nom} ${annee}`}`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.vignette} alt={p.alt} loading="lazy" draggable={false} />
+                      <img src={p.vignette} alt={p.alt || `${nom} ${annee}`} loading="lazy" draggable={false} />
                     </button>
                   </li>
                 ))}
@@ -206,7 +206,7 @@ export default function VueFestival({
       <dialog
         ref={grandeRef}
         className={styles.dialogueImage}
-        aria-label={grande?.alt ?? "Photo"}
+        aria-label={grande?.alt || "Photo"}
         onClick={(e) => {
           if (e.target === e.currentTarget) refermer();
         }}
@@ -218,7 +218,7 @@ export default function VueFestival({
               ×
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={grande.grand} alt={grande.alt} draggable={false} />
+            <img src={grande.grand} alt={grande.alt || `${nom} ${annee}`} draggable={false} />
             {photos.length > 1 && (
               <>
                 <button type="button" className={`${styles.fleche} ${styles.flecheGauche}`} onClick={() => passer(-1)} aria-label="Photo précédente">
@@ -230,8 +230,7 @@ export default function VueFestival({
               </>
             )}
             <figcaption>
-              {grande.alt}
-              {photos.length > 1 && ` · ${(rang ?? 0) + 1} / ${photos.length}`}
+              {[grande.alt, photos.length > 1 ? `${(rang ?? 0) + 1} / ${photos.length}` : ""].filter(Boolean).join(" · ")}
             </figcaption>
           </figure>
         )}

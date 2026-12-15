@@ -189,8 +189,10 @@ export async function photosDuFestivalParAnnee(mots: string[]): Promise<Record<n
     (resultat[annee] ??= []).push({
       vignette,
       grand,
-      // La légende écrite par Sarah, sinon le nom du dossier.
-      alt: l.legende_site || l.album,
+      // La légende écrite par Sarah, et rien d'autre : le nom du dossier
+      // ne s'affiche plus (Sarah, 15/12 : « cela répéterait Cannes à
+      // chaque fois alors qu'on le sait »).
+      alt: l.legende_site ?? "",
       ordre: l.prise_le ? Date.parse(l.prise_le) : 0 });
   }
   for (const liste of Object.values(resultat)) {

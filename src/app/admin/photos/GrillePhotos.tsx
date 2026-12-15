@@ -196,7 +196,6 @@ function ChampsPhoto({ photo, onDeplacee }: { photo: PhotoAffichee; onDeplacee: 
             if (e.key === "Enter") e.currentTarget.blur();
           }}
           maxLength={300}
-          placeholder={actuel}
           style={champ}
         />
       </label>
