@@ -137,7 +137,7 @@ export default function GrillePhotos({
             <img src={ouverte.grand} alt={ouverte.legende ?? ""} onClick={(e) => e.stopPropagation()} style={{ maxWidth: "100%", maxHeight: "82vh", objectFit: "contain" }} />
           )}
           {(ouverte.legende || ouverte.date) && (
-            <p style={{ color: "#eee", maxWidth: 800, textAlign: "center", fontSize: 14, marginTop: 12 }}>
+            <p onClick={(e) => e.stopPropagation()} style={{ color: "#eee", maxWidth: 800, textAlign: "center", fontSize: 14, marginTop: 12, userSelect: "text", cursor: "text" }}>
               {[ouverte.date, ouverte.legende].filter(Boolean).join(" — ")}
             </p>
           )}
@@ -159,13 +159,22 @@ function ChampsPhoto({ photo, onDeplacee }: { photo: PhotoAffichee; onDeplacee: 
   const [, demarrer] = useTransition();
   const liste = `dossiers-${photo.source}`;
 
-  const enregistrerLegende = () => {
-    if (legende.trim() === gardee.trim()) return;
+  const enregistrerLegende = (texte = legende) => {
+    if (texte.trim() === gardee.trim()) return;
     demarrer(async () => {
-      const r = await legenderPhoto(photo.id, legende);
+      const r = await legenderPhoto(photo.id, texte);
       setEtat(r.ok ? "ok" : "echec");
-      if (r.ok) setGardee(legende);
+      if (r.ok) setGardee(texte);
     });
+  };
+  // Le texte publié sur Facebook avec la photo : un clic le recopie dans la
+  // légende et l'enregistre, Sarah le corrige ensuite (15/12 : « je n'arrive
+  // pas à copier coller ce texte »).
+  const texteFacebook = (photo.legende ?? "").replace(/\s+/g, " ").trim().slice(0, 1000);
+  const reprendre = () => {
+    setLegende(texteFacebook);
+    setEtat("");
+    enregistrerLegende(texteFacebook);
   };
   const deplacer = () => {
     const nom = dossier.trim();
@@ -191,14 +200,24 @@ function ChampsPhoto({ photo, onDeplacee }: { photo: PhotoAffichee; onDeplacee: 
             setLegende(e.target.value);
             setEtat("");
           }}
-          onBlur={enregistrerLegende}
+          onBlur={() => enregistrerLegende()}
           onKeyDown={(e) => {
             if (e.key === "Enter") e.currentTarget.blur();
           }}
-          maxLength={300}
+          maxLength={1000}
           style={champ}
         />
       </label>
+      {texteFacebook && legende.trim() === "" && (
+        <button
+          type="button"
+          onClick={reprendre}
+          title={texteFacebook}
+          style={{ justifySelf: "start", fontSize: 12, padding: "3px 10px", borderRadius: 999, border: "1px solid #ccc", background: "#fff", color: "#333", cursor: "pointer" }}
+        >
+          Reprendre le texte Facebook
+        </button>
+      )}
       <label style={{ display: "grid", gap: 2, fontSize: 12, color: "var(--dim, #666)" }}>
         Dossier
         <input

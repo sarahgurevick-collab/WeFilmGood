@@ -59,7 +59,7 @@ export async function legenderPhoto(id: string, texte: string) {
   if (!(await estAdmin())) return { ok: false };
   const a = createAdminClient();
   if (!a) return { ok: false };
-  const legende = texte.replace(/\s+/g, " ").trim().slice(0, 300);
+  const legende = texte.replace(/\s+/g, " ").trim().slice(0, 1000);
   const { error } = await a.from("photos_archives").update({ legende_site: legende || null }).eq("id", id);
   return { ok: !error };
 }
