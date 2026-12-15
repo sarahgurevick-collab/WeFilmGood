@@ -89,6 +89,13 @@ export function etapesHistoire(
       visuel,
       titre: String(annee),
       photos: cochees.length > 0 ? cochees : undefined,
+      // Le clic sur la pile : la page du festival (Cannes d'abord, celui
+      // de l'affiche), sur l'année, avec toutes ses photos et ses
+      // sélectionnés (Sarah, 15/12).
+      hrefPile:
+        selections.length > 0
+          ? `/notre-histoire/${(selections.find((s) => s.festival.id === "cannes") ?? selections[0]).festival.id}?annee=${annee}`
+          : undefined,
       // Sarah, 23/10 : le nom des festivals seul, chacun sous son mois
       // (sans les programmes ni les phrases en gris). Ce qui était
       // affiché avant : étiquette git « frise-histoire-avant-mois ».

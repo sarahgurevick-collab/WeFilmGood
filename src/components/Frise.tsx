@@ -52,6 +52,12 @@ export type EtapeFrise = {
       13/12/2026. Avant, une rangée de petites vignettes : étiquette git
       « notre-histoire-avant-pile ». */
   photos?: PhotoFrise[];
+  /** Avec des photos : le clic sur la pile mène à cette page au lieu
+      d'ouvrir l'album, et la pastille du nombre disparaît (Sarah,
+      15/12/2026 : « je ne pense pas qu'il soit utile d'ouvrir une page pour
+      ces quelques photos. Mieux vaut la page avec toutes les photos et les
+      auteurs sélectionnés »). */
+  hrefPile?: string;
   /** true pour une étape passée, en retrait (gris). */
   passe?: boolean;
   /** Une petite règle des douze mois sous le titre : chaque nom est posé
@@ -519,7 +525,22 @@ export default function Frise({
                       <span className={styles.point} aria-hidden="true" />
                       <span className={styles.tige} aria-hidden="true" />
                       <div className={styles.contenu}>
-                        {etape.visuel && etape.photos && etape.photos.length > 0 ? (
+                        {etape.visuel && etape.photos && etape.photos.length > 0 && etape.hrefPile ? (
+                          <a href={etape.hrefPile} className={styles.pile} aria-label={`Voir les photos de ${etape.titre}`}>
+                            {etape.photos
+                              .filter((ph) => ph.vignette !== etape.visuel!.src)
+                              .slice(0, 3)
+                              .map((ph) => (
+                                <img key={ph.vignette} src={ph.vignette} alt="" className={styles.tirage} draggable={false} />
+                              ))}
+                            <img
+                              src={etape.visuel.src}
+                              alt={etape.visuel.alt}
+                              className={`${classeVisuel(etape.visuel.forme)} ${styles.dessusPile} ${etape.photos.some((ph) => ph.vignette === etape.visuel!.src) ? styles.couverture : ""}`}
+                              draggable={false}
+                            />
+                          </a>
+                        ) : etape.visuel && etape.photos && etape.photos.length > 0 ? (
                           <button
                             type="button"
                             className={styles.pile}
