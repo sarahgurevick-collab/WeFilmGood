@@ -8,6 +8,7 @@ import NavAdmin from "../NavAdmin";
 import styles from "../portraits/portraits.module.css";
 import EnvoiExport from "./EnvoiExport";
 import GrillePhotos, { type PhotoAffichee } from "./GrillePhotos";
+import RenommerAlbum from "./RenommerAlbum";
 
 type Ligne = {
   id: string;
@@ -122,9 +123,13 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
           <div id="photos">
             {vueCochees && <h2 style={{ fontSize: 20, marginTop: 24 }}>Photos en ligne ({photos.length})</h2>}
             {choisi && (
-              <h2 style={{ fontSize: 20, marginTop: 24 }}>
-                {choisi.nom} <span style={{ fontWeight: 400, fontSize: 14 }}>· page {NOM_SOURCE[choisi.source]} · {choisi.n} photos</span>
-              </h2>
+              <>
+                {/* Le nom du dossier se change ici : c'est la légende des photos sur le site. */}
+                <RenommerAlbum key={choisi.cle} source={choisi.source} nom={choisi.nom} />
+                <p className={formStyles.hint} style={{ margin: "0 0 12px" }}>
+                  page {NOM_SOURCE[choisi.source]} · {choisi.n} photos
+                </p>
+              </>
             )}
             {!vueCochees && !choisi && <p className={formStyles.hint}>Choisis un album.</p>}
             {photos.length > 0 && <GrillePhotos key={choisi?.cle ?? "cochees"} photos={photos} />}

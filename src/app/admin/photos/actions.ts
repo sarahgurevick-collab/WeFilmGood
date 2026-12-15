@@ -27,3 +27,28 @@ export async function supprimerPhoto(id: string) {
     .eq("id", id);
   return { ok: !error };
 }
+
+/**
+ * Renomme un dossier (15/12/2026, Sarah : « c'est lui qui s'affiche ») :
+ * toutes ses photos prennent le nouveau nom, qui sert de légende sur le
+ * site et dit à quel festival et à quelle année elles vont. Le nom de
+ * Facebook est gardé dans album_origine. Un nom déjà pris par un autre
+ * dossier de la même page réunit les deux.
+ */
+export async function renommerAlbum(source: string, ancien: string, nouveau: string) {
+  if (!(await estAdmin())) return { ok: false };
+  const a = createAdminClient();
+  const nom = nouveau.replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!a || !nom || !ancien || (source !== "mds" && source !== "wefilmgood")) return { ok: false };
+  if (nom === ancien) return { ok: true, cle: `${source}|${nom}` };
+  // Le nom d'origine, pour les photos qui n'ont encore jamais été renommées.
+  const garde = await a
+    .from("photos_archives")
+    .update({ album_origine: ancien })
+    .eq("source", source)
+    .eq("album", ancien)
+    .is("album_origine", null);
+  if (garde.error) return { ok: false };
+  const { error } = await a.from("photos_archives").update({ album: nom }).eq("source", source).eq("album", ancien);
+  return { ok: !error, cle: `${source}|${nom}` };
+}

@@ -339,7 +339,8 @@
 .grande img {
   display: block;
   max-width: calc(100vw - 24px);
-  max-height: 86vh;
+  /* La légende reste toujours visible sous la photo (Sarah, 15/12). */
+  max-height: calc(100vh - 110px);
   width: auto;
   height: auto;
   border-radius: 12px;
