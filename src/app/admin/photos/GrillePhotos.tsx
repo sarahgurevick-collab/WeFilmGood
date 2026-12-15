@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { cocherPhoto } from "./actions";
+import { cocherPhoto, supprimerPhoto } from "./actions";
 
 export type PhotoAffichee = {
   id: string;
@@ -16,11 +16,26 @@ export type PhotoAffichee = {
 /**
  * Les photos d'un album, à cocher une à une (cochée = peut aller en
  * ligne). Un clic sur la photo l'ouvre en grand ; la croix referme.
+ * « Supprimer » (15/12/2026, Sarah) retire la photo de la page et du site.
  */
 export default function GrillePhotos({ photos }: { photos: PhotoAffichee[] }) {
   const [coches, setCoches] = useState(() => new Map(photos.map((p) => [p.id, p.enLigne])));
   const [ouverte, setOuverte] = useState<PhotoAffichee | null>(null);
+  const [supprimees, setSupprimees] = useState<Set<string>>(() => new Set());
   const [, demarrer] = useTransition();
+
+  const supprimer = (id: string) => {
+    setSupprimees((s) => new Set(s).add(id));
+    demarrer(async () => {
+      const r = await supprimerPhoto(id);
+      if (!r.ok)
+        setSupprimees((s) => {
+          const n = new Set(s);
+          n.delete(id);
+          return n;
+        });
+    });
+  };
 
   const basculer = (id: string) => {
     const valeur = !coches.get(id);
@@ -34,7 +49,7 @@ export default function GrillePhotos({ photos }: { photos: PhotoAffichee[] }) {
   return (
     <>
       <ul style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 14, listStyle: "none", padding: 0, margin: "16px 0" }}>
-        {photos.map((p) => {
+        {photos.filter((p) => !supprimees.has(p.id)).map((p) => {
           const coche = coches.get(p.id) ?? false;
           return (
             <li
@@ -47,10 +62,19 @@ export default function GrillePhotos({ photos }: { photos: PhotoAffichee[] }) {
                   <img src={p.vignette} alt={p.legende ?? ""} loading="lazy" style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 8, background: "#eee", display: "block" }} />
                 )}
               </button>
-              <label style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 4px 4px", fontSize: 14, cursor: "pointer" }}>
-                <input type="checkbox" checked={coche} onChange={() => basculer(p.id)} style={{ width: 18, height: 18, accentColor: "#DA2C25" }} />
-                <span>{coche ? "En ligne" : "Mettre en ligne"}</span>
-              </label>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 4px 4px" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, cursor: "pointer" }}>
+                  <input type="checkbox" checked={coche} onChange={() => basculer(p.id)} style={{ width: 18, height: 18, accentColor: "#DA2C25" }} />
+                  <span>{coche ? "En ligne" : "Mettre en ligne"}</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => supprimer(p.id)}
+                  style={{ fontSize: 13, padding: "4px 12px", borderRadius: 999, border: "1px solid #ccc", background: "#fff", color: "#333", cursor: "pointer" }}
+                >
+                  Supprimer
+                </button>
+              </div>
               {(p.album || p.date) && (
                 <p style={{ margin: "0 4px 4px", fontSize: 12, color: "var(--dim, #666)" }}>
                   {[p.album, p.date].filter(Boolean).join(" · ")}

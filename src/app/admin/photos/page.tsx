@@ -39,7 +39,7 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
   // Toutes les lignes (sans les liens) pour la liste des albums : quelques milliers au plus.
   const toutes: Omit<Ligne, "legende" | "chemin" | "chemin_vignette">[] = [];
   for (let debut = 0; ; debut += 1000) {
-    const { data } = await a.from("photos_archives").select("id, source, album, album_le, prise_le, en_ligne").range(debut, debut + 999);
+    const { data } = await a.from("photos_archives").select("id, source, album, album_le, prise_le, en_ligne").is("supprimee_le", null).range(debut, debut + 999);
     toutes.push(...((data ?? []) as typeof toutes));
     if (!data || data.length < 1000) break;
   }
@@ -69,10 +69,10 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
   const choisi = !vueCochees && sp.album ? albums.get(sp.album) : undefined;
   let lignes: Ligne[] = [];
   if (vueCochees) {
-    const { data } = await a.from("photos_archives").select(COLONNES).eq("en_ligne", true).order("prise_le").limit(1000);
+    const { data } = await a.from("photos_archives").select(COLONNES).is("supprimee_le", null).eq("en_ligne", true).order("prise_le").limit(1000);
     lignes = (data ?? []) as Ligne[];
   } else if (choisi) {
-    const { data } = await a.from("photos_archives").select(COLONNES).eq("source", choisi.source).eq("album", choisi.nom).order("prise_le").limit(2000);
+    const { data } = await a.from("photos_archives").select(COLONNES).is("supprimee_le", null).eq("source", choisi.source).eq("album", choisi.nom).order("prise_le").limit(2000);
     lignes = (data ?? []) as Ligne[];
   }
   const liens = await liensSignes(lignes.flatMap((l) => [l.chemin_vignette, l.chemin]));
