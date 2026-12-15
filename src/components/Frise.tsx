@@ -69,6 +69,9 @@ export type EtapeFrise = {
     logoRond?: boolean;
     /** true : logo blanc, affiché sans carte (Valence). */
     logoClair?: boolean;
+    /** De petites lignes sous le logo ou le nom (« Sélectionnés »,
+        « 161 photos »), chacune avec son lien. */
+    mentions?: { texte: string; href?: string }[];
   }[];
 };
 
@@ -147,7 +150,7 @@ function Calendrier({
   const ancrage = (mois: number) =>
     mois <= 3 ? styles.calGauche : mois >= 10 ? styles.calDroite : styles.calCentre;
 
-  const membre = (e: Entree) =>
+  const visuel = (e: Entree) =>
     e.logo ? (
       // Le logo seul ; le nom en bulle au survol (Sarah, 23/10 : le clic
       // ouvre la liste, où le nom est écrit en entier).
@@ -172,10 +175,31 @@ function Calendrier({
       </span>
     );
 
+  // Avec des mentions : le logo, puis ses petites lignes dessous.
+  const membre = (e: Entree) =>
+    e.mentions && e.mentions.length > 0 ? (
+      <span key={e.nom} className={styles.calMembre}>
+        {visuel(e)}
+        {e.mentions.map((m) =>
+          m.href ? (
+            <a key={m.texte} href={m.href} className={styles.calMention}>
+              {m.texte}
+            </a>
+          ) : (
+            <span key={m.texte} className={styles.calMention}>
+              {m.texte}
+            </span>
+          ),
+        )}
+      </span>
+    ) : (
+      visuel(e)
+    );
+
   const noms = (cote: ReturnType<typeof ranger>, enHaut: boolean) =>
     cote.placees.length > 0 && (
       <ul
-        className={`${styles.calNoms} ${enHaut ? styles.calDessus : styles.calDessous}`}
+        className={`${styles.calNoms} ${enHaut ? styles.calDessus : styles.calDessous} ${cote.placees.some((g) => g.membres.some((m) => m.mentions?.length)) ? styles.calAvecMentions : ""}`}
         style={{ "--etages": cote.etages } as CSSProperties}
       >
         {cote.placees.map((g) => {

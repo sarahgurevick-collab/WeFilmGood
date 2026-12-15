@@ -886,6 +886,35 @@ a.calNom:hover {
   color: var(--actif);
 }
 
+/* Un logo et ses mentions dessous (« Sélectionnés », « 161 photos » :
+   Notre histoire, 15/12) ; l'étage est plus haut pour leur faire place. */
+.calAvecMentions {
+  --hauteur-etage: 7.4vw;
+}
+
+.calMembre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1vw;
+}
+
+.calMembre .calLogoLien {
+  margin-bottom: 0.25vw;
+}
+
+.calMention {
+  font-size: max(10px, 0.8vw);
+  line-height: 1.25;
+  color: var(--fg);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.calMention:hover {
+  color: var(--actif);
+}
+
 /* Le logo d'un festival ; son nom en bulle au survol. */
 .calLogoLien {
   position: relative;
@@ -1003,4 +1032,15 @@ a.calNom:hover {
   margin-top: 0.6vw;
   color: inherit;
   text-decoration: none;
+}
+
+/* Sur un téléphone, l'étage des logos avec mentions. */
+@media (max-width: 600px) {
+  .calAvecMentions {
+    --hauteur-etage: 19vw;
+  }
+
+  .calMention {
+    font-size: 2.6vw;
+  }
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Frise from "@/components/Frise";
 import PageShell from "@/components/PageShell";
-import { photosCocheesParAnnee } from "@/lib/photos-archives";
+import { FESTIVALS } from "@/data/festivals";
+import { nombrePhotosParFestival, photosCocheesParAnnee } from "@/lib/photos-archives";
 import { createClient } from "@/lib/supabase/server";
 import { etapesHistoire } from "./etapes";
 
@@ -26,7 +27,7 @@ export default async function NotreHistoirePage() {
   return (
     <PageShell enTeteAnime connecte={!!user}>
       <Frise
-        etapes={etapesHistoire(await photosCocheesParAnnee())}
+        etapes={etapesHistoire(await photosCocheesParAnnee(), await nombrePhotosParFestival(FESTIVALS))}
         titre="Notre histoire"
         periode="2012 — 2026"
         image="/association/rencontres/02.jpg"

@@ -26,8 +26,13 @@ function phrasesDeLAnnee(annee: number): string[] {
   );
 }
 
-/** photosCochees : les photos cochées par Sarah dans /admin/photos, par année (24/10). */
-export function etapesHistoire(photosCochees: Record<number, PhotoAnnee[]> = {}): EtapeFrise[] {
+/** photosCochees : les photos cochées par Sarah dans /admin/photos, par année (24/10) :
+    derrière l'affiche. nombrePhotos : toutes les photos de chaque festival, par
+    année ({ cannes: { 2012: 161 } }), pour la mention « N photos » sous son logo. */
+export function etapesHistoire(
+  photosCochees: Record<number, PhotoAnnee[]> = {},
+  nombrePhotos: Record<string, Record<number, number>> = {},
+): EtapeFrise[] {
   const derniereAnnee = Math.max(
     PREMIERE_ANNEE,
     ...FESTIVALS.flatMap((f) => f.selections.map((s) => s.annee ?? 0)),
@@ -101,6 +106,19 @@ export function etapesHistoire(photosCochees: Record<number, PhotoAnnee[]> = {})
           logo: s.festival.logo,
           logoRond: s.festival.logoRond,
           logoClair: s.festival.logoClair,
+          // Sarah, 15/12 : « mentionner Sélectionnés, N photos » sous le
+          // logo ; les deux mènent à la page du festival, sur l'année.
+          mentions: [
+            { texte: "Sélectionnés", href: `/notre-histoire/${s.festival.id}?annee=${annee}` },
+            ...((nombrePhotos[s.festival.id]?.[annee] ?? 0) > 0
+              ? [
+                  {
+                    texte: `${nombrePhotos[s.festival.id][annee]} photo${nombrePhotos[s.festival.id][annee] > 1 ? "s" : ""}`,
+                    href: `/notre-histoire/${s.festival.id}?annee=${annee}`,
+                  },
+                ]
+              : []),
+          ],
         })),
       // Un festival dont le mois n'est pas connu (SATIS/VR) : sous la
       // règle, sans mois.

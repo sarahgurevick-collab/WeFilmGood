@@ -138,26 +138,48 @@ export async function photosCocheesParAnnee(): Promise<Record<number, PhotoAnnee
   return resultat;
 }
 
-/**
- * Les photos cochées d'un festival, année par année, pour la bande à côté
- * de son logo (/notre-histoire/[festival], Sarah, 15/12/2026). Le festival
- * se reconnaît au nom de l'album (mots : « Cannes », « Clermont »…) ;
- * dans l'ordre de la prise de vue.
- */
-export async function photosCocheesDuFestivalParAnnee(mots: string[]): Promise<Record<number, PhotoAnnee[]>> {
+type LigneArchive = { album: string; prise_le: string | null; chemin: string; chemin_vignette: string };
+
+/** Toutes les photos de l'archive (sauf les supprimées), cochées ou non, lues par paquets de 1 000. */
+async function toutesLesPhotos(): Promise<LigneArchive[]> {
   const admin = createAdminClient();
-  if (!admin || mots.length === 0) return {};
-  const { data } = await admin
-    .from("photos_archives")
-    .select("album, prise_le, chemin, chemin_vignette")
-    .eq("en_ligne", true)
-    .limit(5000);
-  const cles = mots.map((m) => m.toLowerCase());
-  const lignes = ((data ?? []) as { album: string; prise_le: string | null; chemin: string; chemin_vignette: string }[]).filter(
-    (l) => cles.some((m) => l.album.toLowerCase().includes(m)),
-  );
+  if (!admin) return [];
+  const lignes: LigneArchive[] = [];
+  for (let debut = 0; debut < 50000; debut += 1000) {
+    const { data } = await admin
+      .from("photos_archives")
+      .select("album, prise_le, chemin, chemin_vignette")
+      .is("supprimee_le", null)
+      .order("id")
+      .range(debut, debut + 999);
+    lignes.push(...((data ?? []) as LigneArchive[]));
+    if (!data || data.length < 1000) break;
+  }
+  return lignes;
+}
+
+const albumContient = (album: string, mots: string[]) => {
+  const a = album.toLowerCase();
+  return mots.some((m) => a.includes(m.toLowerCase()));
+};
+
+/**
+ * Toutes les photos d'un festival, année par année, pour la bande à côté
+ * de son logo (/notre-histoire/[festival]). Sarah, 15/12/2026 : « afficher
+ * toutes les photos de tous les dossiers en aléatoire. Les photos qui sont
+ * cochées sont pour mettre derrière l'affiche et l'année, sur la frise ».
+ * Le festival se reconnaît au nom de l'album (mots : « Cannes »,
+ * « Clermont »…) ; l'ordre est tiré au hasard à chaque affichage.
+ */
+export async function photosDuFestivalParAnnee(mots: string[]): Promise<Record<number, PhotoAnnee[]>> {
+  if (mots.length === 0) return {};
+  const lignes = (await toutesLesPhotos()).filter((l) => albumContient(l.album, mots));
   if (lignes.length === 0) return {};
-  const liens = await liensSignes(lignes.flatMap((l) => [l.chemin_vignette, l.chemin]));
+  const chemins = lignes.flatMap((l) => [l.chemin_vignette, l.chemin]);
+  const liens = new Map<string, string>();
+  for (let i = 0; i < chemins.length; i += 500) {
+    for (const [c, lien] of await liensSignes(chemins.slice(i, i + 500))) if (lien) liens.set(c, lien);
+  }
   const resultat: Record<number, PhotoAnnee[]> = {};
   for (const l of lignes) {
     const annee = anneeDePhoto(l.album, l.prise_le);
@@ -166,7 +188,32 @@ export async function photosCocheesDuFestivalParAnnee(mots: string[]): Promise<R
     if (!annee || !vignette || !grand) continue;
     (resultat[annee] ??= []).push({ vignette, grand, alt: l.album, ordre: l.prise_le ? Date.parse(l.prise_le) : 0 });
   }
-  for (const liste of Object.values(resultat)) liste.sort((a, b) => a.ordre - b.ordre);
+  for (const liste of Object.values(resultat)) {
+    for (let i = liste.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [liste[i], liste[j]] = [liste[j], liste[i]];
+    }
+  }
+  return resultat;
+}
+
+/**
+ * Le nombre de photos de chaque festival, année par année, pour la mention
+ * « N photos » sous les logos de la frise : { cannes: { 2012: 161 } }.
+ */
+export async function nombrePhotosParFestival(
+  festivals: { id: string; motsPhotos: string[] }[],
+): Promise<Record<string, Record<number, number>>> {
+  const resultat: Record<string, Record<number, number>> = {};
+  for (const l of await toutesLesPhotos()) {
+    const annee = anneeDePhoto(l.album, l.prise_le);
+    if (!annee) continue;
+    for (const f of festivals) {
+      if (!albumContient(l.album, f.motsPhotos)) continue;
+      const parAnnee = (resultat[f.id] ??= {});
+      parAnnee[annee] = (parAnnee[annee] ?? 0) + 1;
+    }
+  }
   return resultat;
 }
 
