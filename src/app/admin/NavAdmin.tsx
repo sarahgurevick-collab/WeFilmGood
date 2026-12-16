@@ -32,6 +32,8 @@ const PAGES = [
   { href: "/admin/sans-pays", libelle: "Profils sans pays" },
   // Les CinéFans : l'écran des membres déjà filtré, les plus récents en haut (09/12, Sarah).
   { href: "/admin/membres?metier=Cin%C3%A9Fan", libelle: "CinéFans" },
+  // Les professionnels de WFG 1 jamais validés, rangés CinéFans : à trancher (16/12, Sarah).
+  { href: "/admin/cinefans-metier", libelle: "CinéFans avec un métier" },
   { href: "/admin/temoignages", libelle: "Témoignages" },
   { href: "/admin/ateliers", libelle: "Ateliers" },
   { href: "/admin/tchat", libelle: "Tchat" },
