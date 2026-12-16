@@ -67,7 +67,7 @@ const RANGEES: Metier[][] = [
       nom: "Producteur",
       couleur: "#4fd07c",
       encre: "#06210f",
-      texte: "Une pépite à dénicher ou un co-producteur avec qui s’associer…",
+      texte: "Déniche une pépite ou un co-producteur avec qui s’associer…",
     },
   ],
   [
