@@ -51,6 +51,8 @@ export default async function BarreNav({
   let filmProche: number | null = null;
   let estAdmin = false;
   let estLecteur = false;
+  // Un CinéFan n'a pas accès aux Galaxies (16/12, Sarah ; voir proxy.ts) : pas d'onglet.
+  let estCinefan = false;
   // « Mes favoris » (12/11, Sarah) : pour les adhérents, et pour qui a déjà
   // ouvert un projet (il doit pouvoir le retrouver même sans adhésion).
   let aDesFavoris = false;
@@ -164,9 +166,10 @@ export default async function BarreNav({
     estAdmin = admin === true;
     const { data: moi } = await supabase
       .from("profiles")
-      .select("first_name, full_name")
+      .select("first_name, full_name, category")
       .eq("id", user?.id ?? "00000000-0000-0000-0000-000000000000")
-      .maybeSingle<{ first_name: string | null; full_name: string | null }>();
+      .maybeSingle<{ first_name: string | null; full_name: string | null; category: string | null }>();
+    estCinefan = moi?.category === "cinephile" && !estAdmin;
     if (user) {
       const avatar = (await avatarsDe(supabase, [user.id])).get(user.id);
       portrait = { photo: avatar?.src ?? null, lettre: avatar?.lettre || "?" };
@@ -183,7 +186,7 @@ export default async function BarreNav({
         { cle: "profil", href: "/lecteur/profil", label: "Mon profil" },
       ] as const)
     : [
-    { cle: "pitchotheque", href: "/galaxies", label: "Galaxies" },
+    ...(estCinefan ? [] : [{ cle: "pitchotheque", href: "/galaxies", label: "Galaxies" }] as const),
     // La liste de ses fiches (ou la création s'il n'en a aucune). Un
     // visiteur non connecté n'a rien à y faire : pas d'onglet (26/09).
     ...(connecte ? [{ cle: "deposer", href: "/mes-projets", label: "Mes projets" }] as const : []),

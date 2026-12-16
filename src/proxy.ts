@@ -68,7 +68,8 @@ export default async function proxy(request: NextRequest) {
     CHEMINS_LECTEUR.some((p) => path === p || path.startsWith(`${p}/`));
 
   if (user && !dejaAutorise) {
-    const [{ data: role }, { data: isAdmin }] = await Promise.all([
+    const versGalaxies = path === "/galaxies" || path.startsWith("/galaxies/");
+    const [{ data: role }, { data: isAdmin }, { data: fiche }] = await Promise.all([
       supabase
         .from("profile_roles")
         .select("role_slug")
@@ -76,12 +77,21 @@ export default async function proxy(request: NextRequest) {
         .eq("role_slug", "lecteur")
         .maybeSingle(),
       supabase.rpc("is_admin"),
+      versGalaxies
+        ? supabase.from("profiles").select("category").eq("id", user.id).maybeSingle()
+        : Promise.resolve({ data: null }),
     ]);
 
     // Un administrateur qui porterait aussi le rôle lecteur garde ses
     // accès : la restriction ne doit pas pouvoir enfermer l'admin dehors.
     if (role && !isAdmin) {
       return NextResponse.redirect(new URL("/lecteur", request.url));
+    }
+
+    // Les Galaxies sont aux PRO (16/12/2026, Sarah : « Un CinéFan n'a pas
+    // accès à la page des Galaxies ») : le CinéFan arrive au CinéCrush.
+    if (versGalaxies && fiche?.category === "cinephile" && !isAdmin) {
+      return NextResponse.redirect(new URL("/cinecrush", request.url));
     }
   }
 

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
+import { CINECRUSH_MESSAGE_ATTENTE, CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
 import Frise, { type EtapeFrise } from "@/components/Frise";
 import PageShell from "@/components/PageShell";
 import VideopitchLecteur from "@/components/VideopitchLecteur";
@@ -49,18 +48,30 @@ const ACCROCHE =
 export default async function CineCrushPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erreur?: string; attente?: string }>;
+  searchParams: Promise<{ erreur?: string; attente?: string; apercu?: string }>;
 }) {
-  const { erreur, attente } = await searchParams;
+  const { erreur, attente, apercu } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // CinéCrush fermé (12/12, Sarah) : la page ne s'ouvre qu'à l'administration, pour ses essais.
+  // CinéCrush fermé (12/12, Sarah) : la page ne s'ouvre qu'à l'administration,
+  // pour ses essais. Les autres — les CinéFans qui arrivent par le lien reçu —
+  // lisent le message d'attente (16/12) ; l'administration le voit avec ?apercu=1.
   if (!CINECRUSH_OUVERT) {
     const { data: administre } = user ? await supabase.rpc("is_admin") : { data: false };
-    if (administre !== true) redirect("/");
+    if (administre !== true || apercu === "1") {
+      return (
+        <PageShell title="CinéCrush" enTeteAnime connecte={!!user}>
+          {CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
+            <p key={paragraphe} className={styles.intro}>
+              {paragraphe}
+            </p>
+          ))}
+        </PageShell>
+      );
+    }
   }
 
   if (!user) {

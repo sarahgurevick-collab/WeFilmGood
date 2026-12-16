@@ -96,8 +96,8 @@ export default async function Home() {
           // bouton-avion. Le lien reçu mène à la page où l'on vote ; une
           // adresse nouvelle devient un profil CinéFan (07/12, Sarah).
           // CinéCrush fermé (« Bientôt, vote… ») : la case reste, pour
-          // récolter les adresses avant le lancement (16/12, Sarah) ; sa page
-          // étant fermée, le lien mène aux Galaxies, comme toute connexion.
+          // récolter les adresses avant le lancement (16/12, Sarah) ; la page
+          // CinéCrush montre alors le message d'attente.
           !auth?.user && (projetOrbite?.cinecrush || projetOrbite?.bientot) ? (
             <CaseEmailAvion
               label={
@@ -107,7 +107,7 @@ export default async function Home() {
                   les CinéFans
                 </>
               }
-              next={projetOrbite.cinecrush ? "/cinecrush" : ""}
+              next="/cinecrush"
               hauteur={56}
               lettre={0.27}
               cinefan

@@ -3,12 +3,20 @@
  * plus tard après avoir fait des tests »). Tant qu'il est à `false`, le
  * CinéCrush ne se montre nulle part aux membres ni aux visiteurs : ni dans
  * le Menu, ni sur les Galaxies, ni sur la page Adhésion, ni dans les
- * tutoriels ; ses pages (/cinecrush, /cinefan) ne s'ouvrent qu'à
+ * tutoriels ; /cinefan ne s'ouvre qu'à l'administration, et /cinecrush ne
+ * montre que le message d'attente ci-dessous (16/12), sauf à
  * l'administration, qui continue ses essais. Rien n'est effacé.
  *
  * Pour le lancer : passer à `true`, puis construire et redémarrer le site.
  */
 export const CINECRUSH_OUVERT = false;
+
+/**
+ * Le message de /cinecrush avant le lancement (16/12/2026, Sarah : « Je vais
+ * écrire un message et donner une date de démarrage en 2027 »). Un paragraphe
+ * par ligne. En attendant son texte : sa phrase du rond central de l'accueil.
+ */
+export const CINECRUSH_MESSAGE_ATTENTE = ["Bientôt, vote pour le CinéCrush de la semaine"];
 
 /**
  * Les projets d'exemple du haut de l'accueil tant que le CinéCrush est fermé :
