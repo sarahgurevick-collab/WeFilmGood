@@ -9,7 +9,7 @@ N'ajoute que l'absent : un film déjà dans la base reçoit seulement ses contac
 """
 import json, os, re, subprocess, sys, unicodedata
 
-SRC = os.path.expanduser("~/imports/dokweb/films_fr.jsonl")
+SRC = os.path.expanduser("~/imports/dokweb/films_suite.jsonl" if "--suite" in sys.argv else "~/imports/dokweb/films_fr.jsonl")
 PSQL = ["docker", "exec", "-i", "supabase-db", "psql", "-U", "postgres", "-At", "-v", "ON_ERROR_STOP=1"]
 
 def sql(q):
@@ -23,10 +23,12 @@ def norme(s):
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 films = [json.loads(l) for l in open(SRC)]
+if "--suite" in sys.argv:  # la suite garde aussi les films sans email, sans titre : on ne range que les films avec email
+    films = [f for f in films if f.get("title") and any(c.get("emails") for c in f.get("companies", []))]
 noms = sorted({p.strip() for f in films for p in f.get("Countries of production/coproduction", "").split(",") if p.strip()})
 js = """const d=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'}),m={};
 for(const a of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')for(const b of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const n=d.of(a+b);if(n&&!m[n])m[n]=a+b}
-const autres={'Czech Republic':'CZ','Bosnia and Herzegovina':'BA','Turkey':'TR','United Kingdom':'GB','United States':'US','USA':'US','Russian Federation':'RU','Macedonia':'MK','Palestine':'PS','Myanmar':'MM','Republic of Korea':'KR','Korea, Republic of':'KR','Congo':'CG','Ivory Coast':'CI','Hong Kong':'HK','Korea (Republic of)':'KR','State of':'PS','Syrian Arab Republic':'SY','United States of America':'US'};
+const autres={'Czech Republic':'CZ','Bosnia and Herzegovina':'BA','Turkey':'TR','United Kingdom':'GB','United States':'US','USA':'US','Russian Federation':'RU','Macedonia':'MK','Palestine':'PS','Myanmar':'MM','Republic of Korea':'KR','Korea, Republic of':'KR','Congo':'CG','Ivory Coast':'CI','Hong Kong':'HK','Korea (Republic of)':'KR','State of':'PS','Syrian Arab Republic':'SY','United States of America':'US','Congo (Democratic Republic of the)':'CD'};
 console.log(JSON.stringify(Object.fromEntries(JSON.parse(process.argv[1]).map(n=>[n,autres[n]||m[n]||null]))))"""
 codes = json.loads(subprocess.run(["node", "-e", js, json.dumps(noms)], text=True, capture_output=True, check=True).stdout)
 inconnus = [n for n, c in codes.items() if not c]
