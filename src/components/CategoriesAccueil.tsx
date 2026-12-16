@@ -76,7 +76,7 @@ const RANGEES: Metier[][] = [
       nom: "Compositeur",
       couleur: "#b48cf0",
       encre: "#1c0d33",
-      texte: "Propose tes compos, découvre les projets, contacte les équipes…",
+      texte: "Découvre les projets, propose tes MusicPitchs, contacte les équipes…",
     },
     {
       id: "comedien",
