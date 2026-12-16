@@ -53,7 +53,7 @@ const RANGEES: Metier[][] = [
       couleur: "#ff6b63",
       encre: "#2b0806",
       texte:
-        "Dépose ton projet, crée ton StoryPitch et participe aux appels à projets de la Maison des Scénaristes…",
+        "Dépose ton projet, participe aux appels à projets de la Maison des Scénaristes…",
     },
     {
       id: "realisateur",
@@ -92,7 +92,7 @@ const RANGEES: Metier[][] = [
       nom: "Autres Talents",
       couleur: "#4fd3d1",
       encre: "#04302f",
-      texte: "Propose tes créations et tes talents, contacte les équipes…",
+      texte: "Propose tes talents et tes compétences, contacte les équipes…",
     },
   ],
   [
