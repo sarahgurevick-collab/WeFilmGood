@@ -101,7 +101,7 @@ const RANGEES: Metier[][] = [
       nom: "CinéFan",
       couleur: "#7ab4ff",
       encre: "#04203f",
-      texte: "On a tous besoin de toi\u00a0!",
+      texte: "Vote pour le CinéCrush de la semaine\u00a0!",
     },
   ],
 ];
