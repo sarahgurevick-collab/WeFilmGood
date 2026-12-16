@@ -60,8 +60,7 @@ const RANGEES: Metier[][] = [
       nom: "Réalisateur",
       couleur: "#f79a52",
       encre: "#2e1300",
-      texte:
-        "Trouve un projet à réaliser, compose ton équipe et ton casting.",
+      texte: "Trouve un projet à réaliser, compose ton équipe et ton casting…",
     },
     {
       id: "producteur",
@@ -77,15 +76,14 @@ const RANGEES: Metier[][] = [
       nom: "Compositeur",
       couleur: "#b48cf0",
       encre: "#1c0d33",
-      texte:
-        "Crée ton Profil, choisis tes mots-clés, rencontre d’autres talents\nTes musiques matchent avec un projet\u00a0? Contacte l’auteur.",
+      texte: "Propose tes compos, découvre les projets, contacte les équipes…",
     },
     {
       id: "comedien",
       nom: "Comédien",
       couleur: "#f2c230",
       encre: "#2b2000",
-      texte: "Donne vie aux personnages avec un ComedyPitch",
+      texte: "Donne vie aux personnages avec ton ComedyPitch, contacte les équipes…",
     },
   ],
   [
@@ -94,7 +92,7 @@ const RANGEES: Metier[][] = [
       nom: "Autres Talents",
       couleur: "#4fd3d1",
       encre: "#04302f",
-      texte: "On a tous besoin de vous\u00a0!",
+      texte: "Propose tes créations et tes talents, contacte les équipes…",
     },
   ],
   [
