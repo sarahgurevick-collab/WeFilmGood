@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
@@ -9,6 +10,10 @@ import LienScenario from "../LienScenario";
 import NavAdmin from "../NavAdmin";
 import styles from "../admin.module.css";
 import { lienPdfAuLieuDe } from "@/lib/coffre";
+import { signerImages } from "@/app/projet/[id]/fichiers";
+import LogoBanque from "../portraits/LogoBanque";
+import PhotosProposees from "./PhotosProposees";
+import stylesPhotos from "./photos.module.css";
 
 /**
  * Les projets sans image de présentation (24/11, Sarah : « plus pratique
@@ -124,6 +129,36 @@ async function lireScenarios(ids: string[]): Promise<Map<string, { url: string; 
   return liens;
 }
 
+type Proposition = { mots: string; recherche: string; photos: { id: number; url: string }[] };
+
+/**
+ * Les photos proposées (15/12, Sarah : « Comme tu as fait avec les
+ * portraits pour les personnages ») : mots-clés tirés du projet et jusqu'à
+ * trois photos à cliquer, rangées dans images_projets_proposees (0480).
+ */
+async function lirePropositions(ids: string[]): Promise<Map<string, Proposition>> {
+  const propositions = new Map<string, Proposition>();
+  const admin = createAdminClient();
+  if (!admin) return propositions;
+  const { data } = await admin
+    .from("images_projets_proposees")
+    .select("project_id, mots, recherche, photos")
+    .returns<
+      { project_id: string; mots: string; recherche: string; photos: { chemin: string; source_id: number }[] }[]
+    >();
+  const attendus = new Set(ids);
+  const utiles = (data ?? []).filter((d) => attendus.has(d.project_id));
+  const adresses = await signerImages(admin, utiles.flatMap((d) => d.photos.map((p) => p.chemin)));
+  for (const d of utiles) {
+    const photos = d.photos.flatMap((p) => {
+      const url = adresses.get(p.chemin);
+      return url ? [{ id: p.source_id, url }] : [];
+    });
+    propositions.set(d.project_id, { mots: d.mots, recherche: d.recherche, photos });
+  }
+  return propositions;
+}
+
 /**
  * La liste, entière (« Projets sans image ») ou réduite aux projets
  * sélectionnés ou à bandeau (« Sélectionnés sans image », 27/11, Sarah :
@@ -138,9 +173,10 @@ export default async function ListeSansImage({ seulementSelectionnes = false }: 
   const estSelectionne = (l: Ligne) => Boolean(l.selections || l.bandeau);
   const lignes = seulementSelectionnes ? tous.filter(estSelectionne) : tous;
   const selectionnes = tous.filter(estSelectionne).length;
-  const [resumes, scenarios] = await Promise.all([
+  const [resumes, scenarios, propositions] = await Promise.all([
     lireResumes(lignes.map((l) => l.id)),
     lireScenarios(lignes.map((l) => l.id)),
+    lirePropositions(lignes.map((l) => l.id)),
   ]);
 
   return (
@@ -174,43 +210,63 @@ export default async function ListeSansImage({ seulementSelectionnes = false }: 
             </tr>
           </thead>
           <tbody>
-            {lignes.map((l) => (
-              <tr key={l.id}>
-                <td>
-                  <Link href={`/projet/${l.id}`}>{l.title}</Link>
-                  {(scenarios.get(l.id) ?? []).map((f) => (
-                    <LienScenario key={f.url} href={f.url} petit titre={f.nom} />
-                  ))}
-                  {resumes.get(l.id) && (
-                    <>
-                      <br />
-                      <span className={formStyles.hint}>{resumes.get(l.id)}</span>
-                    </>
+            {lignes.map((l) => {
+              const proposition = propositions.get(l.id);
+              return (
+                <Fragment key={l.id}>
+                  <tr className={proposition ? stylesPhotos.avecPhotos : undefined}>
+                    <td>
+                      <Link href={`/projet/${l.id}`}>{l.title}</Link>
+                      {(scenarios.get(l.id) ?? []).map((f) => (
+                        <LienScenario key={f.url} href={f.url} petit titre={f.nom} />
+                      ))}
+                      {resumes.get(l.id) && (
+                        <>
+                          <br />
+                          <span className={formStyles.hint}>{resumes.get(l.id)}</span>
+                        </>
+                      )}
+                    </td>
+                    <td>
+                      <Link href={`/membres/${l.owner_id}`}>{l.auteur ?? "—"}</Link>
+                      {l.email && !estAdresseFictive(l.email) && (
+                        <>
+                          <br />
+                          <em className={formStyles.hint}>{l.email}</em>
+                        </>
+                      )}
+                    </td>
+                    <td>{l.format ? (FORMATS[l.format] ?? l.format) : ""}</td>
+                    <td>{l.selections ?? ""}</td>
+                    <td>{l.a_videopitch ? "Oui" : ""}</td>
+                    <td>
+                      {new Date(l.created_at).toLocaleDateString("fr-FR", {
+                        dateStyle: "medium",
+                        timeZone: "Europe/Paris",
+                      })}
+                    </td>
+                    <td>
+                      <Link href={`/projet/${l.id}/documents`}>Poser l&apos;image</Link>
+                    </td>
+                  </tr>
+                  {proposition && (
+                    <tr className={stylesPhotos.ligne}>
+                      <td colSpan={7}>
+                        <div className={stylesPhotos.mots}>
+                          <LogoBanque
+                            nom="pexels"
+                            titre="Chercher sur Pexels"
+                            href={`https://www.pexels.com/fr-fr/chercher/${encodeURIComponent(proposition.recherche)}/`}
+                          />
+                          <span className={formStyles.hint}>{proposition.mots}</span>
+                        </div>
+                        <PhotosProposees projectId={l.id} titre={l.title} photos={proposition.photos} />
+                      </td>
+                    </tr>
                   )}
-                </td>
-                <td>
-                  <Link href={`/membres/${l.owner_id}`}>{l.auteur ?? "—"}</Link>
-                  {l.email && !estAdresseFictive(l.email) && (
-                    <>
-                      <br />
-                      <em className={formStyles.hint}>{l.email}</em>
-                    </>
-                  )}
-                </td>
-                <td>{l.format ? (FORMATS[l.format] ?? l.format) : ""}</td>
-                <td>{l.selections ?? ""}</td>
-                <td>{l.a_videopitch ? "Oui" : ""}</td>
-                <td>
-                  {new Date(l.created_at).toLocaleDateString("fr-FR", {
-                    dateStyle: "medium",
-                    timeZone: "Europe/Paris",
-                  })}
-                </td>
-                <td>
-                  <Link href={`/projet/${l.id}/documents`}>Poser l&apos;image</Link>
-                </td>
-              </tr>
-            ))}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       )}

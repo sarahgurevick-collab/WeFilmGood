@@ -1,0 +1,67 @@
+/* Les photos proposées sous un projet sans image. */
+.ligne td {
+  padding-top: 0;
+}
+
+/* Le projet et ses photos se lisent d'un bloc : pas de trait entre les deux. */
+.avecPhotos td {
+  border-bottom: none;
+}
+
+.mots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.photo {
+  position: relative;
+  width: min(260px, 100%);
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bordure-douce);
+  cursor: pointer;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo:hover,
+.photo:focus-visible,
+.posee {
+  outline: 3px solid var(--rouge-wfg, #da2c25);
+  outline-offset: 2px;
+}
+
+.photo:disabled {
+  cursor: progress;
+}
+
+.etat {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+}
+
+.erreur {
+  margin: 8px 0 0;
+  color: var(--rouge-wfg, #da2c25);
+}
