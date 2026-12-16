@@ -3,6 +3,7 @@ import { SELECTIONS_CANNES, type AnneeSelection } from "./selectionsCannes";
 import { SELECTIONS_CLERMONT_FERRAND } from "./selectionsClermontFerrand";
 import { SELECTIONS_PCDV } from "./selectionsPCDV";
 import { SELECTIONS_SATIS_VR } from "./selectionsSatisVR";
+import { SELECTIONS_ROUEN } from "./selectionsRouen";
 import { SELECTIONS_SERIE_MANIA } from "./selectionsSerieMania";
 import { SELECTIONS_VALENCE } from "./selectionsValence";
 
@@ -43,7 +44,7 @@ export const FESTIVALS: Festival[] = [
   // Festival partenaire (Sarah, 23/10) : visuel provisoire en attendant
   // le logo ; années, mois et sélections à venir. Le logo du festival (les
   // deux masques, Rouen) est posé le 19/11, détouré, sur la carte claire.
-  { id: "regards", nom: "Regards sur le cinéma du Monde", logo: "/festivals/regards-rouen.png", selections: [],
+  { id: "regards", nom: "Regards sur le cinéma du Monde", logo: "/festivals/regards-rouen.png", selections: SELECTIONS_ROUEN,
     // « Rouen » : le dossier de photos « Rouen 2013 » (Sarah, 15/12 : « il
     // manque le festival des cinémas du monde »).
     motsPhotos: ["Regards sur le cinéma", "Rouen"],

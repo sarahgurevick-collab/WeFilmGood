@@ -24,6 +24,7 @@ const LIBELLE_SELECTION: Record<string, string> = {
   pcdv: "PCDV",
   "serie-mania": "SerieMania",
   "satis-vr": "Satis",
+  regards: "Rouen",
 };
 
 /* Les projets d'un auteur, un par titre (« LNA » à Cannes 2013 et au PCDV
