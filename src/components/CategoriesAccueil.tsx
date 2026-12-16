@@ -53,7 +53,7 @@ const RANGEES: Metier[][] = [
       couleur: "#ff6b63",
       encre: "#2b0806",
       texte:
-        "Dépose ton projet, crée ton StoryPitch et participe aux appels à projets de la Maison des Scénaristes",
+        "Dépose ton projet, crée ton StoryPitch et participe aux appels à projets de la Maison des Scénaristes…",
     },
     {
       id: "realisateur",
@@ -67,7 +67,7 @@ const RANGEES: Metier[][] = [
       nom: "Producteur",
       couleur: "#4fd07c",
       encre: "#06210f",
-      texte: "Une pépite à dénicher ou un co-producteur avec qui s’associer.",
+      texte: "Une pépite à dénicher ou un co-producteur avec qui s’associer…",
     },
   ],
   [
@@ -101,7 +101,7 @@ const RANGEES: Metier[][] = [
       nom: "CinéFan",
       couleur: "#7ab4ff",
       encre: "#04203f",
-      texte: "On a tous besoin de vous\u00a0!",
+      texte: "On a tous besoin de toi\u00a0!",
     },
   ],
 ];
