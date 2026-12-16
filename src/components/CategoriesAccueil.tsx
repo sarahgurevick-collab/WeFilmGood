@@ -61,7 +61,7 @@ const RANGEES: Metier[][] = [
       couleur: "#f79a52",
       encre: "#2e1300",
       texte:
-        "Trouve un projet à réaliser, compose ton équipe et ton casting.\nCrée des fiches projets, trouve ton Match, dépose un scénario, demande une analyse, participe aux appels à projets, au ScenarioLab et au CinéCrush.",
+        "Trouve un projet à réaliser, compose ton équipe et ton casting.",
     },
     {
       id: "producteur",
