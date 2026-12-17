@@ -24,7 +24,7 @@ export type ProjetOrbite = {
   tagline: string;
   /** Le projet est le CinéCrush de la semaine (ou le dernier en date) : le centre l'écrit et mène à /cinecrush (0325). */
   cinecrush: boolean;
-  /** CinéCrush fermé : le centre écrit « Bientôt, vote pour le CinéCrush de la semaine » et mène à la fiche (12/12, Sarah). */
+  /** CinéCrush fermé : le centre écrit « Bientôt, vote pour le CinéCrush du mois » et mène à la fiche (12/12, Sarah). */
   bientot?: boolean;
   personnages: NoeudOrbite[];
   equipe: NoeudOrbite[];

@@ -275,18 +275,18 @@ export default function GalaxieAccueil({
               <span className={styles.centreGenre}>
                 {projet.cinecrush ? (
                   <>
-                    {/* « Vote pour le CinéCrush de la semaine » (04/12, Sarah). */}
+                    {/* « Vote pour le CinéCrush du mois » : le vote est en fin de mois (17/12, Sarah). */}
                     <span>Vote pour le</span>
                     <span>CinéCrush</span>
-                    <span>de la semaine</span>
+                    <span>du mois</span>
                   </>
                 ) : projet.bientot ? (
                   <>
-                    {/* CinéCrush fermé (12/12, Sarah) : « Bientôt, vote pour le CinéCrush de la semaine ». */}
+                    {/* CinéCrush fermé (12/12, Sarah) : « Bientôt, vote pour le CinéCrush du mois » (17/12). */}
                     <span>Bientôt,</span>
                     <span>vote pour le</span>
                     <span>CinéCrush</span>
-                    <span>de la semaine</span>
+                    <span>du mois</span>
                   </>
                 ) : (
                   "Projet"
