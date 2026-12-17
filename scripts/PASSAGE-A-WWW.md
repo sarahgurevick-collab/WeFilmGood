@@ -1,6 +1,7 @@
 # Donner www.wefilmgood.com au nouveau site
 
-Préparé le 17/12/2026 avec Sarah. **Rien de ceci n'est fait** : chaque étape attend son accord.
+Préparé le 17/12/2026 avec Sarah. **Fait : l'étape 1 du jour J (DNS de www), le 17/12 à 22 h 35. Reprendre à l'étape 2**,
+avec elle (essais prévus le 18/12 au matin).
 L'ancien site a déjà sa propre adresse, ancien.wefilmgood.com (fermé aux visiteurs).
 
 ## Ce qui ne bouge pas
@@ -22,12 +23,12 @@ L'ancien site a déjà sa propre adresse, ancien.wefilmgood.com (fermé aux visi
 
 1. FAIT le 17/12 avec Sarah : `sudo bash scripts/ouvrir-www.sh essai`, réglages relus, bons. À refaire seulement si
    la configuration nginx d'app. change d'ici là.
-2. cPanel o2switch → Zone Editor → wefilmgood.com → `www` : baisser le TTL de 14400 à 300.
+2. (Sauté : DNS changé directement le 17/12.) cPanel o2switch → Zone Editor → wefilmgood.com → `www` : baisser le TTL de 14400 à 300.
 3. Vérifier la sauvegarde de la nuit.
 
 ## Le jour J
 
-1. **DNS** (cPanel, Zone Editor) : remplacer le CNAME `www → wefilmgood.com` par un **A `www → 72.61.16.224`**, TTL 300.
+1. **FAIT le 17/12.** DNS (cPanel, Zone Editor) : remplacer le CNAME `www → wefilmgood.com` par un **A `www → 72.61.16.224`**, TTL 300.
    De là jusqu'à l'étape 2, www peut afficher une alerte de certificat (il affichait « fermé »).
 2. `sudo bash scripts/ouvrir-www.sh ouvrir` : refuse de partir tant que le DNS n'est pas à jour partout.
 3. **Connexion** : dans `/srv/supabase/.env` (le copier avant)
