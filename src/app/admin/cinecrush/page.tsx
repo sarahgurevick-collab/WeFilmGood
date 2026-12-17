@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import NavAdmin from "../NavAdmin";
 import adminStyles from "../admin.module.css";
+import { sansProjet } from "@/lib/cinecrush-mois";
 import { CADRES } from "@/lib/cinecrush-cadres";
 import { changerCadre, modererCommentaire, programmerCineCrush, reglerFiltreIa, retirerCineCrush } from "./actions";
 
@@ -43,7 +44,7 @@ function prochainDimancheLibre(pris: Set<string>, dimancheEnCours: string): stri
   const d = new Date(dimancheEnCours + "T12:00:00Z");
   for (let i = 0; i < 520; i++) {
     const iso = d.toISOString().slice(0, 10);
-    if (!pris.has(iso)) return iso;
+    if (!pris.has(iso) && !sansProjet(iso)) return iso;
     d.setUTCDate(d.getUTCDate() + 7);
   }
   return dimancheEnCours;
@@ -61,7 +62,7 @@ export default async function CineCrushAdminPage({
   const admin = createAdminClient();
   if (!admin) return null;
 
-  const [{ data: semaines }, { data: candidatsBruts }, { data: enAttente }, { data: reglage }, { data: dimanche }] =
+  const [{ data: semaines }, { data: candidatsBruts }, { data: enAttente }, { data: reglage }, { data: dimanche }, { data: comptes }] =
     await Promise.all([
       admin
         .from("cinecrush")
@@ -77,7 +78,12 @@ export default async function CineCrushAdminPage({
         .returns<Commentaire[]>(),
       admin.from("cinecrush_reglages").select("valeur").eq("cle", "filtre_ia").maybeSingle<{ valeur: boolean }>(),
       supabase.rpc("dimanche_de_la_semaine").returns<string>(),
+      // Les étoiles reçues : l'administration les voit avant la fin du mois (0482).
+      supabase.rpc("cinecrush_compte_votes"),
     ]);
+  const votesDe = new Map(
+    ((comptes ?? []) as { cinecrush_id: string; votes: number }[]).map((v) => [v.cinecrush_id, Number(v.votes)]),
+  );
 
   const candidats = (candidatsBruts ?? []) as unknown as Candidat[];
   const dimancheEnCours = (dimanche as unknown as string) ?? new Date().toISOString().slice(0, 10);
@@ -94,7 +100,11 @@ export default async function CineCrushAdminPage({
       <p className={formStyles.hint}>
         Un projet par semaine, du dimanche minuit au dimanche minuit. Programme au moins quatre
         semaines d&apos;avance : les membres ne voient rien avant le dimanche, c&apos;est une
-        surprise. L&apos;auteur, lui, reçoit un e-mail quand tu le programmes.
+        surprise. L&apos;auteur, lui, reçoit un e-mail quand tu le programmes. Quatre projets par
+        mois : un cinquième dimanche reste libre. Les votes sont masqués pour les membres jusqu&apos;à
+        la fin de la quatrième semaine ; toi, tu les vois ici. Voir un exemple :{" "}
+        <Link href="/cinecrush?exemple=semaine">pendant la semaine</Link>,{" "}
+        <Link href="/cinecrush?exemple=mois">à la fin du mois</Link>.
       </p>
 
       <h2 className={adminStyles.subhead}>Programmer une semaine</h2>
@@ -147,6 +157,7 @@ export default async function CineCrushAdminPage({
               <th>Projet</th>
               <th>Auteur</th>
               <th>État</th>
+              <th>Votes</th>
               <th>Cadre</th>
               <th></th>
             </tr>
@@ -158,6 +169,7 @@ export default async function CineCrushAdminPage({
                 <td>{s.project ? <Link href={`/projet/${s.project.id}`}>{s.project.title}</Link> : "—"}</td>
                 <td>{s.project?.owner?.full_name ?? "—"}</td>
                 <td>{etat(s)}</td>
+                <td>{votesDe.get(s.id) ?? 0}</td>
                 <td>
                   <form action={changerCadre} className={adminStyles.inlineForm}>
                     <input type="hidden" name="id" value={s.id} />

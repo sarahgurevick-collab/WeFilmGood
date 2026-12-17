@@ -45,8 +45,11 @@ export default function EtoileSpark({
   brille = false,
   vif = false,
   fort = false,
+  signe,
 }: {
   nombre: number;
+  /** Écrit au centre à la place du nombre, qui n'est alors dit nulle part (vote masqué du CinéCrush, 17/12). */
+  signe?: string;
   taille?: number;
   /** Un clic ajoute une étoile (à l'écran seulement) et lance la vague. */
   cliquable?: boolean;
@@ -78,7 +81,7 @@ export default function EtoileSpark({
 }) {
   const [ajoutees, setAjoutees] = useState(0);
   const total = nombre + ajoutees;
-  const texte = ecrire(total);
+  const texte = signe ?? ecrire(total);
   const corps = texte.length <= 2 ? 22 : texte.length === 3 ? 17 : 13;
   const forme = soleil ? SOLEIL : ETOILE;
   const mot = soleil ? "soleils" : "étoiles";
@@ -118,7 +121,10 @@ export default function EtoileSpark({
 
   if (!cliquable) {
     return (
-      <span className={styles.etoile} role="img" aria-label={`${total} ${mot}`}>
+      <span
+        className={styles.etoile}
+        {...(signe === undefined ? { role: "img", "aria-label": `${total} ${mot}` } : { "aria-hidden": true })}
+      >
         {dessin}
       </span>
     );

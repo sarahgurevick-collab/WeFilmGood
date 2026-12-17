@@ -10,6 +10,9 @@ import Chrono from "./Chrono";
 import Commentaires, { type Avis } from "./Commentaires";
 import { avatarsDe } from "../mes-messages/avatars";
 import styles from "./cinecrush.module.css";
+import VoteEtoile from "./VoteEtoile";
+import { QuatreDuMois, ResultatsDuMois, type CaseDuMois, type Resultat } from "./QuatreDuMois";
+import { moisDe, moisFini, nomDuMois, rangDansLeMois, sansProjet } from "@/lib/cinecrush-mois";
 import { clientCartes, clientProfils, createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = { title: "CinéCrush — WeFilmGood" };
@@ -23,6 +26,12 @@ export const metadata: Metadata = { title: "CinéCrush — WeFilmGood" };
  * l'avance ne se voient que dans l'admin : « cela doit rester une
  * surprise à chaque semaine » (Sarah, 24/10, après un premier essai où
  * les projets à venir étaient annoncés).
+ *
+ * Le vote (17/12/2026, Sarah) : une étoile rouge par membre et par projet,
+ * pendant sa semaine ; les nombres restent masqués, puis les quatre projets
+ * du mois se comparent une fois la quatrième semaine finie (0482).
+ * L'administration peut voir le rendu avec des projets fictifs :
+ * /cinecrush?exemple=semaine et /cinecrush?exemple=mois.
  */
 
 type Crush = {
@@ -48,9 +57,9 @@ const ACCROCHE =
 export default async function CineCrushPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erreur?: string; attente?: string; apercu?: string }>;
+  searchParams: Promise<{ erreur?: string; attente?: string; apercu?: string; exemple?: string }>;
 }) {
-  const { erreur, attente, apercu } = await searchParams;
+  const { erreur, attente, apercu, exemple } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -98,6 +107,39 @@ export default async function CineCrushPage({
       .returns<Crush[]>(),
     supabase.rpc("is_admin"),
   ]);
+  // Le vote avec des projets fictifs, pour l'administration seule.
+  if (estAdmin === true && (exemple === "semaine" || exemple === "mois")) {
+    return (
+      <PageShell title="CinéCrush" enTeteAnime connecte>
+        <p className={formStyles.hint}>
+          Exemple : ces projets sont fictifs, toi seule les vois. Rien n&apos;est enregistré.{" "}
+          <Link href={`/cinecrush?exemple=${exemple === "mois" ? "semaine" : "mois"}`}>
+            {exemple === "mois" ? "Voir pendant la semaine" : "Voir la fin du mois"}
+          </Link>
+        </p>
+        {exemple === "mois" ? (
+          <ResultatsDuMois
+            mois={nomDuMois("2027-01")}
+            resultats={[128, 203, 96, 171].map((votes, i) => ({ id: `e${i}`, titre: `Projet ${i + 1}`, votes }))}
+          />
+        ) : (
+          <section>
+            <h2 className={styles.titre}>Projet 3</h2>
+            <VoteEtoile cinecrushId={null} depart={false} />
+            <QuatreDuMois
+              cases={[
+                { id: "e1", titre: "Projet 1", etat: "masque" },
+                { id: "e2", titre: "Projet 2", etat: "masque" },
+                { id: "e3", titre: "Projet 3", etat: "encours" },
+                { id: "e4", titre: null, etat: "avenir" },
+              ]}
+            />
+          </section>
+        )}
+      </PageShell>
+    );
+  }
+
   // Les noms (porteurs des projets, auteurs des avis) : un membre ne lit plus
   // le profil des autres dans la base (0258), le serveur les lit pour la page.
   const nomsDe = async (ids: (string | null | undefined)[]) => {
@@ -193,6 +235,58 @@ export default async function CineCrushPage({
     a.pouceDeMoi = siens.some((p) => p.profile_id === user.id);
   }
 
+  // Mon étoile sur le projet de la semaine ; l'auteur ne vote pas pour le sien.
+  const [{ data: monVote }, { data: estLeMien }] = enCours
+    ? await Promise.all([
+        supabase.from("cinecrush_votes").select("cinecrush_id").eq("cinecrush_id", enCours.id).maybeSingle(),
+        supabase.rpc("cinecrush_est_le_mien", { p_cinecrush: enCours.id }),
+      ])
+    : [{ data: null }, { data: null }];
+
+  // Les quatre du mois en cours, sans nombre. Ce qui vient reste une surprise.
+  const casesDuMois: CaseDuMois[] = [];
+  if (enCours && !sansProjet(dimancheEnCours)) {
+    const rangEnCours = rangDansLeMois(dimancheEnCours);
+    for (let rang = 1; rang <= 4; rang++) {
+      const c = liste.find((x) => moisDe(x.semaine) === moisDe(dimancheEnCours) && rangDansLeMois(x.semaine) === rang);
+      if (rang > rangEnCours) casesDuMois.push({ id: `rang-${rang}`, titre: null, etat: "avenir" });
+      else if (c)
+        casesDuMois.push({
+          id: c.id,
+          titre: c.project!.title,
+          lien: `/projet/${c.project!.id}`,
+          vignette: vignetteDe(c),
+          etat: rang === rangEnCours ? "encours" : "masque",
+        });
+    }
+  }
+
+  // Le dernier mois fini, ses étoiles dévoilées. Un mois sans aucun vote
+  // (avant le 17/12/2026) ne se montre pas.
+  const dernierMois = liste.map((c) => moisDe(c.semaine)).find((m) => moisFini(m, dimancheEnCours));
+  let resultats: Resultat[] = [];
+  if (dernierMois) {
+    const { data: comptes } = await supabase.rpc("cinecrush_resultats", { p_mois: `${dernierMois}-01` });
+    const votesDe = new Map(
+      ((comptes ?? []) as { cinecrush_id: string; votes: number }[]).map((v) => [v.cinecrush_id, Number(v.votes)]),
+    );
+    resultats = liste
+      .filter((c) => moisDe(c.semaine) === dernierMois && votesDe.has(c.id))
+      .map((c) => ({
+        id: c.id,
+        titre: c.project!.title,
+        lien: `/projet/${c.project!.id}`,
+        vignette: vignetteDe(c),
+        votes: votesDe.get(c.id)!,
+      }))
+      .reverse();
+    if (!resultats.some((r) => r.votes > 0)) resultats = [];
+  }
+  const blocResultats =
+    dernierMois && resultats.length > 0 ? (
+      <ResultatsDuMois mois={nomDuMois(dernierMois)} resultats={resultats} />
+    ) : null;
+
   const etapes: EtapeFrise[] = liste.map((c) => {
     const passe = c.semaine < dimancheEnCours;
     const vignette = vignetteDe(c);
@@ -220,7 +314,8 @@ export default async function CineCrushPage({
     <PageShell title="CinéCrush" enTeteAnime connecte>
       <p className={styles.intro}>{ACCROCHE}</p>
 
-      {!enCours ? (
+      {!enCours && blocResultats}
+      {!enCours && !(blocResultats && sansProjet(dimancheEnCours)) && (
         <div className={styles.vide}>
           Pas de CinéCrush cette semaine.
           {estAdmin ? (
@@ -230,7 +325,8 @@ export default async function CineCrushPage({
             </>
           ) : null}
         </div>
-      ) : (
+      )}
+      {enCours && (
         <section>
           <p className={styles.semaine}>
             Semaine du {dateCourte(enCours.semaine)}
@@ -257,6 +353,9 @@ export default async function CineCrushPage({
             <img src={vignetteDe(enCours)!} alt="" className={styles.vignette} />
           ) : null}
 
+          {estLeMien !== true && <VoteEtoile cinecrushId={enCours.id} depart={!!monVote} />}
+          <QuatreDuMois cases={casesDuMois} />
+
           <Commentaires
             cinecrushId={enCours.id}
             auteurProjetId={enCours.project!.owner_id}
@@ -267,6 +366,8 @@ export default async function CineCrushPage({
           />
         </section>
       )}
+
+      {enCours && blocResultats}
 
       {liste.length > 0 && (
         <section>

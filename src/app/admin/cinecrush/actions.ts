@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { echapper, envoyerEmail } from "@/lib/brevo";
 import { createAdminClient, emailDuMembre } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { sansProjet } from "@/lib/cinecrush-mois";
 import { cadreValide } from "@/lib/cinecrush-cadres";
 
 /** La programmation CinéCrush et la relecture des commentaires : l'administration seule. */
@@ -46,6 +47,7 @@ export async function programmerCineCrush(formData: FormData) {
   const { user, admin } = await adminConnecte();
   const semaine = dimanche(((formData.get("semaine") as string) ?? "").trim());
   if (!semaine) retour("La date doit être un dimanche.");
+  if (sansProjet(semaine!)) retour("C'est le cinquième dimanche du mois : il reste libre, quatre projets par mois.");
 
   let projectId = ((formData.get("project_id") as string) ?? "").trim();
   const titre = ((formData.get("titre") as string) ?? "").trim();

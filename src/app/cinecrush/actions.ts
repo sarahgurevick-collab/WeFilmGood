@@ -73,6 +73,33 @@ export async function basculerPouce(formData: FormData) {
   redirect("/cinecrush#commentaires");
 }
 
+/**
+ * L'étoile du CinéFan (17/12/2026, Sarah) : donnée ou reprise pendant la
+ * semaine du projet. Les règles sont dans la base (0482) : une par membre,
+ * jamais sur son propre projet, plus rien une fois la semaine finie.
+ */
+export async function voterCineCrush(cinecrushId: string, oui: boolean): Promise<boolean> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+  if (oui) {
+    const { error } = await supabase
+      .from("cinecrush_votes")
+      .insert({ cinecrush_id: cinecrushId, profile_id: user.id });
+    // Déjà donnée (deux onglets ouverts) : c'est bien ce qu'il voulait.
+    return !error || error.code === "23505";
+  }
+  const { data, error } = await supabase
+    .from("cinecrush_votes")
+    .delete()
+    .eq("cinecrush_id", cinecrushId)
+    .eq("profile_id", user.id)
+    .select("cinecrush_id");
+  return !error && (data ?? []).length > 0;
+}
+
 /** Retirer son propre commentaire. */
 export async function retirerMonCommentaire(formData: FormData) {
   const supabase = await createClient();

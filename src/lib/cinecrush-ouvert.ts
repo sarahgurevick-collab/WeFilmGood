@@ -8,6 +8,9 @@
  * l'administration, qui continue ses essais. Rien n'est effacé.
  *
  * Pour le lancer : passer à `true`, puis construire et redémarrer le site.
+ * À ce moment-là, dire aussi le vote à Mira (assistant/connaissances.ts et
+ * /admin/tchat) : une étoile par personne et par projet pendant sa semaine,
+ * votes masqués, les quatre du mois comparés à la fin (17/12).
  */
 export const CINECRUSH_OUVERT = false;
 
