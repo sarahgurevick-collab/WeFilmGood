@@ -37,8 +37,8 @@
 
 .titre {
   margin: 0;
-  /* Plus petit depuis le 03/12 : les deux lignes sont plus longues. */
-  font-size: clamp(28px, 3.4vw, 46px);
+  /* Le nom seul (17/12) : plus grand que « WeFilmGood a 10 ans ! ». */
+  font-size: clamp(38px, 4.4vw, 64px);
   font-weight: 900;
   line-height: 1.03;
   letter-spacing: -0.02em;
@@ -51,6 +51,19 @@
 .ligne {
   display: block;
   white-space: nowrap;
+}
+
+/* La phrase des 10 ans, sous le nom (17/12, Sarah). */
+.phrase {
+  margin: 14px 0 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(18px, 1.6vw, 23px);
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #ededed;
 }
 
 .ligneDeux {
@@ -518,10 +531,9 @@
     flex: none;
   }
 
-  /* Les deux lignes du titre ne se coupent pas : sur un écran étroit,
-     les lettres rapetissent pour que « Explore l'univers » tienne. */
+  /* Le nom ne se coupe pas : il rapetisse avec l'écran. */
   .titre {
-    font-size: min(34px, 5.4vw);
+    font-size: min(60px, 11vw);
   }
 }
 

@@ -91,6 +91,7 @@ export default async function Home() {
         projet={projetOrbite}
         motsCles={motsCles}
         themes={themes}
+        visiteur={!auth?.user}
         sousOrbite={
           // Visiteur, la semaine d'un CinéCrush : l'adresse email et le
           // bouton-avion. Le lien reçu mène à la page où l'on vote ; une

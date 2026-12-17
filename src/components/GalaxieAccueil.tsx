@@ -66,6 +66,7 @@ export default function GalaxieAccueil({
   motsCles = null,
   themes = null,
   sousOrbite = null,
+  visiteur = false,
 }: {
   projet: ProjetOrbite | null;
   /** Le nombre de mots-clés différents du site, compté dans la base. */
@@ -74,6 +75,8 @@ export default function GalaxieAccueil({
   themes?: number | null;
   /** Ce qui se pose sous l'orbite (la case « Rejoins les CinéFans »). */
   sousOrbite?: ReactNode;
+  /** Sans compte : un métier cliqué ouvre la case email. */
+  visiteur?: boolean;
 }) {
   const [choix, setChoix] = useState<Place | null>(null);
   const [vedette, setVedette] = useState(0);
@@ -122,19 +125,22 @@ export default function GalaxieAccueil({
             sur la page (03/12, Sarah). */}
         <FeuArtificeAuPassage className={styles.cadreTitre} delai={2000}>
         <h1 className={styles.titre}>
-          {/* Titre du 03/12 (Sarah) : « WEFILMGOOD a 10 ans ! ». La seconde
-              ligne, « Explore son nouvel Univers ! », est remplacée le 04/12
-              par la phrase des catégories, juste dessous (CategoriesAccueil). */}
+          {/* 17/12 (Sarah) : « WeFilmGood. » seul, et la phrase des 10 ans
+              dessous. Avant, « WeFilmGood a 10 ans ! » : étiquette
+              accueil-avant-titre-seul. */}
           <span className={styles.ligne}>
             <span className={styles.rouge}>We</span>Film
-            <span className={styles.rouge}>Good</span> a 10 ans&nbsp;!
+            <span className={styles.rouge}>Good</span>.
           </span>
         </h1>
+        <p className={styles.phrase}>
+          La plateforme de rencontre Auteurs, Producteurs, Talents a 10&nbsp;ans&nbsp;!
+        </p>
         </FeuArtificeAuPassage>
         {/* Le texte de Sarah (04/12) remplace le sous-titre « La plateforme
             de rencontres… » et le bouton « Dépose ton projet » : chaque
             catégorie de talents a sa couleur et ouvre sa bande. */}
-        <CategoriesAccueil motsCles={motsCles} themes={themes} />
+        <CategoriesAccueil motsCles={motsCles} themes={themes} visiteur={visiteur} />
       </div>
 
       {projet && (

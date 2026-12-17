@@ -67,8 +67,8 @@
 
 /* La ligne du métier éclairé ; sa place (deux lignes) est toujours gardée. */
 .ligne {
-  /* Le texte le plus long (Réalisateur) tient sur quatre lignes. */
-  min-height: 6.3em;
+  /* Les textes tiennent sur deux lignes (trois sur un petit téléphone). */
+  min-height: 3.1em;
   margin: 8px 0 0;
   text-align: center;
   font-size: clamp(15px, 1.25vw, 17px);
@@ -82,6 +82,13 @@
   display: block;
   white-space: pre-line;
   animation: ligne-arrive 0.35s ease;
+}
+
+/* La case email du visiteur : sa place est gardée avant le premier clic,
+   pour que la page ne saute pas. */
+.email {
+  min-height: 56px;
+  margin-top: 6px;
 }
 
 @keyframes ligne-arrive {
@@ -102,6 +109,9 @@
 
 /* Téléphone : la rangée de trois doit tenir sur une ligne. */
 @media (max-width: 480px) {
+  .ligne {
+    min-height: 4.65em;
+  }
   .rangee {
     gap: 6px;
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import CaseEmailAvion from "./CaseEmailAvion";
 import styles from "./CategoriesAccueil.module.css";
 
 /*
@@ -11,7 +12,7 @@ import styles from "./CategoriesAccueil.module.css";
  * Dernière version du 04/12 (« le Drop remplace les bandes de couleur ») :
  * les deux phrases d'abord, puis les métiers qui tombent et se rangent
  * comme les noms des producteurs du bas de page (PluieProducteurs), « en
- * forme de pyramide » : trois, deux, un, un. Les métiers s'éclairent
+ * forme de pyramide » : trois, deux, un. Les métiers s'éclairent
  * ensuite seuls, à tour de rôle (« il faut éclairer en automatique ») ;
  * sous la pyramide, la ligne du métier éclairé (une seule ligne, pour que
  * la pyramide reste entière ; avant : une ligne sous chaque rangée,
@@ -22,8 +23,12 @@ import styles from "./CategoriesAccueil.module.css";
  * bandes de couleur vides au clic (étiquette git
  * accueil-avant-mots-qui-tombent).
  *
+ * Visiteur (17/12, Sarah : « que chaque bouton soit cliquable et de mettre
+ * directement son adresse email ») : un métier cliqué ouvre, sous sa ligne,
+ * la case email de l'accueil.
+ *
  * Textes de Sarah. « Auteur » et « Compositeur » sont ceux de sa dernière
- * proposition ; Producteur, Comédien et CinéFan gardent ses lignes d'avant
+ * proposition ; Producteur et Comédien gardent ses lignes d'avant
  * en attendant les nouvelles. Les nombres
  * suivent la base.
  */
@@ -40,8 +45,7 @@ type Metier = {
 
 // Les couleurs sont celles de l'anneau des chiffres de l'accueil.
 // En pyramide (04/12, Sarah) : trois métiers, puis deux, puis « Autres
-// Talents » (oublié dans sa liste, remis à sa demande) et « CinéFan » à la
-// pointe : chaque rangée est plus étroite que la précédente, et la plus
+// Talents » à la pointe (« CinéFan » retiré le 17/12, Sarah) : chaque rangée est plus étroite que la précédente, et la plus
 // large tient sur un téléphone. « Réalisateur » est entré. Un métier
 // sans texte s'éclaire au clic, mais le tour automatique le saute (aucun
 // texte inventé).
@@ -95,15 +99,6 @@ const RANGEES: Metier[][] = [
       texte: "Propose tes talents et tes compétences, contacte les équipes…",
     },
   ],
-  [
-    {
-      id: "cinefan",
-      nom: "CinéFan",
-      couleur: "#7ab4ff",
-      encre: "#04203f",
-      texte: "Vote pour le CinéCrush de la semaine\u00a0!",
-    },
-  ],
 ];
 const TOUS = RANGEES.flat();
 // Le tour automatique ne passe que par les métiers qui ont un texte.
@@ -114,11 +109,14 @@ const alea = (a: number, b: number) => a + Math.random() * (b - a);
 export default function CategoriesAccueil({
   motsCles,
   themes,
+  visiteur = false,
 }: {
   /** Mots-clés différents en base ; nul si le compte n'a pas répondu. */
   motsCles: number | null;
   /** Mots différents posés sur les projets : les « thèmes » de l'adhésion. */
   themes: number | null;
+  /** Sans compte : un métier cliqué ouvre la case email. */
+  visiteur?: boolean;
 }) {
   // Les deux nombres suivent la base (04/12, Sarah), arrondis au millier
   // le plus proche : les thèmes sont ceux de la page de l'adhésion, les
@@ -185,7 +183,7 @@ export default function CategoriesAccueil({
   const lignesVisibles = poses || !seul;
   const actif = TOUS.find((m) => m.id === eclaire);
 
-  /* Le tour : un métier éclairé à la fois, les six l'un après l'autre. */
+  /* Le tour : un métier éclairé à la fois, l'un après l'autre. */
   useEffect(() => {
     if (!seul || !poses) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -238,6 +236,13 @@ export default function CategoriesAccueil({
             </span>
           )}
         </p>
+        {/* La case reste la même d'un métier à l'autre : l'adresse déjà
+            écrite n'est pas perdue. */}
+        {visiteur && (
+          <div className={styles.email}>
+            {!seul && <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} fete />}
+          </div>
+        )}
       </div>
     </div>
   );
