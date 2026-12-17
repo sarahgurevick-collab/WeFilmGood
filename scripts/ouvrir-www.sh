@@ -83,7 +83,7 @@ case "$ACTION" in
     echo; echo "=== TERMINE : rien n'a été changé ==="
     ;;
   ouvrir)
-    for dns in ns1.o2switch.net 1.1.1.1 8.8.8.8; do
+    for dns in ns1.o2switch.net ns2.o2switch.net 1.1.1.1 8.8.8.8; do
       vu=$(dig +short "@$dns" "$WWW" A | tail -1)
       [ "$vu" = "$SERVEUR" ] || { echo "Pas encore : $dns voit www à « $vu ». Rien n'a été changé." >&2; exit 1; }
     done
