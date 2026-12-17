@@ -10,7 +10,7 @@ import styles from "./CategoriesAccueil.module.css";
  * projet » et de la seconde ligne du titre.
  *
  * Dernière version du 04/12 (« le Drop remplace les bandes de couleur ») :
- * les deux phrases d'abord, puis les métiers qui tombent et se rangent
+ * les métiers qui tombent et se rangent
  * comme les noms des producteurs du bas de page (PluieProducteurs), « en
  * forme de pyramide » : trois, deux, un. Les métiers s'éclairent
  * ensuite seuls, à tour de rôle (« il faut éclairer en automatique ») ;
@@ -29,8 +29,9 @@ import styles from "./CategoriesAccueil.module.css";
  *
  * Textes de Sarah. « Auteur » et « Compositeur » sont ceux de sa dernière
  * proposition ; Producteur et Comédien gardent ses lignes d'avant
- * en attendant les nouvelles. Les nombres
- * suivent la base.
+ * en attendant les nouvelles.
+ * Les deux phrases du dessus (thèmes et mots-clés, 50 scénaristes Pro) sont
+ * retirées le 17/12 (Sarah) : étiquette accueil-avant-retrait-deux-phrases.
  */
 
 type Metier = {
@@ -107,22 +108,11 @@ const CADENCE_MS = 4000;
 const alea = (a: number, b: number) => a + Math.random() * (b - a);
 
 export default function CategoriesAccueil({
-  motsCles,
-  themes,
   visiteur = false,
 }: {
-  /** Mots-clés différents en base ; nul si le compte n'a pas répondu. */
-  motsCles: number | null;
-  /** Mots différents posés sur les projets : les « thèmes » de l'adhésion. */
-  themes: number | null;
   /** Sans compte : un métier cliqué ouvre la case email. */
   visiteur?: boolean;
 }) {
-  // Les deux nombres suivent la base (04/12, Sarah), arrondis au millier
-  // le plus proche : les thèmes sont ceux de la page de l'adhésion, les
-  // mots-clés sont « les mots différents ».
-  const milliers = (n: number | null, defaut: number) => Math.round((n ?? defaut) / 1000);
-
   const zone = useRef<HTMLDivElement>(null);
   // Vrai une fois les mots posés : les lignes apparaissent, le tour commence.
   const [poses, setPoses] = useState(false);
@@ -196,15 +186,6 @@ export default function CategoriesAccueil({
 
   return (
     <div className={styles.bloc}>
-      <p className={styles.texte}>
-        {milliers(themes, 16000)}&nbsp;000 thèmes &amp; {milliers(motsCles, 28000)}&nbsp;000 mots-clés
-        font matcher les Projets entre eux et les Talents aux Projets.
-      </p>
-      <p className={styles.texte}>
-        Plus de 50 scénaristes Pro mettent leurs neurones en ébullition pour t’aider à améliorer
-        tes scripts&nbsp;!
-      </p>
-
       {/* La classe d'attente (mots cachés) est retirée à la main quand la
           chute part : elle n'est jamais remise par un nouveau rendu. */}
       <div ref={zone} className={`${styles.zone} ${styles.attente}`}>

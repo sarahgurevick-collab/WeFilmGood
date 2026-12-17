@@ -6,17 +6,6 @@
   gap: 14px;
 }
 
-/* Tout est centré sur l'axe de la pyramide (04/12, Sarah). */
-.texte {
-  margin: 0;
-  text-align: center;
-  font-size: clamp(15px, 1.2vw, 17px);
-  line-height: 1.6;
-  color: #d9d4ce;
-  text-transform: none;
-  letter-spacing: normal;
-}
-
 /* La pyramide : trois métiers, deux, puis un, centrés les uns sous les
    autres. */
 .zone {
