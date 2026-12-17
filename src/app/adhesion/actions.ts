@@ -8,6 +8,7 @@ import { prixPackCentimes } from "@/lib/soleils-paiement";
 import { creerIntention, echeancesMensuelles, modeHelloAsso, testeurPaiement } from "@/lib/helloasso";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { HOTE } from "@/lib/adresse-du-site";
 
 /**
  * « Adhérer » : crée l'adhésion en attente, demande à HelloAsso une page
@@ -63,7 +64,7 @@ export async function adherer(formData: FormData) {
   await noterAcceptationCguv(admin, user.id, "adhesion", adhesion.id);
 
   const h = await headers();
-  const hote = h.get("host") ?? "app.wefilmgood.com";
+  const hote = h.get("host") ?? HOTE;
   const origine = `https://${hote}`;
   const retour = `${origine}/adhesion/retour?adhesion=${adhesion.id}`;
 
@@ -138,7 +139,7 @@ export async function acheterSoleils(formData: FormData) {
   await noterAcceptationCguv(admin, user.id, "soleils", achat.id);
 
   const h = await headers();
-  const origine = `https://${h.get("host") ?? "app.wefilmgood.com"}`;
+  const origine = `https://${h.get("host") ?? HOTE}`;
   const retour = `${origine}/adhesion/soleils?achat=${achat.id}`;
 
   let pageDePaiement: string;
@@ -226,7 +227,7 @@ export async function adhererEtAcheterSoleils(formData: FormData) {
   await noterAcceptationCguv(admin, user.id, "adhesion_soleils", adhesion.id);
 
   const h = await headers();
-  const origine = `https://${h.get("host") ?? "app.wefilmgood.com"}`;
+  const origine = `https://${h.get("host") ?? HOTE}`;
   const retour = `${origine}/adhesion/retour?adhesion=${adhesion.id}&achat=${achat.id}`;
 
   let pageDePaiement: string;

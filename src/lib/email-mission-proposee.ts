@@ -1,6 +1,7 @@
 import "server-only";
 import { echapper, envoyerEmail } from "@/lib/brevo";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SITE } from "@/lib/adresse-du-site";
 
 /**
  * Prévient un lecteur qu'un projet lui est proposé (17/11).
@@ -26,7 +27,7 @@ export async function prevenirLecteurMission(readerId: string, projectId: string
   if (!email || !projet) return;
 
   const prenom = lecteur?.full_name?.trim().split(/\s+/)[0] ?? "";
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://app.wefilmgood.com";
+  const site = SITE;
 
   await envoyerEmail({
     to: [{ email }],

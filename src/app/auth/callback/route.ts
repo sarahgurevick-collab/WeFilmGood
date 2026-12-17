@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { cheminSur } from "@/lib/lien-magique";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { HOTE } from "@/lib/adresse-du-site";
 
 /**
  * Retour de Google. On échange le code contre une session, puis on emmène
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
   // serveur écoute en interne) : après Google, la personne atterrissait sur
   // localhost, alors qu'elle était bien connectée (03/10). On reprend l'hôte
   // et le protocole transmis par nginx, comme au départ (auth/google).
-  const hote = request.headers.get("host") ?? "app.wefilmgood.com";
+  const hote = request.headers.get("host") ?? HOTE;
   const protocole =
     request.headers.get("x-forwarded-proto") ?? (hote.startsWith("localhost") ? "http" : "https");
   const origin = `${protocole}://${hote}`;

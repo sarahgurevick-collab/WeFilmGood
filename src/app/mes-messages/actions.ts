@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { envoyerEmail } from "@/lib/brevo";
 import { emailDuMembre } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { HOTE } from "@/lib/adresse-du-site";
 
 /**
  * Écrire à l'auteur d'un projet, ou répondre dans une conversation (03/10) :
@@ -66,7 +67,7 @@ export async function ecrire(formData: FormData) {
   const destinataire = await emailDuMembre(recipientId);
   if (destinataire) {
     const entetes = await headers();
-    const hote = entetes.get("host") ?? "app.wefilmgood.com";
+    const hote = entetes.get("host") ?? HOTE;
     const origine = `${hote.startsWith("localhost") ? "http" : "https"}://${hote}`;
 
     await envoyerEmail({

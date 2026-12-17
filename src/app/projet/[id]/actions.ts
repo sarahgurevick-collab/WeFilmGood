@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { headers } from "next/headers";
 import { envoyerCartePartage, envoyerInvitationEquipe, preparerInvitation } from "@/lib/lien-magique";
 import { estAdresseFictive } from "@/lib/sans-adresse";
+import { HOTE } from "@/lib/adresse-du-site";
 
 /** Crée le lien de partage, ou le révoque — ce qui referme l'accès aux destinataires précédents. */
 export async function setShareLink(formData: FormData) {
@@ -303,7 +304,7 @@ export async function envoyerLaCarte(_avant: EtatInvitation, formData: FormData)
     .select("full_name, display_name")
     .eq("id", projet.owner_id)
     .maybeSingle<{ full_name: string | null; display_name: string | null }>();
-  const hote = (await headers()).get("host") ?? "app.wefilmgood.com";
+  const hote = (await headers()).get("host") ?? HOTE;
   const origine = `${hote.startsWith("localhost") ? "http" : "https"}://${hote}`;
   // L'image ne part dans l'email que si son adresse durable répond (pas de
   // vignette, ou un format que le serveur ne sait pas convertir : pas d'image).

@@ -12,8 +12,8 @@ import {
   parisVersIso,
   type Atelier,
 } from "@/lib/ateliers";
+import { SITE } from "@/lib/adresse-du-site";
 
-const SITE = "https://app.wefilmgood.com";
 const MAX_INTERVENANTS = 5;
 
 async function requireAdmin() {

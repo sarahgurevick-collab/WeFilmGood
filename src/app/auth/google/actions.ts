@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cheminSur } from "@/lib/lien-magique";
 import { createClient } from "@/lib/supabase/server";
+import { HOTE } from "@/lib/adresse-du-site";
 
 /**
  * Part chez Google, qui renvoie ensuite sur /auth/callback. Un seul bouton
@@ -15,7 +16,7 @@ export async function continuerAvecGoogle(formData: FormData) {
   const depuis = "/connexion";
 
   const h = await headers();
-  const hote = h.get("host") ?? "app.wefilmgood.com";
+  const hote = h.get("host") ?? HOTE;
   const protocole = h.get("x-forwarded-proto") ?? (hote.startsWith("localhost") ? "http" : "https");
   const retour = `${protocole}://${hote}/auth/callback?next=${encodeURIComponent(next)}`;
 

@@ -14,6 +14,9 @@ const RENVOIS: Record<string, string> = {
   "/call-for-entries/:reste*": "/appels-a-projets",
   "/faq": "/tutoriels",
   "/pricing": "/adhesion",
+  "/membership": "/adhesion",
+  "/news": "/succes", // la page « Success stories » de WFG 1
+  "/festivals-and-residences/:reste*": "/notre-histoire",
   "/video-library/:reste*": "/galaxies",
   "/projects-manager/:reste*": "/mes-projets",
   "/my-readings/:reste*": "/lecteur",

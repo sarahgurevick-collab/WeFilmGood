@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { echapper, envoyerEmail } from "@/lib/brevo";
 import { gabarit } from "@/lib/lien-magique";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { HOTE } from "@/lib/adresse-du-site";
 
 /**
  * Changement d'adresse email (09/10/2026, Sarah) : une adresse spammée doit
@@ -37,7 +38,7 @@ const hacher = (jeton: string) => createHash("sha256").update(jeton).digest("hex
 
 async function origineDuSite() {
   const h = await headers();
-  const hote = h.get("host") ?? "app.wefilmgood.com";
+  const hote = h.get("host") ?? HOTE;
   const protocole = h.get("x-forwarded-proto") ?? (hote.startsWith("localhost") ? "http" : "https");
   return `${protocole}://${hote}`;
 }

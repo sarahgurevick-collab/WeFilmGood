@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import DOMPurify from "isomorphic-dompurify";
 import { echapper } from "@/lib/brevo";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SITE } from "@/lib/adresse-du-site";
 
 /**
  * Les mailings de masse aux membres (16/11/2026, Sarah) : WFG 2 choisit les
@@ -10,7 +11,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * depuis son propre serveur et finissait en indésirables.
  */
 
-const SITE = "https://app.wefilmgood.com";
 const BREVO = "https://api.brevo.com/v3";
 /** Combien de destinataires par appel à Brevo (son maximum est 1 000). */
 const LOT = 200;

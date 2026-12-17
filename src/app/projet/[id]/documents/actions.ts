@@ -10,6 +10,7 @@ import { avoirDisponible, avoirOuvert } from "@/lib/avoir-depot";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { chargerProjetAModifier } from "../../blocs";
 import { IMAGES, deposerImage, deposerScenario, recadrerEn16x9, retirerImages } from "../fichiers";
+import { HOTE } from "@/lib/adresse-du-site";
 
 /**
  * Bloc 2 — enregistre l'image de présentation (une seule : la nouvelle
@@ -288,7 +289,7 @@ export async function envoyerALaLecture(formData: FormData) {
   await noterAcceptationCguv(admin, user?.id ?? projet.owner_id, "lecture", demande.id);
 
   const h = await headers();
-  const origine = `https://${h.get("host") ?? "app.wefilmgood.com"}`;
+  const origine = `https://${h.get("host") ?? HOTE}`;
   const retour = `${origine}${page}/retour?demande=${demande.id}`;
 
   let pageDePaiement: string;

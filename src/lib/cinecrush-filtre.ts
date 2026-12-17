@@ -1,6 +1,7 @@
 import "server-only";
 
 import { MODELES_OPENROUTER } from "@/lib/assistant/modele";
+import { SITE } from "@/lib/adresse-du-site";
 
 /**
  * Le filtre IA des commentaires CinéCrush (24/10/2026, Sarah : « oui, le
@@ -30,7 +31,7 @@ export async function filtrerCommentaire(texte: string): Promise<VerdictFiltre> 
       headers: {
         Authorization: `Bearer ${cle}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://app.wefilmgood.com",
+        "HTTP-Referer": SITE,
         "X-Title": "WeFilmGood",
       },
       body: JSON.stringify({

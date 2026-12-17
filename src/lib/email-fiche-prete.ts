@@ -1,6 +1,7 @@
 import "server-only";
 import { echapper, envoyerEmail } from "@/lib/brevo";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SITE } from "@/lib/adresse-du-site";
 
 /**
  * Prévient l'auteur que la fiche de lecture de son projet est prête
@@ -33,7 +34,7 @@ export async function prevenirAuteurFichePrete(projectId: string) {
   if (!email) return;
 
   const prenom = projet.owner?.full_name?.trim().split(/\s+/)[0] ?? "";
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://app.wefilmgood.com";
+  const site = SITE;
 
   await envoyerEmail({
     to: [{ email }],

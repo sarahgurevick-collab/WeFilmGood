@@ -3,6 +3,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { echapper, envoyerEmail } from "@/lib/brevo";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { HOTE, SITE } from "@/lib/adresse-du-site";
 
 /**
  * Connexion et inscription sans mot de passe : on reçoit un lien par email.
@@ -24,7 +25,7 @@ export function cheminSur(next: string | null | undefined): string {
 
 async function origineDuSite() {
   const h = await headers();
-  const hote = h.get("host") ?? "app.wefilmgood.com";
+  const hote = h.get("host") ?? HOTE;
   const protocole = h.get("x-forwarded-proto") ?? (hote.startsWith("localhost") ? "http" : "https");
   return `${protocole}://${hote}`;
 }
@@ -191,7 +192,7 @@ async function lienVers(tokenHash: string, type: "magiclink" | "invite", next: s
  * porte pas. Le texte est celui de la page de connexion.
  */
 const MENTION_CGU =
-  `<p style="font-size: 13px; color: #666;">En te connectant à WeFilmGood, tu acceptes nos <a href="https://app.wefilmgood.com/cguv" style="color: #666;">conditions d'utilisation</a> et reconnais avoir pris connaissance de notre politique de confidentialité.</p>`;
+  `<p style="font-size: 13px; color: #666;">En te connectant à WeFilmGood, tu acceptes nos <a href="${SITE}/cguv" style="color: #666;">conditions d'utilisation</a> et reconnais avoir pris connaissance de notre politique de confidentialité.</p>`;
 
 /**
  * Le rappel « pas de mot de passe », dans l'email, juste au-dessus du bouton

@@ -1,0 +1,61 @@
+# Donner www.wefilmgood.com au nouveau site
+
+Préparé le 17/12/2026 avec Sarah. **Rien de ceci n'est fait** : chaque étape attend son accord.
+L'ancien site a déjà sa propre adresse, ancien.wefilmgood.com (fermé aux visiteurs).
+
+## Ce qui ne bouge pas
+
+- **wefilmgood.com (sans www) reste chez o2switch** : c'est lui qui reçoit les emails (MX). Ne changer QUE `www`.
+  Son .htaccess envoie déjà vers www : `wefilmgood.com/x` → `www.wefilmgood.com/x`.
+- supabase., meet., news. : inchangés. Google revient sur supabase., donc rien à changer chez Google.
+- Les tâches de nuit et HelloAsso continuent d'appeler `app.wefilmgood.com/api/…` : app. laisse passer /api.
+- Les comptes, projets et fichiers.
+
+## Ce que les membres verront
+
+- app. mène à www, page par page : les liens des emails déjà envoyés marchent.
+- **Les membres connectés devront se reconnecter une fois** (nouvelle adresse = nouvelle connexion).
+- Le site s'installe toujours comme une application sur le téléphone (vérifié sur une version d'essai en www, 17/12).
+  Celle déjà installée depuis app. est à supprimer et à réinstaller depuis www.
+
+## La veille
+
+1. `sudo bash scripts/ouvrir-www.sh essai` : ne change rien, montre les réglages (les relire : écrits sans avoir
+   pu lire la configuration nginx d'app., réservée à root).
+2. cPanel o2switch → Zone Editor → wefilmgood.com → `www` : baisser le TTL de 14400 à 300.
+3. Vérifier la sauvegarde de la nuit.
+
+## Le jour J
+
+1. **DNS** (cPanel, Zone Editor) : remplacer le CNAME `www → wefilmgood.com` par un **A `www → 72.61.16.224`**, TTL 300.
+   De là jusqu'à l'étape 2, www peut afficher une alerte de certificat (il affichait « fermé »).
+2. `sudo bash scripts/ouvrir-www.sh ouvrir` : refuse de partir tant que le DNS n'est pas à jour partout.
+3. **Connexion** : dans `/srv/supabase/.env` (le copier avant)
+   `SITE_URL=https://www.wefilmgood.com` et `ADDITIONAL_REDIRECT_URLS=https://app.wefilmgood.com/**`,
+   puis `cd /srv/supabase && docker compose up -d --no-deps auth`.
+4. **Site** : ajouter `NEXT_PUBLIC_SITE_URL=https://www.wefilmgood.com` dans `.env.local`, `npm run build` (si la
+   police Caveat échoue, recommencer : Google passager, vu le 17/12),
+   `sudo systemctl restart wefilmgood-app.service`.
+5. **Essais sur www** : accueil, lien par email, Google, un projet, un PDF, une vidéo, l'envoi d'une photo,
+   un paiement HelloAsso jusqu'à la page de paiement, un email reçu (ses liens disent www), /robots.txt, /sitemap.xml,
+   /project-sheet/4412, /membership, /assets/img/logo_wfg.png (→ ancien.), wefilmgood.com sans www.
+6. `sudo bash scripts/ouvrir-www.sh renvoyer` : app. mène à www.
+
+## Dans les jours qui suivent
+
+- **Certificat de wefilmgood.com chez o2switch (avant le 11/02/2027)** : il couvre aussi www, parti ailleurs, donc son
+  renouvellement échouerait. Le refaire pour wefilmgood.com SEUL (cPanel → Let's Encrypt, décocher www). Regarder
+  aussi le nom utilisé par les logiciels d'email.
+- Google Search Console : envoyer `https://www.wefilmgood.com/sitemap.xml`.
+- Remettre le TTL à 14400.
+- Ne jamais retirer les renvois (app., /assets, src/data/anciennes-adresses.ts).
+- `scripts/renvoi-ancien-site.htaccess` ne sert plus : l'ancien www ne passe plus par o2switch.
+
+## Revenir en arrière
+
+1. `sudo bash scripts/ouvrir-www.sh retour` (app. comme avant).
+2. DNS : remettre `www` en CNAME vers `wefilmgood.com`.
+3. Retirer `NEXT_PUBLIC_SITE_URL` de `.env.local`, reconstruire, redémarrer ; remettre `/srv/supabase/.env` et relancer auth.
+
+Attention : les renvois app. → www sont définitifs (301), les navigateurs les retiennent. Ne faire l'étape 6 qu'une fois
+www testé.

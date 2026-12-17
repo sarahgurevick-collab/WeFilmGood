@@ -1,6 +1,7 @@
 import { consignesAssistant } from "@/lib/assistant/connaissances";
 import { MODELES_OPENROUTER } from "@/lib/assistant/modele";
 import { createClient } from "@/lib/supabase/server";
+import { SITE } from "@/lib/adresse-du-site";
 
 /**
  * L'assistant des membres : relaie la conversation à un modèle
@@ -174,7 +175,7 @@ export async function POST(request: Request) {
     headers: {
       Authorization: `Bearer ${cle}`,
       "Content-Type": "application/json",
-      "HTTP-Referer": "https://app.wefilmgood.com",
+      "HTTP-Referer": SITE,
       "X-Title": "WeFilmGood",
     },
     body: JSON.stringify({

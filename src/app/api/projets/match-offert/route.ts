@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { SITE } from "@/lib/adresse-du-site";
 
 /**
  * Le match offert du mois (Sarah, 12/12/2026 : « une fois par mois, à chaque
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
   const id = url.searchParams.get("projet") ?? "";
   const versMessage = url.searchParams.get("vers") === "message";
   // Derrière le serveur frontal, l'adresse reçue est celle de la machine : on prend celle du site.
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://app.wefilmgood.com";
+  const base = SITE;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.redirect(new URL("/mes-projets", base));
 
   const supabase = await createClient();

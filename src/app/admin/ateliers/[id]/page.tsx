@@ -21,6 +21,7 @@ import {
   retirerIntervenant,
   supprimerAtelier,
 } from "../actions";
+import { SITE } from "@/lib/adresse-du-site";
 
 const ERREURS: Record<string, string> = {
   champs: "Il faut au moins un titre et une date.",
@@ -94,7 +95,7 @@ export default async function AtelierAdminPage({
       </p>
       <p className={formStyles.hint}>
         Lien à donner au public (membres connectés) :{" "}
-        <code>https://app.wefilmgood.com/scenariolab/{atelier.salle}</code>
+        <code>{SITE}/scenariolab/{atelier.salle}</code>
         <br />
         {presents ?? 0} membre(s) venu(s) · {questions ?? 0} question(s) posée(s)
       </p>

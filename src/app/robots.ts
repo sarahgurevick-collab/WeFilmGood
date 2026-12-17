@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE } from "@/lib/adresse-du-site";
 
 /**
  * La plateforme doit se trouver facilement ; ses membres, jamais.
@@ -25,6 +26,6 @@ export default function robots(): MetadataRoute.Robots {
         "/auth",
       ],
     },
-    sitemap: "https://app.wefilmgood.com/sitemap.xml",
+    sitemap: `${SITE}/sitemap.xml`,
   };
 }

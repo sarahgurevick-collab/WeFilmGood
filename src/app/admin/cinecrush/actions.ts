@@ -7,6 +7,7 @@ import { createAdminClient, emailDuMembre } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { sansProjet } from "@/lib/cinecrush-mois";
 import { cadreValide } from "@/lib/cinecrush-cadres";
+import { SITE } from "@/lib/adresse-du-site";
 
 /** La programmation CinéCrush et la relecture des commentaires : l'administration seule. */
 async function adminConnecte() {
@@ -91,7 +92,7 @@ export async function programmerCineCrush(formData: FormData) {
 <p>Ton projet <strong>${echapper(projet!.title)}</strong> a été choisi comme <strong>CinéCrush</strong> de WeFilmGood pour la semaine du ${date} (du dimanche minuit au dimanche minuit).</p>
 <p>Pendant cette semaine, ton StoryPitch est mis en avant sur la page CinéCrush et visible de tous les membres, qui peuvent laisser leurs avis en commentaires. Tu pourras leur répondre.</p>
 <p>D'ici là, c'est une surprise pour les membres : rien n'est annoncé sur le site avant le dimanche. Mais toi, tu peux prévenir ton entourage : c'est toi qui feras venir du monde.</p>
-<p><a href="https://app.wefilmgood.com/cinecrush">https://app.wefilmgood.com/cinecrush</a></p>
+<p><a href="${SITE}/cinecrush">${SITE}/cinecrush</a></p>
 <p>L'équipe WeFilmGood</p>`,
     });
   }

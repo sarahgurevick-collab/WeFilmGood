@@ -6,6 +6,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { echapper, envoyerEmail } from "@/lib/brevo";
 import { createAdminClient, emailDuMembre } from "@/lib/supabase/admin";
+import { SITE } from "@/lib/adresse-du-site";
 
 const run = promisify(execFile);
 
@@ -305,7 +306,6 @@ function gabarit(prenom: string | null, paragraphes: string[], lien?: { href: st
   `;
 }
 
-const SITE = "https://app.wefilmgood.com";
 
 async function prevenirRecu(depot: Depot) {
   const d = await destinataire(depot);

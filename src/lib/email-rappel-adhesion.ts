@@ -2,6 +2,7 @@ import "server-only";
 import { echapper, envoyerEmail } from "@/lib/brevo";
 import { estAdresseFictive } from "@/lib/sans-adresse";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SITE } from "@/lib/adresse-du-site";
 
 /**
  * Rappel avant la fin de l'adhésion (10/12/2026, Sarah : « Oui, ajoute-le »).
@@ -76,7 +77,7 @@ export async function envoyerRappelsFinAdhesion() {
       month: "long",
       year: "numeric",
     });
-    const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://app.wefilmgood.com";
+    const site = SITE;
 
     const ok = await envoyerEmail({
       to: [{ email }],

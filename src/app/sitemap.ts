@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { FESTIVALS } from "@/data/festivals";
+import { SITE } from "@/lib/adresse-du-site";
 
 /**
  * Le plan du site pour Google (13/12/2026) : seulement les pages ouvertes à
@@ -21,6 +22,6 @@ const PAGES = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [...PAGES, ...FESTIVALS.map((f) => `/notre-histoire/${f.id}`)].map((page) => ({
-    url: `https://app.wefilmgood.com${page === "/" ? "" : page}`,
+    url: `${SITE}${page === "/" ? "" : page}`,
   }));
 }

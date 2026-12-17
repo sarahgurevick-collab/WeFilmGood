@@ -3,6 +3,7 @@ import "server-only";
 import { envoyerEmail } from "@/lib/brevo";
 import { createAdminClient, emailDuMembre } from "@/lib/supabase/admin";
 import { lireIntention, montantPaye, prelevementsRefuses } from "@/lib/helloasso";
+import { SITE } from "@/lib/adresse-du-site";
 
 /** L'adhésion au mois (15/11) : 12 paiements de 7 €, le premier tout de suite. */
 export const ADHESION_AU_MOIS = { slug: "mois_7", premierCentimes: 700, suivantes: 11 } as const;
@@ -84,7 +85,7 @@ export async function verifierAdhesion(membershipId: string): Promise<"active" |
           <p>Bonjour,</p>
           <p>Ton paiement est bien reçu : ton adhésion WeFilmGood est active pour un an, jusqu'au ${fin.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.</p>
           ${m.plan_slug === ADHESION_AU_MOIS.slug ? `<p>Les 7 € suivants seront prélevés chaque mois par HelloAsso, pendant 11 mois.</p>` : ""}
-          ${factureEmise ? `<p>Ta facture est disponible sur WeFilmGood, dans <a href="https://app.wefilmgood.com/profil/parametres">Paramètres du profil</a>.</p>` : ""}
+          ${factureEmise ? `<p>Ta facture est disponible sur WeFilmGood, dans <a href="${SITE}/profil/parametres">Paramètres du profil</a>.</p>` : ""}
           <p>Merci de ton soutien.</p>
         `,
       });
