@@ -20,8 +20,8 @@ L'ancien site a déjà sa propre adresse, ancien.wefilmgood.com (fermé aux visi
 
 ## La veille
 
-1. `sudo bash scripts/ouvrir-www.sh essai` : ne change rien, montre les réglages (les relire : écrits sans avoir
-   pu lire la configuration nginx d'app., réservée à root).
+1. FAIT le 17/12 avec Sarah : `sudo bash scripts/ouvrir-www.sh essai`, réglages relus, bons. À refaire seulement si
+   la configuration nginx d'app. change d'ici là.
 2. cPanel o2switch → Zone Editor → wefilmgood.com → `www` : baisser le TTL de 14400 à 300.
 3. Vérifier la sauvegarde de la nuit.
 
