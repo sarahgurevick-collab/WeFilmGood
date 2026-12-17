@@ -213,24 +213,6 @@ a.rejoins {
   font-size: 15.5px;
 }
 
-/* La bande des CinéFans, sous la galaxie (17/12, Sarah). */
-.cinefans {
-  padding: 32px 16px 36px;
-  border-top: 1px solid #2c3f5e;
-  background: #0f1724;
-}
-
-.cinefans > p {
-  margin: 0 0 18px;
-  text-align: center;
-  font-size: clamp(16px, 1.4vw, 19px);
-  font-weight: 700;
-  line-height: 1.4;
-  text-transform: none;
-  letter-spacing: normal;
-  color: #7ab4ff;
-}
-
 /* Qui nous sommes (03/12, Sarah) : le texte sous le titre, en minuscules. */
 .manifeste {
   max-width: 68ch;

@@ -1,0 +1,221 @@
+/* Le côté « Pro » de l'orbite (17/12/2026). Les tailles suivent la scène
+   (cqw : cadreScene de GalaxieAccueil). */
+
+.cercleTalents {
+  stroke: #3d4663;
+}
+
+.cercleProducteur {
+  stroke: #2c5a3d;
+}
+
+/* ---------- les traits de lumière, du centre vers chacun ---------- */
+
+.rayons {
+  z-index: 0;
+}
+
+.rayon {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 3px);
+  height: 6px;
+  transform-origin: 0 50%;
+  overflow: hidden;
+  background: linear-gradient(#39415a, #39415a) center / 100% 1px no-repeat;
+}
+
+.rayon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 42%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(174, 72, 255, 0), #6344f5 35%, #18ccfc 85%, rgba(24, 204, 252, 0));
+  animation: file var(--passage) linear var(--decalage) infinite;
+}
+
+.fort::after {
+  top: 1px;
+  height: 4px;
+}
+
+@keyframes file {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(240%);
+  }
+}
+
+/* ---------- un métier : une pastille, son nom dessous ---------- */
+
+.metier {
+  pointer-events: auto;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ededed;
+  font: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+
+.pastille {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--couleur);
+  border-radius: 50%;
+  background: #111114;
+  color: var(--couleur);
+  transition:
+    background 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.35s ease;
+}
+
+.metier:hover .pastille {
+  transform: scale(1.06);
+}
+
+.metier[aria-pressed="true"] .pastille {
+  background: var(--couleur);
+  color: var(--encre);
+  box-shadow: 0 0 34px 2px var(--couleur);
+  transform: scale(1.1);
+}
+
+.icone {
+  width: 48%;
+  height: 48%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nom {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 7px);
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: rgba(11, 11, 11, 0.85);
+  font-size: clamp(13px, 2.5cqw, 17px);
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  transition: color 0.35s ease;
+}
+
+.metier[aria-pressed="true"] .nom {
+  color: var(--couleur);
+}
+
+.metier:focus-visible,
+.auteur:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+/* ---------- l'auteur, au centre ----------
+   Le fond du bouton est son contour, où tourne une lueur ; l'intérieur
+   (::before) passe du noir au rouge à son tour. */
+
+@property --tour-auteur {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.auteur {
+  position: absolute;
+  left: 33.5%;
+  top: 33.5%;
+  width: 33%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  background: conic-gradient(
+    from var(--tour-auteur),
+    #343849 0 50%,
+    #ae48ff 60%,
+    #6344f5 74%,
+    #18ccfc 90%,
+    #fff 96%,
+    #343849
+  );
+  color: #fff;
+  font: inherit;
+  font-size: max(20px, 4.6cqw);
+  font-weight: 900;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+  z-index: 1;
+  transition: box-shadow 0.35s ease;
+  animation: tour-auteur 1.8s linear infinite;
+}
+
+.auteur::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #111114;
+  transition: background 0.35s ease;
+}
+
+.auteur[aria-pressed="true"] {
+  box-shadow: 0 0 70px 6px rgba(218, 44, 37, 0.7);
+}
+
+.auteur[aria-pressed="true"]::before {
+  background: #da2c25;
+}
+
+.auteur > * {
+  position: relative;
+}
+
+.auteur .icone {
+  width: 30%;
+  height: 30%;
+}
+
+@keyframes tour-auteur {
+  to {
+    --tour-auteur: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auteur,
+  .rayon::after {
+    animation: none;
+  }
+  .rayon::after {
+    transform: translateX(80%);
+  }
+}

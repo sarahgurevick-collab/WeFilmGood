@@ -90,34 +90,6 @@ export default async function Home() {
         visiteur={!auth?.user}
       />
 
-      {/* Les CinéFans, sous les métiers et l'orbite (17/12, Sarah : « on est
-          AVANT tout une plateforme pro, le CinéFan doit donc être en
-          dessous, avec une phrase explicative »). Visiteurs seulement.
-          L'adresse nouvelle devient un profil CinéFan ; le lien reçu mène au
-          CinéCrush, ou à son message d'attente tant qu'il est fermé. Avant,
-          sous l'orbite : étiquette accueil-avant-cinefan-en-dessous. */}
-      {!auth?.user && (projetOrbite?.cinecrush || projetOrbite?.bientot) && (
-        <section className={styles.cinefans}>
-          <p>Vote pour le CinéCrush de la semaine&nbsp;!</p>
-          <CaseEmailAvion
-            label={
-              <>
-                Rejoins
-                <br />
-                les CinéFans
-              </>
-            }
-            next="/cinecrush"
-            hauteur={56}
-            lettre={0.27}
-            cinefan
-            // Habit de fête des 10 ans (08/12, Sarah) : retirer `fete`
-            // pour revenir au bouton rouge.
-            fete
-          />
-        </section>
-      )}
-
       {/* L'ordre de l'accueil (01/12, Sarah) : la bande blanche « Créons
           ensemble… » et ses chiffres juste sous la galaxie, puis le titre
           des 10 ans et son feu d'artifice, les projets réalisés, et les
