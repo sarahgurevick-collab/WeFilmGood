@@ -1,6 +1,6 @@
 # Donner www.wefilmgood.com au nouveau site
 
-Préparé le 17/12/2026 avec Sarah. **Fait : l'étape 1 du jour J (DNS de www), le 17/12 à 22 h 35. Reprendre à l'étape 2**,
+Préparé le 17/12/2026 avec Sarah. **Fait : l'étape 1 du jour J (DNS de www), le 17/12 à 22 h 25. Reprendre à l'étape 2**,
 avec elle (essais prévus le 18/12 au matin).
 L'ancien site a déjà sa propre adresse, ancien.wefilmgood.com (fermé aux visiteurs).
 
