@@ -53,6 +53,7 @@ export const FICHES_REUNIES: Record<string, string> = {
   "2088": "5331", // Mon HLM
   "2648": "2563", // Chevalier Blanc
   "4664": "5737", // Family Blood
+  "5166": "5422", // Micro-Organismes
   "5501": "6683", // Erlkönig
   "5782": "5884", // L'ombre des Hamptons
   "6194": "6198", // Factice
