@@ -46,10 +46,13 @@ export default function EtoileSpark({
   vif = false,
   fort = false,
   signe,
+  couleur,
 }: {
   nombre: number;
   /** Écrit au centre à la place du nombre, qui n'est alors dit nulle part (vote masqué du CinéCrush, 17/12). */
   signe?: string;
+  /** La couleur des rayons : celle du métier qui reçoit l'étoile (17/12, Sarah). Rouge sinon. */
+  couleur?: string;
   taille?: number;
   /** Un clic ajoute une étoile (à l'écran seulement) et lance la vague. */
   cliquable?: boolean;
@@ -92,7 +95,7 @@ export default function EtoileSpark({
       width={taille}
       height={taille}
       className={[soleil && styles.soleil, scintille && !vivant && styles.scintille, vivant && styles.vivant, brille && styles.brille, brille && vif && styles.vif, brille && fort && styles.fort, (vivant || brille) && lent && styles.lent].filter(Boolean).join(" ") || undefined}
-      style={vivant ? ({ "--n": forme.rayons } as CSSProperties) : undefined}
+      style={{ ...(vivant && { "--n": forme.rayons }), ...(couleur && { "--etoile": couleur }) } as CSSProperties}
       aria-hidden="true"
     >
       {/* La clé change à chaque étoile donnée : la vague repart de zéro. */}

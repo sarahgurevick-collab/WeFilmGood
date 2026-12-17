@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import EtoileSpark from "@/components/EtoileSpark";
+import { couleurDuMetier } from "@/lib/metiers-accueil";
 import { envoyerEtoileFilante } from "./comedypitch-actions";
 import styles from "./comedypitch.module.css";
 
@@ -19,13 +20,14 @@ export type ComedyPitchCadre = {
  * étoile ») : l'étoile rouge à huit rayons, le nombre reçu au centre —
  * la même que sur /admin/essai-etoile. Elle remplace l'étoile filante du
  * 12/11. Une seule par personne : après l'envoi, il ne reste que l'étoile
- * et son nombre.
+ * et son nombre. Depuis le 17/12 (Sarah), elle a la couleur du métier qui la
+ * reçoit : verte pour un comédien, violette pour un compositeur.
  */
-export function Etoiles({ video }: { video: Pick<ComedyPitchCadre["videos"][number], "id" | "etoiles" | "donnee" | "peutEtoiler"> }) {
+export function Etoiles({ video, metier }: { metier: "comedien" | "compositeur"; video: Pick<ComedyPitchCadre["videos"][number], "id" | "etoiles" | "donnee" | "peutEtoiler"> }) {
   const [donnee, setDonnee] = useState(video.donnee);
   const [nombre, setNombre] = useState(video.etoiles);
   const [enCours, lancer] = useTransition();
-  const etoile = <EtoileSpark nombre={nombre} taille={46} vague={nombre - video.etoiles} />;
+  const etoile = <EtoileSpark nombre={nombre} taille={46} vague={nombre - video.etoiles} couleur={couleurDuMetier(metier)} />;
 
   if (!video.peutEtoiler || donnee) return <p className={styles.etoiles}>{etoile}</p>;
   return (
@@ -70,7 +72,7 @@ export default function BlocComedyPitch({ comedypitch }: { comedypitch: ComedyPi
               title={`ComedyPitch de ${v.prenom}`}
             />
           </div>
-          <Etoiles video={v} />
+          <Etoiles video={v} metier="comedien" />
         </div>
       ))}
       {comedypitch.deposer && (

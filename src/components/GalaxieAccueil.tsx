@@ -375,7 +375,7 @@ export default function GalaxieAccueil({
               Plonge dans l’univers d’un auteur qui te raconte son histoire (StoryPitch de
               2&nbsp;minutes). WeFilmGood te propose en même temps un film réalisé sur la même
               thématique&nbsp;: les CinéFans le visionnent gratuitement, nourrissent l’auteur de leurs
-              avis et peuvent voter à la fin du mois pour le film qu’ils aimeraient le plus voir porté à
+              avis et peuvent voter pour le film qu’ils aimeraient le plus voir porté à
               l’écran.
             </p>
             {visiteur && (

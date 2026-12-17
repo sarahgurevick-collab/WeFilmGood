@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CINECRUSH_MESSAGE_ATTENTE, CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
 import Frise, { type EtapeFrise } from "@/components/Frise";
+import CaseEmailAvion from "@/components/CaseEmailAvion";
 import PageShell from "@/components/PageShell";
 import VideopitchLecteur from "@/components/VideopitchLecteur";
 import formStyles from "@/components/form.module.css";
@@ -78,6 +79,25 @@ export default async function CineCrushPage({
               {paragraphe}
             </p>
           ))}
+          {/* Un visiteur laisse son adresse ici aussi (17/12, Sarah), comme
+              côté CinéFan de l'accueil. */}
+          {!user && (
+            <CaseEmailAvion
+              label={
+                <>
+                  Rejoins
+                  <br />
+                  les CinéFans
+                </>
+              }
+              next="/cinecrush"
+              hauteur={56}
+              lettre={0.27}
+              cinefan
+              fete
+              aGauche
+            />
+          )}
         </PageShell>
       );
     }

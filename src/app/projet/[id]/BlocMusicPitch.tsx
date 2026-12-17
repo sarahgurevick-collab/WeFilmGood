@@ -164,7 +164,7 @@ export default function BlocMusicPitch({
                     <div style={{ width: `${actif ? Math.round(avance * 1000) / 10 : 0}%` }} />
                   </div>
                 </div>
-                <Etoiles video={s} />
+                <Etoiles video={s} metier="compositeur" />
               </div>
             );
           })}

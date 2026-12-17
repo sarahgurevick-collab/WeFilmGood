@@ -37,8 +37,9 @@ export const TALENTS: MetierAccueil[] = [
   {
     id: "comedien",
     nom: "Comédien",
-    couleur: "#f2c230",
-    encre: "#2b2000",
+    // Vert (17/12, Sarah) : la couleur de son étoile sur les ComedyPitchs.
+    couleur: "#4fd07c",
+    encre: "#06210f",
     icone:
       "M13.192 9h6.616a2 2 0 0 1 1.992 2.183l-.567 6.182a4 4 0 0 1-3.983 3.635h-1.5a4 4 0 0 1-3.983-3.635l-.567-6.182a2 2 0 0 1 1.992-2.183zM15 13h.01M18 13h.01M15 16.5c1 .667 2 .667 3 0M8.632 15.982a4 4 0 0 1-.382.018h-1.5a4 4 0 0 1-3.983-3.635l-.567-6.182a2 2 0 0 1 1.992-2.183h6.616a2 2 0 0 1 2 2M6 8h.01M9 8h.01M6 12c.764-.51 1.528-.63 2.291-.36",
     texte: "Donne vie aux personnages avec ton ComedyPitch, contacte les équipes…",
@@ -66,11 +67,16 @@ export const TALENTS: MetierAccueil[] = [
 export const PRODUCTEUR: MetierAccueil = {
   id: "producteur",
   nom: "Producteur",
-  couleur: "#4fd07c",
-  encre: "#06210f",
+  // Or (17/12, Sarah) : un or métal, à part du jaune du soleil (la monnaie)
+  // et de l'orange du réalisateur.
+  couleur: "#d4af37",
+  encre: "#231a00",
   icone:
     "M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 12v.01M3 13a20 20 0 0 0 18 0",
   texte: "Déniche une pépite, un co-producteur avec qui t’associer…",
 };
 
 export const METIERS_ACCUEIL = [AUTEUR, ...TALENTS, PRODUCTEUR];
+
+/** La couleur d'un métier, la même partout : sa pastille et son étoile (17/12, Sarah). */
+export const couleurDuMetier = (id: string) => METIERS_ACCUEIL.find((m) => m.id === id)?.couleur;

@@ -18,7 +18,7 @@
 }
 
 .rayon {
-  stroke: #da2c25;
+  stroke: var(--etoile, #da2c25);
   stroke-width: 5.5;
   stroke-linecap: round;
   /* Le rayon s'étire depuis son bout intérieur, vers l'extérieur. */
