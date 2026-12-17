@@ -22,6 +22,8 @@ export default function CaseEmailAvion({
   lettre,
   aGauche = false,
   cinefan = false,
+  pro = false,
+  metier = null,
   fete = false,
 }: {
   /** L'habit de fête des 10 ans (voir BoutonAvion) ; le retirer = bouton rouge. */
@@ -33,11 +35,17 @@ export default function CaseEmailAvion({
   aGauche?: boolean;
   /** Une adresse nouvelle devient un profil CinéFan, sans écran « Prénom / Nom ». */
   cinefan?: boolean;
+  /** Sous les métiers de l'accueil : l'email part sans écran « Prénom / Nom ». */
+  pro?: boolean;
+  /** Le métier cliqué, coché d'avance dans le nouveau profil. */
+  metier?: string | null;
 }) {
   return (
     <form action={continuer} className={`${styles.case} ${aGauche ? styles.aGauche : ""}`}>
       <input type="hidden" name="next" value={next} />
       {cinefan && <input type="hidden" name="comme" value="cinefan" />}
+      {pro && <input type="hidden" name="comme" value="pro" />}
+      {pro && metier && <input type="hidden" name="metier" value={metier} />}
       {/* Le piège à robots de /connexion : une case invisible qui doit rester vide. */}
       <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
         <label>

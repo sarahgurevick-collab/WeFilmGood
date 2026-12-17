@@ -69,7 +69,7 @@ export default function GalaxieAccueil({
   projet: ProjetOrbite | null;
   /** Ce qui se pose sous l'orbite (la case « Rejoins les CinéFans »). */
   sousOrbite?: ReactNode;
-  /** Sans compte : un métier cliqué ouvre la case email. */
+  /** Sans compte : la case email est sous les métiers. */
   visiteur?: boolean;
 }) {
   const [choix, setChoix] = useState<Place | null>(null);

@@ -269,7 +269,7 @@ export async function envoyerLienDeConnexion(email: string, next: string, envoye
 export async function envoyerLienDInscription(
   email: string,
   nom: string,
-  donnees: Record<string, string>,
+  donnees: Record<string, string | string[]>,
   next: string,
 ): Promise<{ ok: true } | { ok: false; erreur: string }> {
   const admin = createAdminClient();

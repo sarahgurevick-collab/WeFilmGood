@@ -30,9 +30,9 @@ const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export default async function ProfilPage({
   searchParams,
 }: {
-  searchParams: Promise<{ enregistre?: string; bienvenue?: string; ligne?: string; photo?: string; cadrage?: string; erreur?: string }>;
+  searchParams: Promise<{ enregistre?: string; bienvenue?: string; ligne?: string; photo?: string; cadrage?: string; erreur?: string; je?: string }>;
 }) {
-  const { enregistre, bienvenue, ligne, photo, cadrage, erreur } = await searchParams;
+  const { enregistre, bienvenue, ligne, photo, cadrage, erreur, je } = await searchParams;
 
   const supabase = await createClient();
   const {
@@ -165,6 +165,7 @@ export default async function ProfilPage({
         nbReponses={Object.keys(reponses).length}
         rempli={{ identite: fait.identite, parcours: fait.parcours }}
         ligneOuverte={ligne ?? null}
+        choixPropose={!fiche?.category && (je === "producteur" || je === "talent") ? je : null}
         photo={
           <ChampPhoto
             photo={photoNette(fiche?.avatar_url)}

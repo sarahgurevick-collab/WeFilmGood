@@ -91,6 +91,7 @@ export default function ProfilEnLigne({
   matchDuJour,
   rempli,
   ligneOuverte = null,
+  choixPropose = null,
 }: {
   donnees: ProfilDonnees;
   libellesMetiers: Record<string, string>;
@@ -105,6 +106,8 @@ export default function ProfilEnLigne({
   /** Bloc rempli : les phrases grises se rangent derrière un « ? » (24/11). */
   rempli: { identite: boolean; parcours: boolean };
   ligneOuverte?: string | null;
+  /** Le métier cliqué sur l'accueil (17/12) : proposé, pas encore enregistré. */
+  choixPropose?: string | null;
 }) {
   const router = useRouter();
 
@@ -192,7 +195,7 @@ export default function ProfilEnLigne({
 
   // ---- Je suis…
   const [categorie, setCategorie] = useState(donnees.category);
-  const [choix, setChoix] = useState(donnees.category ?? "");
+  const [choix, setChoix] = useState(donnees.category ?? choixPropose ?? "");
   const [reference, setReference] = useState(donnees.category !== "auteur" ? (donnees.website ?? "") : "");
   const [envoiCategorie, setEnvoiCategorie] = useState(false);
   const proChoisi = choix === "producteur" || choix === "talent";

@@ -18,9 +18,9 @@ import { VISITE_INSCRIPTION } from "@/lib/visites";
 export default async function ConnexionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; erreur?: string; envoye?: string; cree?: string; nouveau?: string }>;
+  searchParams: Promise<{ next?: string; erreur?: string; envoye?: string; cree?: string; nouveau?: string; verifie?: string }>;
 }) {
-  const { next, erreur, envoye, cree, nouveau } = await searchParams;
+  const { next, erreur, envoye, cree, nouveau, verifie } = await searchParams;
   const nextPath = next ?? "/";
 
   // Champ piège : invisible pour une personne, rempli par les robots.
@@ -41,6 +41,13 @@ export default async function ConnexionPage({
           sur le lien qu&apos;il contient : ton profil sera activé et tu
           seras connecté.
         </p>
+        {/* Depuis les métiers de l'accueil, l'écran « Prénom / Nom », qui
+            invitait à vérifier l'adresse, est sauté : on le dit ici. */}
+        {verifie && (
+          <p className={formStyles.annonce}>
+            Vérifie l&apos;adresse : si elle est fausse, <Link href="/connexion">corrige-la</Link>.
+          </p>
+        )}
         <p className={formStyles.annonce}>
           Il te suffit d&apos;ajouter ce lien à l&apos;écran d&apos;accueil de ton
           téléphone pour accéder au site comme une app, bien plus pratique pour

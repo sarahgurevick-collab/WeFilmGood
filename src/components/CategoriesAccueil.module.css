@@ -73,10 +73,8 @@
   animation: ligne-arrive 0.35s ease;
 }
 
-/* La case email du visiteur : sa place est gardée avant le premier clic,
-   pour que la page ne saute pas. */
+/* La case email du visiteur, sous la ligne du métier. */
 .email {
-  min-height: 56px;
   margin-top: 6px;
 }
 

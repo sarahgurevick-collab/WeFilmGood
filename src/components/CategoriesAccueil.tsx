@@ -24,8 +24,11 @@ import styles from "./CategoriesAccueil.module.css";
  * accueil-avant-mots-qui-tombent).
  *
  * Visiteur (17/12, Sarah : « que chaque bouton soit cliquable et de mettre
- * directement son adresse email ») : un métier cliqué ouvre, sous sa ligne,
- * la case email de l'accueil.
+ * directement son adresse email ») : la case email de l'accueil est
+ * toujours là, sous la ligne (« si on ne garde que le bouton, on ne sait pas
+ * forcément qu'il faut cliquer dessus »). Le métier cliqué est coché d'avance
+ * dans le nouveau profil ; un métier éclairé tout seul ne l'est pas. Toucher
+ * la case arrête le tour.
  *
  * Textes de Sarah. « Auteur » et « Compositeur » sont ceux de sa dernière
  * proposition ; Producteur et Comédien gardent ses lignes d'avant
@@ -110,7 +113,7 @@ const alea = (a: number, b: number) => a + Math.random() * (b - a);
 export default function CategoriesAccueil({
   visiteur = false,
 }: {
-  /** Sans compte : un métier cliqué ouvre la case email. */
+  /** Sans compte : la case email est sous les métiers. */
   visiteur?: boolean;
 }) {
   const zone = useRef<HTMLDivElement>(null);
@@ -119,6 +122,8 @@ export default function CategoriesAccueil({
   const [eclaire, setEclaire] = useState(TOUR[0].id);
   // Le tour s'arrête au premier clic du visiteur.
   const [seul, setSeul] = useState(true);
+  // Le métier que le visiteur a touché lui-même.
+  const [clique, setClique] = useState<string | null>(null);
 
   /* La chute, à l'arrivée sur la page : la rangée du bas d'abord, chaque
      mot de travers, puis il se pose et se redresse. */
@@ -131,7 +136,7 @@ export default function CategoriesAccueil({
       const t0 = window.setTimeout(() => setPoses(true), 0);
       return () => window.clearTimeout(t0);
     }
-    const mots = Array.from(el.querySelectorAll<HTMLElement>("button")).reverse();
+    const mots = Array.from(el.querySelectorAll<HTMLElement>(`.${styles.mot}`)).reverse();
     const haut = el.getBoundingClientRect().top;
     let fin = 0;
     mots.forEach((mot, i) => {
@@ -201,6 +206,7 @@ export default function CategoriesAccueil({
                 onClick={() => {
                   setSeul(false);
                   setEclaire(m.id);
+                  setClique(m.id);
                 }}
               >
                 {m.nom}
@@ -217,11 +223,9 @@ export default function CategoriesAccueil({
             </span>
           )}
         </p>
-        {/* La case reste la même d'un métier à l'autre : l'adresse déjà
-            écrite n'est pas perdue. */}
         {visiteur && (
-          <div className={styles.email}>
-            {!seul && <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} fete />}
+          <div className={styles.email} onFocus={() => setSeul(false)}>
+            <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} fete pro metier={clique} />
           </div>
         )}
       </div>
