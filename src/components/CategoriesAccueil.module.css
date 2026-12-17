@@ -12,11 +12,11 @@
   height: 290px;
 }
 
-/* Sa marge (inset) est posée dans le composant : MARGE de src/lib/courant.ts. */
 .fils {
   position: absolute;
-  width: calc(100% + 56px);
-  height: calc(100% + 56px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
@@ -57,14 +57,14 @@
   top: 15%;
 }
 
-/* Un métier : éteint, son nom et son contour à sa couleur ; éclairé, plein.
-   Immobile : le courant suit son contour. */
+/* Un métier : éteint, noir et son nom en blanc ; éclairé, plein de sa
+   couleur. Le fond est opaque : les fils s'arrêtent au bord du bouton. */
 .mot {
   padding: 8px 18px;
-  border: 1.5px solid var(--couleur);
+  border: 1.5px solid #454b60;
   border-radius: 999px;
   background: #111114;
-  color: var(--couleur);
+  color: #ededed;
   font: inherit;
   font-size: clamp(15px, 1.25vw, 17px);
   font-weight: 800;
@@ -75,11 +75,13 @@
   transition:
     background 0.3s ease,
     color 0.3s ease,
+    border-color 0.3s ease,
     box-shadow 0.3s ease;
 }
 
 .mot[aria-pressed="true"] {
   background: var(--couleur);
+  border-color: var(--couleur);
   color: var(--encre);
   box-shadow: 0 0 22px -4px var(--couleur);
 }
@@ -89,37 +91,59 @@
   outline-offset: 3px;
 }
 
-/* « Auteur », au milieu : toujours rouge (17/12, Sarah), un reflet passe
-   sur le mot. */
+/* « Auteur », au milieu, en plus grand : une lueur fait le tour de son
+   contour, même éteint. Le fond du bouton est le contour ; son intérieur
+   (::before) passe du noir au rouge comme les autres (17/12, Sarah). */
+@property --tour-auteur {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 .mot.centre,
 .mot.centre[aria-pressed="true"] {
-  padding: 18px 42px;
-  border: 2px solid #ff8a84;
-  background: #da2c25;
+  position: relative;
+  padding: 20px 44px;
+  border: 0;
+  background: conic-gradient(
+    from var(--tour-auteur),
+    #343849 0 50%,
+    #ae48ff 60%,
+    #6344f5 74%,
+    #18ccfc 90%,
+    #fff 96%,
+    #343849
+  );
   color: #fff;
   font-size: clamp(20px, 1.7vw, 24px);
   font-weight: 900;
-  box-shadow: 0 0 26px -2px rgba(218, 44, 37, 0.6);
+  animation: tour-auteur 1.8s linear infinite;
 }
 
-.mot.centre[aria-pressed="true"] {
-  box-shadow: 0 0 48px 4px rgba(218, 44, 37, 0.85);
+.centre::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+  background: #111114;
+  transition: background 0.3s ease;
+}
+
+.centre[aria-pressed="true"]::before {
+  background: #da2c25;
 }
 
 .centre span {
-  background: linear-gradient(100deg, #fff 38%, #ffb9b5 50%, #fff 62%) 0 0 / 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: reflet 3.5s linear infinite;
+  position: relative;
 }
 
-@keyframes reflet {
-  from {
-    background-position: 125% 0;
-  }
+.mot.centre[aria-pressed="true"] {
+  box-shadow: 0 0 42px 2px rgba(218, 44, 37, 0.75);
+}
+
+@keyframes tour-auteur {
   to {
-    background-position: -125% 0;
+    --tour-auteur: 360deg;
   }
 }
 
@@ -168,7 +192,7 @@
   }
   .mot.centre,
   .mot.centre[aria-pressed="true"] {
-    padding: 15px 32px;
+    padding: 17px 34px;
   }
   .producteur,
   .autres {
@@ -184,7 +208,7 @@
   .mot,
   .mot.centre,
   .mot.centre[aria-pressed="true"],
-  .centre span,
+  .centre::before,
   .ligneTexte {
     animation: none;
     transition: none;
