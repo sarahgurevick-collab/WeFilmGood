@@ -12,11 +12,11 @@
   height: 290px;
 }
 
+/* Sa marge (inset) est posée dans le composant : MARGE de src/lib/courant.ts. */
 .fils {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  width: calc(100% + 56px);
+  height: calc(100% + 56px);
   pointer-events: none;
 }
 
@@ -58,7 +58,7 @@
 }
 
 /* Un métier : éteint, son nom et son contour à sa couleur ; éclairé, plein.
-   Le fond est opaque : les fils s'arrêtent au bord du bouton. */
+   Immobile : le courant suit son contour. */
 .mot {
   padding: 8px 18px;
   border: 1.5px solid var(--couleur);
@@ -72,27 +72,10 @@
   letter-spacing: normal;
   white-space: nowrap;
   cursor: pointer;
-  animation: flotte 6s ease-in-out infinite;
   transition:
     background 0.3s ease,
     color 0.3s ease,
     box-shadow 0.3s ease;
-}
-
-.producteur .mot {
-  animation-delay: -1.4s;
-}
-
-.autres .mot {
-  animation-delay: -2.9s;
-}
-
-.compositeur .mot {
-  animation-delay: -4.1s;
-}
-
-.comedien .mot {
-  animation-delay: -5.2s;
 }
 
 .mot[aria-pressed="true"] {
@@ -106,40 +89,17 @@
   outline-offset: 3px;
 }
 
-@keyframes flotte {
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-/* « Auteur », au milieu : toujours rouge (17/12, Sarah), une lueur fait le
-   tour de son contour et un reflet passe sur le mot. */
-@property --tour-auteur {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
+/* « Auteur », au milieu : toujours rouge (17/12, Sarah), un reflet passe
+   sur le mot. */
 .mot.centre,
 .mot.centre[aria-pressed="true"] {
   padding: 18px 42px;
-  border: 2.5px solid transparent;
-  background:
-    linear-gradient(#da2c25, #da2c25) padding-box,
-    conic-gradient(
-        from var(--tour-auteur),
-        #ff8a84 0 50%,
-        #ffd9a0 66%,
-        #fff 80%,
-        #ffd9a0 92%,
-        #ff8a84
-      )
-      border-box;
+  border: 2px solid #ff8a84;
+  background: #da2c25;
   color: #fff;
   font-size: clamp(20px, 1.7vw, 24px);
   font-weight: 900;
   box-shadow: 0 0 26px -2px rgba(218, 44, 37, 0.6);
-  animation: tour-auteur 4s linear infinite;
 }
 
 .mot.centre[aria-pressed="true"] {
@@ -152,12 +112,6 @@
   background-clip: text;
   color: transparent;
   animation: reflet 3.5s linear infinite;
-}
-
-@keyframes tour-auteur {
-  to {
-    --tour-auteur: 360deg;
-  }
 }
 
 @keyframes reflet {
