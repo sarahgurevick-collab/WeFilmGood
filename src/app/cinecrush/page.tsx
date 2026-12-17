@@ -80,8 +80,8 @@ export default async function CineCrushPage({
             </p>
           ))}
           {/* Un visiteur laisse son adresse ici aussi (17/12, Sarah), comme
-              côté CinéFan de l'accueil. */}
-          {!user && (
+              côté CinéFan de l'accueil. L'administration la voit avec ?apercu=1. */}
+          {(!user || apercu === "1") && (
             <CaseEmailAvion
               label={
                 <>

@@ -31,7 +31,8 @@ const FILMS_SUCCES: FilmCouloir[] = SUCCESS_STORIES_BLOG.flatMap((s) => {
 });
 
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ apercu?: string }> }) {
+  const { apercu } = await searchParams;
   const supabase = await createClient();
 
   const [{ data: auth }, projetOrbite, { data: temoignages }, chiffres] = await Promise.all([
@@ -87,7 +88,8 @@ export default async function Home() {
           à décider avec Sarah. */}
       <GalaxieAccueil
         projet={projetOrbite}
-        visiteur={!auth?.user}
+        // L'administration, connectée, voit la case email du visiteur avec /?apercu=1 (17/12, Sarah).
+        visiteur={!auth?.user || (estAdmin === true && apercu === "1")}
       />
 
       {/* L'ordre de l'accueil (01/12, Sarah) : la bande blanche « Créons

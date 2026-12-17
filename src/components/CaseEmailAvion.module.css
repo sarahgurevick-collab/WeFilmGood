@@ -96,3 +96,17 @@
     animation: none;
   }
 }
+
+/* Posée à gauche sur une page noire (/cinecrush) : la case doit se voir. */
+.aGauche .champ {
+  border-color: #8a8f9c;
+}
+
+.aGauche .champ::placeholder {
+  color: #c4c7cf;
+  opacity: 1;
+}
+
+.aGauche .champ:focus {
+  border-color: #fff;
+}

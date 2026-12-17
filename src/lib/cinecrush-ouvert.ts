@@ -19,7 +19,7 @@ export const CINECRUSH_OUVERT = false;
  * écrire un message et donner une date de démarrage en 2027 »). Un paragraphe
  * par ligne. En attendant son texte : sa phrase du rond central de l'accueil.
  */
-export const CINECRUSH_MESSAGE_ATTENTE = ["Bientôt, vote pour le CinéCrush du mois"];
+export const CINECRUSH_MESSAGE_ATTENTE = ["Bientôt, vote pour le CinéCrush de la semaine"];
 
 /**
  * Les projets d'exemple du haut de l'accueil tant que le CinéCrush est fermé :
