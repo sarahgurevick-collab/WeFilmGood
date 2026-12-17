@@ -90,6 +90,8 @@ export default async function CineCrushPage({
                   les CinéFans
                 </>
               }
+              avionAttend
+              exemple="rejoinsnous@exemple.com"
               next="/cinecrush"
               hauteur={56}
               lettre={0.27}

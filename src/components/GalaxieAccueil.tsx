@@ -387,6 +387,8 @@ export default function GalaxieAccueil({
                     les CinéFans
                   </>
                 }
+                avionAttend
+                exemple="rejoinsnous@exemple.com"
                 next="/cinecrush"
                 hauteur={56}
                 lettre={0.27}
