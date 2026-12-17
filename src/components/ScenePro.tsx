@@ -10,8 +10,11 @@ import styles from "./ScenePro.module.css";
  * le côté CinéFan. Des traits de lumière partent de l'auteur vers chacun.
  */
 
-const RAYON_TALENTS = 195;
-const RAYON_PRODUCTEUR = 300;
+export const RAYON_TALENTS = 195;
+export const RAYON_PRODUCTEUR = 300;
+/** L'angle du premier rond de chaque cercle ; les portraits partent du même. */
+export const DEPART_TALENTS = -Math.PI / 4;
+export const DEPART_PRODUCTEUR = -Math.PI / 6;
 const TAILLE = 80;
 const SCENE = 700;
 /** Durée d'un passage de lumière (vitesse « Rapide » choisie par Sarah). */
@@ -42,7 +45,7 @@ export default function ScenePro({
     const places = metiers.map((m, i) => ({ m, i, angle: depart + (i * 2 * Math.PI) / metiers.length }));
     return (
       <>
-        <div className={`${galaxie.anneau} ${anneau} ${styles.rayons}`} aria-hidden="true">
+        <div className={`${galaxie.anneau} ${anneau} ${galaxie.decor} ${styles.rayons}`} aria-hidden="true">
           {places.map(({ m, i, angle }) => (
             <span
               key={m.id}
@@ -59,7 +62,7 @@ export default function ScenePro({
           ))}
         </div>
         <div className={`${galaxie.anneau} ${anneau}`}>
-          {places.map(({ m, angle }) => (
+          {places.map(({ m, i, angle }) => (
             <div
               key={m.id}
               className={galaxie.place}
@@ -72,8 +75,8 @@ export default function ScenePro({
               <div className={galaxie.droit}>
                 <button
                   type="button"
-                  className={styles.metier}
-                  style={couleurs(m)}
+                  className={`${styles.metier} ${galaxie.face}`}
+                  style={{ ...couleurs(m), "--rang": i + 1 } as CSSProperties}
                   aria-pressed={actif === m.id}
                   onClick={() => onChoix(METIERS_ACCUEIL.indexOf(m))}
                 >
@@ -92,15 +95,15 @@ export default function ScenePro({
 
   return (
     <>
-      <svg className={galaxie.cercles} viewBox="0 0 700 700" aria-hidden="true">
+      <svg className={`${galaxie.cercles} ${galaxie.decor}`} viewBox="0 0 700 700" aria-hidden="true">
         <circle cx="350" cy="350" r={RAYON_TALENTS} className={styles.cercleTalents} />
         <circle cx="350" cy="350" r={RAYON_PRODUCTEUR} className={styles.cercleProducteur} />
       </svg>
-      {cercle(TALENTS, RAYON_TALENTS, -Math.PI / 4, galaxie.anneauPersonnages)}
-      {cercle([PRODUCTEUR], RAYON_PRODUCTEUR, -Math.PI / 6, galaxie.anneauEquipe)}
+      {cercle(TALENTS, RAYON_TALENTS, DEPART_TALENTS, galaxie.anneauPersonnages)}
+      {cercle([PRODUCTEUR], RAYON_PRODUCTEUR, DEPART_PRODUCTEUR, galaxie.anneauEquipe)}
       <button
         type="button"
-        className={styles.auteur}
+        className={`${styles.auteur} ${galaxie.face}`}
         aria-pressed={actif === AUTEUR.id}
         onClick={() => onChoix(0)}
       >

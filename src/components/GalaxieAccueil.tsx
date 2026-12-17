@@ -2,13 +2,13 @@
 
 import { activites, metiersCourts } from "@/lib/lettre-metier";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { NoeudOrbite, ProjetOrbite } from "@/lib/orbite";
 import FeuArtificeAuPassage from "./FeuArtificeAuPassage";
 import CielAccueil from "./CielAccueil";
 import CaseEmailAvion from "./CaseEmailAvion";
-import ScenePro from "./ScenePro";
-import { METIERS_ACCUEIL } from "@/lib/metiers-accueil";
+import ScenePro, { DEPART_PRODUCTEUR, DEPART_TALENTS, RAYON_PRODUCTEUR, RAYON_TALENTS } from "./ScenePro";
+import { METIERS_ACCUEIL, TALENTS } from "@/lib/metiers-accueil";
 import styles from "./GalaxieAccueil.module.css";
 
 /**
@@ -24,9 +24,11 @@ import styles from "./GalaxieAccueil.module.css";
  *   portraits s'allument à tour de rôle, leur nom dessous ; la phrase à
  *   gauche ne change pas. Un clic arrête l'orbite et ouvre la fiche du rond.
  *
- * Le passage : l'image qui arrive mange l'autre par lambeaux, d'après
- * « Morph Gallery » (21st.dev), refait ici avec deux filtres SVG : un bruit
- * dont le seuil descend, et un liseré de couleur au bord.
+ * Le passage : les pastilles se retournent sur elles-mêmes, icône d'un côté,
+ * portrait de l'autre (17/12, Sarah : « Simplement retourner les pastilles »).
+ * Côté Pro, les portraits attendent à la place des métiers ; en se
+ * retournant, ils glissent vers la leur. Avant, un passage par lambeaux :
+ * étiquette accueil-avant-pastilles-retournees.
  *
  * Avant, les métiers reliés à gauche, l'orbite à droite et la bande bleue
  * des CinéFans dessous : étiquette git accueil-avant-orbite-bascule.
@@ -35,26 +37,33 @@ import styles from "./GalaxieAccueil.module.css";
  * positions sont calculées ici, une fois pour toutes.
  */
 const SCENE = 700;
-const RAYON_PERSONNAGES = 195;
-const RAYON_EQUIPE = 300;
+const RAYON_PERSONNAGES = RAYON_TALENTS;
+const RAYON_EQUIPE = RAYON_PRODUCTEUR;
 const TAILLE_PERSONNAGE = 88;
 const TAILLE_EQUIPE = 100;
 const CADENCE_BULLE_MS = 2600;
 const CADENCE_METIER_MS = 4000;
-const PASSAGE_MS = 1500;
-/** Le liseré du passage : doré vers CinéFan, le bleu-violet des traits de lumière vers Pro. */
-const LISERE = { pro: "0.39 0.4 0.98", cinefan: "0.95 0.76 0.19" };
+/** Après un clic sur un métier, le tour reprend au bout de ce temps. */
+const REPRISE_MS = 9000;
+/** Le temps que toutes les pastilles soient retournées. */
+const PASSAGE_MS = 1000;
 
 type Cote = "pro" | "cinefan";
 
-/** Une matrice qui garde le bruit au-dessus du seuil (en dessous si `inverse`). */
-function matrice(seuil: number, couleur = "1 1 1", inverse = false) {
-  const [r, v, b] = couleur.split(" ");
-  const k = inverse ? -14 : 14;
-  return `0 0 0 0 ${r} 0 0 0 0 ${v} 0 0 0 0 ${b} ${k} 0 0 0 ${-k * seuil}`;
-}
+type Place = NoeudOrbite & {
+  style: CSSProperties;
+  /** Sa place tant que le côté Pro est montré : celle d'un métier. */
+  attente: CSSProperties;
+  famille: "personnage" | "equipe" };
 
-type Place = NoeudOrbite & { style: CSSProperties; famille: "personnage" | "equipe" };
+function position(angle: number, rayon: number, taille: number): CSSProperties {
+  const pct = (v: number) => `${((v / SCENE) * 100).toFixed(3)}%`;
+  return {
+    left: pct(SCENE / 2 + rayon * Math.cos(angle) - taille / 2),
+    top: pct(SCENE / 2 + rayon * Math.sin(angle) - taille / 2),
+    width: pct(taille),
+  };
+}
 
 function placer(
   noeuds: NoeudOrbite[],
@@ -62,19 +71,16 @@ function placer(
   taille: number,
   depart: number,
   famille: Place["famille"],
+  /** Combien de métiers sur ce cercle, côté Pro. */
+  metiers: number,
 ): Place[] {
   return noeuds.map((n, i) => {
-    const angle = depart + (i * 2 * Math.PI) / noeuds.length;
-    const x = SCENE / 2 + rayon * Math.cos(angle) - taille / 2;
-    const y = SCENE / 2 + rayon * Math.sin(angle) - taille / 2;
+    const voisin = Math.round((i * metiers) / noeuds.length) % metiers;
     return {
       ...n,
       famille,
-      style: {
-        left: `${(x / SCENE) * 100}%`,
-        top: `${(y / SCENE) * 100}%`,
-        width: `${(taille / SCENE) * 100}%`,
-      },
+      style: position(depart + (i * 2 * Math.PI) / noeuds.length, rayon, taille),
+      attente: position(depart + (voisin * 2 * Math.PI) / metiers, rayon, taille),
     };
   });
 }
@@ -102,22 +108,21 @@ export default function GalaxieAccueil({
   const [cote, setCote] = useState<Cote>("pro");
   // Le passage d'un côté à l'autre est en cours.
   const [passage, setPassage] = useState(false);
-  // Le métier allumé ; le tour s'arrête dès que le visiteur en touche un.
+  // Le métier allumé. Un clic retient le sien un moment, puis le tour reprend ;
+  // il attend aussi tant que le visiteur écrit son adresse.
   const [metier, setMetier] = useState(0);
   const [seul, setSeul] = useState(true);
   const [metierClique, setMetierClique] = useState<string | null>(null);
-  const arrive = useRef<SVGFEColorMatrixElement>(null);
-  const lisere = useRef<SVGFEColorMatrixElement>(null);
-  const part = useRef<SVGFEColorMatrixElement>(null);
+  const reprise = useRef<number | undefined>(undefined);
 
   const personnages = projet
-    ? placer(projet.personnages, RAYON_PERSONNAGES, TAILLE_PERSONNAGE, -Math.PI / 2, "personnage")
+    ? placer(projet.personnages, RAYON_PERSONNAGES, TAILLE_PERSONNAGE, DEPART_TALENTS, "personnage", TALENTS.length)
     : [];
   const equipe = projet
-    ? placer(projet.equipe, RAYON_EQUIPE, TAILLE_EQUIPE, -Math.PI / 6, "equipe")
+    ? placer(projet.equipe, RAYON_EQUIPE, TAILLE_EQUIPE, DEPART_PRODUCTEUR, "equipe", 1)
     : [];
   const tour = alterner(personnages, equipe);
-  const nomEnVedette = choix ? null : tour[vedette % Math.max(tour.length, 1)]?.id;
+  const nomEnVedette = choix || cote !== "cinefan" || passage ? null : tour[vedette % Math.max(tour.length, 1)]?.id;
 
   useEffect(() => {
     if (cote !== "cinefan" || choix || tour.length === 0) return;
@@ -135,43 +140,40 @@ export default function GalaxieAccueil({
     return () => clearInterval(minuteur);
   }, [cote, seul]);
 
-  /* Le passage par lambeaux : le seuil du bruit descend, image par image. */
-  useLayoutEffect(() => {
+  useEffect(() => () => window.clearTimeout(reprise.current), []);
+
+  /* La fin du retournement : l'autre côté se cache pour de bon. */
+  useEffect(() => {
     if (!passage) return;
-    const poser = (u: number) => {
-      const seuil = 0.86 - 0.78 * u;
-      arrive.current?.setAttribute("values", matrice(seuil));
-      lisere.current?.setAttribute("values", matrice(seuil - 0.06, LISERE[cote]));
-      part.current?.setAttribute("values", matrice(seuil, undefined, true));
-    };
-    poser(0);
-    let debut = 0;
-    let image = requestAnimationFrame(function avancer(t) {
-      debut ||= t;
-      const u = Math.min(1, (t - debut) / PASSAGE_MS);
-      poser(u * u * (3 - 2 * u));
-      if (u < 1) image = requestAnimationFrame(avancer);
-      else setPassage(false);
-    });
-    return () => cancelAnimationFrame(image);
+    const fin = setTimeout(() => setPassage(false), PASSAGE_MS);
+    return () => clearTimeout(fin);
   }, [passage, cote]);
+
+  const arreterTour = () => {
+    window.clearTimeout(reprise.current);
+    setSeul(false);
+  };
+  const reprendreTour = (dans = 0) => {
+    window.clearTimeout(reprise.current);
+    reprise.current = window.setTimeout(() => setSeul(true), dans);
+  };
 
   const basculer = (vers: Cote) => {
     if (vers === cote) return;
     setChoix(null);
     setCote(vers);
+    if (vers === "pro") reprendreTour();
     setPassage(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   };
 
   const classeCote = (c: Cote) =>
-    `${styles.cote} ${c === cote ? styles.coteVu : passage ? styles.cotePart : styles.coteCache}`;
-  const filtre = (c: Cote): CSSProperties | undefined =>
-    passage ? { filter: `url(#${c === cote ? "orbite-arrive" : "orbite-part"})` } : undefined;
+    `${styles.cote} ${c === "pro" ? styles.envers : ""} ${c === cote ? styles.coteVu : passage ? styles.cotePart : styles.coteCache}`;
   const actif = METIERS_ACCUEIL[metier];
 
-  const rond = (n: Place) => (
-    <div key={n.id} className={styles.place} style={n.style}>
+  const rond = (n: Place, i: number) => (
+    <div key={n.id} className={styles.place} style={cote === "pro" ? n.attente : n.style}>
       <div className={styles.droit}>
+        <div className={styles.face} style={{ "--rang": i + 1 } as CSSProperties}>
         <button
           type="button"
           className={`${styles.noeud} ${styles[n.famille]} ${choix?.id === n.id ? styles.choisi : ""} ${nomEnVedette === n.id ? styles.allume : ""}`}
@@ -181,6 +183,7 @@ export default function GalaxieAccueil({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={n.image} alt="" style={n.cadrage ? { objectPosition: n.cadrage } : undefined} />
         </button>
+        </div>
         {nomEnVedette === n.id && (
           <span className={styles.bulle} aria-hidden="true">
             {/* Un personnage : son nom seul (17/12, Sarah). */}
@@ -227,37 +230,13 @@ export default function GalaxieAccueil({
       </div>
 
       <div className={styles.cadreScene}>
-        {/* Les filtres du passage. Le même bruit (seed) pour les deux côtés :
-            ce qui s'efface de l'un est ce qui apparaît de l'autre. */}
-        <svg width="0" height="0" className={styles.filtres} aria-hidden="true">
-          <filter id="orbite-arrive" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="7" result="bruit" />
-            <feColorMatrix ref={arrive} in="bruit" type="matrix" result="masque" />
-            <feColorMatrix ref={lisere} in="bruit" type="matrix" result="large" />
-            <feComposite in="SourceGraphic" in2="masque" operator="in" result="image" />
-            <feComposite in="large" in2="masque" operator="out" result="bord" />
-            {/* Le disque presque invisible de la scène (.coteVu::before),
-                rendu plein : le liseré ne sort pas de l'orbite. */}
-            <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 60 0" result="disque" />
-            <feComposite in="bord" in2="disque" operator="in" result="feu" />
-            <feMerge>
-              <feMergeNode in="feu" />
-              <feMergeNode in="image" />
-            </feMerge>
-          </filter>
-          <filter id="orbite-part" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="7" result="bruit" />
-            <feColorMatrix ref={part} in="bruit" type="matrix" result="masque" />
-            <feComposite in="SourceGraphic" in2="masque" operator="in" />
-          </filter>
-        </svg>
-
         <div className={`${styles.scene} ${choix ? styles.enPause : ""}`}>
-          <div className={classeCote("pro")} style={filtre("pro")}>
+          <div className={classeCote("pro")}>
             <ScenePro
               eclaire={metier}
               onChoix={(i) => {
-                setSeul(false);
+                arreterTour();
+                reprendreTour(REPRISE_MS);
                 setMetier(i);
                 setMetierClique(METIERS_ACCUEIL[i].id);
               }}
@@ -265,13 +244,13 @@ export default function GalaxieAccueil({
           </div>
 
           {projet && (
-          <div className={classeCote("cinefan")} style={filtre("cinefan")}>
-            <svg className={styles.cercles} viewBox="0 0 700 700" aria-hidden="true">
+          <div className={classeCote("cinefan")}>
+            <svg className={`${styles.cercles} ${styles.decor}`} viewBox="0 0 700 700" aria-hidden="true">
               <circle cx="350" cy="350" r={RAYON_PERSONNAGES} className={styles.cerclePersonnages} />
               <circle cx="350" cy="350" r={RAYON_EQUIPE} className={styles.cercleEquipe} />
             </svg>
 
-            <Link href={projet.cinecrush ? "/cinecrush" : `/projet/${projet.id}`} className={styles.centre}>
+            <Link href={projet.cinecrush ? "/cinecrush" : `/projet/${projet.id}`} className={`${styles.centre} ${styles.face}`}>
               <span className={styles.centreGenre}>
                 {projet.cinecrush ? (
                   <>
@@ -300,12 +279,12 @@ export default function GalaxieAccueil({
             </div>
             <div className={`${styles.anneau} ${styles.anneauEquipe}`}>{equipe.map(rond)}</div>
 
-            <span className={`${styles.nomCercle} ${styles.nomPersonnages}`}>
+            <span className={`${styles.nomCercle} ${styles.decor} ${styles.nomPersonnages}`}>
               <i aria-hidden="true" />
               Les personnages
             </span>
             {equipe.length > 0 && (
-              <span className={`${styles.nomCercle} ${styles.nomEquipe}`}>
+              <span className={`${styles.nomCercle} ${styles.decor} ${styles.nomEquipe}`}>
                 <i aria-hidden="true" />
                 L’équipe
               </span>
@@ -372,7 +351,7 @@ export default function GalaxieAccueil({
             </span>
           </p>
           {visiteur && (
-            <div onFocus={() => setSeul(false)}>
+            <div onFocus={arreterTour} onBlur={() => reprendreTour(REPRISE_MS)}>
               <CaseEmailAvion
                 label="Rejoins-nous"
                 exemple="rejoinsnous@exemple.com"
