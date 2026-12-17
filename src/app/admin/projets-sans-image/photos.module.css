@@ -86,8 +86,21 @@
   border-color: var(--rouge-wfg, #da2c25);
 }
 
+.autre {
+  position: relative;
+  overflow: hidden;
+}
+
 .autreFaite {
-  border-style: solid;
+  border: 3px solid var(--rouge-wfg, #da2c25);
+}
+
+.apercu {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .fichierCache {
