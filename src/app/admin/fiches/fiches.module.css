@@ -96,6 +96,12 @@
   min-width: 320px;
 }
 
+/* La logline en colonne en plus (17/12) : entière, à côté du titre. */
+.logline {
+  min-width: 280px;
+  line-height: 1.45;
+}
+
 /* La note en orange (28/09) : fiche à relire, note du lecteur à confirmer. */
 .noteAValider {
   color: #e08a00;

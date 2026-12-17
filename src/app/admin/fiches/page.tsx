@@ -38,6 +38,7 @@ type Heritee = {
   project: {
     id: string;
     title: string;
+    logline: string | null;
     format: string | null;
     language: string | null;
     bandeau: string | null;
@@ -56,7 +57,7 @@ type Rendue = {
 };
 
 const PROJET =
-  "project:projects(id, title, format, language, bandeau, owner:profiles!projects_owner_id_fkey(id, full_name, country))";
+  "project:projects(id, title, logline, format, language, bandeau, owner:profiles!projects_owner_id_fkey(id, full_name, country))";
 
 const STATUTS: Record<string, string> = {
   soumise: "À valider",
@@ -238,6 +239,7 @@ export default async function TableauFichesPage({
         scenariste: f.project?.owner?.full_name ?? null,
         paysAuteur: f.project?.owner?.country?.trim().toUpperCase() || null,
         titre: f.project?.title ?? null,
+        logline: texteBrut(f.project?.logline ?? null, true),
         projetId: f.project?.id ?? null,
         bandeau: f.project?.bandeau ?? null,
         format: f.project?.format ?? null,
@@ -262,6 +264,7 @@ export default async function TableauFichesPage({
         scenariste: r.project?.owner?.full_name ?? null,
         paysAuteur: r.project?.owner?.country?.trim().toUpperCase() || null,
         titre: r.project?.title ?? null,
+        logline: texteBrut(r.project?.logline ?? null, true),
         projetId: r.project?.id ?? null,
         bandeau: r.project?.bandeau ?? null,
         format: r.project?.format ?? null,

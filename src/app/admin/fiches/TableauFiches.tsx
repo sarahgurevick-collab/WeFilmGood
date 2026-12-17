@@ -18,6 +18,8 @@ export type LigneFiche = {
   /** Code du pays où habite l'auteur (FR, BE…), pour « Réalisateur + pays ». */
   paysAuteur: string | null;
   titre: string | null;
+  /** La logline du projet, en texte brut. */
+  logline: string;
   projetId: string | null;
   /** Le bandeau du projet (signé, tourné, primé), s'il en porte un. */
   bandeau: string | null;
@@ -117,7 +119,7 @@ export default function TableauFiches({
   const [ouvertes, setOuvertes] = useState<Set<string>>(new Set());
   // La colonne en plus (28/09) : les sélections de la Maison des
   // Scénaristes, ou le bandeau — rarement les deux, la page reste courte.
-  const [colonne, setColonne] = useState<"aucune" | "selection" | "bandeau" | "satisfaction" | "realisation">("aucune");
+  const [colonne, setColonne] = useState<"aucune" | "selection" | "bandeau" | "satisfaction" | "realisation" | "logline">("aucune");
 
   // « Réalisation » est aussi un filtre (08/12, Sarah : « je veux que ce soit
   // un filtre », « Les scénaristes qui réalisent aussi ») : ne restent que
@@ -209,6 +211,7 @@ export default function TableauFiches({
           <span>Colonne en plus</span>
           <select value={colonne} onChange={(e) => setColonne(e.target.value as typeof colonne)}>
             <option value="aucune">Aucune</option>
+            <option value="logline">Logline</option>
             <option value="selection">Sélection MdS</option>
             <option value="bandeau">Bandeau</option>
             <option value="satisfaction">Satisfaction de l&apos;auteur</option>
@@ -249,7 +252,9 @@ export default function TableauFiches({
                 {COLONNES.flatMap(({ cle, libelle }) =>
                   cle === "titre" && colonne === "realisation"
                     ? [entete(cle, libelle), entete("paysAuteur", "Réalisateur + pays")]
-                    : [entete(cle, libelle)],
+                    : cle === "titre" && colonne === "logline"
+                      ? [entete(cle, libelle), <th key="logline">Logline</th>]
+                      : [entete(cle, libelle)],
                 )}
                 <th>Analyse</th>
                 {colonne === "satisfaction" && entete("satisfaction", "Satisfaction")}
@@ -296,6 +301,11 @@ export default function TableauFiches({
                       ne garde que les auteurs qui réalisent, d'où le R. */}
                   {colonne === "realisation" && (
                     <td className={styles.serre}>R {l.paysAuteur ?? "—"}</td>
+                  )}
+                  {/* La logline entière, à côté du titre (17/12, Sarah : « cela
+                      nous aidera à la sélection »). */}
+                  {colonne === "logline" && (
+                    <td className={styles.logline}>{l.logline || "—"}</td>
                   )}
                   <td className={styles.serre}>{formatCourt(l) || "—"}</td>
                   <td className={`${styles.serre} ${styles.note}`}>
