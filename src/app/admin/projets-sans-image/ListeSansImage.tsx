@@ -13,6 +13,7 @@ import { lienPdfAuLieuDe } from "@/lib/coffre";
 import { signerImages } from "@/app/projet/[id]/fichiers";
 import LogoBanque from "../portraits/LogoBanque";
 import PhotosProposees from "./PhotosProposees";
+import UneAutrePhoto from "./UneAutrePhoto";
 import stylesPhotos from "./photos.module.css";
 
 /**
@@ -247,6 +248,8 @@ export default async function ListeSansImage({ seulementSelectionnes = false }: 
                     </td>
                     <td>
                       <Link href={`/projet/${l.id}/documents`}>Poser l&apos;image</Link>
+                      {/* Sans photos proposées, la case « Une autre photo » est ici ; sinon elle est avec elles. */}
+                      {!proposition && <UneAutrePhoto projectId={l.id} titre={l.title} />}
                     </td>
                   </tr>
                   {proposition && (

@@ -2,11 +2,14 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { deposerImage, recadrerEn16x9, retirerImages } from "@/app/projet/[id]/fichiers";
+import { IMAGES, deposerImage, recadrerEn16x9, retirerImages } from "@/app/projet/[id]/fichiers";
 
 const ECHEC = "L'image n'a pas pu être enregistrée. Réessaie dans un instant.";
 /** Le nom donné aux images posées d'ici : elles seules se remplacent d'un clic. */
 const PREFIXE = "pixabay-";
+/** Le nom des photos choisies sur l'ordinateur : elles aussi se remplacent d'un clic. */
+const PREFIXE_CHOISIE = "choisie-";
+const estPosee = (nom: string | null) => !!nom && (nom.startsWith(PREFIXE) || nom.startsWith(PREFIXE_CHOISIE));
 
 /**
  * Un clic sur une photo proposée : elle devient l'image de présentation du
@@ -35,7 +38,7 @@ export async function poserImageProposee(projectId: string, sourceId: number): P
   if (!projet || lecture || !photos.some((p) => p.source_id === sourceId)) return ECHEC;
   // Une image déposée entre-temps par l'auteur ne se remplace jamais d'ici.
   const anciennes = actuelles ?? [];
-  if (anciennes.some((a) => !(a.original_name as string | null)?.startsWith(PREFIXE))) {
+  if (anciennes.some((a) => !estPosee(a.original_name as string | null))) {
     return "Ce projet a déjà une image.";
   }
 
@@ -53,9 +56,22 @@ export async function poserImageProposee(projectId: string, sourceId: number): P
     return ECHEC;
   }
 
-  const origine = await deposerImage(admin, projet.owner_id, projectId, fichier, "vignette");
+  return enregistrerImage(admin, projet.owner_id, projectId, fichier, anciennes);
+}
+
+type Ancienne = { id: unknown; storage_path: unknown; original_name: unknown };
+
+/** Dépose l'image (recadrée en 16/9, au centre), l'inscrit sur le projet et retire les anciennes posées d'ici. */
+async function enregistrerImage(
+  admin: NonNullable<ReturnType<typeof createAdminClient>>,
+  ownerId: string,
+  projectId: string,
+  fichier: File,
+  anciennes: Ancienne[],
+): Promise<string | null> {
+  const origine = await deposerImage(admin, ownerId, projectId, fichier, "vignette");
   if (!origine) return ECHEC;
-  const copie = await recadrerEn16x9(admin, projet.owner_id, projectId, origine, 50, 50);
+  const copie = await recadrerEn16x9(admin, ownerId, projectId, origine, 50, 50);
   if (!copie) {
     await retirerImages(admin, [origine]);
     return ECHEC;
@@ -74,4 +90,36 @@ export async function poserImageProposee(projectId: string, sourceId: number): P
     await retirerImages(admin, anciennes.map((a) => a.storage_path as string));
   }
   return null;
+}
+
+/**
+ * Une photo choisie sur l'ordinateur quand aucune des trois propositions ne
+ * convient (17/12, Sarah : « je ne sais pas comment proposer une photo »).
+ * Mêmes règles qu'un clic sur une proposition : réservé à l'administration,
+ * et une image déposée par l'auteur n'est jamais remplacée.
+ */
+export async function poserImageChoisie(projectId: string, formData: FormData): Promise<string | null> {
+  const supabase = await createClient();
+  const { data: estAdmin } = await supabase.rpc("is_admin");
+  if (estAdmin !== true) return ECHEC;
+  const admin = createAdminClient();
+  const photo = formData.get("photo");
+  if (!admin || !(photo instanceof File) || photo.size === 0) return "Choisis d'abord une photo.";
+  if (!IMAGES.includes(photo.type)) return "La photo doit être une image JPG, PNG, WebP ou AVIF.";
+
+  const [{ data: projet }, { data: actuelles, error: lecture }] = await Promise.all([
+    admin.from("projects").select("owner_id").eq("id", projectId).maybeSingle(),
+    admin
+      .from("project_files")
+      .select("id, storage_path, original_name")
+      .eq("project_id", projectId)
+      .in("kind", ["vignette", "vignette_origine"]),
+  ]);
+  if (!projet || lecture) return ECHEC;
+  const anciennes = actuelles ?? [];
+  if (anciennes.some((a) => !estPosee(a.original_name as string | null))) return "Ce projet a déjà une image.";
+
+  const extension = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : photo.type === "image/avif" ? "avif" : "jpg";
+  const fichier = new File([await photo.arrayBuffer()], `${PREFIXE_CHOISIE}${Date.now()}.${extension}`, { type: photo.type });
+  return enregistrerImage(admin, projet.owner_id, projectId, fichier, anciennes);
 }

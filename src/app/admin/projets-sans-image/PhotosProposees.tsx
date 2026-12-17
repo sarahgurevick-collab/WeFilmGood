@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { poserImageProposee } from "./actions";
+import UneAutrePhoto from "./UneAutrePhoto";
 import styles from "./photos.module.css";
 
 /**
@@ -62,6 +63,7 @@ export default function PhotosProposees({
             </button>
           );
         })}
+        <UneAutrePhoto projectId={projectId} titre={titre} />
       </div>
       {erreur && (
         <p role="alert" className={styles.erreur}>

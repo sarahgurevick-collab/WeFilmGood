@@ -65,3 +65,42 @@
   margin: 8px 0 0;
   color: var(--rouge-wfg, #da2c25);
 }
+
+/* « Une autre photo » : la case en pointillés à côté des photos proposées. */
+.autre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(260px, 100%);
+  aspect-ratio: 16 / 9;
+  border: 2px dashed var(--bordure-douce, #bbb);
+  border-radius: 10px;
+  color: var(--rouge-wfg, #da2c25);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.autre:hover,
+.autre:focus-within {
+  border-color: var(--rouge-wfg, #da2c25);
+}
+
+.autreFaite {
+  border-style: solid;
+}
+
+.fichierCache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.photosEtAutre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+}
