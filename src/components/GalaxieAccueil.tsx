@@ -393,8 +393,8 @@ export default function GalaxieAccueil({
         {projet && (
           <div className={`${styles.volet} ${cote === "cinefan" ? "" : styles.voletCache}`}>
             <p className={styles.phraseCinefan}>
-              Plongez dans l’univers d’un auteur qui vous raconte son histoire (StoryPitch de
-              2&nbsp;minutes). WeFilmGood vous propose en même temps un film réalisé sur la même
+              Plonge dans l’univers d’un auteur qui te raconte son histoire (StoryPitch de
+              2&nbsp;minutes). WeFilmGood te propose en même temps un film réalisé sur la même
               thématique&nbsp;: les CinéFans le visionnent gratuitement, nourrissent l’auteur de leurs
               avis et peuvent voter à la fin du mois pour le film qu’ils aimeraient le plus voir porté à
               l’écran.
