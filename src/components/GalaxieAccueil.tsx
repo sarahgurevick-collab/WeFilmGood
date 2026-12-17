@@ -2,7 +2,7 @@
 
 import { activites, metiersCourts } from "@/lib/lettre-metier";
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { NoeudOrbite, ProjetOrbite } from "@/lib/orbite";
 import FeuArtificeAuPassage from "./FeuArtificeAuPassage";
 import CategoriesAccueil from "./CategoriesAccueil";
@@ -63,12 +63,9 @@ function alterner(a: Place[], b: Place[]): Place[] {
 
 export default function GalaxieAccueil({
   projet,
-  sousOrbite = null,
   visiteur = false,
 }: {
   projet: ProjetOrbite | null;
-  /** Ce qui se pose sous l'orbite (la case « Rejoins les CinéFans »). */
-  sousOrbite?: ReactNode;
   /** Sans compte : la case email est sous les métiers. */
   visiteur?: boolean;
 }) {
@@ -113,7 +110,7 @@ export default function GalaxieAccueil({
   );
 
   return (
-    <section className={`${styles.galaxie} ${projet && sousOrbite ? styles.avecCase : ""}`}>
+    <section className={styles.galaxie}>
       <div className={styles.texte}>
         {/* Le feu d'artifice des 10 ans éclate autour du titre à l'arrivée
             sur la page (03/12, Sarah). */}
@@ -230,10 +227,6 @@ export default function GalaxieAccueil({
               </span>
             )}
           </p>
-          {/* Sous l'orbite (07/12, Sarah : « c'est ici que je voyais le
-              bouton CinéCrush ») : la case email « Rejoins les CinéFans »,
-              donnée par la page, pour les visiteurs seulement. */}
-          {sousOrbite && <div className={styles.sousOrbite}>{sousOrbite}</div>}
         </div>
       )}
     </section>

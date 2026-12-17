@@ -88,33 +88,35 @@ export default async function Home() {
       <GalaxieAccueil
         projet={projetOrbite}
         visiteur={!auth?.user}
-        sousOrbite={
-          // Visiteur, la semaine d'un CinéCrush : l'adresse email et le
-          // bouton-avion. Le lien reçu mène à la page où l'on vote ; une
-          // adresse nouvelle devient un profil CinéFan (07/12, Sarah).
-          // CinéCrush fermé (« Bientôt, vote… ») : la case reste, pour
-          // récolter les adresses avant le lancement (16/12, Sarah) ; la page
-          // CinéCrush montre alors le message d'attente.
-          !auth?.user && (projetOrbite?.cinecrush || projetOrbite?.bientot) ? (
-            <CaseEmailAvion
-              label={
-                <>
-                  Rejoins
-                  <br />
-                  les CinéFans
-                </>
-              }
-              next="/cinecrush"
-              hauteur={56}
-              lettre={0.27}
-              cinefan
-              // Habit de fête des 10 ans (08/12, Sarah) : retirer `fete`
-              // pour revenir au bouton rouge.
-              fete
-            />
-          ) : null
-        }
       />
+
+      {/* Les CinéFans, sous les métiers et l'orbite (17/12, Sarah : « on est
+          AVANT tout une plateforme pro, le CinéFan doit donc être en
+          dessous, avec une phrase explicative »). Visiteurs seulement.
+          L'adresse nouvelle devient un profil CinéFan ; le lien reçu mène au
+          CinéCrush, ou à son message d'attente tant qu'il est fermé. Avant,
+          sous l'orbite : étiquette accueil-avant-cinefan-en-dessous. */}
+      {!auth?.user && (projetOrbite?.cinecrush || projetOrbite?.bientot) && (
+        <section className={styles.cinefans}>
+          <p>Vote pour le CinéCrush de la semaine&nbsp;!</p>
+          <CaseEmailAvion
+            label={
+              <>
+                Rejoins
+                <br />
+                les CinéFans
+              </>
+            }
+            next="/cinecrush"
+            hauteur={56}
+            lettre={0.27}
+            cinefan
+            // Habit de fête des 10 ans (08/12, Sarah) : retirer `fete`
+            // pour revenir au bouton rouge.
+            fete
+          />
+        </section>
+      )}
 
       {/* L'ordre de l'accueil (01/12, Sarah) : la bande blanche « Créons
           ensemble… » et ses chiffres juste sous la galaxie, puis le titre

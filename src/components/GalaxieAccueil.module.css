@@ -546,11 +546,6 @@
   }
 }
 
-/* La case « Rejoins les CinéFans », sous l'orbite (07/12). */
-.sousOrbite {
-  margin-top: 28px;
-}
-
 /* Grand écran : plus d'air entre le titre et le texte (08/12, Sarah). */
 @media (min-width: 901px) {
   .texte {
@@ -558,23 +553,3 @@
   }
 }
 
-/* Grand écran, quand la case « Rejoins les CinéFans » est là : la colonne
-   de gauche prend toute la hauteur de celle de droite, et le bas de la
-   dernière phrase (celle du métier éclairé) s'aligne sur le bas du bouton
-   (08/12, Sarah). */
-@media (min-width: 901px) {
-  .avecCase .texte {
-    align-self: stretch;
-  }
-  /* Les métiers restent en bas, alignés sur la case de droite ; le titre se
-     centre dans la place libre au-dessus (17/12). */
-  .avecCase .cadreTitre {
-    margin-block: auto;
-  }
-  /* La phrase du métier éclairé : posée en bas de sa place. */
-  .avecCase .texte > :last-child > :last-child > p:last-child {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-  }
-}
