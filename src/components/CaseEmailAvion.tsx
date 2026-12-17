@@ -25,10 +25,16 @@ export default function CaseEmailAvion({
   pro = false,
   metier = null,
   fete = false,
+  exemple = "toi@exemple.com",
+  avionAttend = false,
 }: {
   /** L'habit de fête des 10 ans (voir BoutonAvion) ; le retirer = bouton rouge. */
   fete?: boolean;
   label: React.ReactNode;
+  /** Le texte gris de la case vide. */
+  exemple?: string;
+  /** Le bouton-avion n'apparaît qu'une fois l'adresse complète (17/12, Sarah). */
+  avionAttend?: boolean;
   next?: string;
   hauteur?: number;
   lettre?: number;
@@ -41,7 +47,7 @@ export default function CaseEmailAvion({
   metier?: string | null;
 }) {
   return (
-    <form action={continuer} className={`${styles.case} ${aGauche ? styles.aGauche : ""}`}>
+    <form action={continuer} className={`${styles.case} ${aGauche ? styles.aGauche : ""} ${avionAttend ? styles.attend : ""}`}>
       <input type="hidden" name="next" value={next} />
       {cinefan && <input type="hidden" name="comme" value="cinefan" />}
       {pro && <input type="hidden" name="comme" value="pro" />}
@@ -58,7 +64,9 @@ export default function CaseEmailAvion({
         name="email"
         required
         autoComplete="email"
-        placeholder="toi@exemple.com"
+        placeholder={exemple}
+        // Le navigateur accepte « a@b » : ici l'adresse doit aller jusqu'au « .fr ».
+        pattern={avionAttend ? "[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}" : undefined}
         aria-label="Adresse email"
         className={styles.champ}
         style={{ height: hauteur }}

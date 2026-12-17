@@ -7,6 +7,10 @@
   --rouge-texte: #ff6b63;
   --jaune: #f2c230;
 
+  /* Les étoiles (CielAccueil) passent entre le fond et le contenu. */
+  position: relative;
+  isolation: isolate;
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -30,7 +34,7 @@
 
 /* Le cadre du feu d'artifice : il garde la place du titre, à gauche. */
 /* Centré depuis le 04/12 (Sarah) : le titre, les deux phrases et la
-   pyramide des métiers sont sur le même axe. */
+   constellation des métiers sont sur le même axe. */
 .cadreTitre {
   align-self: center;
 }
@@ -553,3 +557,15 @@
   }
 }
 
+
+/* Ordinateur portable : la colonne monte, pour que la case email soit
+   visible sans faire défiler (17/12). */
+@media (min-width: 901px) and (max-height: 820px) {
+  .galaxie {
+    align-items: flex-start;
+    padding-top: 92px;
+  }
+  .texte {
+    gap: 30px;
+  }
+}

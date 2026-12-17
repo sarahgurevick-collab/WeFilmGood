@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import type { NoeudOrbite, ProjetOrbite } from "@/lib/orbite";
 import FeuArtificeAuPassage from "./FeuArtificeAuPassage";
+import CielAccueil from "./CielAccueil";
 import CategoriesAccueil from "./CategoriesAccueil";
 import styles from "./GalaxieAccueil.module.css";
 
@@ -111,6 +112,7 @@ export default function GalaxieAccueil({
 
   return (
     <section className={styles.galaxie}>
+      <CielAccueil />
       <div className={styles.texte}>
         {/* Le feu d'artifice des 10 ans éclate autour du titre à l'arrivée
             sur la page (03/12, Sarah). */}

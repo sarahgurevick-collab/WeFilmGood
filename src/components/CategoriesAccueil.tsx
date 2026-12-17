@@ -5,36 +5,26 @@ import CaseEmailAvion from "./CaseEmailAvion";
 import styles from "./CategoriesAccueil.module.css";
 
 /*
- * Le texte sous le titre de l'accueil (04/12/2026, Sarah), à la place du
- * sous-titre « La plateforme de rencontres… », du bouton « Dépose ton
- * projet » et de la seconde ligne du titre.
+ * Les métiers de l'accueil, reliés dans l'univers (17/12/2026, Sarah :
+ * « supprimer la pyramide », « repartir vers l'idée de connexion dans
+ * l'univers »). « Auteur » au milieu, en rouge, comme un soleil ; les cinq
+ * autres métiers autour, tous reliés à lui et entre eux. Des traits de
+ * lumière circulent sur les fils, d'après « Pulse Beams » (21st.dev,
+ * redessiné ici, rien d'installé). Le ciel étoilé est celui de tout
+ * l'en-tête (GalaxieAccueil).
+ * Avant, la pyramide des mots qui tombent : étiquette git
+ * accueil-avant-metiers-relies.
  *
- * Dernière version du 04/12 (« le Drop remplace les bandes de couleur ») :
- * les métiers qui tombent et se rangent
- * comme les noms des producteurs du bas de page (PluieProducteurs), « en
- * forme de pyramide » : trois, deux, un. Les métiers s'éclairent
- * ensuite seuls, à tour de rôle (« il faut éclairer en automatique ») ;
- * sous la pyramide, la ligne du métier éclairé (une seule ligne, pour que
- * la pyramide reste entière ; avant : une ligne sous chaque rangée,
- * étiquette git accueil-avant-pyramide). Un clic éclaire un métier et
- * arrête le tour. La place de la ligne est réservée : la page ne saute pas.
+ * Les métiers s'éclairent seuls, à tour de rôle, avec leur phrase dessous ;
+ * un clic éclaire un métier et arrête le tour. La place de la phrase est
+ * réservée : la page ne saute pas.
  *
- * Avant, le même jour : une ligne par métier toujours affichée, et des
- * bandes de couleur vides au clic (étiquette git
- * accueil-avant-mots-qui-tombent).
+ * Visiteur : la case email est sous la phrase ; son bouton-avion n'apparaît
+ * qu'une fois l'adresse complète. Le métier cliqué est coché d'avance dans
+ * le nouveau profil ; un métier éclairé tout seul ne l'est pas. Toucher la
+ * case arrête le tour.
  *
- * Visiteur (17/12, Sarah : « que chaque bouton soit cliquable et de mettre
- * directement son adresse email ») : la case email de l'accueil est
- * toujours là, sous la ligne (« si on ne garde que le bouton, on ne sait pas
- * forcément qu'il faut cliquer dessus »). Le métier cliqué est coché d'avance
- * dans le nouveau profil ; un métier éclairé tout seul ne l'est pas. Toucher
- * la case arrête le tour.
- *
- * Textes de Sarah. « Auteur » et « Compositeur » sont ceux de sa dernière
- * proposition ; Producteur et Comédien gardent ses lignes d'avant
- * en attendant les nouvelles.
- * Les deux phrases du dessus (thèmes et mots-clés, 50 scénaristes Pro) sont
- * retirées le 17/12 (Sarah) : étiquette accueil-avant-retrait-deux-phrases.
+ * Textes de Sarah.
  */
 
 type Metier = {
@@ -44,71 +34,107 @@ type Metier = {
   couleur: string;
   /** Couleur du nom quand le métier est éclairé (fond de sa couleur). */
   encre: string;
+  /** Sa place dans le ciel (classe CSS). */
+  place: string;
   texte: string;
 };
 
-// Les couleurs sont celles de l'anneau des chiffres de l'accueil.
-// En pyramide (04/12, Sarah) : trois métiers, puis deux, puis « Autres
-// Talents » à la pointe (« CinéFan » retiré le 17/12, Sarah) : chaque rangée est plus étroite que la précédente, et la plus
-// large tient sur un téléphone. « Réalisateur » est entré. Un métier
-// sans texte s'éclaire au clic, mais le tour automatique le saute (aucun
-// texte inventé).
-const RANGEES: Metier[][] = [
-  [
-    {
-      id: "auteur",
-      nom: "Auteur",
-      couleur: "#ff6b63",
-      encre: "#2b0806",
-      texte:
-        "Dépose ton projet, participe aux appels à projets de la Maison des Scénaristes…",
-    },
-    {
-      id: "realisateur",
-      nom: "Réalisateur",
-      couleur: "#f79a52",
-      encre: "#2e1300",
-      texte: "Trouve un projet à réaliser, compose ton équipe et ton casting…",
-    },
-    {
-      id: "producteur",
-      nom: "Producteur",
-      couleur: "#4fd07c",
-      encre: "#06210f",
-      texte: "Déniche une pépite, un co-producteur avec qui t’associer…",
-    },
-  ],
-  [
-    {
-      id: "compositeur",
-      nom: "Compositeur",
-      couleur: "#b48cf0",
-      encre: "#1c0d33",
-      texte: "Découvre les projets, propose tes MusicPitchs, contacte les équipes…",
-    },
-    {
-      id: "comedien",
-      nom: "Comédien",
-      couleur: "#f2c230",
-      encre: "#2b2000",
-      texte: "Donne vie aux personnages avec ton ComedyPitch, contacte les équipes…",
-    },
-  ],
-  [
-    {
-      id: "autres",
-      nom: "Autres Talents",
-      couleur: "#4fd3d1",
-      encre: "#04302f",
-      texte: "Propose tes talents et tes compétences, contacte les équipes…",
-    },
-  ],
+// « Auteur » d'abord : c'est le centre. Les autres dans le sens de la montre.
+const METIERS: Metier[] = [
+  {
+    id: "auteur",
+    nom: "Auteur",
+    couleur: "#ff4d45",
+    encre: "#fff",
+    place: styles.auteur,
+    texte: "Dépose ton projet, participe aux appels à projets de la Maison des Scénaristes…",
+  },
+  {
+    id: "realisateur",
+    nom: "Réalisateur",
+    couleur: "#f79a52",
+    encre: "#2e1300",
+    place: styles.realisateur,
+    texte: "Trouve un projet à réaliser, compose ton équipe et ton casting…",
+  },
+  {
+    id: "producteur",
+    nom: "Producteur",
+    couleur: "#4fd07c",
+    encre: "#06210f",
+    place: styles.producteur,
+    texte: "Déniche une pépite, un co-producteur avec qui t’associer…",
+  },
+  {
+    id: "autres",
+    nom: "Autres Talents",
+    couleur: "#4fd3d1",
+    encre: "#04302f",
+    place: styles.autres,
+    texte: "Propose tes talents et tes compétences, contacte les équipes…",
+  },
+  {
+    id: "compositeur",
+    nom: "Compositeur",
+    couleur: "#b48cf0",
+    encre: "#1c0d33",
+    place: styles.compositeur,
+    texte: "Découvre les projets, propose tes MusicPitchs, contacte les équipes…",
+  },
+  {
+    id: "comedien",
+    nom: "Comédien",
+    couleur: "#f2c230",
+    encre: "#2b2000",
+    place: styles.comedien,
+    texte: "Donne vie aux personnages avec ton ComedyPitch, contacte les équipes…",
+  },
 ];
-const TOUS = RANGEES.flat();
-// Le tour automatique ne passe que par les métiers qui ont un texte.
-const TOUR = TOUS.filter((m) => m.texte);
 const CADENCE_MS = 4000;
-const alea = (a: number, b: number) => a + Math.random() * (b - a);
+
+// Les fils : de l'auteur vers chacun, puis le tour entre les autres. Le
+// troisième nombre décale les lumières, pour qu'elles ne partent pas ensemble.
+const FILS: [number, number, number][] = [
+  [0, 1, 0],
+  [0, 2, 0.45],
+  [0, 3, 0.2],
+  [0, 4, 0.7],
+  [0, 5, 0.9],
+  [1, 2, 0.3],
+  [2, 3, 0.6],
+  [3, 4, 0.1],
+  [4, 5, 0.5],
+  [5, 1, 0.8],
+];
+/** Longueur du trait de lumière, en part du fil. */
+const TRAIT = 0.42;
+
+type Point = { x: number; y: number };
+
+/** Un trait de lumière violet puis bleu, dont la tête est à `p` du fil. */
+function lumiere(c: CanvasRenderingContext2D, a: Point, b: Point, p: number, fort: boolean) {
+  const debut = Math.max(0, p - TRAIT);
+  const fin = Math.min(1, p);
+  if (fin <= debut) return;
+  const x = (k: number) => a.x + (b.x - a.x) * k;
+  const y = (k: number) => a.y + (b.y - a.y) * k;
+  const g = c.createLinearGradient(x(p - TRAIT), y(p - TRAIT), x(p), y(p));
+  g.addColorStop(0, "rgba(174, 72, 255, 0)");
+  g.addColorStop(0.35, "#6344f5");
+  g.addColorStop(0.85, "#18ccfc");
+  g.addColorStop(1, "rgba(24, 204, 252, 0)");
+  c.strokeStyle = g;
+  c.lineCap = "round";
+  for (const [largeur, opacite] of fort ? [[9, 0.2], [3, 1]] : [[2, 0.75]]) {
+    c.lineWidth = largeur;
+    c.globalAlpha = opacite;
+    c.beginPath();
+    c.moveTo(x(debut), y(debut));
+    c.lineTo(x(fin), y(fin));
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+}
 
 export default function CategoriesAccueil({
   visiteur = false,
@@ -116,119 +142,140 @@ export default function CategoriesAccueil({
   /** Sans compte : la case email est sous les métiers. */
   visiteur?: boolean;
 }) {
-  const zone = useRef<HTMLDivElement>(null);
-  // Vrai une fois les mots posés : les lignes apparaissent, le tour commence.
-  const [poses, setPoses] = useState(false);
-  const [eclaire, setEclaire] = useState(TOUR[0].id);
+  const ciel = useRef<HTMLDivElement>(null);
+  const toile = useRef<HTMLCanvasElement>(null);
+  const [eclaire, setEclaire] = useState(0);
+  // Le même, lu par le dessin sans le relancer.
+  const eclaireDessin = useRef(0);
   // Le tour s'arrête au premier clic du visiteur.
   const [seul, setSeul] = useState(true);
   // Le métier que le visiteur a touché lui-même.
   const [clique, setClique] = useState<string | null>(null);
 
-  /* La chute, à l'arrivée sur la page : la rangée du bas d'abord, chaque
-     mot de travers, puis il se pose et se redresse. */
   useEffect(() => {
-    const el = zone.current;
-    if (!el) return;
-    // Qui a demandé moins d'animations voit les mots déjà posés, sans tour.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.classList.remove(styles.attente);
-      const t0 = window.setTimeout(() => setPoses(true), 0);
-      return () => window.clearTimeout(t0);
-    }
-    const mots = Array.from(el.querySelectorAll<HTMLElement>(`.${styles.mot}`)).reverse();
-    const haut = el.getBoundingClientRect().top;
-    let fin = 0;
-    mots.forEach((mot, i) => {
-      const chute = mot.getBoundingClientRect().top - haut + 220 + alea(0, 80);
-      const dx = alea(-140, 140);
-      const angle = alea(-40, 40);
-      const duree = 620 + Math.sqrt(chute) * 18;
-      const delai = 500 + i * 140;
-      fin = Math.max(fin, duree + delai);
-      mot.animate(
-        [
-          {
-            opacity: 0,
-            transform: `translate(${dx.toFixed(0)}px, ${(-chute).toFixed(0)}px) rotate(${angle.toFixed(1)}deg)`,
-            easing: "cubic-bezier(0.45, 0, 0.9, 0.55)",
-          },
-          { opacity: 1, offset: 0.2 },
-          {
-            transform: `translate(0, 0) rotate(${(angle * 0.12).toFixed(1)}deg)`,
-            offset: 0.78,
-            easing: "ease-out",
-          },
-          {
-            transform: `translate(0, -6px) rotate(${(-angle * 0.05).toFixed(1)}deg)`,
-            offset: 0.89,
-            easing: "ease-in",
-          },
-          { transform: "none" },
-        ],
-        { duration: duree, delay: delai, fill: "backwards" },
-      );
-    });
-    el.classList.remove(styles.attente);
-    // Les lignes n'apparaissent qu'une fois les mots posés.
-    const t = window.setTimeout(() => setPoses(true), fin);
-    return () => window.clearTimeout(t);
-  }, []);
+    eclaireDessin.current = eclaire;
+  }, [eclaire]);
 
-  const lignesVisibles = poses || !seul;
-  const actif = TOUS.find((m) => m.id === eclaire);
+  /* Les fils et les lumières. Le dessin ne tourne que quand il est à l'écran ;
+     qui a demandé moins d'animations voit les fils immobiles. */
+  useEffect(() => {
+    const zone = ciel.current;
+    const canvas = toile.current;
+    const c = canvas?.getContext("2d");
+    if (!zone || !canvas || !c) return;
+    const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let points: Point[] = [];
+    let largeur = 0;
+    let hauteur = 0;
+    let image = 0;
+
+    const dessiner = (t: number) => {
+      c.clearRect(0, 0, largeur, hauteur);
+      if (points.length < METIERS.length) return;
+      c.strokeStyle = "#39415a";
+      c.lineWidth = 1.2;
+      for (const [a, b] of FILS) {
+        c.beginPath();
+        c.moveTo(points[a].x, points[a].y);
+        c.lineTo(points[b].x, points[b].y);
+        c.stroke();
+      }
+      const actif = eclaireDessin.current;
+      for (const [a, b, decalage] of FILS) {
+        const rayon = a === 0;
+        const p = calme ? 0.75 : ((t / (rayon ? 2600 : 4200) + decalage) % 1) * (1 + TRAIT);
+        lumiere(c, points[a], points[b], p, rayon && (actif === 0 || actif === b));
+      }
+    };
+    const mesurer = () => {
+      const densite = window.devicePixelRatio || 1;
+      largeur = zone.clientWidth;
+      hauteur = zone.clientHeight;
+      canvas.width = largeur * densite;
+      canvas.height = hauteur * densite;
+      c.setTransform(densite, 0, 0, densite, 0, 0);
+      // La place à l'écran, pas offsetLeft : celui-ci ignore le centrage CSS.
+      const cadre = zone.getBoundingClientRect();
+      points = Array.from(zone.querySelectorAll<HTMLElement>("[data-metier]")).map((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left - cadre.left + r.width / 2, y: r.top - cadre.top + r.height / 2 };
+      });
+      dessiner(performance.now());
+    };
+    const boucle = (t: number) => {
+      dessiner(t);
+      image = requestAnimationFrame(boucle);
+    };
+
+    const taille = new ResizeObserver(mesurer);
+    taille.observe(zone);
+    zone.querySelectorAll("[data-metier]").forEach((el) => taille.observe(el));
+    const vue = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(image);
+      if (e.isIntersecting && !calme) image = requestAnimationFrame(boucle);
+    });
+    vue.observe(zone);
+    return () => {
+      cancelAnimationFrame(image);
+      taille.disconnect();
+      vue.disconnect();
+    };
+  }, []);
 
   /* Le tour : un métier éclairé à la fois, l'un après l'autre. */
   useEffect(() => {
-    if (!seul || !poses) return;
+    if (!seul) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const tic = window.setInterval(() => {
-      if (document.hidden) return;
-      setEclaire((id) => TOUR[(TOUR.findIndex((m) => m.id === id) + 1) % TOUR.length].id);
+      if (!document.hidden) setEclaire((i) => (i + 1) % METIERS.length);
     }, CADENCE_MS);
     return () => window.clearInterval(tic);
-  }, [seul, poses]);
+  }, [seul]);
+
+  const actif = METIERS[eclaire];
 
   return (
     <div className={styles.bloc}>
-      {/* La classe d'attente (mots cachés) est retirée à la main quand la
-          chute part : elle n'est jamais remise par un nouveau rendu. */}
-      <div ref={zone} className={`${styles.zone} ${styles.attente}`}>
-        {RANGEES.map((rangee, r) => (
-          <div key={r} className={styles.rangee}>
-            {rangee.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                className={styles.mot}
-                style={{ ["--couleur" as string]: m.couleur, ["--encre" as string]: m.encre }}
-                aria-pressed={m.id === eclaire}
-                onClick={() => {
-                  setSeul(false);
-                  setEclaire(m.id);
-                  setClique(m.id);
-                }}
-              >
-                {m.nom}
-              </button>
-            ))}
+      <div ref={ciel} className={styles.ciel}>
+        <canvas ref={toile} className={styles.fils} aria-hidden="true" />
+        {METIERS.map((m, i) => (
+          <div key={m.id} data-metier={m.id} className={`${styles.place} ${m.place}`}>
+            <button
+              type="button"
+              className={`${styles.mot} ${i === 0 ? styles.centre : ""}`}
+              style={{ ["--couleur" as string]: m.couleur, ["--encre" as string]: m.encre }}
+              aria-pressed={i === eclaire}
+              onClick={() => {
+                setSeul(false);
+                setEclaire(i);
+                setClique(m.id);
+              }}
+            >
+              <span>{m.nom}</span>
+            </button>
           </div>
         ))}
-        {/* Une seule ligne, sous la pyramide : celle du métier éclairé. */}
-        <p className={styles.ligne} aria-live="polite">
-          {lignesVisibles && actif?.texte && (
-            // Dans la couleur du bouton éclairé (07/12, Sarah).
-            <span key={actif.id} className={styles.ligneTexte} style={{ color: actif.couleur }}>
-              {actif.texte}
-            </span>
-          )}
-        </p>
-        {visiteur && (
-          <div className={styles.email} onFocus={() => setSeul(false)}>
-            <CaseEmailAvion label="Rejoins-nous" hauteur={56} lettre={0.29} fete pro metier={clique} />
-          </div>
-        )}
       </div>
+      {/* La phrase du métier éclairé, dans sa couleur (07/12, Sarah). */}
+      <p className={styles.ligne} aria-live={seul ? "off" : "polite"}>
+        <span key={actif.id} className={styles.ligneTexte} style={{ color: actif.couleur }}>
+          {actif.texte}
+        </span>
+      </p>
+      {visiteur && (
+        <div className={styles.email} onFocus={() => setSeul(false)}>
+          <CaseEmailAvion
+            label="Rejoins-nous"
+            exemple="rejoinsnous@exemple.com"
+            avionAttend
+            hauteur={56}
+            lettre={0.29}
+            fete
+            pro
+            metier={clique}
+          />
+        </div>
+      )}
     </div>
   );
 }

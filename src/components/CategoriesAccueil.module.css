@@ -1,4 +1,4 @@
-/* Le texte sous le titre de l'accueil et ses métiers qui tombent (04/12/2026). */
+/* Les métiers de l'accueil reliés dans l'univers (17/12/2026). */
 
 .bloc {
   display: flex;
@@ -6,34 +6,64 @@
   gap: 14px;
 }
 
-/* La pyramide : trois métiers, deux, puis un, centrés les uns sous les
-   autres. */
-.zone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
+.ciel {
+  position: relative;
+  width: 100%;
+  height: 290px;
 }
 
-/* Avant la chute, les mots sont cachés : ils ne doivent pas apparaître
-   posés puis sauter en l'air. */
-.attente .mot {
-  visibility: hidden;
+.fils {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
-.rangee {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
+/* Les places, autour de l'auteur. */
+.place {
+  position: absolute;
 }
 
-/* Un métier : éteint, son nom et son contour à sa couleur ; éclairé, plein. */
+.auteur {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.realisateur {
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.producteur {
+  right: 1%;
+  top: 15%;
+}
+
+.autres {
+  right: 3%;
+  bottom: 2%;
+}
+
+.compositeur {
+  left: 4%;
+  bottom: 2%;
+}
+
+.comedien {
+  left: 2%;
+  top: 15%;
+}
+
+/* Un métier : éteint, son nom et son contour à sa couleur ; éclairé, plein.
+   Le fond est opaque : les fils s'arrêtent au bord du bouton. */
 .mot {
   padding: 8px 18px;
   border: 1.5px solid var(--couleur);
   border-radius: 999px;
-  background: transparent;
+  background: #111114;
   color: var(--couleur);
   font: inherit;
   font-size: clamp(15px, 1.25vw, 17px);
@@ -42,10 +72,27 @@
   letter-spacing: normal;
   white-space: nowrap;
   cursor: pointer;
+  animation: flotte 6s ease-in-out infinite;
   transition:
     background 0.3s ease,
     color 0.3s ease,
     box-shadow 0.3s ease;
+}
+
+.producteur .mot {
+  animation-delay: -1.4s;
+}
+
+.autres .mot {
+  animation-delay: -2.9s;
+}
+
+.compositeur .mot {
+  animation-delay: -4.1s;
+}
+
+.comedien .mot {
+  animation-delay: -5.2s;
 }
 
 .mot[aria-pressed="true"] {
@@ -54,13 +101,82 @@
   box-shadow: 0 0 22px -4px var(--couleur);
 }
 
+.mot:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+@keyframes flotte {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* « Auteur », au milieu : toujours rouge (17/12, Sarah), une lueur fait le
+   tour de son contour et un reflet passe sur le mot. */
+@property --tour-auteur {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.mot.centre,
+.mot.centre[aria-pressed="true"] {
+  padding: 18px 42px;
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(#da2c25, #da2c25) padding-box,
+    conic-gradient(
+        from var(--tour-auteur),
+        #ff8a84 0 50%,
+        #ffd9a0 66%,
+        #fff 80%,
+        #ffd9a0 92%,
+        #ff8a84
+      )
+      border-box;
+  color: #fff;
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-weight: 900;
+  box-shadow: 0 0 26px -2px rgba(218, 44, 37, 0.6);
+  animation: tour-auteur 4s linear infinite;
+}
+
+.mot.centre[aria-pressed="true"] {
+  box-shadow: 0 0 48px 4px rgba(218, 44, 37, 0.85);
+}
+
+.centre span {
+  background: linear-gradient(100deg, #fff 38%, #ffb9b5 50%, #fff 62%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: reflet 3.5s linear infinite;
+}
+
+@keyframes tour-auteur {
+  to {
+    --tour-auteur: 360deg;
+  }
+}
+
+@keyframes reflet {
+  from {
+    background-position: 125% 0;
+  }
+  to {
+    background-position: -125% 0;
+  }
+}
+
 /* La ligne du métier éclairé ; sa place (deux lignes) est toujours gardée. */
 .ligne {
-  /* Les textes tiennent sur deux lignes (trois sur un petit téléphone). */
   min-height: 3.1em;
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   text-align: center;
+  text-wrap: balance;
   font-size: clamp(15px, 1.25vw, 17px);
+  font-weight: 600;
   line-height: 1.55;
   color: #fff;
   text-transform: none;
@@ -69,7 +185,6 @@
 
 .ligneTexte {
   display: block;
-  white-space: pre-line;
   animation: ligne-arrive 0.35s ease;
 }
 
@@ -85,41 +200,39 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ligneTexte {
-    animation: none;
-  }
-  .mot {
-    transition: none;
-  }
-}
-
-/* Téléphone : la rangée de trois doit tenir sur une ligne. */
+/* Téléphone. */
 @media (max-width: 480px) {
+  .ciel {
+    height: 310px;
+  }
   .ligne {
     min-height: 4.65em;
   }
-  .rangee {
-    gap: 6px;
-  }
   .mot {
-    padding: 7px 11px;
+    padding: 7px 13px;
     font-size: 14px;
+  }
+  .mot.centre,
+  .mot.centre[aria-pressed="true"] {
+    padding: 15px 32px;
+  }
+  .producteur,
+  .autres {
+    right: 0;
+  }
+  .compositeur,
+  .comedien {
+    left: 0;
   }
 }
 
-/* Grand écran : la case « Rejoins les CinéFans » a allongé la colonne de
-   droite, la colonne de gauche a donc de la place pour respirer (08/12,
-   Sarah : « pour que ce soit moins tassé »). */
-@media (min-width: 901px) {
-  .zone {
-    gap: 16px;
-    margin-top: 22px;
-  }
-  .rangee {
-    gap: 14px;
-  }
-  .ligne {
-    margin-top: 22px;
+@media (prefers-reduced-motion: reduce) {
+  .mot,
+  .mot.centre,
+  .mot.centre[aria-pressed="true"],
+  .centre span,
+  .ligneTexte {
+    animation: none;
+    transition: none;
   }
 }

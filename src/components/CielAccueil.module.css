@@ -1,0 +1,29 @@
+/* Les étoiles derrière l'en-tête de l'accueil. */
+.ciel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.scintille {
+  animation: scintille 5s ease-in-out infinite;
+}
+
+@keyframes scintille {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scintille {
+    animation: none;
+  }
+}

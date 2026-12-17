@@ -50,3 +50,49 @@
   letter-spacing: normal;
   white-space: nowrap;
 }
+
+/* Le bouton-avion attend l'adresse complète (17/12, Sarah). Il reste là tant
+   que l'avion vole, même si la case se vide au départ du formulaire. La
+   hauteur du bouton est gardée : rien ne saute dessous sur téléphone. */
+.attend .champ {
+  width: 260px;
+  /* Seule au départ : elle doit se voir sur le noir étoilé. */
+  border-color: #8a8f9c;
+}
+
+.attend .champ::placeholder {
+  color: #c4c7cf;
+  opacity: 1;
+}
+
+.attend .champ:focus {
+  border-color: #fff;
+}
+
+.attend .champ:invalid ~ :global(.dt-root[data-state="idle"]) {
+  display: none;
+}
+
+.attend .champ:valid ~ :global(.dt-root[data-state="idle"]) {
+  animation: avion-arrive 0.4s ease;
+}
+
+@keyframes avion-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@media (max-width: 480px) {
+  .attend {
+    min-height: 124px;
+    align-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attend .champ:valid ~ :global(.dt-root[data-state="idle"]) {
+    animation: none;
+  }
+}
