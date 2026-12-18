@@ -363,8 +363,8 @@ export default function GalaxieAccueil({
             email. Avant : étiquette accueil-avant-texte-tu-es-scenariste. */}
         <div className={`${styles.volet} ${cote === "pro" ? "" : styles.voletCache}`}>
           <p className={styles.phrasePro}>
-            Tu es scénariste, réalisateur, producteur, compositeur, romancier, auteur de théâtre,
-            auteur de BD, comédien, monteur, directeur photo, chef décorateur, sound designer,
+            Tu es scénariste, réalisateur, producteur, comédien, compositeur, romancier, auteur de
+            théâtre, auteur de BD, monteur, directeur photo, chef décorateur, sound designer,
             animateur 2D/3D, créateur SFX&nbsp;/&nbsp;IA… Découvre toutes les nouveautés pour
             proposer tes projets, découvrir des pépites et y collaborer.
           </p>
