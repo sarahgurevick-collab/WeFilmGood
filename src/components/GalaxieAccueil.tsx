@@ -393,13 +393,8 @@ export default function GalaxieAccueil({
             CinéCrush, ou à son message d'attente tant qu'il est fermé. */}
         {projet && (
           <div className={`${styles.volet} ${cote === "cinefan" ? "" : styles.voletCache}`}>
-            <p className={styles.phraseCinefan}>
-              Plonge dans l’univers d’un auteur qui te raconte son histoire (StoryPitch de
-              2&nbsp;minutes). WeFilmGood te propose en même temps un film réalisé sur la même
-              thématique&nbsp;: les CinéFans le visionnent gratuitement, nourrissent l’auteur de leurs
-              avis et peuvent voter pour le film qu’ils aimeraient le plus voir porté à
-              l’écran.
-            </p>
+            {/* La case email au-dessus du texte, comme côté Pro : elle ne
+                change pas de place quand on bascule (18/12, Sarah). */}
             {visiteur && (
               <CaseEmailAvion
                 label={
@@ -418,6 +413,13 @@ export default function GalaxieAccueil({
                 fete
               />
             )}
+            <p className={styles.phraseCinefan}>
+              Plonge dans l’univers d’un auteur qui te raconte son histoire (StoryPitch de
+              2&nbsp;minutes). WeFilmGood te propose en même temps un film réalisé sur la même
+              thématique&nbsp;: les CinéFans le visionnent gratuitement, nourrissent l’auteur de leurs
+              avis et peuvent voter pour le film qu’ils aimeraient le plus voir porté à
+              l’écran.
+            </p>
           </div>
         )}
       </div>
