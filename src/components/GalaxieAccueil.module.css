@@ -105,7 +105,8 @@
 
 /* Un tout petit peu plus gros (18/12, Sarah). Avant : 15 à 17px. Sur
    téléphone, un cran de plus : voir plus bas. */
-.phrasePro {
+.phrasePro,
+.phraseCinefan {
   font-size: clamp(16px, 1.4vw, 19px);
 }
 
@@ -766,7 +767,8 @@
   }
 
   /* 18/12, Sarah : « encore un cran au-dessus […] juste sur le téléphone ». */
-  .phrasePro {
+  .phrasePro,
+  .phraseCinefan {
     font-size: 18px;
   }
 
