@@ -239,6 +239,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
             <CielEtoile />
             <div style={{ position: "relative", zIndex: 1 }}>
               <SpherePhotos photos={photosTemoignages} />
+              {/* Tous les lire d'un coup (18/12, Sarah) : le nombre est
+                  compté, il suit les témoignages validés. */}
+              <p className={styles.tousLesTemoignages}>
+                <Link href="/ils-temoignent">
+                  {photosTemoignages.length.toLocaleString("fr-FR")} témoignages
+                </Link>
+              </p>
               {/* Le bouton d'inscription qui était ici (15/11) est monté
                   sous les statistiques (08/12, Sarah). */}
             </div>

@@ -1,0 +1,77 @@
+/* « Ils témoignent » : les cartes blanches de la sphère de l'accueil, toutes
+   à la suite. Les cinéastes d'abord, plus larges ; les membres en colonnes. */
+
+.cineastes,
+.membres {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cineastes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin-bottom: 44px;
+}
+
+/* Des colonnes de hauteurs libres : les témoignages n'ont pas la même longueur. */
+.membres {
+  columns: 280px 4;
+  column-gap: 20px;
+}
+
+.carte {
+  break-inside: avoid;
+  padding: 22px 22px 24px;
+  border-radius: 16px;
+  background: #fff;
+  color: #1a1a1a;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.membres .carte {
+  margin-bottom: 20px;
+}
+
+.photo {
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #da2c25;
+}
+
+.signee .photo {
+  width: 110px;
+  height: 110px;
+}
+
+.sansPhoto {
+  background: #e7e7e7;
+}
+
+.nom {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.credits {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #666;
+}
+
+.texte {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}

@@ -216,6 +216,28 @@
   max-width: 1100px;
 }
 
+/* « 178 témoignages » sous la sphère : mène à la page où tous se lisent. */
+.tousLesTemoignages {
+  margin: 18px 0 0;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.tousLesTemoignages a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: #da2c25;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.tousLesTemoignages a:hover {
+  color: #ff6b63;
+}
+
 @media (max-width: 720px) {
   .dixAnsTitre {
     font-size: 26px;
