@@ -120,10 +120,14 @@ export default async function ScenarioEnLigne({
         {enReserve ? "." : ` : ${prixAffiche}.`}
       </p>
       {!enReserve && <p className={formStyles.hint}>Le paiement passe par HelloAsso.</p>}
-      {/* Le prix adhérent, dit aux non-adhérents (04/12, phrase validée par Sarah). */}
+      {/* Le prix adhérent et l'avoir, dits aux non-adhérents (phrase de Sarah, 18/12 ; l'offre en gras). */}
       {!enReserve && adherent !== true && (
         <p className={formStyles.hint}>
-          50 € pour les adhérents (<Link href="/adhesion">adhésion</Link> : 7 € par mois pendant un an).
+          <Link href="/adhesion">En adhérant</Link> (7 €/mois), tu soutiens les actions de la Maison des Scénaristes
+          et de sa plateforme WeFilmGood.{" "}
+          <strong>
+            L&apos;analyse d&apos;un projet est à 50 € avec un avoir de 7 € sur ton prochain dépôt qui sera à 43 €.
+          </strong>
         </p>
       )}
     </>
