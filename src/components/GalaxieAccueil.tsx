@@ -333,6 +333,18 @@ export default function GalaxieAccueil({
           )}
         </div>
 
+        {/* Côté Pro : la phrase du métier allumé, dans sa couleur, sous
+            l'animation (18/12, Sarah). Avant, à gauche au-dessus de la case
+            email : étiquette accueil-avant-phrase-sous-animation. */}
+        <p
+          className={`${styles.phraseMetier} ${styles.sousScene} ${cote === "pro" ? "" : styles.sousSceneCachee}`}
+          aria-live={seul ? "off" : "polite"}
+        >
+          <span key={actif.id} style={{ color: actif.couleur }}>
+            {actif.texte}
+          </span>
+        </p>
+
         {projet && (
           <p className={`${styles.legende} ${cote === "pro" ? styles.legendeCachee : ""}`} aria-hidden="true">
             <span className={styles.nomPersonnagesLegende}>
@@ -348,13 +360,9 @@ export default function GalaxieAccueil({
       </div>
 
       <div className={styles.bas}>
-        {/* Côté Pro : la phrase du métier allumé, dans sa couleur. */}
+        {/* Côté Pro : la case email. Un texte explicatif viendra au-dessus
+            (18/12, Sarah). */}
         <div className={`${styles.volet} ${cote === "pro" ? "" : styles.voletCache}`}>
-          <p className={styles.phraseMetier} aria-live={seul ? "off" : "polite"}>
-            <span key={actif.id} style={{ color: actif.couleur }}>
-              {actif.texte}
-            </span>
-          </p>
           {visiteur && (
             <div onFocus={arreterTour} onBlur={() => reprendreTour(REPRISE_MS)}>
               <CaseEmailAvion

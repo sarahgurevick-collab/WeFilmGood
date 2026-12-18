@@ -11,9 +11,10 @@
   position: relative;
   isolation: isolate;
 
-  /* À gauche le titre et le bouton, puis la phrase ; à droite l'orbite. */
+  /* À gauche le titre, le bouton et la case email ; à droite l'orbite et,
+     dessous, la phrase du métier (sa place est comptée : 250px). */
   display: grid;
-  grid-template-columns: minmax(0, 560px) minmax(0, max(480px, min(700px, 100vh - 130px)));
+  grid-template-columns: minmax(0, 560px) minmax(0, max(480px, min(700px, 100vh - 250px)));
   grid-template-areas:
     "tete scene"
     "bas scene";
@@ -98,6 +99,16 @@
 
 .phraseCinefan {
   text-wrap: pretty;
+}
+
+/* La phrase du métier, sous l'animation. Côté CinéFan, elle garde sa place
+   sur ordinateur (rien ne saute) et la rend sur téléphone. */
+.sousScene {
+  margin-top: 18px;
+}
+
+.sousSceneCachee {
+  visibility: hidden;
 }
 
 @keyframes phrase-arrive {
@@ -734,7 +745,8 @@
   }
 
   /* La phrase des CinéFans est longue : elle ne réserve pas sa place. */
-  .voletCache {
+  .voletCache,
+  .sousSceneCachee {
     display: none;
   }
 
