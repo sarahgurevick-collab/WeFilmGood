@@ -205,16 +205,21 @@ export default function GalaxieAccueil({
             sur la page (03/12, Sarah). */}
         <FeuArtificeAuPassage className={styles.cadreTitre} delai={2000}>
         <h1 className={styles.titre}>
-          {/* 17/12 (Sarah) : « WeFilmGood. » seul, et la phrase des 10 ans
+          {/* 17/12 (Sarah) : « WeFilmGood » seul, et la phrase des 10 ans
               dessous. Avant, « WeFilmGood a 10 ans ! » : étiquette
-              accueil-avant-titre-seul. */}
+              accueil-avant-titre-seul. 18/12 : plus de point après le titre,
+              phrase « fête ses 10 ans » et ligne des nouveautés (avant :
+              étiquette accueil-avant-fete-ses-10-ans). */}
           <span className={styles.ligne}>
             <span className={styles.rouge}>We</span>Film
-            <span className={styles.rouge}>Good</span>.
+            <span className={styles.rouge}>Good</span>
           </span>
         </h1>
         <p className={styles.phrase}>
-          La plateforme de rencontre Auteurs, Producteurs, Talents a 10&nbsp;ans&nbsp;!
+          La plateforme de rencontres Auteurs, Producteurs, Talents fête ses
+          10&nbsp;ans&nbsp;!
+          <br />
+          On a plein de nouveautés pour toi.
         </p>
         </FeuArtificeAuPassage>
         {projet && (
