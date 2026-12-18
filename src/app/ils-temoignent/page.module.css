@@ -91,4 +91,6 @@
   font-size: 15px;
   line-height: 1.55;
   overflow-wrap: anywhere;
+  /* Les retours à la ligne du témoignage sont gardés, comme dans la sphère. */
+  white-space: pre-line;
 }

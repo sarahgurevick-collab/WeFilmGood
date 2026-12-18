@@ -22,6 +22,7 @@ import CaseEmailAvion from "@/components/CaseEmailAvion";
 import styles from "./page.module.css";
 import { photoNette } from "@/lib/photo";
 import { ponctuationCollee } from "@/lib/ponctuation";
+import { METIERS_TEMOINS, prenomDe } from "@/lib/temoins";
 
 // Le couloir du Wall of Fame : l'affiche quand on l'a, sinon l'image. Le
 // titre, l'auteur et le palmarès servent à la fiche ouverte au clic.
@@ -42,15 +43,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
     // lisibles sans compte : la sphère des « 10 ans » sous la galaxie.
     supabase
       .from("temoignages_publics")
-      .select("id, avatar_url, testimonial")
-      .returns<{ id: string; avatar_url: string | null; testimonial: string | null }[]>(),
+      .select("id, nom, avatar_url, testimonial, categorie")
+      .returns<{ id: string; nom: string | null; avatar_url: string | null; testimonial: string | null; categorie: string | null }[]>(),
     chiffresAccueil(),
   ]);
   const photosMembres: PhotoSphereItem[] = (temoignages ?? []).map((t) => ({
     id: t.id,
     src: photoNette(t.avatar_url),
-    // Témoignages anonymes (04/11, Sarah) : la photo reste, le nom ne quitte plus le serveur.
+    // Témoignages anonymes (04/11, Sarah) : la photo reste, le nom de famille
+    // ne quitte pas le serveur. Depuis le 18/12 (Sarah), le prénom seul et le
+    // métier se lisent dans la fenêtre du témoignage.
     alt: "Membre WeFilmGood",
+    titre: prenomDe(t.nom) ?? undefined,
+    credits: (t.categorie && METIERS_TEMOINS[t.categorie]) || undefined,
     description: t.testimonial ? ponctuationCollee(t.testimonial) : undefined,
   }));
   // Les cinéastes qui soutiennent WFG (13/11, Sarah) : les huit messages de
@@ -239,7 +244,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
           <div className={styles.dixAnsSphere}>
             <CielEtoile />
             <div style={{ position: "relative", zIndex: 1 }}>
-              <SpherePhotos photos={photosTemoignages} />
+              <SpherePhotos
+                photos={photosTemoignages}
+                // Seuls les cinéastes sortent de la sphère en exemple : les
+                // membres ont maintenant un prénom et un métier, eux aussi.
+                vedettes={SOUTIENS_CINEASTES.map((s) => s.id)}
+              />
               {/* Tous les lire d'un coup (18/12, Sarah) : le nombre est
                   compté, il suit les témoignages validés. */}
               <p className={styles.tousLesTemoignages}>
