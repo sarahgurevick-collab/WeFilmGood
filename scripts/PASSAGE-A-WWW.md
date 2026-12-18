@@ -1,9 +1,7 @@
 # Donner www.wefilmgood.com au nouveau site
 
-Préparé le 17/12/2026 avec Sarah. **Fait : étapes 1 à 4 du jour J (18/12, 8 h 30) : www ouvert, connexion et site réglés sur www. Reste : essais de
-Sarah (étape 5), puis l'étape 6**,
-avec elle (essais prévus le 18/12 au matin).
-L'ancien site a déjà sa propre adresse, ancien.wefilmgood.com (fermé aux visiteurs).
+**FAIT le 18/12/2026** avec Sarah : www ouvert à 8 h 30, essais de Sarah réussis (connexion, Google, projet, PDF, vidéo,
+photo, paiement), app. renvoyé vers www vers 10 h. Reste : la partie « Dans les jours qui suivent ».
 
 ## Ce qui ne bouge pas
 
