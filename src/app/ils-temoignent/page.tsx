@@ -18,6 +18,10 @@ import styles from "./page.module.css";
  */
 export const metadata = { title: "Ils témoignent" };
 
+/* Le métier sous la photo, sans le nom (18/12, Sarah : « Oui, affiche le
+   métier sous chaque photo. Elle reste anonyme »). */
+const METIERS: Record<string, string> = { auteur: "Auteur", producteur: "Producteur", talent: "Talent" };
+
 export default async function IlsTemoignentPage() {
   const supabase = await createClient();
   const [
@@ -29,8 +33,8 @@ export default async function IlsTemoignentPage() {
     supabase.auth.getUser(),
     supabase
       .from("temoignages_publics")
-      .select("id, avatar_url, testimonial")
-      .returns<{ id: string; avatar_url: string | null; testimonial: string | null }[]>(),
+      .select("id, avatar_url, testimonial, categorie")
+      .returns<{ id: string; avatar_url: string | null; testimonial: string | null; categorie: string | null }[]>(),
   ]);
   const membres = (temoignages ?? []).filter((t) => t.testimonial?.trim());
 
@@ -51,6 +55,7 @@ export default async function IlsTemoignentPage() {
       <ul className={styles.membres}>
         {membres.map((t) => {
           const photo = photoNette(t.avatar_url);
+          const metier = t.categorie ? METIERS[t.categorie] : undefined;
           return (
             <li key={t.id} className={styles.carte}>
               {photo ? (
@@ -59,6 +64,7 @@ export default async function IlsTemoignentPage() {
               ) : (
                 <span className={`${styles.photo} ${styles.sansPhoto}`} aria-hidden="true" />
               )}
+              {metier && <p className={styles.metier}>{metier}</p>}
               <p className={styles.texte}>&laquo;&nbsp;{t.testimonial?.trim()}&nbsp;&raquo;</p>
             </li>
           );

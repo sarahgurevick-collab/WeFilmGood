@@ -62,6 +62,16 @@
   font-weight: 800;
 }
 
+/* Le métier d'un membre, à la place du nom. */
+.metier {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #da2c25;
+}
+
 .credits {
   margin: 0 0 12px;
   font-size: 12.5px;
