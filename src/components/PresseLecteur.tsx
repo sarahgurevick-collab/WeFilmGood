@@ -20,8 +20,15 @@ function dateLisible(iso: string): string {
  * l'article ouvert à gauche et la roue des titres à droite — le journal,
  * avec l'année dessous.
  */
-export default function PresseLecteur({ articles }: { articles: ArticlePresse[] }) {
-  const [id, setId] = useState(articles[0]?.id ?? "");
+export default function PresseLecteur({
+  articles,
+  depart,
+}: {
+  articles: ArticlePresse[];
+  /** L'article ouvert à l'arrivée ; sinon le plus récent. */
+  depart?: string;
+}) {
+  const [id, setId] = useState(articles.some((a) => a.id === depart) ? (depart as string) : (articles[0]?.id ?? ""));
   const actuel = articles.find((a) => a.id === id) ?? articles[0];
   if (!actuel) return null;
 

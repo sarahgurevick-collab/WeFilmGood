@@ -456,6 +456,22 @@
   background: #fff;
 }
 
+/* Le logo qui mène à son article prend toute la tuile : on clique où on veut. */
+.logosPresse a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  transition: transform 0.15s ease;
+}
+
+.logosPresse a:hover,
+.logosPresse a:focus-visible {
+  transform: scale(1.06);
+}
+
 .logosPresse img {
   width: auto;
   height: auto;

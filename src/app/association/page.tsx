@@ -148,8 +148,15 @@ export default async function AssociationPage() {
           <ul className={styles.presse}>
             {PRESSE.map((p) => (
               <li key={p.nom}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.image} alt={p.nom} title={p.nom} loading="lazy" />
+                {p.article ? (
+                  <Link href={`/presse?article=${p.article}`} aria-label={`${p.nom} : lire l’article`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.image} alt="" title={p.nom} loading="lazy" />
+                  </Link>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.image} alt={p.nom} title={p.nom} loading="lazy" />
+                )}
               </li>
             ))}
           </ul>

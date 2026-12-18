@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PRESSE } from "@/data/association";
 import { PARTENAIRES } from "@/data/partenaires";
 import BarreNav from "@/components/BarreNav";
@@ -277,8 +278,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         <ul className={styles.logosPresse}>
           {PRESSE.map((p) => (
             <li key={p.image}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.image} alt={p.nom} title={p.nom} loading="lazy" />
+              {/* Le logo ouvre l'article de ce journal sur /presse (18/12,
+                  Sarah) ; sans article connu, il reste une image. */}
+              {p.article ? (
+                <Link href={`/presse?article=${p.article}`} aria-label={`${p.nom} : lire l’article`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.image} alt="" title={p.nom} loading="lazy" />
+                </Link>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.image} alt={p.nom} title={p.nom} loading="lazy" />
+              )}
             </li>
           ))}
         </ul>

@@ -108,6 +108,9 @@
 .phrasePro,
 .phraseCinefan {
   font-size: clamp(16px, 1.4vw, 19px);
+  /* Sur ordinateur, le texte au-dessus de la case email ; sur téléphone,
+     dessous, pour que la case ne descende pas (18/12, Sarah). */
+  order: -1;
 }
 
 /* La phrase du métier, sous l'animation. Côté CinéFan, elle garde sa place
@@ -770,6 +773,7 @@
   .phrasePro,
   .phraseCinefan {
     font-size: 18px;
+    order: 0;
   }
 
   /* La phrase des 10 ans aussi, un cran au-dessus (18/12, Sarah). Avant : 18px. */

@@ -8,7 +8,13 @@ import { createClient } from "@/lib/supabase/server";
  * Sarah) : présentés comme les masterclass. Le titre reprend celui de
  * l'étage presse de la page de la Maison.
  */
-export default async function PressePage() {
+export default async function PressePage({
+  searchParams,
+}: {
+  /** L'article à ouvrir : celui du logo cliqué sur l'accueil (18/12). */
+  searchParams: Promise<{ article?: string }>;
+}) {
+  const { article } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -19,7 +25,7 @@ export default async function PressePage() {
 
   return (
     <PageShell title="Ils parlent de nous" enTeteAnime connecte={!!user}>
-      <PresseLecteur articles={articles} />
+      <PresseLecteur articles={articles} depart={article} />
     </PageShell>
   );
 }
