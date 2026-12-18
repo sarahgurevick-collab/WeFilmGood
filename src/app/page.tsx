@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { PRESSE } from "@/data/association";
 import { PARTENAIRES } from "@/data/partenaires";
 import BarreNav from "@/components/BarreNav";
@@ -19,7 +18,6 @@ import { chargerProjetOrbite } from "@/lib/orbite";
 import { nomDuPays } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
 import CaseEmailAvion from "@/components/CaseEmailAvion";
-import formStyles from "@/components/form.module.css";
 import styles from "./page.module.css";
 import { photoNette } from "@/lib/photo";
 
@@ -127,11 +125,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
             connecté : le bouton d'avant. */}
         {/* Visiteur : rien ici, la case email « Rejoins-nous » est sous les
             chiffres (07/12, Sarah). Membre connecté : le bouton d'avant. */}
-        {auth?.user && (
-          <Link href="/connexion" className={`${formStyles.submit} ${styles.rejoins}`}>
-            Rejoins-nous
-          </Link>
-        )}
+        {/* Le bouton bleu « Rejoins-nous », que seuls les membres connectés
+            voyaient, est retiré (18/12, Sarah) : étiquette
+            accueil-avant-retrait-bouton-rejoins. */}
 
         {/* Les chiffres de l'accueil de WFG 1 (13/11, Sarah) : l'anneau des
             talents par métier, les autres chiffres en nombres autour. Les
