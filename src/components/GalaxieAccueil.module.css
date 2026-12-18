@@ -103,6 +103,11 @@
   text-wrap: pretty;
 }
 
+/* Un tout petit peu plus gros (18/12, Sarah). Avant : 15 à 17px. */
+.phrasePro {
+  font-size: clamp(16px, 1.4vw, 19px);
+}
+
 /* La phrase du métier, sous l'animation. Côté CinéFan, elle garde sa place
    sur ordinateur (rien ne saute) et la rend sur téléphone. */
 .sousScene {
