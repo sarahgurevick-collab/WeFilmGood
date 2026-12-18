@@ -103,7 +103,8 @@
   text-wrap: pretty;
 }
 
-/* Un tout petit peu plus gros (18/12, Sarah). Avant : 15 à 17px. */
+/* Un tout petit peu plus gros (18/12, Sarah). Avant : 15 à 17px. Sur
+   téléphone, un cran de plus : voir plus bas. */
 .phrasePro {
   font-size: clamp(16px, 1.4vw, 19px);
 }
@@ -762,6 +763,16 @@
 
   .bas {
     margin-top: 16px;
+  }
+
+  /* 18/12, Sarah : « encore un cran au-dessus […] juste sur le téléphone ». */
+  .phrasePro {
+    font-size: 18px;
+  }
+
+  /* La phrase des 10 ans aussi, un cran au-dessus (18/12, Sarah). Avant : 18px. */
+  .phrase {
+    font-size: 20px;
   }
 
   /* Le nom ne se coupe pas : il rapetisse avec l'écran. */
