@@ -107,6 +107,9 @@
    sur ordinateur (rien ne saute) et la rend sur téléphone. */
 .sousScene {
   margin-top: 18px;
+  /* Plus gros (18/12, Sarah). Avant : 15 à 17px, comme les autres phrases. */
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.4;
 }
 
 .sousSceneCachee {
