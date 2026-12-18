@@ -46,7 +46,7 @@ photo, paiement), app. renvoyé vers www vers 10 h. Reste : la partie « Dans le
 - FAIT le 18/12 : certificat de wefilmgood.com refait chez o2switch pour wefilmgood.com + mail.wefilmgood.com,
   sans www (expire le 18/03/2027, renouvelé seul par o2switch).
 - FAIT le 18/12 : Google Search Console (propriété Domaine wefilmgood.com, sitemap envoyé ; ligne TXT google-site-verification à garder chez o2switch).
-- Remettre le TTL à 14400.
+- FAIT le 18/12 : TTL de www remis à 14400.
 - FAIT le 18/12 : ancien.wefilmgood.com fermé aux moteurs (robots.txt « Disallow: / » + en-tête « X-Robots-Tag: noindex,
   nofollow » pour l'hôte ancien dans ~/wefilmgood.com/.htaccess ; copies dans ~/wfg-backups/*-avant-noindex-2026-12-18).
 - Ne jamais retirer les renvois (app., /assets, src/data/anciennes-adresses.ts).
