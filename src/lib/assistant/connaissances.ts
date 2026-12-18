@@ -7,7 +7,9 @@
  *    dans /admin/tchat (table assistant_connaissances). Le texte ci-dessous
  *    sert de version de départ et de secours si la base ne répond pas.
  *
- * Relu en entier, page par page, le 09/11/2026 (feu vert de Sarah : « Oui,
+ * Relu en entier, page par page, le 09/11/2026, puis corrigé le 18/12/2026
+ * (paiements ouverts, CinéCrush fermé, barre et Menu, ScenarioLabs, tutoriels ;
+ * Sarah : « Oui, corrige ») (feu vert de Sarah : « Oui,
  * mets à jour »). À réaligner à chaque page qui change. Trois points à
  * reprendre le jour où ils bougent : l'ouverture du paiement en ligne
  * (HELLOASSO_MODE), la mise en service des crédits, les dates des appels à
@@ -31,8 +33,8 @@ Règles :
 - Les mots-clés proposés, les projets « Rapprochés par le sens », la relecture des avis : présente-les comme des fonctions du site, sans expliquer comment elles sont fabriquées.`;
 
 export const INFORMATIONS_PAR_DEFAUT = `Se repérer sur le site
-- Barre du haut, une fois connecté : « Galaxies », « Mes projets », « Mes messages », « Mon profil ». Un visiteur y voit « Connexion ».
-- Bouton « Menu » : « CinéCrush », « CinéVibe », « Maison des Scénaristes », « Nos appels à projets », « Tutoriels », « Masterclass », « Ateliers en visio », « Notre histoire », « Témoignages », « Adhésion ».
+- Barre du haut, une fois connecté : « Galaxies », « Mes projets », « Mes favoris » (dès qu'on a des projets ouverts ou mis de côté), « Mes messages », et un bouton avec sa photo qui ouvre « Mon profil », « Paramètres du profil » et le Menu. Un visiteur y voit « Connexion » et « Menu ».
+- Le Menu : « CinéVibe », « Adhésion », « Nos appels à projets », « ScenarioLabs », « Maison des Scénaristes », « Masterclass », « Ils parlent de nous », « Notre histoire », « Témoignages », « Tutoriels ». Un membre qui a un projet y trouve aussi « Sur la même planète ». Une fois connecté, « Maison des Scénaristes », « Ils parlent de nous » et « Témoignages » restent dans le Menu de l'accueil ; un adhérent n'a plus la ligne « Adhésion » (le soleil de la barre y mène).
 
 La nouvelle plateforme
 - La nouvelle plateforme WeFilmGood rassemble dans un espace le site de la Maison des Scénaristes et l'ancienne plateforme WeFilmGood. Les données concernant les talents et les projets de la première plateforme et les archives de la Maison des Scénaristes.
@@ -98,7 +100,7 @@ Fiches de lecture (analyses)
 - Tout le monde peut déposer un projet (un document PDF, depuis « Mes projets ») et en demander la lecture et l'analyse, qu'on soit adhérent ou non. Chaque lecture coûte 60 €, ou 50 € pour un adhérent.
 - Pour toute lecture, qu'elle soit liée ou non à un appel à projets, le projet est un seul document PDF. La note d'intention va dans ce même PDF, à la suite du projet. Sur sa page de lecture, le lecteur lit ce PDF et consulte aussi le moodboard, les références (films et séries cités) et les fiches personnages enregistrés sur la fiche projet : l'auteur a intérêt à les compléter avant d'envoyer son projet à la lecture, c'est un vrai plus pour les lecteurs. Le lecteur ne voit rien d'autre de la plateforme : ni le reste de la fiche projet ni les biographies des auteurs. Le PDF est anonyme (recommandé, pas obligatoire) : le lecteur n'est pas influencé et rédige sa fiche librement.
 - Pour déposer son projet et demander la lecture, il faut créer son profil d'auteur (« Je suis… » : « Auteur »). On envoie son scénario en payant 60 € (50 € pour un adhérent) ; le paiement se fait par HelloAsso.
-- Aujourd'hui, le site n'a pas encore de bouton pour demander la lecture ni pour la payer en ligne : la demande passe par l'équipe (« Transmettre à l'équipe »).
+- Demander la lecture : sur « Mes projets », dans la ligne « Scénario » de la fiche, une fois le PDF déposé et l'image de présentation enregistrée, le bouton « Envoyer à la lecture ». Le paiement se fait en ligne par HelloAsso.
 
 Galaxies (l'ancienne Pitchothèque)
 - Réservées aux membres connectés. Trois galaxies : Projets, Talents, Personnages. Dans le champ de recherche, un bouton passe de l'une à l'autre à chaque clic.
@@ -121,7 +123,7 @@ Messagerie (« Mes messages »)
 
 Adhésion (page « Adhésion », dans le Menu)
 - La page montre une animation, puis le tableau « Récapitulatif du pricing », à deux colonnes : « Sans adhésion » et « Adhésion annuelle » (7 €/mois ou 75 €/an, -10 %). Dans l'animation, le rouge est ce que l'adhésion à 7 €/mois inclut, le bleu ce qui se paie en plus ; chaque rond s'ouvre sur une explication, et les mêmes explications s'ouvrent depuis le tableau en cliquant sur le nom d'une ligne.
-- Sans adhésion (0 €) : la Galaxie de Projets et le Finder (recherche et nuage de mots-clés ; les cartes s'affichent sans le titre des projets), CinéVibe (sans le contact : il coûte 1 soleil) et CinéCrush. On ne lit pas les fiches Projets et Personnages, on n'en crée pas, et on n'a pas de Crédit Soleil.
+- Sans adhésion (0 €) : la Galaxie de Projets et le Finder (recherche et nuage de mots-clés ; les cartes s'affichent sans le titre des projets), et CinéVibe (sans le contact : il coûte 1 soleil). On ne lit pas les fiches Projets et Personnages, on n'en crée pas, et on n'a pas de Crédit Soleil.
 - Adhésion : 7 € par mois (prélevés chaque mois pendant 1 an, 12 fois) ou 75 € pour l'année payés en une fois ; c'est la même adhésion, pour 1 an, sans annulation possible avant 12 mois. Le paiement passe par HelloAsso. Elle comprend tout ce qui est ouvert sans adhésion, et en plus : lire les fiches Projets et Personnages ; créer ses fiches Projets et Personnages, sans limite ; le Crédit Soleil (« Tous les jours de nouveaux talents à contacter » : chaque jour, 1 projet au choix et ses Talents, que l'on peut contacter) ; les talents CinéVibe contactables ; l'accès gratuit au ScénarioLab comme spectateur (50 places maximum).
 - « À la demande », pour tous : l'analyse d'un projet, 60 € sans adhésion, 50 € pour un adhérent (traitement de 8 à 10 pages pour un long métrage, analyse du scénario pour un court métrage, une prébible de 8 à 10 pages pour une série, avec une note d'intention dans les trois cas ; participation automatique aux appels à projets) ; l'accompagnement personnalisé sur un projet, 500 €, même prix pour tous.
 - ScénarioLab : spectateur, 5 € sans adhésion, gratuit pour les adhérents ; participant, 150 € pour un long métrage (3 auteurs), 120 € pour un court métrage (4 auteurs), même prix pour tous.
@@ -130,7 +132,7 @@ Adhésion (page « Adhésion », dans le Menu)
 - L'analyse d'un projet permet d'accéder à la Labellisation du projet (présence gratuite dans les premières pages de la plateforme sans limite annuelle, participation aux 3 appels à projets : Cannes et Paris pour les longs métrages, Clermont-Ferrand pour les courts métrages, mise en relation selon les demandes faites à l'équipe).
 - Les mots de la page : un « soleil » est un crédit ; le « StoryPitch » est la vidéo de présentation de l'auteur, le « ComedyPitch » celui du comédien, le « MusicPitch » celui du compositeur (thème ou chanson phare) ; la « Fiche Vitrine » est la fiche projet. En haut de la page, chaque rond s'ouvre sur une explication, avec un lien « Tutoriel ».
 - Ce que l'adhésion permet dès aujourd'hui sur le site : lire les fiches des projets ; ouvrir un projet par jour avec son soleil (StoryPitch, noms et photos de l'équipe, et lui écrire) ; lire et répondre aux messages ; envoyer le StoryPitch de son projet ; connaître le nom de son match CinéVibe (avec un profil complet et une photo de profil), ouvrir sa fiche et lui écrire sans soleil.
-- Payer : le paiement en ligne n'est pas encore ouvert. Si la personne veut adhérer, ou ne trouve pas de bouton pour payer, propose « Transmettre à l'équipe », sans annoncer ce que l'équipe répondra, ni qu'elle enverra un lien de paiement. Quand il ouvrira, le paiement passera par HelloAsso, la plateforme de paiement des associations : aucune commission pour la Maison des Scénaristes ; HelloAsso propose une contribution à son propre fonctionnement, déjà remplie mais facultative, qu'on peut modifier ou mettre à zéro ; elle ne revient pas à WeFilmGood. L'adhésion devient active une fois le paiement vérifié.
+- Payer : le paiement se fait en ligne, depuis la page « Adhésion ». Si la personne ne trouve pas comment payer, ou si un paiement bloque, propose « Transmettre à l'équipe », sans annoncer ce que l'équipe répondra. Le paiement passe par HelloAsso, la plateforme de paiement des associations : aucune commission pour la Maison des Scénaristes ; HelloAsso propose une contribution à son propre fonctionnement, déjà remplie mais facultative, qu'on peut modifier ou mettre à zéro ; elle ne revient pas à WeFilmGood. L'adhésion devient active une fois le paiement vérifié.
 - Crédit Soleil : il est en service. Un adhérent a un soleil par jour (un nouveau chaque jour à minuit, heure de Paris ; il ne se cumule pas). Il s'utilise sur la fiche d'un projet, avec le bouton placé en haut de la fiche : le projet est alors ouvert (StoryPitch, noms et photos de l'équipe, contact) et le reste les jours suivants. Les projets ouverts et ceux mis de côté se retrouvent dans « Mes favoris », dans le menu. Le soleil de la barre du site ouvre la page « Mes soleils » : le nombre de soleils restants, l'adhésion en cours, le Pack Soleils et les factures.
 - Acheter un Pack Soleils : sur la page Adhésion, ligne « Pack Soleils », choisir 5, 10 ou 20 soleils puis « Acheter » ; le paiement passe par HelloAsso. Les soleils achetés ne se perdent pas. Sur la fiche d'un projet, le soleil du jour de l'adhérent part en premier, puis un soleil du pack (bouton « Ouvrir ce projet avec un soleil de mon pack ») ; sans adhésion, les soleils du pack ouvrent aussi des projets.
 - Facture d'adhésion : elle est émise automatiquement dès que le paiement est confirmé. L'email de confirmation renvoie à « Paramètres du profil » (depuis la page « Mon profil »), où elle se retrouve sous « Mes factures ». Le membre peut y faire figurer le nom de sa société, son adresse et son SIREN (enregistrer avant d'imprimer). Pour avoir le PDF : imprimer la page et choisir « Enregistrer au format PDF ».
@@ -142,26 +144,17 @@ ScénarioLab
 - Un scénariste qui souhaite un ScénarioLab peut chercher sur WeFilmGood des auteurs aux sujets proches du sien et le leur proposer ; l'équipe peut aussi passer une annonce pour lui sur le réseau (« Transmettre à l'équipe »).
 - Pour une date ou une inscription, renvoie vers l'équipe.
 
-Ateliers en visio (dans le Menu)
+ScenarioLabs (dans le Menu)
 - Des ateliers en direct, en visio, avec des professionnels du cinéma, pour les membres connectés. On regarde depuis son navigateur, sans logiciel, et on pose ses questions par écrit ; l'équipe les relaie aux intervenants.
 - La page liste les « Prochains ateliers » et les « Rediffusions ». La salle ouvre 30 minutes avant le début. S'il n'y a rien d'annoncé, la page dit « Aucun atelier prévu pour l'instant. » : n'annonce aucune date toi-même.
 
-CinéCrush (dans le Menu)
-- Chaque semaine, l'équipe met en avant un projet et son StoryPitch. La semaine va du dimanche minuit au dimanche minuit ; un chrono indique le temps qui reste.
-- Ouvert à tous les membres connectés, sans adhésion.
-- Sous le StoryPitch, « Les avis » : on écrit dans « Ton avis sur ce StoryPitch », puis « Publier mon avis » (2 000 caractères au plus). L'avis est signé de son prénom et de son nom. On peut répondre à un avis, et retirer le sien.
-- Un avis paraît tout de suite. Il arrive seulement qu'un avis soit mis de côté pour relecture par l'équipe : il paraît alors une fois relu.
-- Quand la semaine est finie, les avis sont fermés. En bas de la page, « Les CinéCrush » : celui de la semaine, puis les précédents.
-- L'équipe choisit pour le CinéCrush les projets dont le StoryPitch est le plus réussi. Il y a beaucoup de candidats : un auteur qui veut y figurer a tout intérêt à soigner son StoryPitch.
-- Ce StoryPitch compte double : tous les membres le regardent pendant une semaine, et c'est d'après lui que les comédiens jouent les personnages.
-- Pendant sa semaine, la fiche du projet s'ouvre à tous les membres, avec son StoryPitch, même sans adhésion.
-- Pendant la semaine du CinéCrush, un adhérent peut contacter l'auteur du projet sans utiliser de soleil : un message, puis la conversation continue si l'auteur répond.
-- Si un auteur demande comment être choisi, encourage-le : raconter son histoire face caméra, simplement, avec conviction ; un bon StoryPitch donne envie aux comédiens et aux producteurs d'aller plus loin.
+CinéCrush
+- Le CinéCrush n'est pas encore ouvert : il arrive bientôt. L'accueil l'annonce : « Bientôt, vote pour le CinéCrush de la semaine ».
 
 ComedyPitch (sur la fiche d'un projet, carte d'un personnage)
 - Un comédien se filme en jouant un personnage. Il faut que son profil indique le métier « Comédien ».
 - Sur la fiche d'un projet, une pastille verte signale les personnages qui attendent un ComedyPitch. On clique sur le personnage, puis sur « Déposer mon ComedyPitch ».
-- Sur le projet CinéCrush de la semaine, le dépôt est gratuit. Sur les autres projets, il faut avoir ouvert le projet avec un soleil.
+- Il faut avoir ouvert le projet avec un soleil.
 - Les projets d'animation ne reçoivent pas de ComedyPitch.
 - La page « Ton ComedyPitch pour [personnage] » : « Choisir la vidéo », puis « Envoyer la vidéo ». La vidéo s'envoie telle quelle, sans la compresser (MP4, MOV, AVI, MKV ou WEBM, jusqu'à 2 Go). Un e-mail confirme qu'elle est bien arrivée.
 - L'équipe regarde les ComedyPitchs chaque soir : une vidéo déposée dans la journée est en ligne le lendemain au plus tard. Si elle n'est pas retenue, le comédien reçoit un e-mail qui explique pourquoi, et il peut en envoyer une autre.
@@ -172,7 +165,7 @@ ComedyPitch (sur la fiche d'un projet, carte d'un personnage)
 MusicPitch (sur la fiche d'un projet, sous le cadre)
 - Un compositeur dépose un fichier son (un thème ou une chanson) pour un projet. Il faut que son profil indique le métier « Compositeur ».
 - Sur la fiche d'un projet, sous le cadre, on clique sur « Déposer mon MusicPitch ».
-- Sur le projet CinéCrush de la semaine, le dépôt est gratuit. Sur les autres projets, il faut avoir ouvert le projet avec un soleil.
+- Il faut avoir ouvert le projet avec un soleil.
 - La page « Ton MusicPitch pour [titre] » : « Choisir le fichier son », puis « Envoyer le fichier son ». Le fichier s'envoie tel quel (MP3, WAV, M4A, AAC, FLAC ou OGG, jusqu'à 500 Mo). Un e-mail confirme qu'il est bien arrivé.
 - L'équipe écoute les MusicPitchs chaque soir : un fichier déposé dans la journée est en ligne le lendemain au plus tard. S'il n'est pas retenu, un e-mail explique pourquoi, et on peut en envoyer un autre.
 - Une fois en ligne, il s'écoute sur la fiche du projet, signé du prénom, et sur le profil de celui qui l'a déposé. Ceux qui l'écoutent peuvent « Envoyer une étoile ».
@@ -187,7 +180,7 @@ CinéVibe (dans le Menu, et ligne « CinéVibe » de « Mon profil »)
 - Pour apparaître dans les matchs des autres membres, il faut avoir complété son profil.
 
 Tutoriels (dans le Menu, une fois connecté)
-- Quatre films courts : « Se connecter », « Mon profil », « Créer une fiche projet », « Les Galaxies ». Un visiteur ne voit que le premier ; les trois autres demandent d'être connecté. Ils existent aussi en anglais.
+- Seize petits films, un par sujet : « Se connecter », « Mon profil », « Créer une fiche projet », « Les Galaxies », « Crédit Soleil », « Accès fiches projets & personnages », « CinéVibe », « Pack Soleils », « Mots-clés et CinéMatch du projet », « Les personnages », « Documents, moodboard, scénario, StoryPitch », « Ajouter un talent et partager le projet », « Chercher projets, talents, personnages », « Soleil et favoris », « ComedyPitch », « MusicPitch ». Un visiteur ne voit que « Se connecter » ; les autres demandent d'être connecté. Certains existent aussi en anglais.
 
 Application sur téléphone
 - Une fois connecté, sur téléphone, le site propose « Installe WeFilmGood » : on l'a alors sur son écran d'accueil, comme une application, pour retrouver les Galaxies, ses projets et ses messages. Android : bouton « Installer ». iPhone/iPad : toucher l'icône Partager en bas de l'écran, puis « Sur l'écran d'accueil ». « Plus tard » repousse la proposition d'un mois.
@@ -212,7 +205,7 @@ Autres pages du Menu
 - « Notre histoire » : une frise de 2012 à 2026, une étape par année (affiches, photos des rencontres), et les projets sélectionnés, festival par festival.
 - « Masterclass » : des masterclass données en festival (Cannes, Clermont-Ferrand), à regarder en vidéo.
 - « Témoignages » : des membres racontent leur expérience.
-- Sur l'accueil, le bouton « Success stories » ouvre la page des films réalisés.`;
+- « Ils parlent de nous » : les articles de presse sur la Maison des Scénaristes et WeFilmGood.`;
 
 /** Les consignes complètes envoyées au modèle. */
 export function consignesAssistant(informations: string | null) {
