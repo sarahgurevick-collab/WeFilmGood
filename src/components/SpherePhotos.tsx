@@ -49,7 +49,13 @@ export type PhotoSphereItem = {
 
 // Une photo sortie en exemple : le temps de la lire, puis la pause avant la suivante.
 const DUREE_VEDETTE = 8000;
-const PAUSE_VEDETTE = 2500;
+// 18/12, Sarah : une croix pour fermer la carte, et un rythme plus lent pour
+// laisser voir la sphère et le temps de cliquer. Avant, 2,5 s de pause : la
+// sphère était cachée les trois quarts du temps (étiquette
+// sphere-avant-croix-et-rythme-lent).
+const PAUSE_VEDETTE = 8000;
+// Carte fermée à la main : on a voulu voir la sphère, la suivante attend.
+const PAUSE_APRES_FERMETURE = 25000;
 
 type PositionSphere = { theta: number; phi: number };
 type PositionEcran = {
@@ -138,6 +144,14 @@ export default function SpherePhotos({
   const [ouvert, setOuvert] = useState<PhotoSphereItem | null>(null);
   // La photo sortie de la sphère en exemple (13/11) : son rang, et d'où elle part.
   const [vedette, setVedette] = useState<{ i: number; dx: number; dy: number } | null>(null);
+  // Une carte fermée à la main relance le tour, après une pause plus longue.
+  const [relance, setRelance] = useState(0);
+  const attente = useRef<number | null>(null);
+  const fermerVedette = () => {
+    attente.current = PAUSE_APRES_FERMETURE;
+    setVedette(null);
+    setRelance((n) => n + 1);
+  };
   const ecranCourant = useRef<PositionEcran[]>([]);
 
   const scene = largeur === null ? null : Math.min(taille, largeur);
@@ -332,9 +346,10 @@ export default function SpherePhotos({
       setVedette(null);
       minuteur = setTimeout(sortir, pauseVedette);
     };
-    minuteur = setTimeout(sortir, pauseVedette);
+    minuteur = setTimeout(sortir, attente.current ?? pauseVedette);
+    attente.current = null;
     return () => clearTimeout(minuteur);
-  }, [reduit, aLEcran, ouvert, signes, dureeVedette, pauseVedette]);
+  }, [reduit, aLEcran, ouvert, signes, dureeVedette, pauseVedette, relance]);
   const enVedette = vedette && !ouvert && aLEcran ? vedette : null;
 
   if (reduit) {
@@ -401,8 +416,12 @@ export default function SpherePhotos({
               style={{ "--dx": `${enVedette.dx}px`, "--dy": `${enVedette.dy}px` } as CSSProperties}
               onMouseDown={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
-              onClick={() => setVedette(null)}
+              onClick={fermerVedette}
             >
+              {/* La croix (28/09 : × pour fermer) ; un clic sur la carte la ferme aussi. */}
+              <button type="button" className={styles.fermer} aria-label="Fermer">
+                ×
+              </button>
               <Vignette photo={photos[enVedette.i]} index={0} />
               <p className={styles.vedetteNom}>{photos[enVedette.i].titre}</p>
               <p className={styles.vedetteCredits}>{photos[enVedette.i].credits}</p>
