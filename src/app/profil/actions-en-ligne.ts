@@ -4,6 +4,7 @@ import { PAYS } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
 import { enregistrerReponses, verrouillerSiAssez, type ReponseTambour } from "./cinematch-reponses";
 import { METIERS_TOUS } from "./metiers";
+import { TRANCHES_AGE } from "./tranches-age";
 
 /**
  * « Mon profil » rempli sur place (06/12/2026, Sarah : « plus simple et
@@ -225,19 +226,19 @@ export async function enregistrerOuiNon(
 }
 
 /**
- * Les deux oui/non du CinéFan (07/12/2026, Sarah) : étudiant, à la retraite.
- * Jamais les deux : un « oui » remet l'autre à « non ». Deux « non » = actif,
- * sans que la question soit posée.
+ * La tranche d'âge du CinéFan (18/12/2026, Sarah) : un seul choix parmi cinq,
+ * à la place des deux oui/non « étudiant » / « à la retraite ». Vide = effacée.
  */
-export async function enregistrerSituation(question: "etudiant" | "retraite", oui: boolean): Promise<Retour> {
+export async function enregistrerTrancheAge(valeur: string): Promise<Retour> {
   const { supabase, user } = await membre();
   if (!user) return { ok: false, message: "Connexion requise." };
+  const v = String(valeur ?? "").trim();
+  if (v && !TRANCHES_AGE.some((t) => t.value === v)) return { ok: false };
   const { data: profil } = await supabase.from("profiles").select("category").eq("id", user.id).maybeSingle();
   if (profil?.category !== "cinephile") return { ok: false };
-  const autre = question === "etudiant" ? "retraite" : "etudiant";
   const { error } = await supabase
     .from("profiles")
-    .update({ [question]: oui, ...(oui ? { [autre]: false } : {}), updated_at: new Date().toISOString() })
+    .update({ tranche_age: v || null, updated_at: new Date().toISOString() })
     .eq("id", user.id);
   return error ? { ok: false, message: "Non enregistré. Réessaie." } : fini();
 }

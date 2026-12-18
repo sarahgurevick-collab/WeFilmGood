@@ -16,7 +16,7 @@ import {
   enregistrerCategorie,
   enregistrerChampProfil,
   enregistrerOuiNon,
-  enregistrerSituation,
+  enregistrerTrancheAge,
   type ChampProfil,
   type Retour,
 } from "./actions-en-ligne";
@@ -25,6 +25,10 @@ import FilmsPreferes from "./FilmsPreferes";
 import type { FilmPrefere } from "./films-preferes";
 import p from "./profil-en-ligne.module.css";
 import profilStyles from "./profil.module.css";
+import { TRANCHES_AGE } from "./tranches-age";
+
+// Le titre du sélecteur (18/12, Sarah : « Oui, mets « Ton âge » »).
+const TITRE_TRANCHE_AGE = "Ton âge";
 
 /**
  * « Mon profil » rempli sur place (06/12/2026, Sarah : « plus simple et
@@ -64,8 +68,7 @@ export type ProfilDonnees = {
   langues: string[];
   /** Le profil du CinéFan (07/12). */
   annee_naissance: number | null;
-  etudiant: boolean;
-  retraite: boolean;
+  tranche_age: string | null;
 };
 
 const CATEGORIES = [
@@ -312,38 +315,23 @@ export default function ProfilEnLigne({
   const basculer = (cle: string) => setOuverte((avant) => (avant === cle ? null : cle));
 
   // ---- Le CinéFan (07/12/2026, Sarah) : un profil à lui, sans rien du
-  // métier — prénom, photo, ville, pays, année de naissance, étudiant ou à
-  // la retraite, CinéVibe. Étudiant et retraité ne vont pas ensemble : un
-  // « oui » remet l'autre à « non » ; deux « non », il est actif.
+  // métier — prénom, photo, ville, pays, année de naissance, tranche d'âge
+  // (18/12 : un seul choix parmi cinq, à la place de « étudiant » / « à la
+  // retraite »), CinéVibe.
   const cinefan = donnees.category === "cinephile";
-  const [situation, setSituation] = useState({ etudiant: donnees.etudiant, retraite: donnees.retraite });
-  const basculerSituation = async (question: "etudiant" | "retraite", oui: boolean) => {
-    const avant = situation;
-    const autre = question === "etudiant" ? "retraite" : "etudiant";
-    setSituation({ ...avant, [question]: oui, ...(oui ? { [autre]: false } : {}) } as typeof situation);
+  const [trancheAge, setTrancheAge] = useState(donnees.tranche_age ?? "");
+  const choisirTrancheAge = async (valeur: string) => {
+    const avant = trancheAge;
+    setTrancheAge(valeur);
     let retour: Retour;
     try {
-      retour = await enregistrerSituation(question, oui);
+      retour = await enregistrerTrancheAge(valeur);
     } catch {
       retour = { ok: false };
     }
-    if (!retour.ok) setSituation(avant);
-    signe("situation", retour);
+    if (!retour.ok) setTrancheAge(avant);
+    signe("tranche_age", retour);
   };
-  const interrupteurSituation = (question: "etudiant" | "retraite", libelle: string) => (
-    <label className={deposer.question}>
-      <span>{libelle}</span>
-      <span className={deposer.interrupteur}>
-        <input
-          type="checkbox"
-          aria-label={libelle}
-          checked={situation[question]}
-          onChange={(e) => basculerSituation(question, e.target.checked)}
-        />
-        <span className={deposer.rond} aria-hidden="true" />
-      </span>
-    </label>
-  );
 
   // ---- Ce que montre le chapeau, à jour de ce qu'on vient de choisir.
   const libelleCategorie = cinefan ? "CinéFan" : CATEGORIES.find((c) => c.value === categorie)?.label;
@@ -765,9 +753,23 @@ export default function ProfilEnLigne({
                 />
                 {marque("annee_naissance")}
               </label>
-              {interrupteurSituation("etudiant", "Étudiant")}
-              {interrupteurSituation("retraite", "À la retraite")}
-              {marque("situation")}
+              <label className={s.sousChamp}>
+                <span>{TITRE_TRANCHE_AGE}</span>
+                <select
+                  className={s.champ}
+                  value={trancheAge}
+                  aria-label={TITRE_TRANCHE_AGE}
+                  onChange={(e) => choisirTrancheAge(e.target.value)}
+                >
+                  <option value="">Non précisé</option>
+                  {TRANCHES_AGE.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+                {marque("tranche_age")}
+              </label>
             </>
           )}
         </Ligne>

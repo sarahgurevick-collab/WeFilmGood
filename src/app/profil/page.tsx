@@ -55,7 +55,7 @@ export default async function ProfilPage({
     supabase
       .from("profiles")
       .select(
-        "first_name, last_name, full_name, category, validation_status, website, biofilmo, societe, agent_name, agent_reponse, site_reponse, reseaux_reponse, city, country, avatar_url, avatar_original_path, photo_x, photo_y, personality_answers, annee_naissance, etudiant, retraite",
+        "first_name, last_name, full_name, category, validation_status, website, biofilmo, societe, agent_name, agent_reponse, site_reponse, reseaux_reponse, city, country, avatar_url, avatar_original_path, photo_x, photo_y, personality_answers, annee_naissance, tranche_age",
       )
       .eq("id", user.id)
       .maybeSingle(),
@@ -156,8 +156,7 @@ export default async function ProfilPage({
           metiers: ((metiers as string[] | null) ?? []).filter((m) => METIERS_TOUS.includes(m)),
           langues: (langues ?? []).map((l) => l.language_code as string),
           annee_naissance: fiche?.annee_naissance ?? null,
-          etudiant: fiche?.etudiant === true,
-          retraite: fiche?.retraite === true,
+          tranche_age: fiche?.tranche_age ?? null,
         }}
         libellesMetiers={libellesMetiers}
         toutesLangues={(toutesLangues ?? []).map((l) => ({ code: l.code as string, label: l.label_fr as string }))}
