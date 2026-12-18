@@ -148,14 +148,13 @@ export default async function ScenarioEnLigne({
           <>
             {/* Le prix est derrière le « ? » du bouton, pour l'adhérent comme pour le
                 non-adhérent (11/12, Sarah : « Oui, range-le aussi »). */}
-            {/* Phrase de Sarah (11/12), en trois versions selon ce qui manque ; le bouton reste actif. */}
+            {/* Phrase de Sarah (11/12), en deux versions selon ce qui manque (trois jusqu'au 18/12) ; le bouton reste actif. */}
             {(sansMoodboard || sansPersonnages) && (
               <p className={formStyles.avertissement} style={{ marginTop: 12 }}>
-                {sansMoodboard && sansPersonnages
-                  ? "Il manque les photos à glisser dans le moodboard (une par une) ainsi que tes fiches personnages (avec photo)."
-                  : sansMoodboard
-                    ? "Il manque les photos à glisser dans le moodboard (une par une)."
-                    : "Il manque tes fiches personnages (avec photo)."}{" "}
+                {/* 18/12, Sarah : « et tes références. Rédige tes fiches personnages… » après « (une par une) ». */}
+                {sansMoodboard
+                  ? "Il manque les photos à glisser dans le moodboard (une par une) et tes références. Rédige tes fiches personnages avec une photo (ton casting idéal). Ces éléments sont envoyés aux lecteurs en même temps que ton projet à analyser."
+                  : "Il manque tes fiches personnages (avec photo)."}{" "}
                 C&apos;est dommage d&apos;envoyer ton projet à la lecture sans avoir complété l&apos;ensemble.
                 C&apos;est un vrai « plus » pour les lecteurs.
               </p>
