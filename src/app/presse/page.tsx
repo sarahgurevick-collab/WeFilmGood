@@ -1,7 +1,8 @@
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import { PRESSE } from "@/data/association";
-import { ARTICLES_PRESSE } from "@/data/presse";
+import Link from "next/link";
+import { ARTICLES_PRESSE, scansDe } from "@/data/presse";
 import { ponctuationCollee } from "@/lib/ponctuation";
 import { createClient } from "@/lib/supabase/server";
 import styles from "./page.module.css";
@@ -22,8 +23,9 @@ function dateLisible(iso: string): string {
  * logo de son journal. Avant (26/11), un article à la fois et la roue des
  * titres : étiquette presse-avant-cartes.
  *
- * On ne recopie pas les articles (voir src/data/presse.ts) : le bouton mène
- * à l'article chez le journal quand il est encore en ligne.
+ * Quand on a le scan de l'article, la carte en montre le début et mène à sa
+ * page /presse/<id> où il se lit en entier ; sinon le bouton mène à l'article
+ * chez le journal quand il est encore en ligne.
  */
 export default async function PressePage() {
   const supabase = await createClient();
@@ -62,6 +64,18 @@ export default async function PressePage() {
                 <p className={styles.auteur}>
                   {a.entretien ? "Propos recueillis par" : "Par"} {a.auteur}
                 </p>
+              )}
+              {/* Le début du scan ; l'article entier s'ouvre sur sa page. */}
+              {a.pages && (
+                <Link href={`/presse/${a.id}`} className={styles.apercu} aria-label={`${a.journal} : lire l’article en entier`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={scansDe(a)[0]} alt="" loading="lazy" />
+                </Link>
+              )}
+              {a.pages && (
+                <Link href={`/presse/${a.id}`} className={`${formStyles.submit} ${styles.bouton}`}>
+                  Lire l’article en entier
+                </Link>
               )}
               {a.lien && (
                 <a href={a.lien} target="_blank" rel="noopener noreferrer" className={`${formStyles.submit} ${styles.bouton}`}>

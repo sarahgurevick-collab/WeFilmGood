@@ -93,3 +93,67 @@
   display: inline-block;
   margin-top: 18px;
 }
+
+/* Le début du scan de l'article : le haut de la première page, qui s'efface
+   vers le bas. */
+.apercu {
+  position: relative;
+  display: block;
+  max-height: 300px;
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.apercu img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.apercu::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 90px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff);
+}
+
+/* La page d'un article : logo, journal, date, titre, puis le scan en grand. */
+.article {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 28px 32px;
+  border-radius: 16px;
+  background: #fff;
+  color: #1a1a1a;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.article .titre {
+  font-size: clamp(20px, 2.4vw, 28px);
+}
+
+.pagesScan {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.pagesScan img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #ddd;
+}
+
+@media (max-width: 640px) {
+  .article {
+    padding: 20px 10px 24px;
+  }
+}

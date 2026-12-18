@@ -137,11 +137,11 @@ export const PRESSE: { nom: string; image: string; article?: string; lien?: stri
   { nom: "France 3 Auvergne", image: "/association/presse/france-3-auvergne.png", article: "france-3-auvergne-2015-02-02" },
   { nom: "The Hollywood Reporter", image: "/association/presse/the-hollywood-reporter.png" },
   { nom: "WGGB", image: "/association/presse/wggb.png", article: "wggb-2013-06-04" },
-  { nom: "20 minutes", image: "/association/presse/20-minutes.png" },
+  { nom: "20 minutes", image: "/association/presse/20-minutes.png", article: "20-minutes-2014-05-19" },
   { nom: "France Inter", image: "/association/presse/france-inter.png" },
   { nom: "Le Film français", image: "/association/presse/le-film-francais.png", article: "le-film-francais-2014-05" },
   { nom: "Écran total", image: "/association/presse/ecran-total.png", article: "ecran-total-2015-05" },
-  { nom: "Technikart", image: "/association/presse/technikart.png" },
+  { nom: "Technikart", image: "/association/presse/technikart.png", article: "technikart-2014-05" },
   { nom: "Radio-Canada", image: "/association/presse/radio-canada.png", article: "radio-canada-2016-05-21" },
   { nom: "Le Journal de Montréal", image: "/association/presse/journal-de-montreal.png",
     lien: "https://www.journaldemontreal.com/2016/04/26/la-realisatrice-yanie-dupont-hebert-sera-a-cannes" },
@@ -154,7 +154,7 @@ export const PRESSE: { nom: string; image: string; article?: string; lien?: stri
   { nom: "Ciné-Woman", image: "/association/presse/cine-woman.png",
     lien: "http://www.cine-woman.fr/new-territories/" },
   { nom: "Planète Info", image: "/association/presse/planete-info.png", article: "planete-info-2013-09-20" },
-  { nom: "Glam'Night", image: "/association/presse/glam-night.png" },
+  { nom: "Glam'Night", image: "/association/presse/glam-night.png", article: "glam-night-2012-05" },
   { nom: "MIA", image: "/association/presse/mia.png",
     lien: "https://www.miamarket.it/italiano-wefilmgood-e-nata-la-piattaforma-per-i-videopitch-online-creata-da-maison-des-scenaristes/" },
   { nom: "Groupe PVP", image: "/association/presse/groupe-pvp.png" },
@@ -433,15 +433,17 @@ export const ETAGES: EtageAssociation[] = [
 /**
  * Où mène le logo d'un journal (18/12/2026, Sarah : « il faut directement
  * ouvrir l'article en entier ») : l'article chez le journal s'il est encore
- * en ligne ; sinon sa fiche sur /presse ; sinon rien.
+ * en ligne ; sinon sa page à lui, /presse/<id>, avec le scan (« ne pas ouvrir
+ * la page Ils parlent de nous ») ; sinon rien.
  */
 export function destinationPresse(
   p: { article?: string; lien?: string },
-  articles: { id: string; lien?: string }[],
+  articles: { id: string; lien?: string; pages?: number }[],
 ): { href: string; dehors: boolean } | null {
   const fiche = p.article ? articles.find((a) => a.id === p.article) : undefined;
   const dehors = fiche?.lien ?? p.lien;
   if (dehors) return { href: dehors, dehors: true };
+  if (fiche?.pages) return { href: `/presse/${fiche.id}`, dehors: false };
   if (fiche) return { href: `/presse#${fiche.id}`, dehors: false };
   return null;
 }

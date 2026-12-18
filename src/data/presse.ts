@@ -2,9 +2,10 @@
  * Les articles de presse sur la Maison des Scénaristes et WeFilmGood
  * (26/11/2026, Sarah). Sarah les donne un à un.
  *
- * On ne recopie pas les articles : les journaux interdisent la reproduction
- * sans autorisation (mention de News Tank). Pour chacun : le journal, la
- * date, le titre, un court résumé et une ou deux citations courtes.
+ * Pour chacun : le journal, la date, le titre, un court résumé et une ou deux
+ * citations courtes. Depuis le 18/12/2026, à la demande de Sarah, le scan de
+ * l'article est aussi en ligne quand on l'a (`pages`) : elle assume la
+ * reproduction, News Tank compris.
  */
 export type ArticlePresse = {
   /** Identifiant stable, pour la roue des titres. */
@@ -21,11 +22,51 @@ export type ArticlePresse = {
   citations?: string[];
   /** Le lien vers l'article en ligne, s'il existe encore. */
   lien?: string;
+  /**
+   * Nombre de pages du scan de l'article, rangées dans
+   * public/presse/scans/<id>/01.webp, 02.webp… (18/12/2026, Sarah : « Mets
+   * les scans en ligne, News Tank aussi »). Originaux : Drive de la Maison,
+   * copie dans ~/imports/presse-maison/articles/.
+   */
+  pages?: number;
 };
+
+/** Les adresses des pages du scan d'un article, dans l'ordre. */
+export function scansDe(a: ArticlePresse): string[] {
+  return Array.from({ length: a.pages ?? 0 }, (_, i) => `/presse/scans/${a.id}/${String(i + 1).padStart(2, "0")}.webp`);
+}
 
 export const ARTICLES_PRESSE: ArticlePresse[] = [
   {
+    id: "glam-night-2012-05",
+    pages: 1,
+    journal: "Glam’Night",
+    date: "2012-05",
+    titre: "La Maison des Scénaristes",
+    resume: "Présentation de la Maison des Scénaristes et de son pavillon au Festival de Cannes 2012.",
+  },
+  {
+    id: "technikart-2014-05",
+    pages: 3,
+    journal: "Technikart",
+    date: "2014-05",
+    titre: "Partenariat Technikart Cannes 2014",
+    resume:
+      "Le quotidien de Technikart à Cannes annonce les rencontres du Pavillon des Scénaristes dans ses numéros des 16, 19 et 20 mai 2014.",
+  },
+  {
+    id: "20-minutes-2014-05-19",
+    pages: 1,
+    journal: "20 minutes",
+    date: "2014-05-19",
+    titre: "Une fiction affranchie de la vision documentaire",
+    auteur: "Stéphane Leblanc",
+    resume:
+      "Article sur le film Saint Laurent : son scénariste, Thomas Bidegain, est rencontré avant un débat professionnel à la Maison des Scénaristes.",
+  },
+  {
     id: "news-tank-2015-06-01",
+    pages: 5,
     journal: "News Tank Digital",
     date: "2015-06-01",
     titre: "« L’idée est d’inverser un peu le système »",
@@ -40,6 +81,7 @@ export const ARTICLES_PRESSE: ArticlePresse[] = [
   },
   {
     id: "metro-2012-05-22",
+    pages: 1,
     journal: "Métro",
     date: "2012-05-22",
     titre: "Les scénaristes ont leur rendez-vous",
@@ -49,6 +91,7 @@ export const ARTICLES_PRESSE: ArticlePresse[] = [
   },
   {
     id: "wggb-2013-06-04",
+    pages: 2,
     journal: "WGGB",
     date: "2013-06-04",
     titre: "Pitching at Cannes",
@@ -58,6 +101,7 @@ export const ARTICLES_PRESSE: ArticlePresse[] = [
   },
   {
     id: "planete-info-2013-09-20",
+    pages: 6,
     journal: "Planète Info",
     date: "2013-09-20",
     titre: "Le scénariste à Cannes : un étrange animal ?",
@@ -67,6 +111,7 @@ export const ARTICLES_PRESSE: ArticlePresse[] = [
   },
   {
     id: "le-film-francais-2014-05",
+    pages: 1,
     journal: "Le Film français",
     date: "2014-05",
     titre: "La Maison des Scénaristes organise le Pavillon des Scénaristes",
@@ -75,6 +120,7 @@ export const ARTICLES_PRESSE: ArticlePresse[] = [
   },
   {
     id: "france-3-auvergne-2015-02-02",
+    pages: 6,
     journal: "France 3 Auvergne",
     date: "2015-02-02",
     titre: "Le long parcours du court au long",
@@ -84,6 +130,7 @@ export const ARTICLES_PRESSE: ArticlePresse[] = [
   },
   {
     id: "la-montagne-2015-02-03",
+    pages: 1,
     journal: "La Montagne",
     date: "2015-02-03",
     titre: "Quand Krawczyk dormait chez l’habitant",
@@ -92,6 +139,7 @@ export const ARTICLES_PRESSE: ArticlePresse[] = [
   },
   {
     id: "ecran-total-2015-05",
+    pages: 1,
     journal: "Écran total",
     date: "2015-05",
     titre: "Le scénario avant tout",
@@ -111,6 +159,7 @@ export const ARTICLES_PRESSE: ArticlePresse[] = [
   },
   {
     id: "ctvm-2016-04-27",
+    pages: 1,
     journal: "CTVM",
     date: "2016-04-27",
     titre: "Yanie Dupont-Hébert au Pavillon international des scénaristes de Cannes",
