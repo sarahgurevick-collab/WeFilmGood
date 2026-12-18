@@ -46,7 +46,7 @@ photo, paiement), app. renvoyé vers www vers 10 h. Reste : la partie « Dans le
 - **Certificat de wefilmgood.com chez o2switch (avant le 11/02/2027)** : il couvre aussi www, parti ailleurs, donc son
   renouvellement échouerait. Le refaire pour wefilmgood.com SEUL (cPanel → Let's Encrypt, décocher www). Regarder
   aussi le nom utilisé par les logiciels d'email.
-- Google Search Console : envoyer `https://www.wefilmgood.com/sitemap.xml`.
+- FAIT le 18/12 : Google Search Console (propriété Domaine wefilmgood.com, sitemap envoyé ; ligne TXT google-site-verification à garder chez o2switch).
 - Remettre le TTL à 14400.
 - Ne jamais retirer les renvois (app., /assets, src/data/anciennes-adresses.ts).
 - `scripts/renvoi-ancien-site.htaccess` ne sert plus : l'ancien www ne passe plus par o2switch.
