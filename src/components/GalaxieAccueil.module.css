@@ -75,6 +75,7 @@
 }
 
 .phraseMetier,
+.phrasePro,
 .phraseCinefan {
   margin: 0;
   text-align: center;
@@ -97,6 +98,7 @@
   animation: phrase-arrive 0.35s ease;
 }
 
+.phrasePro,
 .phraseCinefan {
   text-wrap: pretty;
 }

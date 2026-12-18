@@ -218,8 +218,6 @@ export default function GalaxieAccueil({
         <p className={styles.phrase}>
           La plateforme de rencontres Auteurs, Producteurs, Talents fête ses
           10&nbsp;ans&nbsp;!
-          <br />
-          On a plein de nouveautés pour toi.
         </p>
         </FeuArtificeAuPassage>
         {projet && (
@@ -360,9 +358,16 @@ export default function GalaxieAccueil({
       </div>
 
       <div className={styles.bas}>
-        {/* Côté Pro : la case email. Un texte explicatif viendra au-dessus
-            (18/12, Sarah). */}
+        {/* Côté Pro : le texte explicatif de Sarah (18/12), qui remplace
+            « On a plein de nouveautés pour toi. » sous le titre, puis la case
+            email. Avant : étiquette accueil-avant-texte-tu-es-scenariste. */}
         <div className={`${styles.volet} ${cote === "pro" ? "" : styles.voletCache}`}>
+          <p className={styles.phrasePro}>
+            Tu es scénariste, réalisateur, producteur, compositeur, romancier, auteur de théâtre,
+            auteur de BD, comédien, monteur, directeur photo, chef décorateur, sound designer,
+            animateur 2D/3D, créateur SFX&nbsp;/&nbsp;IA… Découvre toutes les nouveautés pour
+            proposer tes projets, découvrir des pépites et y collaborer.
+          </p>
           {visiteur && (
             <div onFocus={arreterTour} onBlur={() => reprendreTour(REPRISE_MS)}>
               <CaseEmailAvion
