@@ -58,6 +58,25 @@ export default async function FichesAValiderPage() {
     .order("submitted_at", { ascending: true })
     .returns<PendingReport[]>();
 
+  // La note que Sarah a mise dans son brouillon (Enregistrer), s'il y en a
+  // un : c'est celle de la fiche ouverte et celle qui sera publiée. La liste
+  // montrait celle du lecteur, d'où 139 ici et 140 sur la fiche (18/12, Sarah :
+  // « Normalement cela devrait être la même note »).
+  const idsEnAttente = (pendingReports ?? []).map((r) => r.id);
+  const { data: brouillons } = idsEnAttente.length
+    ? await supabase
+        .from("fiches_brouillons_admin")
+        .select("reading_report_id, score")
+        .in("reading_report_id", idsEnAttente)
+        .returns<{ reading_report_id: string; score: number | null }[]>()
+    : { data: null };
+  const noteBrouillon = new Map(
+    (brouillons ?? [])
+      .filter((b) => b.score != null)
+      .map((b) => [b.reading_report_id, b.score as number]),
+  );
+  const noteAffichee = (r: PendingReport) => noteBrouillon.get(r.id) ?? r.score;
+
   // Les fiches de WFG 1 rendues mais pas encore relues (statut 1, migration
   // 0071). Elles se relisent sur l'ancien site jusqu'à la bascule : on les
   // montre ici pour que la file d'attente soit complète.
@@ -163,8 +182,8 @@ export default async function FichesAValiderPage() {
                 <td>{formatCourt(r.project?.format)}</td>
                 <td>{r.reader?.full_name ?? "—"}</td>
                 <td>
-                  {r.score ?? "—"} / 200
-                  {r.labellise && (
+                  {noteAffichee(r) ?? "—"} / 200
+                  {(noteAffichee(r) ?? 0) > 150 && (
                     <span className={adminStyles.badge}>Labellise</span>
                   )}
                 </td>
