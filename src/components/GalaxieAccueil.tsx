@@ -358,16 +358,13 @@ export default function GalaxieAccueil({
       </div>
 
       <div className={styles.bas}>
-        {/* Côté Pro : le texte explicatif de Sarah (18/12), qui remplace
-            « On a plein de nouveautés pour toi. » sous le titre, puis la case
-            email. Avant : étiquette accueil-avant-texte-tu-es-scenariste. */}
+        {/* Côté Pro : la case email, puis le texte « qui nous sommes », monté
+            de la partie blanche (18/12, Sarah : « ce texte appartient à la
+            page hero et participe à l'envie de nous rejoindre »). Il passe
+            sous la case pour qu'elle ne descende pas. Avant, le texte « Tu
+            es scénariste… » au-dessus de la case : étiquette
+            accueil-avant-manifeste-dans-le-hero. */}
         <div className={`${styles.volet} ${cote === "pro" ? "" : styles.voletCache}`}>
-          <p className={styles.phrasePro}>
-            Tu es scénariste, réalisateur, producteur, comédien, compositeur, romancier, auteur de
-            théâtre, auteur de BD, monteur, directeur photo, chef décorateur, sound designer,
-            animateur 2D/3D, créateur SFX&nbsp;/&nbsp;IA… Découvre toutes les nouveautés pour
-            proposer tes projets, découvrir des pépites et y collaborer.
-          </p>
           {visiteur && (
             <div onFocus={arreterTour} onBlur={() => reprendreTour(REPRISE_MS)}>
               <CaseEmailAvion
@@ -382,6 +379,13 @@ export default function GalaxieAccueil({
               />
             </div>
           )}
+          <p className={styles.phrasePro}>
+            Nous recherchons des histoires qui réinventent le monde, qui nous grandissent et nous
+            rassemblent. Sois rebelle, lanceur d’alerte, visionnaire, salvateur, atypique, poétique,
+            eco-warrior, anticonformiste, «&nbsp;badass&nbsp;»,... Comédies, films de genre,
+            documentaires... Quel que soit l’imaginaire. C’est à toi créateur, producteur, comédien,
+            compositeur, financier de le mettre en image pour le transmettre au public
+          </p>
         </div>
 
         {/* Côté CinéFan : la phrase de Sarah, qui ne change pas. L'adresse

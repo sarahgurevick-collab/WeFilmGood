@@ -110,13 +110,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
             <span className={styles.rouge}>We</span>Film<span className={styles.rouge}>Good</span>&nbsp;!
           </span>
         </h2>
-        <p className={styles.manifeste}>
-          Nous recherchons des histoires qui réinventent le monde, qui nous grandissent et nous
-          rassemblent. Sois rebelle, lanceur d’alerte, visionnaire, salvateur, atypique, poétique,
-          eco-warrior, anticonformiste, «&nbsp;badass&nbsp;»,... Comédies, films de genre,
-          documentaires... Quel que soit l’imaginaire. C’est à toi créateur, producteur, comédien,
-          compositeur, financier de le mettre en image pour le transmettre au public
-        </p>
+        {/* Le texte « Nous recherchons des histoires… » est monté dans la
+            galaxie, sous la case email du côté Pro (18/12, Sarah). */}
         {/* « Rejoins-nous » (03/12, Sarah) : revient à créer son profil. */}
         {/* En constellation bleue (03/12, Sarah) ; les autres boutons de
             l'accueil restent en nébuleuse. */}
