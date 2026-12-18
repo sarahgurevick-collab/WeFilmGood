@@ -23,6 +23,21 @@ export const metadata = { title: "Ils témoignent" };
    métier sous chaque photo. Elle reste anonyme »). */
 const METIERS: Record<string, string> = { auteur: "Auteur", producteur: "Producteur", talent: "Talent" };
 
+/**
+ * Le prénom seul (18/12, Sarah : « Oui, le prénom ») : le nom de famille ne
+ * quitte pas le serveur. Le prénom est le premier mot du nom, sauf écrit
+ * « NOM Prénom » ; il est remis en forme (« JEAN-FRANÇOIS » → « Jean-François »).
+ */
+function prenomDe(nom: string | null): string | null {
+  const mots = (nom ?? "").trim().split(/\s+/).filter(Boolean);
+  if (mots.length === 0) return null;
+  const enMajuscules = (m: string) => m.length > 2 && m === m.toUpperCase() && m !== m.toLowerCase();
+  const brut = mots.length > 1 && enMajuscules(mots[0]) && !enMajuscules(mots[1]) ? mots[1] : mots[0];
+  return brut
+    .toLocaleLowerCase("fr-FR")
+    .replace(/(^|[-'’])(\p{L})/gu, (_, avant: string, lettre: string) => avant + lettre.toLocaleUpperCase("fr-FR"));
+}
+
 export default async function IlsTemoignentPage() {
   const supabase = await createClient();
   const [
@@ -34,8 +49,8 @@ export default async function IlsTemoignentPage() {
     supabase.auth.getUser(),
     supabase
       .from("temoignages_publics")
-      .select("id, avatar_url, testimonial, categorie")
-      .returns<{ id: string; avatar_url: string | null; testimonial: string | null; categorie: string | null }[]>(),
+      .select("id, nom, avatar_url, testimonial, categorie")
+      .returns<{ id: string; nom: string | null; avatar_url: string | null; testimonial: string | null; categorie: string | null }[]>(),
   ]);
   const membres = (temoignages ?? []).filter((t) => t.testimonial?.trim());
 
@@ -57,6 +72,7 @@ export default async function IlsTemoignentPage() {
         {membres.map((t) => {
           const photo = photoNette(t.avatar_url);
           const metier = t.categorie ? METIERS[t.categorie] : undefined;
+          const prenom = prenomDe(t.nom);
           return (
             <li key={t.id} className={styles.carte}>
               {photo ? (
@@ -65,6 +81,7 @@ export default async function IlsTemoignentPage() {
               ) : (
                 <span className={`${styles.photo} ${styles.sansPhoto}`} aria-hidden="true" />
               )}
+              {prenom && <p className={styles.prenom}>{prenom}</p>}
               {metier && <p className={styles.metier}>{metier}</p>}
               <p className={styles.texte}>&laquo;&nbsp;{ponctuationCollee(t.testimonial?.trim() ?? "")}&nbsp;&raquo;</p>
             </li>

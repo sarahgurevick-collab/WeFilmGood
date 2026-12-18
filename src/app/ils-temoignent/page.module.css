@@ -62,7 +62,14 @@
   font-weight: 800;
 }
 
-/* Le métier d'un membre, à la place du nom. */
+/* Le prénom d'un membre, seul. */
+.prenom {
+  margin: 0 0 2px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* Le métier d'un membre, sous son prénom. */
 .metier {
   margin: 0 0 10px;
   font-size: 13px;
