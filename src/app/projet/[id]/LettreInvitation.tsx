@@ -1,12 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Caveat } from "next/font/google";
+import { caveat } from "@/polices";
 import { envol } from "@/lib/avion-papier";
 import formStyles from "@/components/form.module.css";
 import styles from "./LettreInvitation.module.css";
 
-const caveat = Caveat({ subsets: ["latin"], weight: ["500", "600"] });
 
 const ROUGE = "#da2c25";
 

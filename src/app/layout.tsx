@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito } from "next/font/google";
+import { nunito as sans } from "@/polices";
 import ChampsManquantsVisibles from "@/components/ChampsManquantsVisibles";
 import ContactOuAssistant from "@/components/ContactOuAssistant";
 import FlecheHaut from "@/components/FlecheHaut";
@@ -8,13 +8,6 @@ import HorsAdmin from "@/components/HorsAdmin";
 import InviterInstallation from "@/components/InviterInstallation";
 import PoussiereBoutons from "@/components/PoussiereBoutons";
 import "./globals.css";
-
-const sans = Nunito({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   // Le titre affiché par Google et dans l'onglet (texte de Sarah, 13/12/2026).

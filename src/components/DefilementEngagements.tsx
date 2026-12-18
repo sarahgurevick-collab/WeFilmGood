@@ -1,6 +1,6 @@
 "use client";
 
-import { Fredoka } from "next/font/google";
+import { fredoka as lettrage } from "@/polices";
 import { useEffect, useRef } from "react";
 import LogoComplet from "./LogoComplet";
 import styles from "./DefilementEngagements.module.css";
@@ -20,7 +20,6 @@ import styles from "./DefilementEngagements.module.css";
  */
 /* Le lettrage du logo : Fredoka en gras est la police la plus proche
    (bouts arrondis, « M » pointu). Tout en minuscules (25/09). */
-const lettrage = Fredoka({ subsets: ["latin"], weight: "700" });
 
 const PANNEAUX = [
   { cle: "wfg", fond: "#DA2C25", texte: "#fff", mot: null },

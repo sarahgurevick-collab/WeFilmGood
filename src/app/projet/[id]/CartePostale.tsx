@@ -1,10 +1,9 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Caveat } from "next/font/google";
+import { caveat } from "@/polices";
 import styles from "./CartePostale.module.css";
 
-const caveat = Caveat({ subsets: ["latin"], weight: ["500", "600"] });
 
 const MESSAGES: Record<string, string> = {
   adresse: "Cette adresse email n'est pas valide.",

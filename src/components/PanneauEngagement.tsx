@@ -1,6 +1,6 @@
 "use client";
 
-import { Fredoka } from "next/font/google";
+import { fredoka as lettrage } from "@/polices";
 import { useRef } from "react";
 import { ENGAGEMENTS } from "@/lib/engagements";
 import { useEngagement } from "@/lib/useEngagement";
@@ -15,7 +15,6 @@ import styles from "./PanneauEngagement.module.css";
  * — rien sous le logo sur le rouge, qui est WeFilmGood tout court.
  * Page d'avant : étiquette git « connexion-avant-panneau ».
  */
-const lettrage = Fredoka({ subsets: ["latin"], weight: "700" });
 
 export default function PanneauEngagement() {
   const bloc = useRef<HTMLDivElement>(null);

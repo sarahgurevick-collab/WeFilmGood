@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Pacifico } from "next/font/google";
+import { pacifico as manuscrite } from "@/polices";
 import { ENGAGEMENTS } from "@/lib/engagements";
 import type { MotCle } from "@/app/galaxies/actions";
 import styles from "./NuageDisque.module.css";
@@ -19,7 +19,6 @@ import styles from "./NuageDisque.module.css";
  * s'ajuste pour que tous les mots trouvent leur place.
  */
 
-const manuscrite = Pacifico({ subsets: ["latin"], weight: "400", display: "swap" });
 
 // Le nuage, dessiné sur une grille de 100 × 64 (comme NuageCouleurs) et
 // agrandi pour que les mots y soient lisibles : une base arrondie (une gélule)
