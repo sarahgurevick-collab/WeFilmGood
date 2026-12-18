@@ -81,6 +81,9 @@ const CATEGORIES = [
   },
 ];
 
+/** Les métiers nommés dans « Je suis… », ceux de l'animation de l'accueil. */
+const METIERS_JE_SUIS = ["realisateur", "comedien", "compositeur"];
+
 const LANGUES_PRINCIPALES = ["fr", "en"];
 
 export default function ProfilEnLigne({
@@ -291,6 +294,25 @@ export default function ProfilEnLigne({
     signe("metiers", retour);
   };
 
+  // ---- « Je suis… » nomme aussi les trois métiers de l'accueil (18/12/2026,
+  // Sarah : « pour que cela colle avec l'animation »). Réalisateur, Comédien
+  // et Compositeur rangent le membre parmi les talents et cochent le métier ;
+  // « Autre métier » déroule les autres métiers.
+  const [autreMetierOuvert, setAutreMetierOuvert] = useState(
+    (donnees.category ?? choixPropose) === "talent" && !METIERS_JE_SUIS.some((m) => donnees.metiers.includes(m)),
+  );
+  const choisirMetier = (slug: string) => {
+    const dejaTalent = choix === "talent";
+    if (!dejaTalent) choisir("talent");
+    setAutreMetierOuvert(false);
+    // Déjà talent : le bouton coche et décoche. Sinon il coche seulement.
+    if (dejaTalent || !metiers.includes(slug)) void toucherMetier(slug);
+  };
+  const choisirAutreMetier = () => {
+    if (choix !== "talent") choisir("talent");
+    setAutreMetierOuvert(true);
+  };
+
   const [langues, setLangues] = useState<string[]>(donnees.langues);
   const [autresLangues, setAutresLangues] = useState(donnees.langues.some((l) => !LANGUES_PRINCIPALES.includes(l)));
   const toucherLangue = async (code: string) => {
@@ -428,8 +450,24 @@ export default function ProfilEnLigne({
           marque={ouverte === "categorie" ? null : marque("categorie")}
         >
           <div className={p.ovales}>
-            {CATEGORIES.map((c) => ovale(choix === c.value, c.label, () => choisir(c.value), c.value))}
+            {CATEGORIES.filter((c) => c.value !== "talent").map((c) =>
+              ovale(choix === c.value, c.label, () => { setAutreMetierOuvert(false); choisir(c.value); }, c.value),
+            )}
+            {METIERS_JE_SUIS.map((m) =>
+              ovale(choix === "talent" && metiers.includes(m), libellesMetiers[m] ?? m, () => choisirMetier(m), `je-${m}`),
+            )}
+            {ovale(
+              choix === "talent" && (autreMetierOuvert || !METIERS_JE_SUIS.some((m) => metiers.includes(m))),
+              "Autre métier",
+              choisirAutreMetier,
+              "je-autre",
+            )}
           </div>
+          {choix === "talent" && autreMetierOuvert && (
+            <div className={p.ovales}>
+              {METIERS_SECONDAIRES.map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), `je-${m}`))}
+            </div>
+          )}
           {choix && <p className={p.gris}>{CATEGORIES.find((c) => c.value === choix)?.hint}</p>}
           {proChoisi && (
             <label className={s.sousChamp}>
