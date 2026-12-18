@@ -21,6 +21,7 @@ import { createClient } from "@/lib/supabase/server";
 import CaseEmailAvion from "@/components/CaseEmailAvion";
 import styles from "./page.module.css";
 import { photoNette } from "@/lib/photo";
+import { ponctuationCollee } from "@/lib/ponctuation";
 
 // Le couloir du Wall of Fame : l'affiche quand on l'a, sinon l'image. Le
 // titre, l'auteur et le palmarès servent à la fiche ouverte au clic.
@@ -50,7 +51,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
     src: photoNette(t.avatar_url),
     // Témoignages anonymes (04/11, Sarah) : la photo reste, le nom ne quitte plus le serveur.
     alt: "Membre WeFilmGood",
-    description: t.testimonial ?? undefined,
+    description: t.testimonial ? ponctuationCollee(t.testimonial) : undefined,
   }));
   // Les cinéastes qui soutiennent WFG (13/11, Sarah) : les huit messages de
   // l'accueil de WFG 1 rejoignent la sphère, signés, répartis parmi les
@@ -64,7 +65,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
       alt: s.nom,
       titre: s.nom,
       credits: s.credits,
-      description: s.citation,
+      description: ponctuationCollee(s.citation),
     });
   });
 

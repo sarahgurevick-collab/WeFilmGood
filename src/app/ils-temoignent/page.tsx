@@ -1,6 +1,7 @@
 import PageShell from "@/components/PageShell";
 import { SOUTIENS_CINEASTES } from "@/data/soutiensCineastes";
 import { photoNette } from "@/lib/photo";
+import { ponctuationCollee } from "@/lib/ponctuation";
 import { createClient } from "@/lib/supabase/server";
 import styles from "./page.module.css";
 
@@ -47,7 +48,7 @@ export default async function IlsTemoignentPage() {
             <img className={styles.photo} src={s.image} alt="" loading="lazy" />
             <p className={styles.nom}>{s.nom}</p>
             <p className={styles.credits}>{s.credits}</p>
-            <p className={styles.texte}>&laquo;&nbsp;{s.citation}&nbsp;&raquo;</p>
+            <p className={styles.texte}>&laquo;&nbsp;{ponctuationCollee(s.citation)}&nbsp;&raquo;</p>
           </li>
         ))}
       </ul>
@@ -65,7 +66,7 @@ export default async function IlsTemoignentPage() {
                 <span className={`${styles.photo} ${styles.sansPhoto}`} aria-hidden="true" />
               )}
               {metier && <p className={styles.metier}>{metier}</p>}
-              <p className={styles.texte}>&laquo;&nbsp;{t.testimonial?.trim()}&nbsp;&raquo;</p>
+              <p className={styles.texte}>&laquo;&nbsp;{ponctuationCollee(t.testimonial?.trim() ?? "")}&nbsp;&raquo;</p>
             </li>
           );
         })}
