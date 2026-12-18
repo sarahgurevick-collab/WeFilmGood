@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PRESSE } from "@/data/association";
+import { destinationPresse, PRESSE } from "@/data/association";
+import { ARTICLES_PRESSE } from "@/data/presse";
 import { PARTENAIRES } from "@/data/partenaires";
 import BarreNav from "@/components/BarreNav";
 import AnneauChiffres from "@/components/AnneauChiffres";
@@ -296,13 +297,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         <ul className={styles.logosPresse}>
           {PRESSE.map((p) => (
             <li key={p.image}>
-              {/* Le logo ouvre l'article de ce journal sur /presse (18/12,
-                  Sarah) ; sans article connu, il reste une image. */}
-              {p.article ? (
-                <Link href={`/presse?article=${p.article}`} aria-label={`${p.nom} : lire l’article`}>
+              {/* Le logo ouvre directement l'article chez le journal (18/12,
+                  Sarah) ; s'il n'est plus en ligne, sa fiche sur /presse ;
+                  sans article connu, il reste une image. */}
+              {destinationPresse(p, ARTICLES_PRESSE) ? (
+                <a
+                  href={destinationPresse(p, ARTICLES_PRESSE)!.href}
+                  {...(destinationPresse(p, ARTICLES_PRESSE)!.dehors ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  aria-label={`${p.nom} : lire l’article`}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.image} alt="" title={p.nom} loading="lazy" />
-                </Link>
+                </a>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.image} alt={p.nom} title={p.nom} loading="lazy" />

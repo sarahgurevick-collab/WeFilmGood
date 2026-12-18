@@ -126,7 +126,9 @@ export const RENCONTRES: { image: string; legende: string }[] = [
 /* `article` : l'identifiant de l'article de ce journal sur la page /presse
    (src/data/presse.ts). Le logo y mène ; sans article, il reste une image
    (18/12/2026, Sarah : « on clique et il ne se passe rien »). */
-export const PRESSE: { nom: string; image: string; article?: string }[] = [
+/* `lien` : pour un journal sans fiche sur /presse, l'adresse de l'article
+   chez lui (relevé du 13/12 de maisondesscenaristes.org). */
+export const PRESSE: { nom: string; image: string; article?: string; lien?: string }[] = [
   { nom: "Le Devoir", image: "/association/presse/le-devoir.png", article: "le-devoir-2019-01-30" },
   { nom: "CTVM", image: "/association/presse/ctvm.png", article: "ctvm-2016-04-27" },
   { nom: "La Presse", image: "/association/presse/la-presse.png", article: "la-presse-2018-05-05" },
@@ -141,16 +143,20 @@ export const PRESSE: { nom: string; image: string; article?: string }[] = [
   { nom: "Écran total", image: "/association/presse/ecran-total.png", article: "ecran-total-2015-05" },
   { nom: "Technikart", image: "/association/presse/technikart.png" },
   { nom: "Radio-Canada", image: "/association/presse/radio-canada.png", article: "radio-canada-2016-05-21" },
-  { nom: "Le Journal de Montréal", image: "/association/presse/journal-de-montreal.png" },
+  { nom: "Le Journal de Montréal", image: "/association/presse/journal-de-montreal.png",
+    lien: "https://www.journaldemontreal.com/2016/04/26/la-realisatrice-yanie-dupont-hebert-sera-a-cannes" },
   { nom: "Métro", image: "/association/presse/metro.png", article: "metro-2012-05-22" },
   { nom: "La Montagne", image: "/association/presse/la-montagne.png", article: "la-montagne-2015-02-03" },
   { nom: "News Tank Culture", image: "/association/presse/news-tank.png", article: "news-tank-2015-06-01" },
-  { nom: "médiaClub", image: "/association/presse/mediaclub.png" },
+  { nom: "médiaClub", image: "/association/presse/mediaclub.png",
+    lien: "https://www.mediaclub.fr/actualites/la-maison-des-scenaristes-lance-wefilmgood-2" },
   { nom: "La Ruche Media", image: "/association/presse/la-ruche-media.png", article: "la-ruche-media-2015-10-14" },
-  { nom: "Ciné-Woman", image: "/association/presse/cine-woman.png" },
+  { nom: "Ciné-Woman", image: "/association/presse/cine-woman.png",
+    lien: "http://www.cine-woman.fr/new-territories/" },
   { nom: "Planète Info", image: "/association/presse/planete-info.png", article: "planete-info-2013-09-20" },
   { nom: "Glam'Night", image: "/association/presse/glam-night.png" },
-  { nom: "MIA", image: "/association/presse/mia.png" },
+  { nom: "MIA", image: "/association/presse/mia.png",
+    lien: "https://www.miamarket.it/italiano-wefilmgood-e-nata-la-piattaforma-per-i-videopitch-online-creata-da-maison-des-scenaristes/" },
   { nom: "Groupe PVP", image: "/association/presse/groupe-pvp.png" },
   { nom: "SEEbiz", image: "/association/presse/seebiz.png" },
   { nom: "Informativa", image: "/association/presse/informativa.png" },
@@ -423,3 +429,19 @@ export const ETAGES: EtageAssociation[] = [
   { id: "producteurs", nom: "Les Producteurs", titre: "Les Producteurs qui nous font confiance", image: "/association/rencontres/16.jpg", alt: "Les rencontres à Paris Courts Devant" },
   { id: "contact", nom: "Contact", titre: "Contact", texte: "Travaillons ensemble pour voir nos scripts sur les écrans !", image: "/association/rencontres/09.jpg", alt: "Une rencontre auteur-producteur au Festival de Cannes" },
 ];
+
+/**
+ * Où mène le logo d'un journal (18/12/2026, Sarah : « il faut directement
+ * ouvrir l'article en entier ») : l'article chez le journal s'il est encore
+ * en ligne ; sinon sa fiche sur /presse ; sinon rien.
+ */
+export function destinationPresse(
+  p: { article?: string; lien?: string },
+  articles: { id: string; lien?: string }[],
+): { href: string; dehors: boolean } | null {
+  const fiche = p.article ? articles.find((a) => a.id === p.article) : undefined;
+  const dehors = fiche?.lien ?? p.lien;
+  if (dehors) return { href: dehors, dehors: true };
+  if (fiche) return { href: `/presse#${fiche.id}`, dehors: false };
+  return null;
+}

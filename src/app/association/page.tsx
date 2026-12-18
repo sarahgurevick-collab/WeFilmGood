@@ -11,10 +11,12 @@ import {
   FILMS,
   HISTOIRE,
   PRESSE,
+  destinationPresse,
   PRODUCTEURS,
   RENCONTRES,
   WALL_OF_FAME,
 } from "@/data/association";
+import { ARTICLES_PRESSE } from "@/data/presse";
 import { createClient } from "@/lib/supabase/server";
 import styles from "./page.module.css";
 
@@ -148,11 +150,15 @@ export default async function AssociationPage() {
           <ul className={styles.presse}>
             {PRESSE.map((p) => (
               <li key={p.nom}>
-                {p.article ? (
-                  <Link href={`/presse?article=${p.article}`} aria-label={`${p.nom} : lire l’article`}>
+                {destinationPresse(p, ARTICLES_PRESSE) ? (
+                  <a
+                    href={destinationPresse(p, ARTICLES_PRESSE)!.href}
+                    {...(destinationPresse(p, ARTICLES_PRESSE)!.dehors ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    aria-label={`${p.nom} : lire l’article`}
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.image} alt="" title={p.nom} loading="lazy" />
-                  </Link>
+                  </a>
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.image} alt={p.nom} title={p.nom} loading="lazy" />
