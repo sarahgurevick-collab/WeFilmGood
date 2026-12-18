@@ -35,7 +35,7 @@ function couleurDe(hex: string): Couleur {
 // La vitesse du globe quand il tourne seul : un tour en une minute environ.
 const PAS = 0.0018;
 // Combien de temps la carte reste après un toucher du doigt.
-const DUREE_TOUCHER = 4000;
+const DUREE_TOUCHER = 6000;
 
 /** L'angle du globe qui met ce point de la Terre face à nous. */
 function anglesDe([lat, lng]: [number, number]): [number, number] {
@@ -201,7 +201,11 @@ export default function GlobePays({
       quitter();
       tire = { x: e.clientX, y: e.clientY, phi, theta };
     };
-    const sortie = () => {
+    const sortie = (e: PointerEvent) => {
+      // Au doigt, « sortir » arrive dès qu'on lève le doigt, juste après le
+      // toucher : la carte se refermait aussitôt (18/12, Sarah : « on n'a
+      // pas le temps de rien voir »). Elle part seule, après son délai.
+      if (e.pointerType === "touch") return;
       dessus = false;
       quitter();
     };
