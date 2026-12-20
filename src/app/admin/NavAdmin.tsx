@@ -30,6 +30,8 @@ const PAGES = [
   { href: "/admin/photos", libelle: "Photos" },
   { href: "/admin/profils-en-double", libelle: "Profils en double" },
   { href: "/admin/sans-pays", libelle: "Profils sans pays" },
+  // Les adresses que la relance des talents d'équipe n'a pas pu joindre (20/12, Sarah).
+  { href: "/admin/talents-injoignables", libelle: "Talents injoignables" },
   // Les CinéFans : l'écran des membres déjà filtré, les plus récents en haut (09/12, Sarah).
   { href: "/admin/membres?metier=Cin%C3%A9Fan", libelle: "CinéFans" },
   // Les professionnels de WFG 1 jamais validés, rangés CinéFans : à trancher (16/12, Sarah).
