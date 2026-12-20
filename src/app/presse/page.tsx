@@ -33,8 +33,11 @@ export default async function PressePage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Le plus récent en premier.
-  const articles = [...ARTICLES_PRESSE].sort((a, b) => b.date.localeCompare(a.date));
+  // D'abord les trois articles que Sarah veut en haut (20/12/2026 : Technikart,
+  // 20 minutes, Métro), dans cet ordre ; puis les autres, le plus récent en premier.
+  const EN_TETE = ["technikart-2014-05", "20-minutes-2014-05-19", "metro-2012-05-22"];
+  const rang = (id: string) => (EN_TETE.includes(id) ? EN_TETE.indexOf(id) : EN_TETE.length);
+  const articles = [...ARTICLES_PRESSE].sort((a, b) => rang(a.id) - rang(b.id) || b.date.localeCompare(a.date));
   const logoDe = (id: string) => PRESSE.find((p) => p.article === id)?.image;
 
   return (
