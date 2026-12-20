@@ -29,7 +29,7 @@ export default function FilmsAVoir({ films }: { films: FilmAVoir[] }) {
   if (films.length === 0) return null;
   return (
     <section style={{ marginTop: 32 }} aria-labelledby="films-a-voir">
-      <h2 id="films-a-voir">Nous te conseillons ces films</h2>
+      <h2 id="films-a-voir">Nous te suggérons ces films pour nourrir ton projet.</h2>
       <ul style={{ paddingLeft: 18 }}>
         {films.map((f) => (
           <li key={f.id} style={{ marginBottom: 8 }}>
