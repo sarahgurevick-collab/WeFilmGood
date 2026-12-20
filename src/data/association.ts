@@ -171,6 +171,8 @@ export const PRESSE: { nom: string; image: string; article?: string; lien?: stri
   // Tportal, Karla Lulić à la Maison des Scénaristes (« Kuća scenarista »).
   { nom: "Novi list", image: "/association/presse/novi-list.png",
     lien: "https://www.novilist.hr/mozaik/film/hrvatska-kinematografija-na-festivalu-u-cannesu-od-11-do-22-svibnja/" },
+  { nom: "Scena", image: "/association/presse/scena.png",
+    lien: "https://www.scena.hr/televizija/karla-lulic-cannes-film-festival/" },
   { nom: "Prigorski.hr", image: "/association/presse/prigorski.png",
     lien: "https://prigorski.hr/hrvatski-kratkometrazni-projekt-na-radionici-u-clermont-ferrandu/" },
 ];
