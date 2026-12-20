@@ -55,6 +55,15 @@ export const ARTICLES_PRESSE: ArticlePresse[] = [
       "Le quotidien de Technikart à Cannes annonce les rencontres du Pavillon des Scénaristes dans ses numéros des 16, 19 et 20 mai 2014.",
   },
   {
+    id: "the-hollywood-reporter-2014-05-16",
+    pages: 1,
+    journal: "The Hollywood Reporter",
+    date: "2014-05-16",
+    titre: "Strike",
+    resume:
+      "Pendant le Festival de Cannes 2014, le quotidien américain raconte les grèves en France et le projet de réforme de l’assurance chômage qui inquiète comédiens, scénaristes et techniciens. Sarah Gurevick, cofondatrice de la Maison des Scénaristes, y est citée.",
+  },
+  {
     id: "20-minutes-2014-05-19",
     pages: 1,
     journal: "20 minutes",

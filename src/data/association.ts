@@ -132,7 +132,7 @@ export const PRESSE: { nom: string; image: string; article?: string; lien?: stri
   // Les huit premiers dans l'ordre voulu par Sarah (20/12/2026).
   { nom: "Cineuropa", image: "/association/presse/cineuropa-couleurs.png", article: "cineuropa-2017-06-15" },
   { nom: "WGGB", image: "/association/presse/wggb.png", article: "wggb-2013-06-04" },
-  { nom: "The Hollywood Reporter", image: "/association/presse/the-hollywood-reporter.png" },
+  { nom: "The Hollywood Reporter", image: "/association/presse/the-hollywood-reporter.png", article: "the-hollywood-reporter-2014-05-16" },
   { nom: "Métro", image: "/association/presse/metro.png", article: "metro-2012-05-22" },
   { nom: "20 minutes", image: "/association/presse/20-minutes.png", article: "20-minutes-2014-05-19" },
   { nom: "Le Film français", image: "/association/presse/le-film-francais.png", article: "le-film-francais-2014-05" },
