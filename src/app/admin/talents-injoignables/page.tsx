@@ -91,6 +91,11 @@ export default async function TalentsInjoignablesPage() {
     .filter((l) => l.project && rates?.has(l.invited_email.toLowerCase()))
     .sort((a, b) => a.project!.title.localeCompare(b.project!.title, "fr"));
 
+  // Le nombre annoncé ne compte que les adresses qui tiennent encore une
+  // place dans une équipe : une adresse corrigée ou retirée depuis l'envoi
+  // reste dans l'historique de Brevo, mais n'a plus rien à faire ici.
+  const nbAdresses = new Set(lignes.map((l) => l.invited_email.toLowerCase())).size;
+
   const porteurs = new Map<string, string>();
   if (admin && lignes.length > 0) {
     const { data } = await admin
@@ -108,7 +113,7 @@ export default async function TalentsInjoignablesPage() {
       ) : (
         <>
           <p style={{ fontSize: 14, opacity: 0.8 }}>
-            {rates.size} adresses de la relance des talents d&apos;équipe n&apos;ont pas reçu l&apos;email. Seul le
+            {nbAdresses} adresses de la relance des talents d&apos;équipe n&apos;ont pas reçu l&apos;email. Seul le
             porteur du projet peut donner une adresse à jour.
           </p>
           <table className={styles.table}>
