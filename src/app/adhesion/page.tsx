@@ -35,7 +35,6 @@ export default async function AdhesionPage({
 
   return (
     <PageShell
-      eyebrow="WeFilmGood"
       title={
         <>
           Adhésion à la Galaxie We<span style={{ color: "#DA2C25" }}>Film</span>

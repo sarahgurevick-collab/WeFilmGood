@@ -51,11 +51,13 @@ export function phraseAdhesion(a: { annuelle: boolean; fin: string | null }): st
     : `Tu es adhérent·e${a.annuelle ? " annuel·le" : ""}`;
 }
 
+// Les 7 € d’avoir ajoutés (20/12, Sarah : « Il faut ajouter les 7€ de crédit »),
+// mêmes mots que la carte à 50 € de l’orbite.
 export async function phraseAdherent(supabase: SupabaseClient, profileId: string): Promise<string | null> {
   const a = await adhesionEnCours(supabase, profileId);
   if (!a) return null;
   const prix = (centimes: number) => `${centimes / 100} €`;
   return `${phraseAdhesion(a)} : la lecture de ton scénario est à ${prix(
     PRIX_LECTURE_ADHERENT_CENTIMES
-  )} au lieu de ${prix(PRIX_LECTURE_CENTIMES)}.`;
+  )} au lieu de ${prix(PRIX_LECTURE_CENTIMES)}, + 7 € d’avoir à utiliser sur ton prochain dépôt ou à convertir en soleils.`;
 }
