@@ -288,20 +288,18 @@ export default async function DocumentsPage({
         />
 
         <h2 className={styles.sousTitre}>Moodboard</h2>
+        {/* Texte de Sarah du 20/12 (remplace les trois phrases des 22-23/11). */}
         <p className={formStyles.hint}>
-          Des images d&apos;ambiance — références de films qui t&apos;ont inspiré, lumières,
-          lieux, visages — qui donnent le ton de ton film. Le Moodboard peut être consulté par
-          les lecteurs en validant la case au moment du dépôt du projet à la lecture.
+          <strong>Une photo par image :</strong> références de films qui t&apos;ont inspiré, images
+          d&apos;ambiance (lumières, lieux, visages) qui donnent le ton de ton film.
         </p>
-        {/* Phrase validée par Sarah le 22/11 : le cadre est fait pour des photos isolées. */}
         <p className={formStyles.hint}>
-          Une photo par image : évite les pages de dossier qui en regroupent plusieurs.
+          Nous préférons de vraies photos (pas d&apos;IA) : des décors trouvés sur internet ou des
+          images de films qui t&apos;ont inspiré.
         </p>
-        {/* Demande de Sarah du 23/11 : les auteurs déposent des images IA. */}
         <p className={formStyles.hint}>
-          Un Moodboard en images générées par IA vaut mieux que rien, mais nous préférons de
-          vraies photos : des décors trouvés sur internet ou des images de films qui t&apos;ont
-          inspiré.
+          Le Moodboard et les films référence sont consultés par les lecteurs au moment de
+          l&apos;analyse du projet.
         </p>
         {moodboard.length > 0 && (
           <ul className={styles.grilleImages}>
