@@ -175,6 +175,10 @@ export const PRESSE: { nom: string; image: string; article?: string; lien?: stri
     lien: "https://www.scena.hr/televizija/karla-lulic-cannes-film-festival/" },
   { nom: "Prigorski.hr", image: "/association/presse/prigorski.png",
     lien: "https://prigorski.hr/hrvatski-kratkometrazni-projekt-na-radionici-u-clermont-ferrandu/" },
+  // Ajouté par Sarah le 20/12/2026 : la page qui réunit les articles de
+  // FilmFestivals.com sur la Maison (ouverture en 2012, Thomas Bidegain en 2014).
+  { nom: "FilmFestivals.com", image: "/association/presse/filmfestivals.png",
+    lien: "https://www.filmfestivals.com/fr/taxonomy/term/31712" },
 ];
 
 export const CONTACT = {
