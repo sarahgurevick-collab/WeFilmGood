@@ -209,12 +209,12 @@ export default async function ProjetPage({
   // l'équipe comptée ; la base écarte l'auteur, l'administration et les lecteurs.
   // Le nombre de vues n'est donné qu'à l'auteur et à l'administration.
   if (!isOwner) await supabase.rpc("enregistrer_vue", { p_projet: id });
-  // Le nombre de vues n'est plus affiché sur aucune fiche pour l'instant
-  // (Sarah, 20/12/2026 : il n'a de sens que pour les CinéCrush). Les vues
-  // restent comptées : repasser VUES_AFFICHEES à vrai suffit à le remontrer.
-  const VUES_AFFICHEES = false;
+  // Le nombre de vues n'est montré qu'à l'administration, sur toutes les
+  // fiches (Sarah, 20/12/2026 : « UNIQUEMENT pour moi » ; « 0 vue » ferait
+  // peur à l'auteur). La base le donnerait aussi à l'auteur (compter_vues) :
+  // c'est ici qu'on ne le lui demande plus.
   const { data: nbVues } =
-    VUES_AFFICHEES && (isOwner || estAdmin) ? await supabase.rpc("compter_vues", { p_projet: id }) : { data: null };
+    estAdmin === true ? await supabase.rpc("compter_vues", { p_projet: id }) : { data: null };
   // Les sélections de la Maison des Scénaristes (Cannes 2019, PCDV 2022…)
   // et les comédiens envisagés par l'auteur, repris de WFG 1 (28/09) :
   // visibles des membres, et filtres de la recherche avancée.
