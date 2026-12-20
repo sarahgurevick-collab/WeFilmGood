@@ -61,7 +61,7 @@ export const ARTICLES_PRESSE: ArticlePresse[] = [
     date: "2014-05-16",
     titre: "Strike",
     resume:
-      "Pendant le Festival de Cannes 2014, le quotidien américain raconte les grèves en France et le projet de réforme de l’assurance chômage qui inquiète comédiens, scénaristes et techniciens. Sarah Gurevick, cofondatrice de la Maison des Scénaristes, y est citée.",
+      "Pendant le Festival de Cannes 2014, le quotidien américain raconte les grèves en France et le projet de réforme de l’assurance chômage qui inquiète comédiens, scénaristes et techniciens. Sarah Gurevick, cofondatrice de la Maison des Scénaristes, témoigne.",
   },
   {
     id: "20-minutes-2014-05-19",
