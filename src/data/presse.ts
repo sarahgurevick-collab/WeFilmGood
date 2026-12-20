@@ -46,6 +46,15 @@ export const ARTICLES_PRESSE: ArticlePresse[] = [
     resume: "Présentation de la Maison des Scénaristes et de son pavillon au Festival de Cannes 2012.",
   },
   {
+    id: "france-inter-2012-05-20",
+    pages: 1,
+    journal: "France Inter",
+    date: "2012-05-20",
+    titre: "Bulles de Cannes",
+    resume:
+      "Sur son site « Bulles de Cannes », France Inter publie un dessin de Boulet fait pendant la sixième Nuit blanche du scénario, animée par Elie-G. Abécéra à la Maison des Scénaristes.",
+  },
+  {
     id: "technikart-2014-05",
     pages: 3,
     journal: "Technikart",

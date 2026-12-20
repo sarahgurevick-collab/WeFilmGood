@@ -143,7 +143,7 @@ export const PRESSE: { nom: string; image: string; article?: string; lien?: stri
   { nom: "La Presse", image: "/association/presse/la-presse.png", article: "la-presse-2018-05-05" },
   { nom: "Ouest-France", image: "/association/presse/ouest-france.png", article: "ouest-france-2018-05-21" },
   { nom: "France 3 Auvergne", image: "/association/presse/france-3-auvergne.png", article: "france-3-auvergne-2015-02-02" },
-  { nom: "France Inter", image: "/association/presse/france-inter.png" },
+  { nom: "France Inter", image: "/association/presse/france-inter.png", article: "france-inter-2012-05-20" },
   { nom: "Radio-Canada", image: "/association/presse/radio-canada.png", article: "radio-canada-2016-05-21" },
   { nom: "Le Journal de Montréal", image: "/association/presse/journal-de-montreal.png",
     lien: "https://www.journaldemontreal.com/2016/04/26/la-realisatrice-yanie-dupont-hebert-sera-a-cannes" },
