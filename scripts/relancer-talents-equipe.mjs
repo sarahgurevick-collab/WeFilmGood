@@ -72,6 +72,8 @@ function destinataires() {
       where u.raw_user_meta_data->>'imported_from' = 'equipe_wfg1'
         and u.last_sign_in_at is null
         and u.email not like '%@sans-adresse.invalid'
+        -- Seulement les fiches sans nom ni prénom (Sarah, 20/12).
+        and coalesce(pr.first_name, '') = '' and coalesce(pr.full_name, '') = '' and coalesce(pr.display_name, '') = ''
         and not exists (select 1 from public.mailing_desinscriptions d where d.profile_id = u.id)
       group by u.id, u.email, pr.first_name
     ) t`;
