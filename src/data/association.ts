@@ -172,7 +172,8 @@ export const PRESSE: { nom: string; image: string; article?: string; lien?: stri
   { nom: "Novi list", image: "/association/presse/novi-list.png",
     lien: "https://www.novilist.hr/mozaik/film/hrvatska-kinematografija-na-festivalu-u-cannesu-od-11-do-22-svibnja/" },
   { nom: "Scena", image: "/association/presse/scena.png" },
-  { nom: "Prigorski.hr", image: "/association/presse/prigorski.png" },
+  { nom: "Prigorski.hr", image: "/association/presse/prigorski.png",
+    lien: "https://prigorski.hr/hrvatski-kratkometrazni-projekt-na-radionici-u-clermont-ferrandu/" },
 ];
 
 export const CONTACT = {
