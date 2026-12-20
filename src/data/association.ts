@@ -167,7 +167,10 @@ export const PRESSE: { nom: string; image: string; article?: string; lien?: stri
   // (« Kuća scenarista »), Cannes 2016.
   { nom: "Tportal", image: "/association/presse/tportal.png",
     lien: "https://www.tportal.hr/kultura/clanak/hrvatska-kinematografija-na-festivalu-u-cannesu-20160510" },
-  { nom: "Informativa", image: "/association/presse/informativa.png" },
+  // Novi list remplace Informativa (Sarah, 20/12/2026) : même dépêche que
+  // Tportal, Karla Lulić à la Maison des Scénaristes (« Kuća scenarista »).
+  { nom: "Novi list", image: "/association/presse/novi-list.png",
+    lien: "https://www.novilist.hr/mozaik/film/hrvatska-kinematografija-na-festivalu-u-cannesu-od-11-do-22-svibnja/" },
   { nom: "Scena", image: "/association/presse/scena.png" },
   { nom: "Prigorski.hr", image: "/association/presse/prigorski.png" },
 ];
