@@ -158,7 +158,10 @@ export const PRESSE: { nom: string; image: string; article?: string; lien?: stri
   { nom: "Glam'Night", image: "/association/presse/glam-night.png", article: "glam-night-2012-05" },
   { nom: "MIA", image: "/association/presse/mia.png",
     lien: "https://www.miamarket.it/italiano-wefilmgood-e-nata-la-piattaforma-per-i-videopitch-online-creata-da-maison-des-scenaristes/" },
-  { nom: "Groupe PVP", image: "/association/presse/groupe-pvp.png" },
+  // L'Inis remplace Groupe PVP, qui n'existe plus (Sarah, 20/12/2026) : la page
+  // de Yanie Dupont-Hébert y cite le Pavillon des Scénaristes de Cannes.
+  { nom: "L’inis", image: "/association/presse/inis.png",
+    lien: "https://inis.qc.ca/bottin/yanie-dupont-hebert" },
   { nom: "SEEbiz", image: "/association/presse/seebiz.png" },
   { nom: "Informativa", image: "/association/presse/informativa.png" },
   { nom: "Scena", image: "/association/presse/scena.png" },
