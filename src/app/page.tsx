@@ -303,7 +303,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
               {destinationPresse(p, ARTICLES_PRESSE) ? (
                 <a
                   href={destinationPresse(p, ARTICLES_PRESSE)!.href}
-                  {...(destinationPresse(p, ARTICLES_PRESSE)!.dehors ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={`${p.nom} : lire l’article`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
