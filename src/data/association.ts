@@ -162,7 +162,11 @@ export const PRESSE: { nom: string; image: string; article?: string; lien?: stri
   // de Yanie Dupont-Hébert y cite le Pavillon des Scénaristes de Cannes.
   { nom: "L’inis", image: "/association/presse/inis.png",
     lien: "https://inis.qc.ca/bottin/yanie-dupont-hebert" },
-  { nom: "SEEbiz", image: "/association/presse/seebiz.png" },
+  // Tportal remplace SEEbiz, dont l'article a disparu (Sarah, 20/12/2026) :
+  // Karla Lulić et son projet « Burgeis » à la Maison des Scénaristes
+  // (« Kuća scenarista »), Cannes 2016.
+  { nom: "Tportal", image: "/association/presse/tportal.png",
+    lien: "https://www.tportal.hr/kultura/clanak/hrvatska-kinematografija-na-festivalu-u-cannesu-20160510" },
   { nom: "Informativa", image: "/association/presse/informativa.png" },
   { nom: "Scena", image: "/association/presse/scena.png" },
   { nom: "Prigorski.hr", image: "/association/presse/prigorski.png" },
