@@ -179,6 +179,9 @@ export const PRESSE: { nom: string; image: string; article?: string; lien?: stri
   // FilmFestivals.com sur la Maison (ouverture en 2012, Thomas Bidegain en 2014).
   { nom: "FilmFestivals.com", image: "/association/presse/filmfestivals.png",
     lien: "https://www.filmfestivals.com/fr/taxonomy/term/31712" },
+  // Ajouté par Sarah le 20/12/2026 : l'appel à projets de Cannes 2021 avec la SACD.
+  { nom: "PresseLib", image: "/association/presse/presselib.png",
+    lien: "https://presselib.com/article/cinema-maison-scenaristes-wefilmgood" },
 ];
 
 export const CONTACT = {
