@@ -15,6 +15,8 @@
 //       envoie deux exemples à cette adresse (un projet, plusieurs projets) ;
 //       le lien est celui du compte de cette adresse, jamais celui d'un talent
 //   node scripts/relancer-talents-equipe.mjs --envoyer [--max 50]
+//   node scripts/relancer-talents-equipe.mjs --envoyer --adresse-corrigee a@b.fr
+//       un seul talent, dont l'adresse vient d'être corrigée
 //       l'envoi réel ; chaque email parti est noté dans le journal, personne
 //       ne le reçoit deux fois
 //
@@ -174,7 +176,12 @@ if (nRecents) {
   const bornes = [...dates].filter(([id]) => recents.has(id)).map(([, date]) => date).sort();
   console.log(`${recents.size} projets les plus récents : du ${bornes[0].slice(0, 10)} au ${bornes[bornes.length - 1].slice(0, 10)}.`);
 }
-const aFaire = retenus.filter((d) => !dejaPartis.has(d.id));
+// --adresse-corrigee <adresse> : l'adresse d'un talent a été corrigée après un
+// premier envoi resté sans remise ; on lui écrit à lui seul, malgré le journal.
+const corrigee = option("--adresse-corrigee");
+const aFaire = corrigee
+  ? tous.filter((d) => d.email === corrigee)
+  : retenus.filter((d) => !dejaPartis.has(d.id));
 
 if (args.includes("--liste")) {
   for (const d of aFaire) console.log(`${d.email}\t${d.projets.map((p) => `${p.titre} (${p.metier}, ${p.porteur})`).join(" ; ")}`);
