@@ -57,6 +57,19 @@ export async function changerAdhesion(formData: FormData) {
   const plan = (formData.get("plan_slug") as string) || "";
   const maintenant = new Date();
 
+  // Une adhésion payée par le membre ne se remplace jamais d'ici (21/12/2026 :
+  // un choix dans ce menu avait fermé l'adhésion payée d'Iñaki Lartigue). Seules
+  // les adhésions offertes par l'administration se changent.
+  const { data: payees } = await supabase
+    .from("memberships")
+    .select("id")
+    .eq("profile_id", profileId)
+    .eq("status", "active")
+    .neq("payment_provider", "admin")
+    .gt("amount_cents", 0)
+    .limit(1);
+  if (payees?.length) return;
+
   // On clôt d'abord l'adhésion en cours, s'il y en a une.
   await supabase
     .from("memberships")

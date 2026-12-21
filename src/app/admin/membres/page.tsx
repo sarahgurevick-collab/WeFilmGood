@@ -655,7 +655,7 @@ export default async function MembresPage({
                   )}
                 </td>
                 <td>
-                  <AdhesionMembre profileId={m.profile_id} plan={m.adhesion} />
+                  <AdhesionMembre profileId={m.profile_id} plan={m.adhesion} offerte={offertes.has(m.profile_id)} />
                   {impayes.has(m.profile_id) && (
                     <p style={{ margin: "4px 0 0", fontSize: 12, color: "#da2c25" }}>
                       Prélèvement refusé le {jourCourt(impayes.get(m.profile_id)!.prelevement_refuse_le)}.{" "}
