@@ -71,7 +71,7 @@ export async function prevenirAuteurComedyPitch(depotId: string) {
           ? bouton(`${SITE}/projet/${depot.project_id}?personnage=${depot.personnage_id}#personnages`, "Le regarder")
           : `<p>Ton adhésion doit être active pour le regarder.</p>${bouton(`${SITE}/adhesion`, "Active ton adhésion")}`
       }
-      <p>Nous te remercions pour ton soutien. Ton adhésion à WeFilmGood, plateforme de la Maison des Scénaristes, contribue au développement du site et des actions en festival, toujours gratuites depuis sa création en 2012.</p>
+      <p>Ton adhésion est un soutien aux actions en festival de la Maison des Scénaristes, toujours gratuites depuis sa création en 2012, ainsi qu’au développement de sa plateforme WeFilmGood.</p>
       <p>Sarah et Nicolas,<br>cofondateurs</p>
     </div>`,
   });
