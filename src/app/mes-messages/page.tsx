@@ -140,7 +140,7 @@ export default async function MesMessagesPage() {
               compte qui avait 26 messages avait 26 boutons). */}
           <div className={styles.verrouille}>
             <p className={styles.verrouilleTexte}>
-              Un membre t&apos;a écrit. Ton adhésion doit être active pour lire ce message.
+              Un membre t&apos;a écrit. Ton adhésion doit être active pour lire tes messages.
             </p>
             <Link href="/adhesion" className={styles.verrouilleBouton}>
               Active ton adhésion
