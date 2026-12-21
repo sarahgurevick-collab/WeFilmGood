@@ -9,6 +9,8 @@ import { SITE } from "@/lib/adresse-du-site";
  * n'existait que sur sa fiche projet (12/11), qu'un auteur sans adhésion ne
  * vient pas lire.
  *
+ * Fin de l'email (remerciement, signature) écrite par Sarah le 21/12.
+ *
  * TEXTE EN ATTENTE DE VALIDATION PAR SARAH : tant que
  * COMEDYPITCH_AUTEUR_EMAIL n'est pas à « oui » dans .env.local, rien n'est
  * envoyé.
@@ -69,7 +71,8 @@ export async function prevenirAuteurComedyPitch(depotId: string) {
           ? bouton(`${SITE}/projet/${depot.project_id}?personnage=${depot.personnage_id}#personnages`, "Le regarder")
           : `<p>Ton adhésion doit être active pour le regarder.</p>${bouton(`${SITE}/adhesion`, "Active ton adhésion")}`
       }
-      <p style="font-size: 13px; color: #666;">— WeFilmGood</p>
+      <p>Nous te remercions pour ton soutien. Ton adhésion à WeFilmGood, plateforme de la Maison des Scénaristes, contribue au développement du site et des actions en festival, toujours gratuites depuis sa création en 2012.</p>
+      <p>Sarah et Nicolas,<br>cofondateurs</p>
     </div>`,
   });
 }
