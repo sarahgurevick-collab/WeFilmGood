@@ -30,6 +30,29 @@ const ETINCELLES_DU_POINT = Array.from({ length: 12 }, (_, k) => {
   };
 });
 
+// Sur téléphone (21/12, Sarah : « une seule rangée ») : chaque onglet
+// devient une icône au-dessus d'un mot court, pour que tout tienne sans
+// glisser. Sur grand écran, rien ne change : le libellé complet seul.
+const COURTS: Record<string, string> = {
+  pitchotheque: "Galaxies",
+  deposer: "Projets",
+  favoris: "Favoris",
+  messages: "Messages",
+  profil: "Profil",
+  lectures: "Lectures",
+  admin: "Admin",
+};
+const TRACES: Record<string, string[]> = {
+  // Une planète et son anneau.
+  pitchotheque: ["M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0", "M7.5 15.5c-2.4 1.6 -3.6 3 -3 3.8c1 1.4 6.2 -1 11.6 -5.3c5.4 -4.3 8.5 -8.8 7.5 -10.1c-.6 -.8 -2.4 -.3 -4.6 1"],
+  deposer: ["M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"],
+  favoris: ["M12 17.75l-6.17 3.24l1.18 -6.87l-5 -4.86l6.9 -1l3.09 -6.26l3.09 6.26l6.9 1l-5 4.86l1.18 6.87z"],
+  messages: ["M8 9h8", "M8 13h6", "M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"],
+  profil: ["M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", "M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M6.17 18.35a6 6 0 0 1 11.66 0"],
+  lectures: ["M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0", "M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0", "M3 6l0 13", "M12 6l0 13", "M21 6l0 13"],
+  admin: ["M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"],
+};
+
 export default async function BarreNav({
   actif,
   connecte,
@@ -236,7 +259,15 @@ export default async function BarreNav({
             {/* « Galaxies », « Mes projets », « Mes messages », « Mon profil »
                 (02/10). Le logo complet suit « Galaxies » et change de
                 couleur avec celui du haut (01/10). */}
-            {o.label}
+            <svg className={styles.icone} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {TRACES[o.cle].map((d) => (
+                <path key={d} d={d} />
+              ))}
+            </svg>
+            <span className={styles.libelleLong}>{o.label}</span>
+            <span className={styles.libelleCourt} aria-hidden="true">
+              {o.href === "/connexion" ? o.label : COURTS[o.cle]}
+            </span>
             {o.cle === "pitchotheque" && (
               <>
                 {" "}

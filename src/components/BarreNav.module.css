@@ -390,3 +390,123 @@
 .ongletActif .point {
   background: #fff;
 }
+
+/* L'icône et le mot court des onglets : sur téléphone seulement. */
+.icone,
+.libelleCourt {
+  display: none;
+}
+
+/* Sur téléphone, une seule rangée (21/12, Sarah) : une icône au-dessus
+   d'un mot court, tout tient dans la largeur, rien à faire glisser. */
+@media (max-width: 720px) {
+  .barre {
+    gap: 4px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .logoFixe {
+    width: 28px;
+    height: 24px;
+  }
+
+  .onglets {
+    min-width: 0;
+    gap: 0;
+  }
+
+  .onglet,
+  .ongletActif {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 5px 2px;
+    border-radius: 12px;
+  }
+
+  .icone {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+
+  .libelleLong,
+  .logoOnglet {
+    display: none;
+  }
+
+  .libelleCourt {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+
+  /* La pastille et le point montent dans le coin de l'icône. */
+  .pastille {
+    position: absolute;
+    top: 0;
+    left: calc(50% + 4px);
+    min-width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0 5px;
+    font-size: 11px;
+    line-height: 18px;
+  }
+
+  .point {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 6px);
+    margin: 0;
+    width: 10px;
+    height: 10px;
+  }
+
+  /* Le Menu : le portrait (ou les trois traits) au-dessus du mot « Menu ». */
+  .menuBouton {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .menuBouton::after {
+    content: "Menu";
+    font-size: 10px;
+    line-height: 1.2;
+  }
+
+  .menuPortrait {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    font-size: 10px;
+  }
+
+  .menuPortrait + svg {
+    display: none;
+  }
+
+  .soleils {
+    margin: -4px 0;
+  }
+
+  .soleils svg {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 720px) {
+  /* Dans la liste du Menu, la pastille reste à côté du mot. */
+  .menuListe .pastille {
+    position: static;
+    margin-left: 8px;
+  }
+}
