@@ -179,7 +179,7 @@ export default async function FichesDuProjetPage({
                     {noteeParLAuteur.has(f.cle) ? (
                       <>Tu as attribué <Etoiles note={noteDe.get(f.cle)} taille={20} /> à cette fiche de lecture.</>
                     ) : (
-                      <>Cette analyse ne vous convainc pas tout à fait ? Donnez-nous votre avis en toute simplicité en modifiant la note.</>
+                      <>Cette analyse ne te convainc pas tout à fait ? Donne-nous ton avis en toute simplicité en modifiant la note.</>
                     )}
                   </p>
                   <div className={formStyles.field}>
