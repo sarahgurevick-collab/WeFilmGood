@@ -15,7 +15,7 @@ type Facture = {
   bill_to_address: string | null;
   bill_to_siren: string | null;
   note: string | null;
-  membership: { started_at: string | null; expires_at: string | null } | null;
+  membership: { started_at: string | null; expires_at: string | null; plan_slug: string | null } | null;
 };
 
 const jour = (d: string) =>
@@ -42,7 +42,7 @@ export default async function FactureAdhesionPage({
   const { data: facture } = await supabase
     .from("membership_invoices")
     .select(
-      "id, numero, amount_cents, issued_at, profile_id, bill_to_name, bill_to_address, bill_to_siren, note, membership:memberships(started_at, expires_at)",
+      "id, numero, amount_cents, issued_at, profile_id, bill_to_name, bill_to_address, bill_to_siren, note, membership:memberships(started_at, expires_at, plan_slug)",
     )
     .eq("id", id)
     .maybeSingle<Facture>();
@@ -55,7 +55,12 @@ export default async function FactureAdhesionPage({
     .maybeSingle<{ full_name: string | null }>();
 
   const nom = facture.bill_to_name ?? profil?.full_name ?? "—";
-  const euros = (facture.amount_cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2 });
+  // L'adhésion au mois (12 × 7 €) : la facture affiche 7 € par mois, pas les
+  // 84 € de l'année (21/12/2026, Sarah : un membre croyait avoir payé 84 €).
+  const auMois = facture.membership?.plan_slug === "mois_7";
+  const euros = auMois
+    ? "7,00 € par mois"
+    : `${(facture.amount_cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €`;
   const debut = facture.membership?.started_at;
   const fin = facture.membership?.expires_at;
 
@@ -104,10 +109,10 @@ export default async function FactureAdhesionPage({
         <tbody>
           <tr>
             <td>
-              Adhésion annuelle WeFilmGood
+              {auMois ? "Adhésion WeFilmGood — 7 € par mois" : "Adhésion annuelle WeFilmGood"}
               {debut && fin ? ` — du ${jour(debut)} au ${jour(fin)}` : ""}
             </td>
-            <td className={styles.nombre}>{euros} €</td>
+            <td className={styles.nombre}>{euros}</td>
           </tr>
         </tbody>
         <tfoot>
@@ -116,7 +121,7 @@ export default async function FactureAdhesionPage({
               <strong>Total à payer : 0,00 € — déjà réglé</strong>
             </td>
             <td className={styles.nombre}>
-              <strong>{euros} €</strong>
+              <strong>{euros}</strong>
             </td>
           </tr>
         </tfoot>
