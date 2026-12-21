@@ -58,7 +58,7 @@
   background: var(--engagement, #da2c25);
   color: var(--engagement-texte, #ffffff);
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   padding: 10px 18px;
   font-size: 13px;
   font-weight: 700;
@@ -138,4 +138,20 @@
 .lienProjet {
   color: inherit;
   text-decoration: underline;
+}
+
+/* Le bouton d'adhésion, seul en haut de la liste (21/12) : un peu d'air dessous. */
+.verrouille + .liste {
+  margin-top: 16px;
+}
+
+/* Un message non lu, sans adhésion : un point rouge devant le titre. */
+.pointNonLu {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #d14b43;
+  vertical-align: middle;
 }

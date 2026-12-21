@@ -57,12 +57,14 @@ export default async function MesMessagesPage() {
     adherent === true
       ? []
       : (
-          (((await supabase.from("mes_messages_recus").select("id, project_id, sender_id, project_title, objet, created_at")).data as
-            | (MessageEnAttente & { project_id: string | null; sender_id: string | null })[]
+          (((await supabase.from("mes_messages_recus").select("id, project_id, sender_id, project_title, objet, created_at, non_lu")).data as
+            | (MessageEnAttente & { project_id: string | null; sender_id: string | null; non_lu: boolean })[]
             | null) ?? [])
         ).filter((m) =>
           m.project_id ? !projetsOuverts.has(m.project_id) : !(m.sender_id && profilsOuverts.has(m.sender_id)),
-        );
+        )
+        // Les non lus en tête (21/12, Sarah), puis du plus récent au plus ancien.
+        .sort((a, b) => Number(b.non_lu) - Number(a.non_lu));
 
   return (
     <PageShell eyebrow="Mon profil" title="Mes messages" connecte nav="messages">
@@ -133,26 +135,31 @@ export default async function MesMessagesPage() {
       {adherent === true ? null : conversations.length > 0 && enAttente.length === 0 ? null : enAttente.length === 0 ? (
         <p className={formStyles.hint}>Aucun message pour l&apos;instant.</p>
       ) : (
-        <ul className={styles.liste}>
-          {enAttente.map((m) => (
-            <li key={m.id} className={styles.carte}>
-              <div className={styles.entete}>
-                <span className={styles.projet}>
-                  {m.project_title ? `À propos de « ${m.project_title} »` : m.objet ? `Objet : ${m.objet}` : "Un membre"}
-                </span>
-                <span className={styles.date}>{new Date(m.created_at).toLocaleDateString("fr-FR")}</span>
-              </div>
-              <div className={styles.verrouille}>
-                <p className={styles.verrouilleTexte}>
-                  Un membre t'a écrit. Ton adhésion doit être active pour lire ce message.
-                </p>
-                <Link href="/adhesion" className={styles.verrouilleBouton}>
-                  Réactiver mon adhésion
-                </Link>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* Une seule fois en haut, plus sur chaque message (21/12, Sarah : un
+              compte qui avait 26 messages avait 26 boutons). */}
+          <div className={styles.verrouille}>
+            <p className={styles.verrouilleTexte}>
+              Un membre t&apos;a écrit. Ton adhésion doit être active pour lire ce message.
+            </p>
+            <Link href="/adhesion" className={styles.verrouilleBouton}>
+              J&apos;active mon adhésion
+            </Link>
+          </div>
+          <ul className={styles.liste}>
+            {enAttente.map((m) => (
+              <li key={m.id} className={styles.carte}>
+                <div className={styles.entete}>
+                  <span className={`${styles.projet} ${m.non_lu ? styles.apercuNonLu : ""}`}>
+                    {m.non_lu && <span className={styles.pointNonLu} role="img" aria-label="non lu" />}
+                    {m.project_title ? `À propos de « ${m.project_title} »` : m.objet ? `Objet : ${m.objet}` : "Un membre"}
+                  </span>
+                  <span className={styles.date}>{new Date(m.created_at).toLocaleDateString("fr-FR")}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </PageShell>
   );
