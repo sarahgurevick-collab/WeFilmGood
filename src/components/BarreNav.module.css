@@ -510,3 +510,11 @@
     margin-left: 8px;
   }
 }
+
+/* Sur téléphone, pas de logo dans la barre du bas (21/12, Sarah : « on
+   sait où on est ») : la place revient aux onglets. */
+@media (max-width: 720px) {
+  .marque {
+    display: none;
+  }
+}
