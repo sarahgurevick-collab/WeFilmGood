@@ -143,7 +143,7 @@ export default async function MesMessagesPage() {
               Un membre t&apos;a écrit. Ton adhésion doit être active pour lire ce message.
             </p>
             <Link href="/adhesion" className={styles.verrouilleBouton}>
-              J&apos;active mon adhésion
+              Active ton adhésion
             </Link>
           </div>
           <ul className={styles.liste}>
