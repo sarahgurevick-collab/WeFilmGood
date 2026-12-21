@@ -11,7 +11,7 @@ import styles from "./page.module.css";
 import CasesAffichage from "./CasesAffichage";
 import AnciensLecteurs from "./AnciensLecteurs";
 import Etoiles from "@/components/Etoiles";
-import { NOTES_SATISFACTION, noteSatisfaction } from "@/lib/satisfaction";
+import { NOTES_SATISFACTION, noteRetenue } from "@/lib/satisfaction";
 import FiltresAuto from "./FiltresAuto";
 import FormatsLecteur from "./FormatsLecteur";
 import DisponibiliteLecteur from "./DisponibiliteLecteur";
@@ -227,9 +227,9 @@ export default async function MembresPage({
     const [{ data: nouvelles }, { data: anciensIds }] = await Promise.all([
       service
         .from("reading_reports")
-        .select("reader_id, submitted_at, rating:reading_report_ratings(stars)")
+        .select("reader_id, status, submitted_at, rating:reading_report_ratings(stars)")
         .in("reader_id", ids)
-        .returns<{ reader_id: string; submitted_at: string | null; rating: { stars: number } | null }[]>(),
+        .returns<{ reader_id: string; status: string; submitted_at: string | null; rating: { stars: number } | null }[]>(),
       service.from("profiles").select("id, legacy_user_id").in("id", ids).not("legacy_user_id", "is", null),
     ]);
     const ajoute = (id: string, date: string | null, note: number | null | undefined) => {
@@ -239,19 +239,19 @@ export default async function MembresPage({
       if (date && (!e.derniere || date > e.derniere)) e.derniere = date;
       fichesDe.set(id, e);
     };
-    for (const f of nouvelles ?? []) ajoute(f.reader_id, f.submitted_at, noteSatisfaction(f.rating?.stars));
+    for (const f of nouvelles ?? []) ajoute(f.reader_id, f.submitted_at, noteRetenue(f.rating?.stars, f.status === "validee_admin"));
     const parAncien = new Map((anciensIds ?? []).map((p) => [p.legacy_user_id as number, p.id as string]));
     if (parAncien.size) {
       // Plus de 1 000 fiches : l'API n'en rend que 1 000 par lecture.
       for (let debut = 0; ; debut += 1000) {
         const { data: anciennes } = await service
           .from("legacy_reading_reports")
-          .select("reader_legacy_id, read_at, author_rating")
+          .select("reader_legacy_id, read_at, statut, author_rating")
           .in("reader_legacy_id", [...parAncien.keys()])
           .neq("statut", 0)
           .order("legacy_review_id")
           .range(debut, debut + 999);
-        for (const f of anciennes ?? []) ajoute(parAncien.get(f.reader_legacy_id)!, f.read_at, noteSatisfaction(f.author_rating));
+        for (const f of anciennes ?? []) ajoute(parAncien.get(f.reader_legacy_id)!, f.read_at, noteRetenue(f.author_rating, f.statut === 2));
         if (!anciennes || anciennes.length < 1000) break;
       }
     }

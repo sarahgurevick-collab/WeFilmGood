@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Etoiles from "@/components/Etoiles";
-import { noteSatisfaction } from "@/lib/satisfaction";
+import { noteRetenue } from "@/lib/satisfaction";
 import { notFound, redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
@@ -204,7 +204,10 @@ export default async function FicheLecteurPage({
 
       <h2 className={adminStyles.subhead}>Satisfaction des auteurs</h2>
       <RecapSatisfaction
-        notes={[...(nouvelles ?? []).map((f) => f.rating?.stars), ...(anciennes ?? []).map((f) => noteSatisfaction(f.author_rating))]}
+        notes={[
+          ...(nouvelles ?? []).map((f) => noteRetenue(f.rating?.stars, f.status === "validee_admin")),
+          ...(anciennes ?? []).map((f) => noteRetenue(f.author_rating, f.statut === 2)),
+        ]}
       />
 
       <h2 className={adminStyles.subhead}>Fiches du nouveau site</h2>
@@ -249,7 +252,7 @@ export default async function FicheLecteurPage({
                 <td>{new Date(f.submitted_at).toLocaleDateString("fr-FR")}</td>
                 <td>{f.score ?? "—"}</td>
                 <td className={adminStyles.emojiCellule}>
-                  <Etoiles note={f.rating?.stars} />
+                  <Etoiles note={noteRetenue(f.rating?.stars, f.status === "validee_admin")} />
                 </td>
                 <td>
                   <Link href={`/admin/fiches/${f.id}`}>
@@ -329,7 +332,7 @@ export default async function FicheLecteurPage({
                     )}
                   </td>
                   <td>{f.final_mark ?? "—"}</td>
-                  <td className={adminStyles.emojiCellule}><Etoiles note={noteSatisfaction(f.author_rating)} /></td>
+                  <td className={adminStyles.emojiCellule}><Etoiles note={noteRetenue(f.author_rating, f.statut === 2)} /></td>
                   <td>
                     {f.payee_le ? "✓ Payée" : f.facturable_le ? "Due" : "—"}
                   </td>

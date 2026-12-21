@@ -13,9 +13,9 @@ const borne = (n: number) => Math.max(0, Math.min(MAX, n));
  * L'auteur note son analyse : une roue qu'on tourne de 1 à 5 étoiles, au
  * doigt, à la souris, à la molette ou avec les flèches, puis « Envoyer »
  * (14/12/2026, Sarah, d'après « Stars Scrolling Wheel » de 21st.dev). Elle
- * remplace le cercle, qui envoyait au premier clic. Au départ, aucune
- * étoile : pas de note par défaut. `actuelle` : la note déjà donnée, qu'il
- * peut changer. Le champ envoyé s'appelle « note ».
+ * remplace le cercle, qui envoyait au premier clic. `actuelle` : la note
+ * déjà donnée, qu'il peut changer ; sans note, les pages passent 5 (21/12,
+ * Sarah : l'auteur content ne note pas). Le champ envoyé s'appelle « note ».
  */
 export default function RoueEtoiles({ actuelle = null }: { actuelle?: number | null }) {
   const [position, setPosition] = useState(actuelle ?? 0);

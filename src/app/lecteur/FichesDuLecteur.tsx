@@ -1,7 +1,7 @@
 import Link from "next/link";
 import RecapSatisfaction from "@/app/admin/lecteurs/RecapSatisfaction";
 import Etoiles from "@/components/Etoiles";
-import { noteSatisfaction } from "@/lib/satisfaction";
+import { noteRetenue } from "@/lib/satisfaction";
 import formStyles from "@/components/form.module.css";
 import styles from "./lecteur.module.css";
 import { etablirFacture } from "./mes-fiches/actions";
@@ -66,7 +66,7 @@ export default async function FichesDuLecteur({
       ? await service
           .from("legacy_reading_reports")
           .select(
-            "legacy_review_id, final_mark, read_at, author_rating, facturable_le, invoice_id, payee_le, project:projects(title), facture:reader_invoices(numero)",
+            "legacy_review_id, final_mark, read_at, statut, author_rating, facturable_le, invoice_id, payee_le, project:projects(title), facture:reader_invoices(numero)",
           )
           .eq("reader_legacy_id", moi.legacy_user_id)
           // Rédigées (1) comme validées (2) : c'est un mémo de ce qu'il a lu,
@@ -79,6 +79,7 @@ export default async function FichesDuLecteur({
               legacy_review_id: number;
               final_mark: number | null;
               read_at: string | null;
+              statut: number;
               author_rating: number | null;
               facturable_le: string | null;
               invoice_id: string | null;
@@ -95,7 +96,10 @@ export default async function FichesDuLecteur({
     (f) => f.facturable_le && (f.invoice_id || !f.payee_le),
   );
 
-  const notes = [...(reports ?? []).map((r) => r.rating?.stars), ...lectures.map((f) => noteSatisfaction(f.author_rating))];
+  const notes = [
+    ...(reports ?? []).map((r) => noteRetenue(r.rating?.stars, r.status === "validee_admin")),
+    ...lectures.map((f) => noteRetenue(f.author_rating, f.statut === 2)),
+  ];
 
   return (
     <>
@@ -156,7 +160,7 @@ export default async function FichesDuLecteur({
                   </td>
                   <td>{r.score ?? "—"} / 200</td>
                   <td>{STATUTS[r.status] ?? r.status}</td>
-                  <td className={styles.emojiCellule}><Etoiles note={r.rating?.stars} /></td>
+                  <td className={styles.emojiCellule}><Etoiles note={noteRetenue(r.rating?.stars, r.status === "validee_admin")} /></td>
                   <td>{r.payment_status === "payee" ? "Payée" : "Due"}</td>
                 </tr>
               ))}
@@ -186,7 +190,7 @@ export default async function FichesDuLecteur({
                   </td>
                   <td>{f.final_mark ?? "—"} / 200</td>
                   <td>{STATUTS.validee_admin}</td>
-                  <td className={styles.emojiCellule}><Etoiles note={noteSatisfaction(f.author_rating)} /></td>
+                  <td className={styles.emojiCellule}><Etoiles note={noteRetenue(f.author_rating, f.statut === 2)} /></td>
                   <td>{f.payee_le ? "Payée" : "Due"}</td>
                 </tr>
               ))}
@@ -252,7 +256,7 @@ export default async function FichesDuLecteur({
                       : "—"}
                   </td>
                   <td>{f.final_mark ?? "—"}</td>
-                  <td className={styles.emojiCellule}><Etoiles note={noteSatisfaction(f.author_rating)} /></td>
+                  <td className={styles.emojiCellule}><Etoiles note={noteRetenue(f.author_rating, f.statut === 2)} /></td>
                 </tr>
               ))}
             </tbody>

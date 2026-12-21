@@ -81,6 +81,9 @@ export default async function FichesDuProjetPage({
   const noteDe = new Map((notes ?? []).map((n) => [`p${n.reading_report_id}`, n.stars as number]));
   // Les anciennes fiches portent leur note de WFG 1, ou celle donnée ici.
   for (const f of fiches) if (f.noteAuteur) noteDe.set(f.cle, f.noteAuteur);
+  // Sans note, 5 étoiles (21/12/2026, Sarah) : l'auteur content ne note
+  // pas ; s'il ne l'est pas, il baisse la roue. Les mauvaises notes restent.
+  for (const f of fiches) if (!noteDe.has(f.cle)) noteDe.set(f.cle, 5);
   // Les archives de la Maison (Cannes 2016…) : l'administration seulement,
   // jamais l'auteur — même présentation, « ARCHIVE » à la place de la
   // synthèse de lecture (31/10, Sarah).

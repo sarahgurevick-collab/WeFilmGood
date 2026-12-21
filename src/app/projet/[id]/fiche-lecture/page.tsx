@@ -84,7 +84,8 @@ export default async function FicheLecturePage({
         )}
         <div className={formStyles.field}>
           {!rating && <span>Note cette analyse</span>}
-          <RoueEtoiles actuelle={rating?.stars} />
+          {/* Sans note, la roue est à 5 (21/12/2026, Sarah). */}
+          <RoueEtoiles actuelle={rating?.stars ?? 5} />
         </div>
       </form>
 

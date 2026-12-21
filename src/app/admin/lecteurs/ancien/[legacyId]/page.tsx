@@ -1,7 +1,7 @@
 import Link from "next/link";
 import RecapSatisfaction from "../../RecapSatisfaction";
 import Etoiles from "@/components/Etoiles";
-import { noteSatisfaction } from "@/lib/satisfaction";
+import { noteRetenue } from "@/lib/satisfaction";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
@@ -116,7 +116,7 @@ export default async function AncienLecteurPage({
       )}
 
       <h2 className={adminStyles.subhead}>Satisfaction des auteurs</h2>
-      <RecapSatisfaction notes={(fiches ?? []).map((f) => noteSatisfaction(f.author_rating))} />
+      <RecapSatisfaction notes={(fiches ?? []).map((f) => noteRetenue(f.author_rating, f.statut === 2))} />
 
       <h2 className={adminStyles.subhead}>Ses fiches</h2>
       {(fiches ?? []).length === 0 ? (
@@ -150,7 +150,7 @@ export default async function AncienLecteurPage({
                   )}
                 </td>
                 <td>{f.final_mark ?? "—"}</td>
-                <td className={adminStyles.emojiCellule}><Etoiles note={noteSatisfaction(f.author_rating)} /></td>
+                <td className={adminStyles.emojiCellule}><Etoiles note={noteRetenue(f.author_rating, f.statut === 2)} /></td>
                 <td>
                   <Link
                     href={`/admin/fiches/ancienne/${f.legacy_review_id}`}

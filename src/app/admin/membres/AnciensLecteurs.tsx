@@ -1,7 +1,7 @@
 import Link from "next/link";
 import formStyles from "@/components/form.module.css";
 import Etoiles from "@/components/Etoiles";
-import { NOTES_SATISFACTION, noteSatisfaction } from "@/lib/satisfaction";
+import { NOTES_SATISFACTION, noteRetenue } from "@/lib/satisfaction";
 import { createAdminClient } from "@/lib/supabase/admin";
 import adminStyles from "../admin.module.css";
 import styles from "./page.module.css";
@@ -17,11 +17,11 @@ export default async function AnciensLecteurs({ satisfaction }: { satisfaction: 
   if (!admin) return null;
 
   // La base rend 1 000 lignes par demande : on lit par tranches.
-  const fiches: { reader_legacy_id: number | null; read_at: string | null; author_rating: number | null }[] = [];
+  const fiches: { reader_legacy_id: number | null; read_at: string | null; statut: number; author_rating: number | null }[] = [];
   for (let debut = 0; ; debut += 1000) {
     const { data } = await admin
       .from("legacy_reading_reports")
-      .select("reader_legacy_id, read_at, author_rating")
+      .select("reader_legacy_id, read_at, statut, author_rating")
       .neq("statut", 0)
       .order("legacy_review_id")
       .range(debut, debut + 999);
@@ -37,7 +37,7 @@ export default async function AnciensLecteurs({ satisfaction }: { satisfaction: 
     const e = parAncien.get(f.reader_legacy_id) ?? { n: 0, derniere: null, notes: [] };
     e.n += 1;
     if (f.read_at && (!e.derniere || f.read_at > e.derniere)) e.derniere = f.read_at;
-    const position = noteSatisfaction(f.author_rating);
+    const position = noteRetenue(f.author_rating, f.statut === 2);
     if (position) e.notes.push(position);
     parAncien.set(f.reader_legacy_id, e);
   }
