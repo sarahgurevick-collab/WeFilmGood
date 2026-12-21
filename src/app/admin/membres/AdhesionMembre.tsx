@@ -33,7 +33,9 @@ export default function AdhesionMembre({ profileId, plan }: { profileId: string;
       style={{ fontSize: 12, padding: "4px 6px" }}
     >
       <option value="">Aucune</option>
-      <option value="mois_7">1 mois offert</option>
+      {/* « 7 € par mois », pas « 1 mois offert » (21/12, Sarah : « un mois offert
+          n'est pas une option ») : les deux formules payées en ligne. */}
+      <option value="mois_7">7 € par mois</option>
       <option value="annee_75">75 € par an</option>
       {venu === "autre" && (
         <option value="autre" disabled>
