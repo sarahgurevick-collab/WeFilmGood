@@ -12,8 +12,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
  *
  * QUELS PERSONNAGES en reçoivent (la pastille verte) — jamais ceux d'un
  * projet d'animation (15/11) :
- *  - ceux d'un auteur adhérent, ou du projet CinéCrush de la semaine
- *    (gratuit « dans un premier temps », même si l'auteur n'adhère pas) ;
+ *  - ceux de tous les auteurs, adhérents ou non (21/12, Sarah : « il y a
+ *    trop peu de projets qui peuvent recevoir des comedy pitch », 46 projets
+ *    seulement avec la règle du 12/11 qui les réservait aux auteurs
+ *    adhérents). C'est l'auteur sans adhésion qui ne peut pas les regarder :
+ *    voir QUI regarde ;
  *  - assez décrits pour être joués. Le critère n'a pas été fixé par Sarah :
  *    en attendant, une description d'au moins SEUIL_DESCRIPTION caractères,
  *    et n'importe quelle description pour le CinéCrush de la semaine.
@@ -29,7 +32,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
  *
  * QUI regarde : ceux qui voient la fiche en entier (l'auteur, son équipe,
  * l'administration, ceux qui ont ouvert le projet), et tous les membres
- * pendant la semaine CinéCrush du projet.
+ * pendant la semaine CinéCrush du projet. L'auteur et son équipe seulement
+ * avec une adhésion active (21/12, Sarah : « c'est l'auteur non adhérent qui
+ * ne pourrait pas le voir […] C'est aussi un intérêt de plus pour l'auteur
+ * d'adhérer ») : sans elle, l'auteur lit l'annonce, pas la vidéo.
  */
 export const SEUIL_DESCRIPTION = 300;
 
@@ -61,18 +67,17 @@ export async function estLeCinecrush(admin: Admin, projectId: string): Promise<b
 }
 
 /**
- * Le projet accepte-t-il de nouveaux ComedyPitchs ? (auteur adhérent, ou
- * CinéCrush de la semaine). Jamais pour un projet d'animation (15/11, Sarah) :
- * on ne joue pas un personnage dessiné face caméra.
+ * Le projet accepte-t-il de nouveaux ComedyPitchs ? Oui, que son auteur
+ * adhère ou non (21/12, Sarah). Jamais pour un projet d'animation (15/11,
+ * Sarah) : on ne joue pas un personnage dessiné face caméra.
  */
 export async function projetAccepte(admin: Admin, projet: { id: string; owner_id: string }) {
-  const [cinecrush, { data: adherent }, { data: techniques }] = await Promise.all([
+  const [cinecrush, { data: techniques }] = await Promise.all([
     estLeCinecrush(admin, projet.id),
-    admin.rpc("a_une_adhesion_active", { p_profile_id: projet.owner_id }),
     admin.from("projects").select("techniques").eq("id", projet.id).maybeSingle<{ techniques: string[] | null }>(),
   ]);
   const animation = (techniques?.techniques ?? []).includes("animation");
-  return { cinecrush, accepte: !animation && (cinecrush || adherent === true) };
+  return { cinecrush, accepte: !animation };
 }
 
 /** Ce personnage se prête-t-il à l'exercice ? */

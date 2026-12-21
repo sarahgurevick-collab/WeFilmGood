@@ -1,5 +1,6 @@
 "use server";
 
+import { prevenirAuteurComedyPitch } from "@/lib/email-comedypitch-auteur";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { promises as fs } from "node:fs";
@@ -42,7 +43,7 @@ export async function validerVideopitch(formData: FormData) {
 
   // ComedyPitch (13/11) : le numéro reste sur le dépôt, qui devient le
   // ComedyPitch en ligne ; il remplace celui que ce comédien avait déjà
-  // pour ce personnage. Pas d'e-mail à la mise en ligne.
+  // pour ce personnage. Pas d'e-mail au comédien à la mise en ligne.
   if (depot.genre === "comedypitch") {
     await admin
       .from("videopitch_depots")
@@ -58,6 +59,9 @@ export async function validerVideopitch(formData: FormData) {
       .eq("id", id);
     if (echec) retour("Le lien n'a pas pu être enregistré : " + echec.message);
     await supprimerFichiers(id);
+    // L'auteur est prévenu par e-mail (21/12, Sarah) — éteint tant que le
+    // texte n'est pas validé. Un envoi raté n'empêche pas la mise en ligne.
+    await prevenirAuteurComedyPitch(id).catch(() => {});
     revalidatePath(`/projet/${depot.project_id}`);
     revalidatePath("/admin/videopitchs");
     retour();

@@ -449,7 +449,14 @@ export default async function ProjetPage({
   // Le ComedyPitch (13/11) : quels personnages en attendent un, qui peut en
   // déposer, qui les regarde — règles dans src/lib/comedypitch.ts.
   const voitComedyPitchs = !!user && (!restreint || reglesComedy.cinecrush);
-  const comedyEnLigne = voitComedyPitchs && user ? await comedypitchsDuProjet(project.id, user.id) : [];
+  // L'auteur et son équipe ne regardent les ComedyPitchs qu'avec une adhésion
+  // active (21/12, Sarah : tous les personnages en reçoivent, « c'est l'auteur
+  // non adhérent qui ne pourrait pas le voir »). Sans elle, l'auteur lit
+  // l'annonce, sans la vidéo. Le MusicPitch n'a pas changé.
+  const comedyFermeSansAdhesion =
+    (isOwner || dansEquipe) && estAdmin !== true && adherent !== true && !ouverture && !reglesComedy.cinecrush;
+  const comedyDuProjet = voitComedyPitchs && user ? await comedypitchsDuProjet(project.id, user.id) : [];
+  const comedyEnLigne = comedyFermeSansAdhesion ? [] : comedyDuProjet;
   let comedienPeutDeposer = false;
   if (user && service && reglesComedy.accepte && (ouverture || reglesComedy.cinecrush)) {
     // Seulement qui a coché le métier « Comédien » (règle rétablie le 24/11, Sarah).
@@ -467,13 +474,14 @@ export default async function ProjetPage({
       .eq("etat", "valide")
       .is("vu_par_auteur_le", null)
       .returns<{ id: string; personnage_id: string }[]>();
-    const regardes = (nonVus ?? []).filter((d) => d.personnage_id === personnage);
+    // Sans adhésion, rien n'est regardé : l'annonce reste.
+    const regardes = comedyFermeSansAdhesion ? [] : (nonVus ?? []).filter((d) => d.personnage_id === personnage);
     if (regardes.length) {
       await service.from("videopitch_depots").update({ vu_par_auteur_le: new Date().toISOString() }).in("id", regardes.map((d) => d.id));
     }
     nouveauxComedyPitchs = (nonVus ?? [])
-      .filter((d) => d.personnage_id !== personnage)
-      .map((d) => ({ id: d.id, personnageId: d.personnage_id, prenom: comedyEnLigne.find((v) => v.id === d.id)?.prenom ?? "" }));
+      .filter((d) => comedyFermeSansAdhesion || d.personnage_id !== personnage)
+      .map((d) => ({ id: d.id, personnageId: d.personnage_id, prenom: comedyDuProjet.find((v) => v.id === d.id)?.prenom ?? "" }));
   }
 
   // Le MusicPitch (23/11, 0323) : mêmes regards que le ComedyPitch ; le
@@ -815,7 +823,12 @@ export default async function ProjetPage({
       {nouveauxComedyPitchs.map((n) => (
         <p key={n.id} className={formStyles.hint} style={{ color: "inherit" }}>
           {n.prenom} a déposé un ComedyPitch pour ton personnage {(characters ?? []).find((c) => c.id === n.personnageId)?.name ?? ""}.{" "}
-          <Link href={`/projet/${project.id}?personnage=${n.personnageId}#personnages`}>Le regarder</Link>
+          {comedyFermeSansAdhesion ? (
+            // Même libellé que sur Mes messages (Sarah, 21/12).
+            <Link href="/adhesion">Active ton adhésion</Link>
+          ) : (
+            <Link href={`/projet/${project.id}?personnage=${n.personnageId}#personnages`}>Le regarder</Link>
+          )}
         </p>
       ))}
       {nouveauxMusicPitchs.map((n) => (

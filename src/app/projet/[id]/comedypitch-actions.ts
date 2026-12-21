@@ -20,12 +20,12 @@ export async function envoyerEtoileFilante(depotId: string): Promise<boolean> {
 
   const { data: depot } = await admin
     .from("videopitch_depots")
-    .select("id, project_id, deposant_id")
+    .select("id, project_id, deposant_id, genre")
     .eq("id", depotId)
     // Les MusicPitchs reçoivent les mêmes étoiles (23/11).
     .in("genre", ["comedypitch", "musicpitch"])
     .eq("etat", "valide")
-    .maybeSingle<{ id: string; project_id: string; deposant_id: string }>();
+    .maybeSingle<{ id: string; project_id: string; deposant_id: string; genre: string }>();
   if (!depot || depot.deposant_id === user.id) return false;
 
   // Mêmes droits que pour le regarder : la fiche ouverte (son projet, son
@@ -38,6 +38,12 @@ export async function envoyerEtoileFilante(depotId: string): Promise<boolean> {
     estLeCinecrush(admin, depot.project_id),
   ]);
   if (!(estAdmin === true || ouverture || projet?.owner_id === user.id || equipier || cinecrush)) return false;
+  // L'auteur et son équipe ne regardent un ComedyPitch qu'avec une adhésion
+  // active (21/12, Sarah) ; le MusicPitch n'a pas changé.
+  if (depot.genre === "comedypitch" && !(estAdmin === true || ouverture || cinecrush)) {
+    const { data: adherent } = await supabase.rpc("a_une_adhesion_active", { p_profile_id: user.id });
+    if (adherent !== true) return false;
+  }
 
   const { error } = await admin
     .from("comedypitch_etoiles")
