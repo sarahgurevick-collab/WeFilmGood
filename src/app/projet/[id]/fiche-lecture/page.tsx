@@ -77,13 +77,15 @@ export default async function FicheLecturePage({
       <form key={rating?.stars ?? 0} className={formStyles.form} action={rateReport}>
         <input type="hidden" name="report_id" value={report.report_id} />
         <input type="hidden" name="project_id" value={id} />
-        {rating && (
-          <p className={formStyles.hint}>
-            Tu as attribué <Etoiles note={rating.stars} taille={20} /> à cette fiche de lecture.
-          </p>
-        )}
+        {/* Sans note, la phrase de Sarah (21/12/2026). */}
+        <p className={formStyles.hint}>
+          {rating ? (
+            <>Tu as attribué <Etoiles note={rating.stars} taille={20} /> à cette fiche de lecture.</>
+          ) : (
+            <>Cette analyse ne vous convainc pas tout à fait ? Donnez-nous votre avis en toute simplicité en modifiant la note.</>
+          )}
+        </p>
         <div className={formStyles.field}>
-          {!rating && <span>Note cette analyse</span>}
           {/* Sans note, la roue est à 5 (21/12/2026, Sarah). */}
           <RoueEtoiles actuelle={rating?.stars ?? 5} />
         </div>

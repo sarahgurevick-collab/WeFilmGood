@@ -83,6 +83,7 @@ export default async function FichesDuProjetPage({
   for (const f of fiches) if (f.noteAuteur) noteDe.set(f.cle, f.noteAuteur);
   // Sans note, 5 étoiles (21/12/2026, Sarah) : l'auteur content ne note
   // pas ; s'il ne l'est pas, il baisse la roue. Les mauvaises notes restent.
+  const noteeParLAuteur = new Set(noteDe.keys());
   for (const f of fiches) if (!noteDe.has(f.cle)) noteDe.set(f.cle, 5);
   // Les archives de la Maison (Cannes 2016…) : l'administration seulement,
   // jamais l'auteur — même présentation, « ARCHIVE » à la place de la
@@ -173,13 +174,15 @@ export default async function FichesDuProjetPage({
                   <input type="hidden" name={f.cle.startsWith("p") ? "report_id" : "legacy_review_id"} value={f.cle.slice(1)} />
                   <input type="hidden" name="project_id" value={id} />
                   <input type="hidden" name="retour" value={`/projet/${id}/fiches`} />
-                  {noteDe.has(f.cle) && (
-                    <p className={formStyles.hint}>
-                      Tu as attribué <Etoiles note={noteDe.get(f.cle)} taille={20} /> à cette fiche de lecture.
-                    </p>
-                  )}
+                  {/* Sans note, la phrase de Sarah (21/12/2026). */}
+                  <p className={formStyles.hint}>
+                    {noteeParLAuteur.has(f.cle) ? (
+                      <>Tu as attribué <Etoiles note={noteDe.get(f.cle)} taille={20} /> à cette fiche de lecture.</>
+                    ) : (
+                      <>Cette analyse ne vous convainc pas tout à fait ? Donnez-nous votre avis en toute simplicité en modifiant la note.</>
+                    )}
+                  </p>
                   <div className={formStyles.field}>
-                    {!noteDe.has(f.cle) && <span>Note cette analyse</span>}
                     <RoueEtoiles actuelle={noteDe.get(f.cle)} />
                   </div>
                 </form>
