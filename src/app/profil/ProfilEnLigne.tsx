@@ -460,11 +460,11 @@ export default function ProfilEnLigne({
         {!cinefan && <>
         <Ligne
           titre="Je suis…"
-          resume={libelleCategorie ?? ""}
+          resume={[libelleCategorie, metiersAffiches.join(", ")].filter(Boolean).join(" · ")}
           fait={!!categorie}
           ouverte={ouverte === "categorie"}
           surClic={() => basculer("categorie")}
-          marque={ouverte === "categorie" ? null : marque("categorie")}
+          marque={ouverte === "categorie" ? null : (marque("categorie") ?? marque("metiers"))}
         >
           <div className={p.ovales}>
             {CATEGORIES.filter((c) => c.value !== "talent").map((c) =>
@@ -525,6 +525,28 @@ export default function ProfilEnLigne({
               </Explication>
             </label>
           )}
+          {/* Au même endroit que « Je suis… » (22/12/2026, Sarah) : le choix
+              vérifié d'abord, les autres compétences dessous. */}
+          {choix && <strong className={s.sousTitre}>Mes autres compétences</strong>}
+          {choix && <>
+          <div className={p.ovales}>
+            {METIERS_PRINCIPAUX.filter((m) => !dejaEnLigne1.includes(m)).map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), m))}
+            <button
+              type="button"
+              className={autresMetiers ? p.autreOuvert : s.choix}
+              aria-expanded={autresMetiers}
+              onClick={() => setAutresMetiers((v) => !v)}
+            >
+              Un autre métier
+            </button>
+          </div>
+          {autresMetiers && (
+            <div className={p.ovales}>
+              {METIERS_SECONDAIRES.filter((m) => !dejaEnLigne1.includes(m)).map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), m))}
+            </div>
+          )}
+          </>}
+          {marque("metiers")}
           {boutonCategorie && (proChoisi || categorie) ? (
             <div className={p.pied}>
               <button
@@ -631,33 +653,6 @@ export default function ProfilEnLigne({
             )}
             {marque("reseaux_reponse") ?? marque("linkedin") ?? (categorie !== "auteur" ? marque("site") : marque("imdb"))}
           </div>
-        </Ligne>
-
-        <Ligne
-          titre="Mes autres compétences"
-          resume={metiersRanges.map((m) => libellesMetiers[m]).join(", ")}
-          fait={metiers.length > 0}
-          ouverte={ouverte === "metiers"}
-          surClic={() => basculer("metiers")}
-          marque={ouverte === "metiers" ? null : marque("metiers")}
-        >
-          <div className={p.ovales}>
-            {METIERS_PRINCIPAUX.filter((m) => !dejaEnLigne1.includes(m)).map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), m))}
-            <button
-              type="button"
-              className={autresMetiers ? p.autreOuvert : s.choix}
-              aria-expanded={autresMetiers}
-              onClick={() => setAutresMetiers((v) => !v)}
-            >
-              Un autre métier
-            </button>
-          </div>
-          {autresMetiers && (
-            <div className={p.ovales}>
-              {METIERS_SECONDAIRES.filter((m) => !dejaEnLigne1.includes(m)).map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), m))}
-            </div>
-          )}
-          {marque("metiers")}
         </Ligne>
 
         <Ligne
