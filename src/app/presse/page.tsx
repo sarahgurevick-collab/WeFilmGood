@@ -43,53 +43,63 @@ export default async function PressePage() {
 
   return (
     <PageShell title="Ils parlent de nous" enTeteAnime connecte={!!user}>
-      <ul className={styles.articles}>
-        {articles.map((a) => {
-          const logo = logoDe(a.id);
-          return (
-            <li key={a.id} id={a.id} className={styles.carte}>
-              {logo && (
-                <span className={styles.logo}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={logo} alt="" loading="lazy" />
-                </span>
-              )}
-              <p className={styles.journal}>
-                {a.journal} <span>· {dateLisible(a.date)}</span>
-              </p>
-              <h2 className={styles.titre}>{ponctuationCollee(a.titre)}</h2>
-              <p className={styles.resume}>{ponctuationCollee(a.resume)}</p>
-              {a.citations?.map((c) => (
-                <blockquote key={c} className={styles.citation}>
-                  «&nbsp;{c}&nbsp;»
-                </blockquote>
-              ))}
-              {a.auteur && (
-                <p className={styles.auteur}>
-                  {a.entretien ? "Propos recueillis par" : "Par"} {a.auteur}
-                </p>
-              )}
-              {/* Le début du scan ; l'article entier s'ouvre sur sa page. */}
-              {a.pages && (
-                <Link href={`/presse/${a.id}`} className={styles.apercu} aria-label={`${a.journal} : lire l’article en entier`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={scansDe(a)[0]} alt="" loading="lazy" />
-                </Link>
-              )}
-              {a.pages && (
-                <Link href={`/presse/${a.id}`} className={`${formStyles.submit} ${styles.bouton}`}>
-                  Lire l’article en entier
-                </Link>
-              )}
-              {a.lien && (
-                <a href={a.lien} target="_blank" rel="noopener noreferrer" className={`${formStyles.submit} ${styles.bouton}`}>
-                  Lire l’article
-                </a>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {/* Lues ligne par ligne (22/12/2026, Sarah) : trois colonnes de hauteurs
+          libres, la 1re carte à gauche, la 2e au milieu, la 3e à droite, la 4e
+          sous la 1re… Avant, chaque colonne descendait jusqu'au bout et un
+          article du bas de la liste pouvait paraître plus haut qu'un article de
+          tête. Sur écran étroit, une seule colonne, dans l'ordre (order). */}
+      <div className={styles.articles}>
+        {[0, 1, 2].map((col) => (
+          <ul key={col} className={styles.colonne}>
+            {articles.map((a, i) => {
+              if (i % 3 !== col) return null;
+              const logo = logoDe(a.id);
+              return (
+                <li key={a.id} id={a.id} className={styles.carte} style={{ order: i }}>
+                  {logo && (
+                    <span className={styles.logo}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={logo} alt="" loading="lazy" />
+                    </span>
+                  )}
+                  <p className={styles.journal}>
+                    {a.journal} <span>· {dateLisible(a.date)}</span>
+                  </p>
+                  <h2 className={styles.titre}>{ponctuationCollee(a.titre)}</h2>
+                  <p className={styles.resume}>{ponctuationCollee(a.resume)}</p>
+                  {a.citations?.map((c) => (
+                    <blockquote key={c} className={styles.citation}>
+                      «&nbsp;{c}&nbsp;»
+                    </blockquote>
+                  ))}
+                  {a.auteur && (
+                    <p className={styles.auteur}>
+                      {a.entretien ? "Propos recueillis par" : "Par"} {a.auteur}
+                    </p>
+                  )}
+                  {/* Le début du scan ; l'article entier s'ouvre sur sa page. */}
+                  {a.pages && (
+                    <Link href={`/presse/${a.id}`} className={styles.apercu} aria-label={`${a.journal} : lire l’article en entier`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={scansDe(a)[0]} alt="" loading="lazy" />
+                    </Link>
+                  )}
+                  {a.pages && (
+                    <Link href={`/presse/${a.id}`} className={`${formStyles.submit} ${styles.bouton}`}>
+                      Lire l’article en entier
+                    </Link>
+                  )}
+                  {a.lien && (
+                    <a href={a.lien} target="_blank" rel="noopener noreferrer" className={`${formStyles.submit} ${styles.bouton}`}>
+                      Lire l’article
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+      </div>
     </PageShell>
   );
 }
