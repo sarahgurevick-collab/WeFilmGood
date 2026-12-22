@@ -78,6 +78,7 @@ export default function ScenePro({
                   className={`${styles.metier} ${galaxie.face}`}
                   style={{ ...couleurs(m), "--rang": i + 1 } as CSSProperties}
                   aria-pressed={actif === m.id}
+                  data-metier={m.id}
                   onClick={() => onChoix(METIERS_ACCUEIL.indexOf(m))}
                 >
                   <span className={styles.pastille}>

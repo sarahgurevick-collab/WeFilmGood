@@ -219,3 +219,12 @@
     transform: translateX(80%);
   }
 }
+
+/* La fusée du producteur (22/12, Sarah : « on ne lit pas bien la fusée, trop
+   petit ») : dessin fin et en biais, il lui faut plus de place et un trait
+   un peu plus épais que les autres icônes. */
+.metier[data-metier="producteur"] .icone {
+  width: 64%;
+  height: 64%;
+  stroke-width: 2;
+}
