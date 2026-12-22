@@ -24,6 +24,7 @@ import styles from "./page.module.css";
 import { photoNette } from "@/lib/photo";
 import { ponctuationCollee } from "@/lib/ponctuation";
 import { METIERS_TEMOINS, prenomDe } from "@/lib/temoins";
+import { CONTRATS_SIGNES } from "@/data/association";
 
 // Le couloir du Wall of Fame : l'affiche quand on l'a, sinon l'image. Le
 // titre, l'auteur et le palmarès servent à la fiche ouverte au clic.
@@ -178,7 +179,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
             compteurs={[
               { label: "Scénarios analysés", n: chiffres.fiches },
               { label: "Projets labellisés", n: chiffres.labellises },
-              { label: "Contrats signés et films réalisés", n: chiffres.signes },
+              { label: "Contrats signés et films réalisés", n: CONTRATS_SIGNES },
               // Un clic ouvre le globe des drapeaux (13/11, Sarah).
               { label: "Pays connectés", n: chiffres.pays, globe: true },
             ]}

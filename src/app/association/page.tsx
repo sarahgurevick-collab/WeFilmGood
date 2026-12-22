@@ -55,7 +55,7 @@ export default async function AssociationPage() {
       <AscenseurMaison etages={ETAGES} />
       <div className={styles.page}>
         <section id="etage-chiffres" className={styles.bloc}>
-          <h2 className={styles.titre}>Nos stats depuis notre naissance en 2012</h2>
+          <h2 className={styles.titre}>Les chiffres de la Maison des Scénaristes depuis 2012</h2>
           <div className={styles.chiffres}>
             {CHIFFRES.map((c) => (
               <Compteur key={c.label} valeur={c.valeur} prefixe={c.prefixe} label={c.label} taille="grand" />

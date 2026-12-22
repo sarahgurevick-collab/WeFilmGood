@@ -1,5 +1,5 @@
 import { chiffresAccueil } from "@/lib/chiffres-accueil";
-import { PHILOSOPHIE } from "@/data/association";
+import { CONTRATS_SIGNES, PHILOSOPHIE } from "@/data/association";
 import { SITE } from "@/lib/adresse-du-site";
 
 /**
@@ -69,7 +69,7 @@ export async function GET() {
       `- Pays connectés : ${nombre(c.pays)}`,
       `- Scénarios analysés : ${nombre(c.fiches)}`,
       `- Projets labellisés : ${nombre(c.labellises)}`,
-      `- Contrats signés et films réalisés : ${nombre(c.signes)}`,
+      `- Contrats signés et films réalisés : ${nombre(CONTRATS_SIGNES)}`,
       "",
     );
   }

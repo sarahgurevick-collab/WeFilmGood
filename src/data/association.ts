@@ -19,6 +19,15 @@ export const CHIFFRES: { valeur: number; prefixe?: string; label: string }[] = [
   { valeur: 357, label: "Contrats signés" },
 ];
 
+/**
+ * Les contrats signés (22/12/2026, Sarah : « mettre le même chiffre pour les
+ * contrats signés sur WeFilmGood ») : l'accueil et le fichier des IA
+ * reprennent ce nombre de la Maison, au lieu de compter les bandeaux Signé
+ * et Tourné (141 ce jour-là, loin du vrai : les producteurs ne préviennent
+ * pas). Il ne bouge donc plus tout seul.
+ */
+export const CONTRATS_SIGNES = CHIFFRES.find((c) => c.label === "Contrats signés")!.valeur;
+
 export const HISTOIRE: { date: string; texte: string }[] = [
   { date: "2011-2012", texte: "Le début d'une très belle aventure humaine et la naissance du 1er pavillon des Scénaristes au festival de Cannes." },
   { date: "2012", texte: "1er pavillon des Scénaristes au festival de Cannes" },
