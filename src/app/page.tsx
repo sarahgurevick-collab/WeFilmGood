@@ -192,9 +192,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
               {
                 label: "Projets labellisés",
                 n: chiffres.labellises,
-                // « 2 projets sur 10 » plutôt que 22,2 % (22/12, Sarah : « C'est
+                // « 2/10 projets » (« ça prend moins de place ») plutôt que 22,2 % (22/12, Sarah : « C'est
                 // peut-être plus clair ? »).
-                sous: chiffres.fiches ? `${Math.round((10 * chiffres.labellises) / chiffres.fiches)} projets sur 10` : undefined,
+                sous: chiffres.fiches ? `${Math.round((10 * chiffres.labellises) / chiffres.fiches)}/10 projets` : undefined,
               },
               { label: "Contrats signés et films réalisés", n: CONTRATS_SIGNES },
               // Un clic ouvre le globe des drapeaux (13/11, Sarah).
