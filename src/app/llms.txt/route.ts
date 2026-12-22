@@ -1,4 +1,4 @@
-import { auteursFemmesHommes, chiffresAccueil } from "@/lib/chiffres-accueil";
+import { auteursFemmesHommes, chiffresAccueil, notesDesAnalyses, pourCent } from "@/lib/chiffres-accueil";
 import { CONTRATS_SIGNES, PHILOSOPHIE } from "@/data/association";
 import { SITE } from "@/lib/adresse-du-site";
 
@@ -51,6 +51,7 @@ const PAGES = [
 export async function GET() {
   const c = await chiffresAccueil();
   const a = await auteursFemmesHommes();
+  const notes = await notesDesAnalyses();
   const femmes = a ? Math.round((100 * a.femmes) / (a.femmes + a.hommes)) : null;
   const lignes = [
     "# WeFilmGood",
@@ -70,8 +71,8 @@ export async function GET() {
       ),
       ...(femmes === null ? [] : [`- Auteurs : femmes ${femmes} %, hommes ${100 - femmes} %`]),
       `- Pays connectés : ${nombre(c.pays)}`,
-      `- Scénarios analysés : ${nombre(c.fiches)}`,
-      `- Projets labellisés : ${nombre(c.labellises)}`,
+      `- Scénarios analysés : ${nombre(c.fiches)}${notes ? ` (${pourCent(notes.mauvaises, notes.livrees)} de mauvaises notes)` : ""}`,
+      `- Projets labellisés : ${nombre(c.labellises)}${c.fiches ? ` (${pourCent(c.labellises, c.fiches)} des scénarios analysés)` : ""}`,
       `- Contrats signés et films réalisés : ${nombre(CONTRATS_SIGNES)}`,
       "",
     );
