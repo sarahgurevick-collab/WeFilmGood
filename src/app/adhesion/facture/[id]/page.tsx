@@ -54,6 +54,23 @@ export default async function FactureAdhesionPage({
     .eq("id", facture.profile_id)
     .maybeSingle<{ full_name: string | null }>();
 
+  // Les Packs Soleils offerts par l'administration pendant cette adhésion
+  // figurent sur la facture, avec 0 € en face (22/12/2026, Sarah : « Tu peux
+  // le mettre sur sa facture avec en face : 0 € ? »). Le total ne change pas.
+  let offerts: { id: string; nombre: number; paid_at: string | null }[] = [];
+  if (facture.membership?.started_at && facture.membership?.expires_at) {
+    const { data } = await supabase
+      .from("soleils_achats")
+      .select("id, nombre, paid_at")
+      .eq("profile_id", facture.profile_id)
+      .eq("payment_provider", "admin")
+      .eq("status", "payee")
+      .gte("paid_at", facture.membership.started_at)
+      .lte("paid_at", facture.membership.expires_at)
+      .order("paid_at");
+    offerts = data ?? [];
+  }
+
   const nom = facture.bill_to_name ?? profil?.full_name ?? "—";
   // L'adhésion au mois (12 × 7 €) : la facture affiche 7 € par mois, pas les
   // 84 € de l'année (21/12/2026, Sarah : un membre croyait avoir payé 84 €).
@@ -114,6 +131,14 @@ export default async function FactureAdhesionPage({
             </td>
             <td className={styles.nombre}>{euros}</td>
           </tr>
+          {offerts.map((o) => (
+            <tr key={o.id}>
+              <td>
+                Pack Soleils offert — {o.nombre} soleils{o.paid_at ? `, le ${jour(o.paid_at)}` : ""}
+              </td>
+              <td className={styles.nombre}>0,00 €</td>
+            </tr>
+          ))}
         </tbody>
         <tfoot>
           <tr>
