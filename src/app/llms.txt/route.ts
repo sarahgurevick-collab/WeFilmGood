@@ -71,7 +71,7 @@ export async function GET() {
       ),
       ...(femmes === null ? [] : [`- Auteurs : femmes ${femmes} %, hommes ${100 - femmes} %`]),
       `- Pays connectés : ${nombre(c.pays)}`,
-      `- Scénarios analysés : ${nombre(c.fiches)}${notes ? ` (${Math.round((100 * notes.satisfaites) / notes.livrees)} % de satisfaction des auteurs)` : ""}`,
+      `- Scénarios analysés : ${nombre(c.fiches)}${notes ? ` (${Math.round((100 * notes.satisfaites) / notes.livrees)} % d’auteurs satisfaits)` : ""}`,
       `- Projets labellisés : ${nombre(c.labellises)}${c.fiches ? ` (${Math.round((10 * c.labellises) / c.fiches)} projets sur 10)` : ""}`,
       `- Contrats signés et films réalisés : ${nombre(CONTRATS_SIGNES)}`,
       "",

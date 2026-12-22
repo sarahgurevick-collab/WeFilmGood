@@ -187,9 +187,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
               {
                 label: "Scénarios analysés",
                 n: chiffres.fiches,
-                // « 92 % de satisfaction » (Sarah, 22/12) : « 4,7 % de mauvaises
+                // « 92 % d’auteurs satisfaits » (Sarah, 22/12) : « 4,7 % de mauvaises
                 // notes » se lisait comme des notes données par WeFilmGood aux projets.
-                sous: notes ? `${Math.round((100 * notes.satisfaites) / notes.livrees)} % de satisfaction` : undefined,
+                sous: notes ? `${Math.round((100 * notes.satisfaites) / notes.livrees)} % d’auteurs satisfaits` : undefined,
               },
               {
                 label: "Projets labellisés",
