@@ -6,6 +6,7 @@ import { nomDuPays } from "@/lib/pays";
 import NavAdmin from "../NavAdmin";
 import styles from "../admin.module.css";
 import PoserPays from "./PoserPays";
+import PoserBio from "./PoserBio";
 
 /**
  * Profils sans pays (09/12/2026, Sarah : « Je préfère avoir un onglet dans
@@ -26,6 +27,7 @@ type Ligne = {
   en_equipe: boolean;
   pays_origine: string | null;
   ville: string | null;
+  bio: string | null;
 };
 
 // Fins d'adresse qui ne disent rien d'un pays (.co, .me, .io…), comme pour le globe (0345).
@@ -65,6 +67,7 @@ export default async function SansPaysPage() {
                 <th>Projets</th>
                 <th>Indices</th>
                 <th>Ville et pays</th>
+                <th>Bio</th>
               </tr>
             </thead>
             <tbody>
@@ -103,6 +106,9 @@ export default async function SansPaysPage() {
                     </td>
                     <td>
                       <PoserPays profileId={l.profile_id} villeConnue={l.ville} />
+                    </td>
+                    <td>
+                      <PoserBio profileId={l.profile_id} bioConnue={l.bio} />
                     </td>
                   </tr>
                 );

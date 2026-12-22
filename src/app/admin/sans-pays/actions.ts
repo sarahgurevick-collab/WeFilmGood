@@ -33,3 +33,36 @@ export async function poserVillePays(
   }
   return { ok: true };
 }
+
+/**
+ * La biographie d'un talent, posée depuis l'onglet « Profils sans pays »
+ * (22/12/2026, Sarah : « une colonne Bio que je remplis si elle manque »).
+ * N'écrit que si la bio est vide : une bio déjà écrite n'est jamais écrasée.
+ */
+export async function poserBio(
+  profileId: string,
+  bio: string,
+): Promise<{ ok: true } | { erreur: string }> {
+  const supabase = await createClient();
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (isAdmin !== true) return { erreur: "Réservé à l'administration." };
+  const texte = bio.trim();
+  const admin = createAdminClient();
+  if (!admin || !profileId || !texte) {
+    return { erreur: "L'enregistrement a échoué. Réessaie dans un instant." };
+  }
+  const { data, error } = await admin
+    .from("profiles")
+    .update({ bio: texte })
+    .eq("id", profileId)
+    .or("bio.is.null,bio.eq.")
+    .select("id");
+  if (error) {
+    console.error("Profils sans pays : bio non posée", error.message);
+    return { erreur: "L'enregistrement a échoué. Réessaie dans un instant." };
+  }
+  if (!data || data.length === 0) {
+    return { erreur: "Cette bio est déjà remplie : elle n'a pas été modifiée." };
+  }
+  return { ok: true };
+}
