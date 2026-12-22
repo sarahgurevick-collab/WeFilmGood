@@ -2,7 +2,7 @@ import PageShell from "@/components/PageShell";
 import { SOUTIENS_CINEASTES } from "@/data/soutiensCineastes";
 import { photoNette } from "@/lib/photo";
 import { ponctuationCollee } from "@/lib/ponctuation";
-import { METIERS_TEMOINS, prenomDe } from "@/lib/temoins";
+import { metierTemoin, prenomDe } from "@/lib/temoins";
 import { createClient } from "@/lib/supabase/server";
 import styles from "./page.module.css";
 
@@ -31,8 +31,8 @@ export default async function IlsTemoignentPage() {
     supabase.auth.getUser(),
     supabase
       .from("temoignages_publics")
-      .select("id, nom, avatar_url, testimonial, categorie")
-      .returns<{ id: string; nom: string | null; avatar_url: string | null; testimonial: string | null; categorie: string | null }[]>(),
+      .select("id, nom, avatar_url, testimonial, categorie, metier")
+      .returns<{ id: string; nom: string | null; avatar_url: string | null; testimonial: string | null; categorie: string | null; metier: string | null }[]>(),
   ]);
   const membres = (temoignages ?? []).filter((t) => t.testimonial?.trim());
 
@@ -53,7 +53,7 @@ export default async function IlsTemoignentPage() {
       <ul className={styles.membres}>
         {membres.map((t) => {
           const photo = photoNette(t.avatar_url);
-          const metier = t.categorie ? METIERS_TEMOINS[t.categorie] : undefined;
+          const metier = metierTemoin(t.categorie, t.metier);
           const prenom = prenomDe(t.nom);
           return (
             <li key={t.id} className={styles.carte}>

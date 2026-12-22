@@ -23,7 +23,7 @@ import CaseEmailAvion from "@/components/CaseEmailAvion";
 import styles from "./page.module.css";
 import { photoNette } from "@/lib/photo";
 import { ponctuationCollee } from "@/lib/ponctuation";
-import { METIERS_TEMOINS, prenomDe } from "@/lib/temoins";
+import { metierTemoin, prenomDe } from "@/lib/temoins";
 import { CONTRATS_SIGNES } from "@/data/association";
 
 // Le couloir du Wall of Fame : l'affiche quand on l'a, sinon l'image. Le
@@ -45,8 +45,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
     // lisibles sans compte : la sphère des « 10 ans » sous la galaxie.
     supabase
       .from("temoignages_publics")
-      .select("id, nom, avatar_url, testimonial, categorie")
-      .returns<{ id: string; nom: string | null; avatar_url: string | null; testimonial: string | null; categorie: string | null }[]>(),
+      .select("id, nom, avatar_url, testimonial, categorie, metier")
+      .returns<{ id: string; nom: string | null; avatar_url: string | null; testimonial: string | null; categorie: string | null; metier: string | null }[]>(),
     chiffresAccueil(),
   ]);
   const auteurs = await auteursFemmesHommes();
@@ -59,7 +59,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
     // métier se lisent dans la fenêtre du témoignage.
     alt: "Membre WeFilmGood",
     titre: prenomDe(t.nom) ?? undefined,
-    credits: (t.categorie && METIERS_TEMOINS[t.categorie]) || undefined,
+    credits: metierTemoin(t.categorie, t.metier),
     description: t.testimonial ? ponctuationCollee(t.testimonial) : undefined,
   }));
   // Les cinéastes qui soutiennent WFG (13/11, Sarah) : les huit messages de

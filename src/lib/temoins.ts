@@ -6,6 +6,20 @@
  */
 export const METIERS_TEMOINS: Record<string, string> = { auteur: "Auteur", producteur: "Producteur", talent: "Talent" };
 
+/** Les trois métiers de « Je suis… » et de l'orbite de l'accueil. */
+const METIERS_DU_TALENT: Record<string, string> = { realisateur: "Réalisateur", comedien: "Comédien", compositeur: "Compositeur" };
+
+/**
+ * Ce qui s'écrit sous la photo : pour un talent, son métier (Réalisateur,
+ * Comédien ou Compositeur, 22/12/2026, Sarah) plutôt que « Talent » ; pour
+ * les autres, la catégorie. `metier` vient de la vue temoignages_publics.
+ */
+export function metierTemoin(categorie: string | null, metier: string | null): string | undefined {
+  if (!categorie) return undefined;
+  if (categorie === "talent" && metier && METIERS_DU_TALENT[metier]) return METIERS_DU_TALENT[metier];
+  return METIERS_TEMOINS[categorie];
+}
+
 /**
  * Le prénom est le premier mot du nom, sauf écrit « NOM Prénom » ; il est
  * remis en forme (« JEAN-FRANÇOIS » → « Jean-François »).
