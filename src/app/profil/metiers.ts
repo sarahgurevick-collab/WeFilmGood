@@ -55,6 +55,24 @@ export const METIERS_SECONDAIRES = [
 ];
 export const METIERS_TOUS = [...METIERS_PRINCIPAUX, ...METIERS_SECONDAIRES];
 
+/**
+ * « Je suis… » : un seul choix, celui que l'équipe vérifie (22/12/2026,
+ * Sarah : « un 1er métier que je vérifie, et les autres ne sont pas
+ * vérifiés »). Auteur et Producteur sont des catégories ; un talent choisit
+ * son premier métier, parmi les trois de l'accueil ou, sous « Autre
+ * métier », parmi les neuf autres.
+ */
+export const METIERS_JE_SUIS = ["realisateur", "comedien", "compositeur"];
+/**
+ * « Auteur » ouvre ses quatre métiers d'écriture (22/12/2026, Sarah :
+ * « Auteur, peut ouvrir, scenariste, romancier, auteur de BD, auteur de
+ * theatre »). Ils se cochent à plusieurs, sans vérification, et ne sont
+ * donc plus proposés sous « Autre métier ».
+ */
+export const METIERS_D_AUTEUR = ["scenariste", "romancier", "auteur_bd", "auteur_theatre"];
+export const METIERS_AUTRE_METIER = METIERS_SECONDAIRES.filter((m) => !METIERS_D_AUTEUR.includes(m));
+export const METIERS_PREMIERS = [...METIERS_JE_SUIS, ...METIERS_AUTRE_METIER];
+
 export function metiersPourCategorie(category: string | null | undefined): string[] {
   if (category === "auteur" || category === "producteur" || category === "talent") return METIERS_TOUS;
   return [];

@@ -231,6 +231,26 @@ export default async function MembresPage({
   );
   const jourCourt = (d: string | Date) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 
+  // Le premier métier d'un talent, celui que l'équipe vérifie (22/12/2026,
+  // Sarah : « un 1er métier que je vérifie »), sous sa catégorie.
+  const premierMetierDe = new Map<string, string>();
+  if (service) {
+    const { data: libellesRoles } = await service.from("roles").select("slug, label_fr");
+    const nomDe = new Map(((libellesRoles ?? []) as { slug: string; label_fr: string }[]).map((r) => [r.slug, r.label_fr]));
+    // Par paquets de mille, la limite d'une lecture.
+    for (let debutPaquet = 0; ; debutPaquet += 1000) {
+      const { data: premiers } = await service
+        .from("profiles")
+        .select("id, metier_principal")
+        .not("metier_principal", "is", null)
+        .order("id")
+        .range(debutPaquet, debutPaquet + 999);
+      const paquet = (premiers ?? []) as { id: string; metier_principal: string }[];
+      for (const l of paquet) premierMetierDe.set(l.id, nomDe.get(l.metier_principal) ?? l.metier_principal);
+      if (paquet.length < 1000) break;
+    }
+  }
+
   const formatsDe = new Map(lignesLecteur.map((r) => [r.profile_id, r.formats]));
   const dispoDe = new Map(lignesLecteur.map((r) => [r.profile_id, r.availability_status]));
 
@@ -632,6 +652,9 @@ export default async function MembresPage({
                   ) : (
                     <>
                       <CategorieMembre profileId={m.profile_id} category={m.category} />
+                      {m.category === "talent" && premierMetierDe.has(m.profile_id) && (
+                        <span className={formStyles.hint}>{premierMetierDe.get(m.profile_id)}</span>
+                      )}
                       {!m.category && m.role_wfg1 && (
                         <span className={formStyles.hint}>WFG 1 : {METIERS[m.role_wfg1] ?? m.role_wfg1}</span>
                       )}

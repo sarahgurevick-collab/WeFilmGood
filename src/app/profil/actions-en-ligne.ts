@@ -3,7 +3,7 @@
 import { PAYS } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
 import { enregistrerReponses, verrouillerSiAssez, type ReponseTambour } from "./cinematch-reponses";
-import { METIERS_TOUS } from "./metiers";
+import { METIERS_PREMIERS, METIERS_TOUS } from "./metiers";
 import { TRANCHES_AGE } from "./tranches-age";
 
 /**
@@ -249,12 +249,15 @@ export async function enregistrerTrancheAge(valeur: string): Promise<Retour> {
  * validation par l'équipe (Sarah, 06/12 : « c'est le cœur de la
  * plateforme ») — la fonction choisir_categorie pose le statut.
  */
-export async function enregistrerCategorie(category: string, reference: string): Promise<Retour> {
+export async function enregistrerCategorie(category: string, reference: string, metier = ""): Promise<Retour> {
   const { supabase, user } = await membre();
   if (!user) return { ok: false, message: "Connexion requise." };
   if (!CATEGORIES.includes(category)) return { ok: false, message: "Choisis qui tu es." };
 
   const doitProuver = category === "producteur" || category === "talent";
+  // Le premier métier d'un talent, le seul que l'équipe vérifie (22/12).
+  const premier = category === "talent" ? String(metier ?? "").trim() : "";
+  if (premier && !METIERS_PREMIERS.includes(premier)) return { ok: false };
   const website = avecHttps(String(reference ?? "").trim() || null);
   if (doitProuver && !website) {
     return {
@@ -284,6 +287,19 @@ export async function enregistrerCategorie(category: string, reference: string):
       .update({ website, updated_at: new Date().toISOString() })
       .eq("id", user.id);
     if (refus) return { ok: false, message: "Non enregistré. Réessaie." };
+  }
+  // Un talent déjà rangé qui ne touche qu'à sa référence garde son premier métier.
+  if (category !== "talent" || premier) {
+    const { error: refus } = await supabase
+      .from("profiles")
+      .update({ metier_principal: premier || null })
+      .eq("id", user.id);
+    if (refus) return { ok: false, message: "Non enregistré. Réessaie." };
+  }
+  // Le premier métier compte aussi parmi les métiers du membre.
+  if (premier) {
+    const retour = await basculerMetier(premier, true);
+    if (!retour.ok) return retour;
   }
   return fini();
 }
