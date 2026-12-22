@@ -3,7 +3,7 @@
 import { PAYS } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
 import { enregistrerReponses, verrouillerSiAssez, type ReponseTambour } from "./cinematch-reponses";
-import { METIERS_PREMIERS, METIERS_TOUS } from "./metiers";
+import { METIERS_D_AUTEUR, METIERS_PREMIERS, METIERS_TOUS } from "./metiers";
 import { TRANCHES_AGE } from "./tranches-age";
 
 /**
@@ -309,6 +309,12 @@ export async function basculerMetier(slug: string, coche: boolean): Promise<Reto
   const { supabase, user } = await membre();
   if (!user) return { ok: false, message: "Connexion requise." };
   if (!METIERS_TOUS.includes(slug)) return { ok: false };
+  // Un auteur ne coche que les métiers d'écriture : les autres passent par
+  // « Je suis… » et la vérification de l'équipe (22/12/2026, Sarah).
+  if (coche && !METIERS_D_AUTEUR.includes(slug)) {
+    const { data: profil } = await supabase.from("profiles").select("category").eq("id", user.id).maybeSingle();
+    if (profil?.category === "auteur") return { ok: false };
+  }
 
   // Un membre repris de WFG 1 sans métier enregistré ici voit ceux de WFG 1
   // cochés (metiers_du_membre, 11/10) : au premier ovale touché, on les

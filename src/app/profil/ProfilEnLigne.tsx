@@ -527,8 +527,12 @@ export default function ProfilEnLigne({
           )}
           {/* Au même endroit que « Je suis… » (22/12/2026, Sarah) : le choix
               vérifié d'abord, les autres compétences dessous. */}
-          {choix && <strong className={s.sousTitre}>Mes autres compétences</strong>}
-          {choix && <>
+          {/* Pas pour un auteur : il cocherait « Réalisateur » ou « Producteur »
+              sans vérification (22/12/2026, Sarah : « sinon fini la
+              vérification pro »). L'auteur-réalisateur choisit « Réalisateur »
+              et coche l'écriture ici. */}
+          {choix && choix !== "auteur" && <strong className={s.sousTitre}>Mes autres compétences</strong>}
+          {choix && choix !== "auteur" && <>
           <div className={p.ovales}>
             {METIERS_PRINCIPAUX.filter((m) => !dejaEnLigne1.includes(m)).map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), m))}
             <button
