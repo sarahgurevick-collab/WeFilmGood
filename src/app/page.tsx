@@ -187,9 +187,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
               {
                 label: "Scénarios analysés",
                 n: chiffres.fiches,
-                // « Mauvaise note : 4,7 % », au singulier (22/12, Sarah : « On
-                // parle de chaque mauvaise note au singulier »).
-                sous: notes ? `Mauvaise note : ${pourCent(notes.mauvaises, notes.livrees)}` : undefined,
+                // « 4,7 % de mauvaises notes » et non « Mauvaise note : 4,7 % »
+                // (22/12, Sarah : « J'ai peur que l'autre formulation soit une
+                // appréciation », une note de 4,7).
+                sous: notes ? `${pourCent(notes.mauvaises, notes.livrees)} de mauvaises notes` : undefined,
               },
               {
                 label: "Projets labellisés",
