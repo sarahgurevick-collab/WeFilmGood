@@ -199,6 +199,23 @@ export default async function MembresPage({
         .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
     : { data: null };
   const offertes = new Set(((lignesOffertes ?? []) as { profile_id: string }[]).map((r) => r.profile_id));
+  // Les adhésions payées par le membre (22/12/2026, Sarah : « Il me faut un
+  // moyen de trier les membres pour voir les adhésions ») : pour le filtre
+  // « Adhésion payée », avec le jour du début et de la fin.
+  const { data: lignesPayees } = service
+    ? await service
+        .from("memberships")
+        .select("profile_id, started_at, expires_at")
+        .eq("status", "active")
+        .neq("payment_provider", "admin")
+        .gt("amount_cents", 0)
+    : { data: null };
+  const payees = new Map(
+    ((lignesPayees ?? []) as { profile_id: string; started_at: string | null; expires_at: string | null }[]).map((r) => [
+      r.profile_id,
+      r,
+    ]),
+  );
   // Les adhésions au mois dont un prélèvement a été refusé (21/11) : le
   // jour du refus, et l'arrêt 7 jours plus tard s'il n'est pas régularisé.
   const { data: lignesImpayes } = service
@@ -320,6 +337,7 @@ export default async function MembresPage({
     if (adhesion === "active" && !m.adhesion) return false;
     if (adhesion === "aucune" && m.adhesion) return false;
     if (adhesion === "offerte" && !offertes.has(m.profile_id)) return false;
+    if (adhesion === "payee" && !(m.adhesion && payees.has(m.profile_id) && !offertes.has(m.profile_id))) return false;
     if (projets === "0" && m.nb_projets !== 0) return false;
     if (projets === "1" && m.nb_projets !== 1) return false;
     if (projets === "2" && m.nb_projets !== 2) return false;
@@ -487,6 +505,7 @@ export default async function MembresPage({
         <select name="adhesion" defaultValue={adhesion} className={styles.menu}>
           <option value="">Adhésions : toutes</option>
           <option value="active">Adhésion active</option>
+          <option value="payee">Adhésion payée</option>
           <option value="offerte">Adhésion offerte</option>
           <option value="aucune">Sans adhésion</option>
         </select>
@@ -656,6 +675,12 @@ export default async function MembresPage({
                 </td>
                 <td>
                   <AdhesionMembre profileId={m.profile_id} plan={m.adhesion} offerte={offertes.has(m.profile_id)} />
+                  {m.adhesion && !offertes.has(m.profile_id) && payees.get(m.profile_id)?.started_at && payees.get(m.profile_id)?.expires_at && (
+                    <p style={{ margin: "4px 0 0", fontSize: 12, color: "#6b6b6b" }}>
+                      du {new Date(payees.get(m.profile_id)!.started_at!).toLocaleDateString("fr-FR")} au{" "}
+                      {new Date(payees.get(m.profile_id)!.expires_at!).toLocaleDateString("fr-FR")}
+                    </p>
+                  )}
                   {impayes.has(m.profile_id) && (
                     <p style={{ margin: "4px 0 0", fontSize: 12, color: "#da2c25" }}>
                       Prélèvement refusé le {jourCourt(impayes.get(m.profile_id)!.prelevement_refuse_le)}.{" "}
