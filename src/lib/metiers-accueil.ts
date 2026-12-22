@@ -1,7 +1,9 @@
 /**
  * Les métiers de l'orbite « Pro » de l'accueil (GalaxieAccueil). Textes de
- * Sarah. Icônes : tracés de 24 × 24, au trait (Tabler, licence MIT, sauf le
- * clap, dessiné ici).
+ * Sarah. Icônes : tracés de 24 × 24, au trait (Tabler, licence MIT). Le 22/12,
+ * Sarah les a renouvelées (« certaines icônes faisaient vieux ») : livre pour
+ * l'auteur, viseur pour le réalisateur, onde pour le compositeur, réseau pour
+ * les autres talents, fusée pour le producteur ; les masques du comédien restent.
  */
 export type MetierAccueil = {
   id: string;
@@ -20,7 +22,7 @@ export const AUTEUR: MetierAccueil = {
   nom: "Auteur",
   couleur: "#ff4d45",
   encre: "#fff",
-  icone: "M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4M13.5 6.5l4 4",
+  icone: "M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6v13M12 6v13M21 6v13",
   texte: "Dépose ton projet, participe aux appels à projets de la Maison des Scénaristes…",
 };
 
@@ -31,7 +33,7 @@ export const TALENTS: MetierAccueil[] = [
     nom: "Réalisateur",
     couleur: "#f79a52",
     encre: "#2e1300",
-    icone: "M4 11h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 11l-.7-3.3 15.6-3.4.7 3.3zM8.2 6.7l2.4 2.9M13 5.6l2.5 3",
+    icone: "M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
     texte: "Trouve un projet à réaliser, compose ton équipe et ton casting…",
   },
   {
@@ -49,7 +51,7 @@ export const TALENTS: MetierAccueil[] = [
     nom: "Compositeur",
     couleur: "#b48cf0",
     encre: "#1c0d33",
-    icone: "M3 17a3 3 0 1 0 6 0a3 3 0 0 0-6 0M13 17a3 3 0 1 0 6 0a3 3 0 0 0-6 0M9 17V4h10v13M9 8h10",
+    icone: "M21 12h-2c-.894 0-1.662-.857-1.761-2c-.296-3.45-.749-6-2.749-6s-2.5 3.582-2.5 8s-.5 8-2.5 8s-2.452-2.547-2.749-6c-.1-1.147-.867-2-1.763-2H3",
     texte: "Découvre les projets, propose tes MusicPitchs, contacte les équipes…",
   },
   {
@@ -58,7 +60,7 @@ export const TALENTS: MetierAccueil[] = [
     couleur: "#4fd3d1",
     encre: "#04302f",
     icone:
-      "M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85",
+      "M10 19a2 2 0 1 0-4 0a2 2 0 0 0 4 0M18 5a2 2 0 1 0-4 0a2 2 0 0 0 4 0M10 5a2 2 0 1 0-4 0a2 2 0 0 0 4 0M6 12a2 2 0 1 0-4 0a2 2 0 0 0 4 0M18 19a2 2 0 1 0-4 0a2 2 0 0 0 4 0M14 12a2 2 0 1 0-4 0a2 2 0 0 0 4 0M22 12a2 2 0 1 0-4 0a2 2 0 0 0 4 0M6 12h4M14 12h4M15 7l-2 3M9 7l2 3M11 14l-2 3M13 14l2 3",
     texte: "Propose tes talents et tes compétences, contacte les équipes…",
   },
 ];
@@ -71,8 +73,7 @@ export const PRODUCTEUR: MetierAccueil = {
   // et de l'orange du réalisateur.
   couleur: "#d4af37",
   encre: "#231a00",
-  icone:
-    "M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 12v.01M3 13a20 20 0 0 0 18 0",
+  icone: "M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3-5a9 9 0 0 0 6-8a3 3 0 0 0-3-3a9 9 0 0 0-8 6a6 6 0 0 0-5 3M7 14a6 6 0 0 0-3 6a6 6 0 0 0 6-3M14 9a1 1 0 1 0 2 0a1 1 0 1 0-2 0",
   texte: "Déniche une pépite, un co-producteur avec qui t’associer…",
 };
 
