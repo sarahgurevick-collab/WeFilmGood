@@ -1,4 +1,4 @@
-import { auteursFemmesHommes, chiffresAccueil, notesDesAnalyses, pourCent } from "@/lib/chiffres-accueil";
+import { auteursFemmesHommes, chiffresAccueil, notesDesAnalyses } from "@/lib/chiffres-accueil";
 import { CONTRATS_SIGNES, PHILOSOPHIE } from "@/data/association";
 import { SITE } from "@/lib/adresse-du-site";
 
@@ -71,7 +71,7 @@ export async function GET() {
       ),
       ...(femmes === null ? [] : [`- Auteurs : femmes ${femmes} %, hommes ${100 - femmes} %`]),
       `- Pays connectés : ${nombre(c.pays)}`,
-      `- Scénarios analysés : ${nombre(c.fiches)}${notes ? ` (${pourCent(notes.mauvaises, notes.livrees)} de mauvaises notes)` : ""}`,
+      `- Scénarios analysés : ${nombre(c.fiches)}${notes ? ` (${Math.round((100 * notes.satisfaites) / notes.livrees)} % de satisfaction des auteurs)` : ""}`,
       `- Projets labellisés : ${nombre(c.labellises)}${c.fiches ? ` (${Math.round((10 * c.labellises) / c.fiches)} projets sur 10)` : ""}`,
       `- Contrats signés et films réalisés : ${nombre(CONTRATS_SIGNES)}`,
       "",

@@ -102,7 +102,7 @@ export async function auteursFemmesHommes(): Promise<AuteursFemmesHommes | null>
  * sous « Scénarios analysés ») : analyses livrées et analyses notées 1 ou 2
  * étoiles (fonction notes_des_analyses, 0486). Gardé une heure.
  */
-export type NotesDesAnalyses = { livrees: number; mauvaises: number };
+export type NotesDesAnalyses = { livrees: number; mauvaises: number; satisfaites: number };
 let gardeNotes: { v: NotesDesAnalyses; a: number } | null = null;
 
 export async function notesDesAnalyses(): Promise<NotesDesAnalyses | null> {

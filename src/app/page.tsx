@@ -15,7 +15,7 @@ import NuageAccueil from "@/components/NuageAccueil";
 import SpherePhotos, { type PhotoSphereItem } from "@/components/SpherePhotos";
 import { SOUTIENS_CINEASTES } from "@/data/soutiensCineastes";
 import { SUCCESS_STORIES_BLOG } from "@/data/successStoriesBlog";
-import { auteursFemmesHommes, chiffresAccueil, notesDesAnalyses, pourCent } from "@/lib/chiffres-accueil";
+import { auteursFemmesHommes, chiffresAccueil, notesDesAnalyses } from "@/lib/chiffres-accueil";
 import { chargerProjetOrbite } from "@/lib/orbite";
 import { nomDuPays } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
@@ -187,10 +187,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
               {
                 label: "Scénarios analysés",
                 n: chiffres.fiches,
-                // « 4,7 % de mauvaises notes » et non « Mauvaise note : 4,7 % »
-                // (22/12, Sarah : « J'ai peur que l'autre formulation soit une
-                // appréciation », une note de 4,7).
-                sous: notes ? `${pourCent(notes.mauvaises, notes.livrees)} de mauvaises notes` : undefined,
+                // « 92 % de satisfaction » (Sarah, 22/12) : « 4,7 % de mauvaises
+                // notes » se lisait comme des notes données par WeFilmGood aux projets.
+                sous: notes ? `${Math.round((100 * notes.satisfaites) / notes.livrees)} % de satisfaction` : undefined,
               },
               {
                 label: "Projets labellisés",
