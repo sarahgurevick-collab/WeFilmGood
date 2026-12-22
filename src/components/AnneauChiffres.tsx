@@ -67,6 +67,7 @@ export default function AnneauChiffres({
   parts,
   compteurs,
   pays = [],
+  auteurs,
 }: {
   total: number;
   libelleTotal: string;
@@ -74,6 +75,8 @@ export default function AnneauChiffres({
   compteurs: Part[];
   /** Les talents par pays, pour le globe des drapeaux (13/11). */
   pays?: PaysTalents[];
+  /** Les auteurs, femmes et hommes : une barre sous les chiffres (22/12). */
+  auteurs?: { femmes: number; hommes: number };
 }) {
   const bloc = useRef<HTMLDivElement>(null);
   const [lance, setLance] = useState(false);
@@ -119,6 +122,7 @@ export default function AnneauChiffres({
   );
   const compteurPays = pays.length > 0 ? compteurs.find((c) => c.globe) : undefined;
   const autres = compteurs.filter((c) => c !== compteurPays);
+  const partFemmes = auteurs ? Math.round((100 * auteurs.femmes) / Math.max(1, auteurs.femmes + auteurs.hommes)) : 0;
 
   return (
     <div
@@ -205,6 +209,29 @@ export default function AnneauChiffres({
             </li>
           ))}
         </ul>
+
+        {/* Auteurs, femmes et hommes (22/12, Sarah) : une seule barre, le
+            trait du milieu marque les 50 %. */}
+        {auteurs && auteurs.femmes + auteurs.hommes > 0 && (
+          <div className={styles.auteurs}>
+            <p className={styles.auteursTitre}>Auteurs</p>
+            <div className={styles.auteursLigne}>
+              <span>
+                Femmes <strong>{partFemmes} %</strong>
+              </span>
+              <span>
+                <strong>{100 - partFemmes} %</strong> Hommes
+              </span>
+            </div>
+            <div
+              className={styles.auteursBarre}
+              role="img"
+              aria-label={`Auteurs : ${partFemmes} % de femmes, ${100 - partFemmes} % d'hommes`}
+            >
+              <i style={{ width: lance ? `${partFemmes}%` : "0%" }} />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

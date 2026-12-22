@@ -286,3 +286,68 @@
     gap: 28px;
   }
 }
+
+/* Auteurs, femmes et hommes (22/12, Sarah) : une barre sous les chiffres,
+   rouge pour les femmes, grise pour les hommes, un trait à 50 %. */
+.auteurs {
+  max-width: 460px;
+  margin: 32px auto 0;
+  opacity: 0;
+  transition: opacity 0.8s ease 0.5s;
+}
+
+.lance .auteurs {
+  opacity: 1;
+}
+
+.auteursTitre {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--dim);
+}
+
+.auteursLigne {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.auteursLigne strong {
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.auteursLigne span:first-child strong {
+  color: #da2c25;
+}
+
+.auteursBarre {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: #b9b5b1;
+}
+
+.auteursBarre i {
+  display: block;
+  height: 100%;
+  border-radius: 5px 0 0 5px;
+  background: #da2c25;
+  transition: width 1.2s var(--ease, ease-out) 0.6s;
+}
+
+.auteursBarre::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: #1a1a1a;
+}

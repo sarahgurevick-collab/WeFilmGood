@@ -15,7 +15,7 @@ import NuageAccueil from "@/components/NuageAccueil";
 import SpherePhotos, { type PhotoSphereItem } from "@/components/SpherePhotos";
 import { SOUTIENS_CINEASTES } from "@/data/soutiensCineastes";
 import { SUCCESS_STORIES_BLOG } from "@/data/successStoriesBlog";
-import { chiffresAccueil } from "@/lib/chiffres-accueil";
+import { auteursFemmesHommes, chiffresAccueil } from "@/lib/chiffres-accueil";
 import { chargerProjetOrbite } from "@/lib/orbite";
 import { nomDuPays } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
@@ -49,6 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
       .returns<{ id: string; nom: string | null; avatar_url: string | null; testimonial: string | null; categorie: string | null }[]>(),
     chiffresAccueil(),
   ]);
+  const auteurs = await auteursFemmesHommes();
   const photosMembres: PhotoSphereItem[] = (temoignages ?? []).map((t) => ({
     id: t.id,
     src: photoNette(t.avatar_url),
@@ -176,6 +177,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
                 metiers: chiffres.pays_metiers?.[code] ?? {},
               }))
               .sort((a, b) => b.n - a.n)}
+            auteurs={auteurs ?? undefined}
             compteurs={[
               { label: "Scénarios analysés", n: chiffres.fiches },
               { label: "Projets labellisés", n: chiffres.labellises },

@@ -74,3 +74,25 @@ export async function nombreThemes(): Promise<number | null> {
   gardeThemes = { n, a: Date.now() };
   return n;
 }
+
+/**
+ * Les auteurs, femmes et hommes (22/12/2026, Sarah : « Juste Auteur Homme /
+ * Femme car on est proche du 50/50 ») : les membres qui portent au moins un
+ * projet, deux totaux seulement (fonction auteurs_femmes_hommes, 0485).
+ * Gardé une heure.
+ */
+export type AuteursFemmesHommes = { femmes: number; hommes: number };
+let gardeAuteurs: { v: AuteursFemmesHommes; a: number } | null = null;
+
+export async function auteursFemmesHommes(): Promise<AuteursFemmesHommes | null> {
+  if (gardeAuteurs && Date.now() - gardeAuteurs.a < DUREE) return gardeAuteurs.v;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("auteurs_femmes_hommes");
+  const v = data as AuteursFemmesHommes | null;
+  if (error || !v || v.femmes + v.hommes === 0) {
+    if (error) console.error("auteurs_femmes_hommes :", error.message);
+    return gardeAuteurs?.v ?? null;
+  }
+  gardeAuteurs = { v, a: Date.now() };
+  return v;
+}
