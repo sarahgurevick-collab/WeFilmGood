@@ -333,6 +333,8 @@ export type TalentTrouve = {
   nom: string;
   photo: string | null;
   metiers: string[];
+  /** Ceux que l'équipe a validés : une coche verte devant (22/12). */
+  certifies: string[];
   ville: string | null;
   /** Nom retiré et photo floutée : tout le monde sauf l'administration (02/10), et sauf un profil ouvert avec un soleil (16/11). */
   masque: boolean;
@@ -406,6 +408,8 @@ async function fichesTalents(
       { id: string; full_name: string | null; display_name: string | null; avatar_url: string | null; city: string | null; category: string | null }[]
     >();
   const parId = new Map((profils ?? []).map((p) => [p.id, p]));
+  const { data: valides } = await supabase.rpc("metiers_certifies", { p_ids: lignes.map((l) => l.id) });
+  const certifiesDe = new Map(((valides ?? []) as { profile_id: string; libelles: string[] }[]).map((v) => [v.profile_id, v.libelles]));
 
   const talents = lignes.flatMap((l) => {
     const p = parId.get(l.id);
@@ -422,6 +426,7 @@ async function fichesTalents(
           : photoNette(p.avatar_url),
       masque,
       metiers: l.metiers ?? [],
+      certifies: certifiesDe.get(p.id) ?? [],
       // Ville d'un talent : administration seulement (10/12, Sarah).
       ville: estAdmin === true || p.category === "producteur" ? p.city : null,
     }];

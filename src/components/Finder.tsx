@@ -1,6 +1,6 @@
 "use client";
 
-import { activites } from "@/lib/lettre-metier";
+import LigneMetiers from "@/components/LigneMetiers";
 import Link from "next/link";
 import Pagination from "./Pagination";
 import { useRouter } from "next/navigation";
@@ -600,7 +600,7 @@ export function CarteTalent({ t }: { t: TalentTrouve }) {
         )}
       </span>
       {!t.masque && <strong>{t.nom}</strong>}
-      {t.metiers.length > 0 && <span className={styles.detail}>{t.metiers.map(activites).join(", ")}</span>}
+      {t.metiers.length > 0 && <span className={styles.detail}><LigneMetiers metiers={t.metiers} certifies={t.certifies} /></span>}
       {t.ville && <span className={styles.detail}>{t.ville}</span>}
     </>
   );

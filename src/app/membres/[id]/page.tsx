@@ -1,4 +1,4 @@
-import { activites } from "@/lib/lettre-metier";
+import LigneMetiers, { Coche } from "@/components/LigneMetiers";
 import { archivesDuProfil } from "@/lib/archives-lecture";
 import FicheArchivee from "@/components/FicheArchivee";
 import Link from "next/link";
@@ -310,12 +310,15 @@ export default async function ProfilMembrePage({
   const categorie = { auteur: "Auteur", producteur: "Producteur", talent: "Autre talent", cinephile: "CinéFan" }[membre.category ?? ""] ?? null;
   // « Producteur · Distributeur, Producteur » : le métier qui redit la
   // catégorie n'est pas répété (06/12).
-  const metiersAffiches = metiers
-    .filter((m): m is string => !!m && m !== categorie)
-    .slice(0, 3)
-    // L'activité, pas la personne (08/12, Sarah) : « Réalisation ».
-    .map(activites)
-    .join(", ");
+  // Les métiers validés par l'équipe : une coche verte devant (22/12, Sarah).
+  const { data: valides } = await supabase.rpc("metiers_certifies", { p_ids: [membre.id] });
+  const certifies = ((valides ?? []) as { libelles: string[] }[])[0]?.libelles ?? [];
+  // Le producteur validé : la coche va sur sa catégorie, qui dit son métier.
+  const categorieCertifiee = !!categorie && certifies.includes(categorie);
+  // L'activité, pas la personne (08/12, Sarah) : « Réalisation ». Le métier
+  // certifié passe en tête, pour ne pas tomber après les trois premiers.
+  const aMontrer = metiers.filter((m): m is string => !!m && m !== categorie);
+  const metiersAffiches = [...aMontrer.filter((m) => certifies.includes(m)), ...aMontrer.filter((m) => !certifies.includes(m))].slice(0, 3);
   const pays = PAYS.find((x) => x.code === membre.country?.toUpperCase())?.nom ?? membre.country ?? "";
   const ville = membre.city?.trim() ?? "";
   // La ville et le pays d'un talent ne sont vus que de l'administration ;
@@ -367,7 +370,14 @@ export default async function ProfilMembrePage({
           </div>
         )}
         <h1 className={styles.nom}>{nom}</h1>
-        {(categorie || metiersAffiches) && <p className={styles.info}>{[categorie, metiersAffiches].filter(Boolean).join(" · ")}</p>}
+        {(categorie || metiersAffiches.length > 0) && (
+          <p className={styles.info}>
+            {categorieCertifiee && <Coche />}
+            {categorie}
+            {categorie && metiersAffiches.length > 0 && " · "}
+            <LigneMetiers metiers={metiersAffiches} certifies={certifies} />
+          </p>
+        )}
         {lieu && <p className={styles.info}>{lieu}</p>}
         {/* La société du producteur (14/11, Sarah). */}
         {membre.societe && !masque && <p className={styles.societe}>{membre.societe}</p>}
