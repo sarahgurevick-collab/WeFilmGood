@@ -3,7 +3,7 @@
  * Sarah. Icônes : tracés de 24 × 24, au trait (Tabler, licence MIT). Le 22/12,
  * Sarah les a renouvelées (« certaines icônes faisaient vieux ») : livre pour
  * l'auteur, viseur pour le réalisateur, onde pour le compositeur, réseau pour
- * les autres talents, fusée pour le producteur ; les masques du comédien restent.
+ * les autres talents, fusée pour le producteur (dessinée ici) ; les masques du comédien restent.
  */
 export type MetierAccueil = {
   id: string;
@@ -73,7 +73,9 @@ export const PRODUCTEUR: MetierAccueil = {
   // et de l'orange du réalisateur.
   couleur: "#d4af37",
   encre: "#231a00",
-  icone: "M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3-5a9 9 0 0 0 6-8a3 3 0 0 0-3-3a9 9 0 0 0-8 6a6 6 0 0 0-5 3M7 14a6 6 0 0 0-3 6a6 6 0 0 0 6-3M14 9a1 1 0 1 0 2 0a1 1 0 1 0-2 0",
+  // Fusée droite, hublot, ailerons et flamme (22/12, Sarah : « B, la flamme »),
+  // dessinée ici : celle de Tabler, en biais, ne se lisait pas en petit.
+  icone: "M12 2c-3 3-4 6-4 10v5h8v-5c0-4-1-7-4-10zM10.4 9.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M8 12.5l-3 3.5v3l3-2M16 12.5l3 3.5v3l-3-2M10.3 17c0 2 1.7 3 1.7 5c0-2 1.7-3 1.7-5",
   texte: "Déniche une pépite, un co-producteur avec qui t’associer…",
 };
 
