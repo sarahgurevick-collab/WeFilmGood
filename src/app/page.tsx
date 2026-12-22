@@ -15,7 +15,7 @@ import NuageAccueil from "@/components/NuageAccueil";
 import SpherePhotos, { type PhotoSphereItem } from "@/components/SpherePhotos";
 import { SOUTIENS_CINEASTES } from "@/data/soutiensCineastes";
 import { SUCCESS_STORIES_BLOG } from "@/data/successStoriesBlog";
-import { auteursFemmesHommes, chiffresAccueil } from "@/lib/chiffres-accueil";
+import { auteursFemmesHommes, chiffresAccueil, notesDesAnalyses, pourCent } from "@/lib/chiffres-accueil";
 import { chargerProjetOrbite } from "@/lib/orbite";
 import { nomDuPays } from "@/lib/pays";
 import { createClient } from "@/lib/supabase/server";
@@ -50,6 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
     chiffresAccueil(),
   ]);
   const auteurs = await auteursFemmesHommes();
+  const notes = await notesDesAnalyses();
   const photosMembres: PhotoSphereItem[] = (temoignages ?? []).map((t) => ({
     id: t.id,
     src: photoNette(t.avatar_url),
@@ -179,8 +180,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
               .sort((a, b) => b.n - a.n)}
             auteurs={auteurs ?? undefined}
             compteurs={[
-              { label: "Scénarios analysés", n: chiffres.fiches },
-              { label: "Projets labellisés", n: chiffres.labellises },
+              // Sous les deux chiffres (22/12, Sarah : « C'est ici qu'il faut
+              // mettre le % pour les 2 chiffres ») : la part des analyses
+              // livrées notées 1 ou 2 étoiles, et la part des scénarios
+              // analysés qui sont labellisés.
+              {
+                label: "Scénarios analysés",
+                n: chiffres.fiches,
+                sous: notes ? `${pourCent(notes.mauvaises, notes.livrees)} de mauvaises notes` : undefined,
+              },
+              {
+                label: "Projets labellisés",
+                n: chiffres.labellises,
+                sous: chiffres.fiches ? pourCent(chiffres.labellises, chiffres.fiches) : undefined,
+              },
               { label: "Contrats signés et films réalisés", n: CONTRATS_SIGNES },
               // Un clic ouvre le globe des drapeaux (13/11, Sarah).
               { label: "Pays connectés", n: chiffres.pays, globe: true },

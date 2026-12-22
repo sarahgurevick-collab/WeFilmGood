@@ -351,3 +351,12 @@
   width: 2px;
   background: #1a1a1a;
 }
+
+/* La précision sous un chiffre (22/12, Sarah) : « 4,7 % de mauvaises notes ». */
+.compteurs em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--texte, #1a1a1a);
+  text-align: center;
+}

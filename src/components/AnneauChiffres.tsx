@@ -20,6 +20,8 @@ export type Part = {
   petit?: boolean;
   /** Ce chiffre s'affiche sous le globe des pays. */
   globe?: boolean;
+  /** Une précision en petit sous le libellé (22/12) : « 4,7 % de mauvaises notes ». */
+  sous?: string;
 };
 export type PaysTalents = { code: string; nom: string; n: number; metiers?: Record<string, number> };
 
@@ -206,6 +208,7 @@ export default function AnneauChiffres({
                 <Nombre n={c.n} lance={lance} />
               </strong>
               <span>{c.label}</span>
+              {c.sous && <em>{c.sous}</em>}
             </li>
           ))}
         </ul>

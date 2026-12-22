@@ -96,3 +96,29 @@ export async function auteursFemmesHommes(): Promise<AuteursFemmesHommes | null>
   gardeAuteurs = { v, a: Date.now() };
   return v;
 }
+
+/**
+ * Les notes des analyses (22/12/2026, Sarah : « 4,7 % de mauvaises notes »
+ * sous « Scénarios analysés ») : analyses livrées et analyses notées 1 ou 2
+ * étoiles (fonction notes_des_analyses, 0486). Gardé une heure.
+ */
+export type NotesDesAnalyses = { livrees: number; mauvaises: number };
+let gardeNotes: { v: NotesDesAnalyses; a: number } | null = null;
+
+export async function notesDesAnalyses(): Promise<NotesDesAnalyses | null> {
+  if (gardeNotes && Date.now() - gardeNotes.a < DUREE) return gardeNotes.v;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("notes_des_analyses");
+  const v = data as NotesDesAnalyses | null;
+  if (error || !v || !v.livrees) {
+    if (error) console.error("notes_des_analyses :", error.message);
+    return gardeNotes?.v ?? null;
+  }
+  gardeNotes = { v, a: Date.now() };
+  return v;
+}
+
+/** Un pourcentage à une décimale, à la française : 4,7 %. */
+export function pourCent(part: number, total: number): string {
+  return `${((100 * part) / total).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+}
