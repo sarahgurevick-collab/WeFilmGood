@@ -326,6 +326,21 @@ export default async function ProfilMembrePage({
   // ville, pour les talents », « aussi le pays »).
   const lieuVisible = estAdmin || membre.category === "producteur";
   const lieu = masque || !lieuVisible ? "" : [ville.charAt(0).toUpperCase() + ville.slice(1), pays.trim()].filter(Boolean).join(", ");
+  // Les langues parlées, sous la ville (23/12/2026, Sarah : « comment un
+  // talent peut savoir si tel autre parle anglais »), écrites comme sous le
+  // métier dans l'équipe d'un projet. Rien si aucune n'est cochée.
+  let langues = "";
+  if (!masque) {
+    const { data: languesBrut } = await supabase
+      .from("profile_languages")
+      .select("langue:languages(label_fr, position)")
+      .eq("profile_id", membre.id);
+    langues = ((languesBrut ?? []) as unknown as { langue: { label_fr: string; position: number } | null }[])
+      .flatMap((l) => (l.langue ? [l.langue] : []))
+      .sort((x, y) => x.position - y.position)
+      .map((l, i) => (i === 0 ? l.label_fr : l.label_fr.toLowerCase()))
+      .join(", ");
+  }
   // Les ComedyPitchs du comédien (Sarah, 12/11 : « aussi sur le profil du
   // comédien »). Tant que les profils sont masqués aux autres membres (nom
   // caché, photo floutée), ils ne paraissent que pour lui et l'administration.
@@ -379,6 +394,7 @@ export default async function ProfilMembrePage({
           </p>
         )}
         {lieu && <p className={styles.info}>{lieu}</p>}
+        {langues && <p className={styles.info}>{langues}</p>}
         {/* La société du producteur (14/11, Sarah). */}
         {membre.societe && !masque && <p className={styles.societe}>{membre.societe}</p>}
         {soleil}
