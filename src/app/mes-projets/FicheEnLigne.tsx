@@ -666,7 +666,7 @@ export function Ligne({
   children,
 }: {
   titre: string;
-  resume: string;
+  resume: ReactNode;
   fait: boolean;
   ouverte?: boolean;
   surClic?: () => void;

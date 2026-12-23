@@ -8,6 +8,8 @@ import { Ligne } from "@/app/mes-projets/FicheEnLigne";
 import s from "@/app/mes-projets/fiche.module.css";
 import deposer from "@/app/projet/deposer.module.css";
 import Explication from "@/components/Explication";
+import SilhouetteFloue from "@/components/SilhouetteFloue";
+import { MIN_REPONSES } from "@/lib/cinematch-constantes";
 import formStyles from "@/components/form.module.css";
 import { PAYS } from "@/lib/pays";
 import {
@@ -705,7 +707,19 @@ export default function ProfilEnLigne({
 
         <Ligne
           titre="CinéVibe"
-          resume={reponsesGardees >= 10 ? "" : "5 minutes"}
+          // La récompense avant les questions (23/12, Sarah : « Découvre ton
+          // match du jour », « avec la petite icone floue ») : tant qu'il n'y
+          // a pas les douze réponses qui donnent un match.
+          resume={
+            reponsesGardees >= MIN_REPONSES ? (
+              ""
+            ) : (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                <SilhouetteFloue taille={22} flou={2.5} />
+                Découvre ton match du jour
+              </span>
+            )
+          }
           fait={reponsesGardees >= 10}
           ouverte={ouverte === "cinematch"}
           surClic={() => basculer("cinematch")}

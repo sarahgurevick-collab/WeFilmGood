@@ -7,6 +7,7 @@ import { MIN_REPONSES, lireBrouillon, resultatCineMatch, type Reponses } from "@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import BulleCineMatch from "./BulleCineMatch";
+import MatchFlou from "./MatchFlou";
 import RemonterEnHaut from "./RemonterEnHaut";
 import ResultatMatch from "./ResultatMatch";
 import TitreCineMatch from "./TitreCineMatch";
@@ -116,6 +117,7 @@ export default async function CineMatchPage({
           {TEXTES.completerProfil} <Link href="/profil">{TEXTES.completerProfilLien}</Link>
         </p>
       )}
+      {!assez && <MatchFlou nbReponses={nbReponses} />}
       {assez && (
         <ResultatMatch match={match} adherent={adherent || gratuit} nom={nom} photo={photo} connecte sansFiche={gratuit} films={filmsDuMatch} />
       )}
