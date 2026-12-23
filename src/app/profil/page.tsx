@@ -131,7 +131,11 @@ export default async function ProfilPage({
       {cadrage && <p className={styles.ok}>Cadrage enregistré.</p>}
       {erreur && <p className={formStyles.error}>{erreur}</p>}
 
+      {/* Une clé par membre : sans elle, en prenant la place d'un membre, l'écran
+          gardait les cases de la page ouverte juste avant (23/12/2026 : le nom
+          et la ville de Sarah affichés sur la fiche d'un autre, puis enregistrés). */}
       <ProfilEnLigne
+        key={user.id}
         donnees={{
           films_preferes: filmsPreferes,
           id: user.id,
