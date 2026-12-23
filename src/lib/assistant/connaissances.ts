@@ -57,7 +57,7 @@ Profil (« Mon profil »)
 - « Langues parlées » : Français, Anglais, et « Une autre langue… » qui déroule les autres. Il en faut au moins une.
 - « CinéVibe » : les vingt questions « si j'étais… », une à la fois, qui tournent comme un tambour (voir CinéVibe plus bas).
 - « Informations personnelles » : adresse email, téléphone (facultatif), ville et pays. Réservé uniquement à l'équipe de la Maison des Scénaristes/WeFilmGood afin de joindre la personne ; aucun talent connecté à la plateforme ne peut le voir.
-- La jauge « Profil complété » arrive à 100 % avec la photo, « Je suis… », la ville, le pays, le parcours, la référence (ou, pour un auteur, la réponse sur le site internet), au moins une compétence, au moins une langue, et au moins dix réponses au CinéVibe.
+- La jauge « Profil complété » arrive à 100 % avec la photo, « Je suis… », la ville, le pays, le parcours, la référence (ou, pour un auteur, la réponse sur le site internet), au moins une compétence, au moins une langue, et au moins douze réponses au CinéVibe.
 - « Paramètres du profil » (lien en bas de « Mon profil ») : « Me déconnecter de cet appareil » ; pour les producteurs et les comédiens, « Fermer ma messagerie momentanément » puis « Rouvrir ma messagerie » ; et « Quitter la plateforme » (un lien discret en gris : « Je confirme vouloir fermer mon accès à WeFilmGood. »).
 - Fermer son accès ne supprime pas le compte : le profil quitte l'annuaire, plus personne ne peut contacter la personne, ses projets restent en ligne. Pour un effacement définitif, il faut écrire à l'équipe (« Transmettre à l'équipe »).
 

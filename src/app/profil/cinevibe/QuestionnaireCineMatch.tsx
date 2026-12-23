@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { apercuCineMatch } from "@/app/cinevibe/actions";
 import BoutonEnregistrer from "@/app/cinevibe/BoutonEnregistrer";
 import BrouillonCineMatch from "@/app/cinevibe/BrouillonCineMatch";
+import MatchFlouVisiteur from "@/app/cinevibe/MatchFlouVisiteur";
 import TambourCineMatch, { type QuestionTambour } from "@/app/cinevibe/TambourCineMatch";
 import TambourMembre from "@/app/cinevibe/TambourMembre";
 import { joliLibelle, reponsesVerrouillees } from "@/lib/cinematch-constantes";
@@ -135,6 +136,7 @@ export default async function QuestionnaireCineMatch({
   return (
     <form className={formStyles.form} action={apercuCineMatch} style={{ marginTop: 24 }}>
       <BrouillonCineMatch />
+      <MatchFlouVisiteur />
       <div className={styles.portrait}>
         {intro}
         <TambourCineMatch questions={questions} />

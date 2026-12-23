@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { MIN_REPONSES } from "@/lib/cinematch-constantes";
 
 export type Bloc = "identite" | "parcours" | "cinematch";
 
@@ -119,7 +120,7 @@ export async function calculerCompletion(
     [!!profil?.city, "Ville"],
     [!!profil?.country, "Pays"],
     [!!profil?.annee_naissance, "Année de naissance"],
-    [portrait >= 10, "CinéVibe"],
+    [portrait >= MIN_REPONSES, "CinéVibe"],
   ] : [
     // La photo compte dans la jauge depuis le 17/11/2026 (Sarah) : sans
     // elle, le profil n'est pas complet.
@@ -131,7 +132,7 @@ export async function calculerCompletion(
     [siteRenseigne, profil?.category === "auteur" ? "Site internet" : "Ta référence professionnelle"],
     [metierRenseigne, "Mes autres compétences"],
     [(langues ?? 0) > 0, "Langues parlées"],
-    [portrait >= 10, "CinéVibe"],
+    [portrait >= MIN_REPONSES, "CinéVibe"],
   ];
   const manquants = reperes.filter(([fait]) => !fait).map(([, intitule]) => intitule);
   const pourcent = Math.round(((reperes.length - manquants.length) / reperes.length) * 100);
