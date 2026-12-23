@@ -503,7 +503,7 @@ export default function ProfilEnLigne({
             </button>
             {bloc === "auteur" && (
               <>
-                <p className={p.blocConsigne}>Précise ton domaine d&apos;écriture</p>
+                <p className={p.blocConsigne}>Précise tes domaines d&apos;écriture</p>
                 <div className={p.ovales}>
                   {METIERS_D_AUTEUR.map((m) => ovale(domaines.includes(m), libellesMetiers[m] ?? m, () => choisirDomaine(m), `je-${m}`))}
                 </div>
