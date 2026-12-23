@@ -716,7 +716,7 @@ export default function ProfilEnLigne({
             ) : (
               <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                 <SilhouetteFloue taille={22} flou={2.5} />
-                Découvre ton match du jour
+                Découvre ton match
               </span>
             )
           }
