@@ -391,6 +391,26 @@ export default async function MembresPage({
   const nbPages = Math.max(1, Math.ceil(filtres.length / PAR_PAGE));
   const pageCourante = Math.min(page, nbPages);
   const visibles = filtres.slice((pageCourante - 1) * PAR_PAGE, pageCourante * PAR_PAGE);
+  // Liste « À valider » : les profils qui ont au moins une langue, pour dire
+  // sur la ligne ce qui manque (23/12/2026, Sarah : « Uniquement ce qui n'est
+  // pas complet comme cela je me connecte à sa place »).
+  const avecLangue = new Set<string>();
+  if (service && metier === "avalider" && visibles.length) {
+    const { data: langues } = await service
+      .from("profile_languages")
+      .select("profile_id")
+      .in("profile_id", visibles.map((m) => m.profile_id));
+    for (const l of (langues ?? []) as { profile_id: string }[]) avecLangue.add(l.profile_id);
+  }
+  const manquesDe = (m: Membre) =>
+    [
+      !m.country && "pays",
+      !m.city?.trim() && "ville",
+      !avecLangue.has(m.profile_id) && "langue",
+      !m.avatar_url && "photo",
+      !m.biofilmo?.trim() && "bio",
+    ].filter(Boolean) as string[];
+
 
   // Le téléphone dans le profil étendu (25/10, Sarah) : celui du formulaire
   // « Qui êtes-vous ? », sinon celui des coordonnées de dépôt.
@@ -730,6 +750,9 @@ export default async function MembresPage({
                       <BoutonValidation profileId={m.profile_id} statut={m.validation_status} />
                     ) : (
                       <span className={formStyles.hint}>en attente — pas de référence</span>
+                    )}
+                    {manquesDe(m).length > 0 && (
+                      <p style={{ margin: "6px 0 0", fontSize: 13, color: "#da2c25" }}>Manque : {manquesDe(m).join(", ")}</p>
                     )}
                   </td>
                 )}
