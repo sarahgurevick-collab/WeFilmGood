@@ -157,7 +157,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
                   ["Romanciers", "romancier"],
                   ["Monteurs", "monteur"],
                   ["Directeurs photo", "directeur_photo"],
-                  ["Auteurs de théâtre", "auteur_theatre"],
+                  ["Dramaturges", "auteur_theatre"],
                   ["Auteurs de BD", "auteur_bd"],
                   ["Sound designers", "sound_designer"],
                   ["Animateurs 2D/3D", "animateur_2d_3d"],

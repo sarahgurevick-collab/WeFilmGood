@@ -45,6 +45,9 @@ export const METIERS_PRINCIPAUX = ["scenariste", "romancier", "realisateur", "pr
 export const METIERS_SECONDAIRES = [
   "auteur_theatre",
   "auteur_bd",
+  "documentaire",
+  "podcast_audio",
+  "jeux_video",
   "sound_designer",
   "monteur",
   "directeur_photo",
@@ -69,7 +72,8 @@ export const METIERS_JE_SUIS = ["realisateur", "comedien", "compositeur"];
  * theatre »). Ils se cochent à plusieurs, sans vérification, et ne sont
  * donc plus proposés sous « Autre métier ».
  */
-export const METIERS_D_AUTEUR = ["scenariste", "romancier", "auteur_bd", "auteur_theatre"];
+// Liste et ordre de Sarah (23/12/2026) ; on en coche aucun, un ou plusieurs.
+export const METIERS_D_AUTEUR = ["scenariste", "romancier", "auteur_bd", "documentaire", "auteur_theatre", "podcast_audio", "jeux_video"];
 export const METIERS_AUTRE_METIER = METIERS_SECONDAIRES.filter((m) => !METIERS_D_AUTEUR.includes(m));
 export const METIERS_PREMIERS = [...METIERS_JE_SUIS, ...METIERS_AUTRE_METIER];
 

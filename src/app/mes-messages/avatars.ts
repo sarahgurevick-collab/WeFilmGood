@@ -18,7 +18,7 @@ export async function avatarsDe(supabase: SupabaseClient, ids: string[]): Promis
   // l'équipe (22/12/2026, Sarah : pas de « faux » producteur) : la lettre
   // est celle du métier certifié, sinon celle d'un métier d'écriture.
   const certifie = new Map(((valides ?? []) as { profile_id: string; libelles: string[] }[]).map((v) => [v.profile_id, v.libelles[0]]));
-  const ECRITURE = ["scenariste", "romancier", "auteur_bd", "auteur_theatre"];
+  const ECRITURE = ["scenariste", "romancier", "auteur_bd", "auteur_theatre", "documentaire", "podcast_audio", "jeux_video"];
   const premier = new Map<string, { label: string; position: number }>();
   for (const m of (metiers ?? []) as unknown as { profile_id: string; role_slug: string; role: { label_fr: string; position: number } | null }[]) {
     if (!m.role || m.role.position >= 90 || !ECRITURE.includes(m.role_slug)) continue;
