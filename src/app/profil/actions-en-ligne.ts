@@ -306,27 +306,30 @@ export async function enregistrerCategorie(category: string, reference: string, 
 }
 
 /**
- * Le domaine d'écriture d'un auteur : un seul, ou aucun (23/12/2026, Sarah :
- * « un bouton qui ne laisse pas le choix serait plus clair »). Il compte
- * parmi ses métiers ; l'ancien domaine est décoché.
+ * Les domaines d'écriture d'un auteur : aucun, un ou plusieurs (23/12/2026,
+ * Sarah : « Laisser la possibilité de cocher plusieurs cases », après l'essai
+ * du matin à un seul choix). Ils comptent parmi ses métiers ; ceux qui ne
+ * sont plus allumés sont décochés. Le premier de la liste reste rangé dans
+ * metier_principal.
  */
-export async function enregistrerDomaineEcriture(slug: string): Promise<Retour> {
+export async function enregistrerDomainesEcriture(slugs: string[]): Promise<Retour> {
   const { supabase, user } = await membre();
   if (!user) return { ok: false, message: "Connexion requise." };
-  const domaine = String(slug ?? "").trim();
-  if (domaine && !METIERS_D_AUTEUR.includes(domaine)) return { ok: false };
-  const { data: profil } = await supabase.from("profiles").select("category, metier_principal").eq("id", user.id).maybeSingle();
+  const voulus = METIERS_D_AUTEUR.filter((m) => Array.isArray(slugs) && slugs.includes(m));
+  if (Array.isArray(slugs) && slugs.some((m) => !METIERS_D_AUTEUR.includes(m))) return { ok: false };
+  const { data: profil } = await supabase.from("profiles").select("category").eq("id", user.id).maybeSingle();
   if (profil?.category !== "auteur") return { ok: false };
-  const ancien = (profil.metier_principal as string | null) ?? "";
-  if (domaine) {
-    const retour = await basculerMetier(domaine, true);
+  const { data: repris } = await supabase.rpc("metiers_du_membre", { uid: user.id });
+  const actuels = ((repris as string[] | null) ?? []).filter((m) => METIERS_D_AUTEUR.includes(m));
+  for (const m of voulus.filter((v) => !actuels.includes(v))) {
+    const retour = await basculerMetier(m, true);
     if (!retour.ok) return retour;
   }
-  if (ancien && ancien !== domaine) {
-    const retour = await basculerMetier(ancien, false);
+  for (const m of actuels.filter((v) => !voulus.includes(v))) {
+    const retour = await basculerMetier(m, false);
     if (!retour.ok) return retour;
   }
-  const { error } = await supabase.from("profiles").update({ metier_principal: domaine || null }).eq("id", user.id);
+  const { error } = await supabase.from("profiles").update({ metier_principal: voulus[0] ?? null }).eq("id", user.id);
   return error ? { ok: false, message: "Non enregistré. Réessaie." } : fini();
 }
 

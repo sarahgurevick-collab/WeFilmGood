@@ -13,7 +13,7 @@ import { PAYS } from "@/lib/pays";
 import {
   basculerLangue,
   basculerMetier,
-  enregistrerDomaineEcriture,
+  enregistrerDomainesEcriture,
   enregistrerCategorie,
   enregistrerChampProfil,
   enregistrerOuiNon,
@@ -216,8 +216,11 @@ export default function ProfilEnLigne({
         ? (METIERS_JE_SUIS.find((m) => donnees.metiers.includes(m)) ?? "")
         : "",
   );
-  // Le domaine d'écriture d'un auteur : un seul, ou aucun (23/12).
-  const [domaine, setDomaine] = useState(donnees.category === "auteur" ? (donnees.metier_principal ?? "") : "");
+  // Les domaines d'écriture d'un auteur : aucun, un ou plusieurs (23/12,
+  // Sarah : « Laisser la possibilité de cocher plusieurs cases »).
+  const [domaines, setDomaines] = useState<string[]>(
+    METIERS_D_AUTEUR.filter((m) => donnees.metiers.includes(m) || (donnees.category === "auteur" && donnees.metier_principal === m)),
+  );
   // Deux blocs (23/12/2026, maquette de Sarah) : « Auteur », ou
   // « Professionnel de l'industrie » ; un seul est ouvert.
   const [bloc, setBloc] = useState<"" | "auteur" | "pro">(choix === "auteur" ? "auteur" : choix ? "pro" : "");
@@ -225,7 +228,8 @@ export default function ProfilEnLigne({
     setEnvoiCategorie(true);
     let retour: Retour;
     try {
-      retour = await enregistrerCategorie(choix, reference, choix === "talent" ? premierMetier : choix === "auteur" ? domaine : "");
+      retour = await enregistrerCategorie(choix, reference, choix === "talent" ? premierMetier : "");
+      if (retour.ok && choix === "auteur") retour = await enregistrerDomainesEcriture(domaines);
     } catch {
       retour = { ok: false };
     }
@@ -235,8 +239,8 @@ export default function ProfilEnLigne({
       const garde = choix === "talent" ? premierMetier || premierEnregistre : "";
       setPremierEnregistre(garde);
       setPremierMetier(garde);
-      const coche = garde || (choix === "auteur" ? domaine : "");
-      if (coche) setMetiers((avant) => (avant.includes(coche) ? avant : [...avant, coche]));
+      if (garde) setMetiers((avant) => (avant.includes(garde) ? avant : [...avant, garde]));
+      if (choix === "auteur") setMetiers((avant) => [...avant.filter((m) => !METIERS_D_AUTEUR.includes(m)), ...domaines]);
     }
     signe("categorie", retour);
   };
@@ -321,7 +325,7 @@ export default function ProfilEnLigne({
   };
 
   // ---- « Je suis… » en deux blocs (23/12/2026, maquette de Sarah).
-  // « Auteur » : actif tout de suite, un domaine d'écriture au plus.
+  // « Auteur » : actif tout de suite, ses domaines d'écriture à cocher.
   // « Professionnel de l'industrie » : un métier, vérifié par l'équipe.
   const ouvrirAuteur = () => {
     setBloc("auteur");
@@ -334,19 +338,19 @@ export default function ProfilEnLigne({
     setSignes((avant) => ({ ...avant, categorie: "" }));
   };
   const choisirDomaine = async (slug: string) => {
-    const ancien = domaine;
-    const nouveau = ancien === slug ? "" : slug;
-    setDomaine(nouveau);
-    // Pas encore auteur pour le site : le domaine part avec « Enregistrer ».
+    const anciens = domaines;
+    const nouveaux = METIERS_D_AUTEUR.filter((m) => (m === slug ? !anciens.includes(m) : anciens.includes(m)));
+    setDomaines(nouveaux);
+    // Pas encore auteur pour le site : les domaines partent avec « Enregistrer ».
     if (categorie !== "auteur") return;
     let retour: Retour;
     try {
-      retour = await enregistrerDomaineEcriture(nouveau);
+      retour = await enregistrerDomainesEcriture(nouveaux);
     } catch {
       retour = { ok: false };
     }
-    if (retour.ok) setMetiers((avant) => [...avant.filter((m) => m !== ancien && m !== nouveau), ...(nouveau ? [nouveau] : [])]);
-    else setDomaine(ancien);
+    if (retour.ok) setMetiers((avant) => [...avant.filter((m) => !METIERS_D_AUTEUR.includes(m)), ...nouveaux]);
+    else setDomaines(anciens);
     signe("categorie", retour);
   };
 
@@ -398,7 +402,7 @@ export default function ProfilEnLigne({
   // D'après le bouton allumé, même avant « Enregistrer » (23/12 : Sarah a
   // vu « Producteur » allumé en haut et encore proposé dessous).
   const dejaEnLigne1 =
-    choix === "auteur" ? [domaine] : choix === "producteur" ? ["producteur"] : choix === "talent" ? [premierMetier || premierEnregistre] : [];
+    choix === "auteur" ? METIERS_D_AUTEUR : choix === "producteur" ? ["producteur"] : choix === "talent" ? [premierMetier || premierEnregistre] : [];
   const proAllume = (m: string) => (m === "producteur" ? choix === "producteur" : choix === "talent" && premierMetier === m);
   const metiersRanges = [...METIERS_PRINCIPAUX, ...METIERS_SECONDAIRES].filter((m) => metiers.includes(m));
   // Sans répéter la catégorie, comme sur la fiche du membre (« Producteur · Producteur », 14/12).
@@ -501,7 +505,7 @@ export default function ProfilEnLigne({
               <>
                 <p className={p.blocConsigne}>Précise ton domaine d&apos;écriture</p>
                 <div className={p.ovales}>
-                  {METIERS_D_AUTEUR.map((m) => ovale(domaine === m, libellesMetiers[m] ?? m, () => choisirDomaine(m), `je-${m}`))}
+                  {METIERS_D_AUTEUR.map((m) => ovale(domaines.includes(m), libellesMetiers[m] ?? m, () => choisirDomaine(m), `je-${m}`))}
                 </div>
               </>
             )}
