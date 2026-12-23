@@ -729,7 +729,7 @@ export default function ProfilEnLigne({
               </span>
             )
           }
-          fait={reponsesGardees >= 10}
+          fait={reponsesGardees >= MIN_REPONSES}
           ouverte={ouverte === "cinematch"}
           surClic={() => basculer("cinematch")}
           large
