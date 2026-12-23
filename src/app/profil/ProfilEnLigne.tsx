@@ -705,7 +705,7 @@ export default function ProfilEnLigne({
 
         <Ligne
           titre="CinéVibe"
-          resume={reponsesGardees >= 10 ? "" : "5 minutes · facultatif"}
+          resume={reponsesGardees >= 10 ? "" : "5 minutes"}
           fait={reponsesGardees >= 10}
           ouverte={ouverte === "cinematch"}
           surClic={() => basculer("cinematch")}
