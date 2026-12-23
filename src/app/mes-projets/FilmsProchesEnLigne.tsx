@@ -31,9 +31,10 @@ export default async function FilmsProchesEnLigne({ projectId }: { projectId: st
   return (
     <>
       <p className={formStyles.hint}>
-        Cite au moins 3 films ou séries qui se rapprochent de ton projet. Tape un titre :
-        s&apos;il est dans notre base, choisis-le dans la liste ; sinon, ajoute-le tel que
-        tu l&apos;as écrit.
+        Cite entre 3 et 6 films ou séries qui se rapprochent de ton projet.
+        <br />
+        Tape un titre : 3 secondes d&apos;attente pour le trouver dans notre base, choisis-le
+        dans la liste ; sinon, ajoute-le tel que tu l&apos;as écrit.
       </p>
       <FilmsProches projectId={projectId} films={films} />
     </>

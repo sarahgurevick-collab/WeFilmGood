@@ -511,7 +511,7 @@ export default function FicheEnLigne({
         {/* Le Moodboard et les films ou séries proches, réunis (04/12, Sarah). */}
         <Ligne
           titre="Moodboard & références"
-          resume={etat.films >= 3 ? "" : "Cite au moins 3 films ou séries qui se rapprochent de ton projet."}
+          resume={etat.films >= 3 ? "" : "Cite entre 3 et 6 films ou séries qui se rapprochent de ton projet."}
           fait={etat.moodboard > 0 && etat.films >= 3}
           ouverte={ouverte === "moodboard"}
           surClic={() => basculer("moodboard")}
