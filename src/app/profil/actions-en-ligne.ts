@@ -256,8 +256,9 @@ export async function enregistrerCategorie(category: string, reference: string, 
 
   const doitProuver = category === "producteur" || category === "talent";
   // Le premier métier d'un talent, le seul que l'équipe vérifie (22/12).
-  const premier = category === "talent" ? String(metier ?? "").trim() : "";
-  if (premier && !METIERS_PREMIERS.includes(premier)) return { ok: false };
+  // Pour un auteur, c'est son domaine d'écriture, sans vérification (23/12).
+  const premier = category === "talent" || category === "auteur" ? String(metier ?? "").trim() : "";
+  if (premier && !(category === "auteur" ? METIERS_D_AUTEUR : METIERS_PREMIERS).includes(premier)) return { ok: false };
   const website = avecHttps(String(reference ?? "").trim() || null);
   if (doitProuver && !website) {
     return {
@@ -304,18 +305,36 @@ export async function enregistrerCategorie(category: string, reference: string, 
   return fini();
 }
 
+/**
+ * Le domaine d'écriture d'un auteur : un seul, ou aucun (23/12/2026, Sarah :
+ * « un bouton qui ne laisse pas le choix serait plus clair »). Il compte
+ * parmi ses métiers ; l'ancien domaine est décoché.
+ */
+export async function enregistrerDomaineEcriture(slug: string): Promise<Retour> {
+  const { supabase, user } = await membre();
+  if (!user) return { ok: false, message: "Connexion requise." };
+  const domaine = String(slug ?? "").trim();
+  if (domaine && !METIERS_D_AUTEUR.includes(domaine)) return { ok: false };
+  const { data: profil } = await supabase.from("profiles").select("category, metier_principal").eq("id", user.id).maybeSingle();
+  if (profil?.category !== "auteur") return { ok: false };
+  const ancien = (profil.metier_principal as string | null) ?? "";
+  if (domaine) {
+    const retour = await basculerMetier(domaine, true);
+    if (!retour.ok) return retour;
+  }
+  if (ancien && ancien !== domaine) {
+    const retour = await basculerMetier(ancien, false);
+    if (!retour.ok) return retour;
+  }
+  const { error } = await supabase.from("profiles").update({ metier_principal: domaine || null }).eq("id", user.id);
+  return error ? { ok: false, message: "Non enregistré. Réessaie." } : fini();
+}
+
 /** Un métier coché ou décoché (la liste unique des quinze, 06/12). */
 export async function basculerMetier(slug: string, coche: boolean): Promise<Retour> {
   const { supabase, user } = await membre();
   if (!user) return { ok: false, message: "Connexion requise." };
   if (!METIERS_TOUS.includes(slug)) return { ok: false };
-  // Un auteur ne coche que les métiers d'écriture : les autres passent par
-  // « Je suis… » et la vérification de l'équipe (22/12/2026, Sarah).
-  if (coche && !METIERS_D_AUTEUR.includes(slug)) {
-    const { data: profil } = await supabase.from("profiles").select("category").eq("id", user.id).maybeSingle();
-    if (profil?.category === "auteur") return { ok: false };
-  }
-
   // Un membre repris de WFG 1 sans métier enregistré ici voit ceux de WFG 1
   // cochés (metiers_du_membre, 11/10) : au premier ovale touché, on les
   // enregistre d'abord, sinon ils disparaîtraient tous d'un coup.

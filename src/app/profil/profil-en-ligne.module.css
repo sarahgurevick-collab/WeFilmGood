@@ -149,3 +149,40 @@
   text-transform: none;
   letter-spacing: normal;
 }
+
+/* « Je suis… » en deux blocs (23/12/2026, maquette de Sarah). */
+.bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--bordure, rgba(0, 0, 0, 0.18));
+  border-radius: 14px;
+}
+
+.blocChoisi {
+  border: 2px solid #da2c25;
+  padding: 11px 13px;
+}
+
+.blocTete {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.blocTete strong {
+  font-size: 16px;
+}
+
+.blocConsigne {
+  margin: 0;
+  font-size: 14px;
+}

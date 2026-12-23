@@ -13,6 +13,7 @@ const LETTRES: Record<string, string> = {
   "Directeur photo": "D",
   Monteur: "Mo",
   "Chef décorateur": "Dé",
+  "Chef déco": "Dé",
   "Sound designer": "So",
   "Auteur de BD": "BD",
   Romancier: "Ro",
@@ -57,6 +58,7 @@ const ACTIVITES: Record<string, string> = {
   Monteur: "Montage",
   "Directeur photo": "Image",
   "Chef décorateur": "Décor",
+  "Chef déco": "Décor",
   // Suite validée le 08/12 (« Oui, ces mots »). « Agent » reste « Agent ».
   "Auteur de BD": "Bande dessinée",
   Romancier: "Roman",

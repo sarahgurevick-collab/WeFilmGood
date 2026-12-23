@@ -13,6 +13,7 @@ import { PAYS } from "@/lib/pays";
 import {
   basculerLangue,
   basculerMetier,
+  enregistrerDomaineEcriture,
   enregistrerCategorie,
   enregistrerChampProfil,
   enregistrerOuiNon,
@@ -21,6 +22,9 @@ import {
   type Retour,
 } from "./actions-en-ligne";
 import { METIERS_AUTRE_METIER, METIERS_D_AUTEUR, METIERS_JE_SUIS, METIERS_PRINCIPAUX, METIERS_SECONDAIRES, questionAgentConcernee } from "./metiers";
+
+/** Les métiers du bloc « Professionnel de l'industrie », tous à égalité (23/12/2026, Sarah). */
+const METIERS_PRO = ["producteur", ...METIERS_JE_SUIS, ...METIERS_AUTRE_METIER];
 import FilmsPreferes from "./FilmsPreferes";
 import type { FilmPrefere } from "./films-preferes";
 import p from "./profil-en-ligne.module.css";
@@ -204,19 +208,24 @@ export default function ProfilEnLigne({
   const [envoiCategorie, setEnvoiCategorie] = useState(false);
   const proChoisi = choix === "producteur" || choix === "talent";
   // Le premier métier d'un talent ; celui cliqué sur l'accueil est proposé.
-  const [premierEnregistre, setPremierEnregistre] = useState(donnees.metier_principal ?? "");
+  const [premierEnregistre, setPremierEnregistre] = useState(donnees.category === "talent" ? (donnees.metier_principal ?? "") : "");
   const [premierMetier, setPremierMetier] = useState(
-    donnees.metier_principal ??
-      (!donnees.category && choixPropose === "talent" ? (METIERS_JE_SUIS.find((m) => donnees.metiers.includes(m)) ?? "") : ""),
+    donnees.category === "talent"
+      ? (donnees.metier_principal ?? "")
+      : !donnees.category && choixPropose === "talent"
+        ? (METIERS_JE_SUIS.find((m) => donnees.metiers.includes(m)) ?? "")
+        : "",
   );
-  const [autreMetierOuvert, setAutreMetierOuvert] = useState(
-    (donnees.category ?? choixPropose) === "talent" && !METIERS_JE_SUIS.includes(premierMetier),
-  );
+  // Le domaine d'écriture d'un auteur : un seul, ou aucun (23/12).
+  const [domaine, setDomaine] = useState(donnees.category === "auteur" ? (donnees.metier_principal ?? "") : "");
+  // Deux blocs (23/12/2026, maquette de Sarah) : « Auteur », ou
+  // « Professionnel de l'industrie » ; un seul est ouvert.
+  const [bloc, setBloc] = useState<"" | "auteur" | "pro">(choix === "auteur" ? "auteur" : choix ? "pro" : "");
   const confirmerCategorie = async () => {
     setEnvoiCategorie(true);
     let retour: Retour;
     try {
-      retour = await enregistrerCategorie(choix, reference, choix === "talent" ? premierMetier : "");
+      retour = await enregistrerCategorie(choix, reference, choix === "talent" ? premierMetier : choix === "auteur" ? domaine : "");
     } catch {
       retour = { ok: false };
     }
@@ -226,7 +235,8 @@ export default function ProfilEnLigne({
       const garde = choix === "talent" ? premierMetier || premierEnregistre : "";
       setPremierEnregistre(garde);
       setPremierMetier(garde);
-      if (garde) setMetiers((avant) => (avant.includes(garde) ? avant : [...avant, garde]));
+      const coche = garde || (choix === "auteur" ? domaine : "");
+      if (coche) setMetiers((avant) => (avant.includes(coche) ? avant : [...avant, coche]));
     }
     signe("categorie", retour);
   };
@@ -297,7 +307,6 @@ export default function ProfilEnLigne({
 
   // ---- Métiers et langues : un ovale touché s'enregistre aussitôt.
   const [metiers, setMetiers] = useState<string[]>(donnees.metiers);
-  const [autresMetiers, setAutresMetiers] = useState(donnees.metiers.some((m) => METIERS_SECONDAIRES.includes(m)));
   const toucherMetier = async (slug: string) => {
     const coche = !metiers.includes(slug);
     setMetiers((avant) => (coche ? [...avant, slug] : avant.filter((m) => m !== slug)));
@@ -311,20 +320,34 @@ export default function ProfilEnLigne({
     signe("metiers", retour);
   };
 
-  // ---- « Je suis… » : un seul choix (22/12/2026, Sarah : « un 1er métier
-  // que je vérifie, et les autres ne sont pas vérifiés »). Réalisateur,
-  // Comédien et Compositeur rangent le membre parmi les talents ; « Autre
-  // métier » ouvre la liste des autres, où l'on en choisit un seul.
-  const choisirMetier = (slug: string) => {
-    if (choix !== "talent") choisir("talent");
-    setPremierMetier(slug);
-    setAutreMetierOuvert(false);
+  // ---- « Je suis… » en deux blocs (23/12/2026, maquette de Sarah).
+  // « Auteur » : actif tout de suite, un domaine d'écriture au plus.
+  // « Professionnel de l'industrie » : un métier, vérifié par l'équipe.
+  const ouvrirAuteur = () => {
+    setBloc("auteur");
+    if (choix !== "auteur") choisir("auteur");
+  };
+  const choisirPro = (slug: string) => {
+    const valeur = slug === "producteur" ? "producteur" : "talent";
+    if (choix !== valeur) choisir(valeur);
+    setPremierMetier(valeur === "talent" ? slug : "");
     setSignes((avant) => ({ ...avant, categorie: "" }));
   };
-  const choisirAutreMetier = () => {
-    if (choix !== "talent") choisir("talent");
-    if (METIERS_JE_SUIS.includes(premierMetier)) setPremierMetier("");
-    setAutreMetierOuvert(true);
+  const choisirDomaine = async (slug: string) => {
+    const ancien = domaine;
+    const nouveau = ancien === slug ? "" : slug;
+    setDomaine(nouveau);
+    // Pas encore auteur pour le site : le domaine part avec « Enregistrer ».
+    if (categorie !== "auteur") return;
+    let retour: Retour;
+    try {
+      retour = await enregistrerDomaineEcriture(nouveau);
+    } catch {
+      retour = { ok: false };
+    }
+    if (retour.ok) setMetiers((avant) => [...avant.filter((m) => m !== ancien && m !== nouveau), ...(nouveau ? [nouveau] : [])]);
+    else setDomaine(ancien);
+    signe("categorie", retour);
   };
 
   const [langues, setLangues] = useState<string[]>(donnees.langues);
@@ -375,7 +398,8 @@ export default function ProfilEnLigne({
   // D'après le bouton allumé, même avant « Enregistrer » (23/12 : Sarah a
   // vu « Producteur » allumé en haut et encore proposé dessous).
   const dejaEnLigne1 =
-    choix === "auteur" ? METIERS_D_AUTEUR : choix === "producteur" ? ["producteur"] : choix === "talent" ? [premierMetier || premierEnregistre] : [];
+    choix === "auteur" ? [domaine] : choix === "producteur" ? ["producteur"] : choix === "talent" ? [premierMetier || premierEnregistre] : [];
+  const proAllume = (m: string) => (m === "producteur" ? choix === "producteur" : choix === "talent" && premierMetier === m);
   const metiersRanges = [...METIERS_PRINCIPAUX, ...METIERS_SECONDAIRES].filter((m) => metiers.includes(m));
   // Sans répéter la catégorie, comme sur la fiche du membre (« Producteur · Producteur », 14/12).
   const metiersAffiches = metiersRanges.map((m) => libellesMetiers[m]).filter((l) => l !== libelleCategorie).slice(0, 3);
@@ -468,91 +492,62 @@ export default function ProfilEnLigne({
           surClic={() => basculer("categorie")}
           marque={ouverte === "categorie" ? null : (marque("categorie") ?? marque("metiers"))}
         >
-          <div className={p.ovales}>
-            {CATEGORIES.filter((c) => c.value !== "talent").map((c) =>
-              ovale(choix === c.value, c.label, () => { setAutreMetierOuvert(false); choisir(c.value); }, c.value),
-            )}
-            {METIERS_JE_SUIS.map((m) =>
-              ovale(choix === "talent" && premierMetier === m, libellesMetiers[m] ?? m, () => choisirMetier(m), `je-${m}`),
-            )}
-            {ovale(choix === "talent" && !METIERS_JE_SUIS.includes(premierMetier), "Autre métier", choisirAutreMetier, "je-autre")}
-          </div>
-          {choix === "auteur" && (
-            <div className={p.ovales}>
-              {METIERS_D_AUTEUR.map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), `je-${m}`))}
-            </div>
-          )}
-          {/* Une liste plutôt que des boutons : moins de cases sur un téléphone (22/12). */}
-          {choix === "talent" && autreMetierOuvert && (
-            <select
-              className={s.champ}
-              value={METIERS_AUTRE_METIER.includes(premierMetier) ? premierMetier : ""}
-              aria-label="Autre métier"
-              onChange={(e) => {
-                setPremierMetier(e.target.value);
-                setSignes((avant) => ({ ...avant, categorie: "" }));
-              }}
-            >
-              <option value="">Autre métier</option>
-              {METIERS_AUTRE_METIER.map((m) => (
-                <option key={m} value={m}>
-                  {libellesMetiers[m] ?? m}
-                </option>
-              ))}
-            </select>
-          )}
-          {choix && <p className={p.gris}>{CATEGORIES.find((c) => c.value === choix)?.hint}</p>}
-          {proChoisi && (
-            <label className={s.sousChamp}>
-              <span>Ta référence professionnelle</span>
-              {/* Texte libre, pas « url » : le serveur ajoute https:// s'il manque (10/10). */}
-              <input
-                className={s.champ}
-                type="text"
-                inputMode="url"
-                value={reference}
-                onChange={(e) => {
-                  setReference(e.target.value);
-                  setSignes((avant) => ({ ...avant, categorie: "" }));
-                }}
-                placeholder="Page IMDb"
-              />
-              <Explication repliee={rempli.identite}>
-                <span className={p.gris}>
-                  Obligatoire pour un producteur ou un autre talent : ta page IMDb (ou
-                  Unifrance) — de quoi montrer au moins une expérience sur un film, un court
-                  métrage ou un clip. C&apos;est sur cette référence que l&apos;administration
-                  valide ton profil.
-                </span>
-              </Explication>
-            </label>
-          )}
-          {/* Au même endroit que « Je suis… » (22/12/2026, Sarah) : le choix
-              vérifié d'abord, les autres compétences dessous. */}
-          {/* Pas pour un auteur : il cocherait « Réalisateur » ou « Producteur »
-              sans vérification (22/12/2026, Sarah : « sinon fini la
-              vérification pro »). L'auteur-réalisateur choisit « Réalisateur »
-              et coche l'écriture ici. */}
-          {choix && choix !== "auteur" && <strong className={s.sousTitre}>Mes autres compétences</strong>}
-          {choix && choix !== "auteur" && <p className={p.gris}>Activités secondaires ou en développement (non certifiées)</p>}
-          {choix && choix !== "auteur" && <>
-          <div className={p.ovales}>
-            {METIERS_PRINCIPAUX.filter((m) => !dejaEnLigne1.includes(m)).map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), m))}
-            <button
-              type="button"
-              className={autresMetiers ? p.autreOuvert : s.choix}
-              aria-expanded={autresMetiers}
-              onClick={() => setAutresMetiers((v) => !v)}
-            >
-              Un autre métier
+          <div className={`${p.bloc} ${bloc === "auteur" ? p.blocChoisi : ""}`}>
+            <button type="button" className={p.blocTete} aria-expanded={bloc === "auteur"} onClick={ouvrirAuteur}>
+              <strong>Auteur</strong>
+              <span className={p.gris}>Accès immédiat, ouvert à tous pour déposer ou développer des projets.</span>
             </button>
+            {bloc === "auteur" && (
+              <>
+                <p className={p.blocConsigne}>Précise ton domaine d&apos;écriture</p>
+                <div className={p.ovales}>
+                  {METIERS_D_AUTEUR.map((m) => ovale(domaine === m, libellesMetiers[m] ?? m, () => choisirDomaine(m), `je-${m}`))}
+                </div>
+              </>
+            )}
           </div>
-          {autresMetiers && (
+          <div className={`${p.bloc} ${bloc === "pro" ? p.blocChoisi : ""}`}>
+            <button type="button" className={p.blocTete} aria-expanded={bloc === "pro"} onClick={() => setBloc("pro")}>
+              <strong>Professionnel de l&apos;industrie</strong>
+              <span className={p.gris}>Vérification manuelle pour garantir le sérieux des échanges</span>
+            </button>
+            {bloc === "pro" && (
+              <>
+                <div className={p.ovales}>
+                  {METIERS_PRO.map((m) => ovale(proAllume(m), libellesMetiers[m] ?? m, () => choisirPro(m), `je-${m}`))}
+                </div>
+                {proChoisi && (
+                  <div className={s.sousChamp}>
+                    {/* Texte libre, pas « url » : le serveur ajoute https:// s'il manque (10/10). */}
+                    <input
+                      className={s.champ}
+                      type="text"
+                      inputMode="url"
+                      value={reference}
+                      aria-label="Page IMDb ou site internet"
+                      onChange={(e) => {
+                        setReference(e.target.value);
+                        setSignes((avant) => ({ ...avant, categorie: "" }));
+                      }}
+                      placeholder="Page IMDb ou site internet"
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          {/* Au même endroit que « Je suis… » (22/12/2026, Sarah) : le choix
+              vérifié d'abord, les autres compétences dessous, pour tous
+              (23/12 : la coche verte et « non certifiées » disent la différence). */}
+          {choix && <strong className={s.sousTitre}>Mes autres compétences</strong>}
+          {choix && <p className={p.gris}>Activités secondaires ou en développement (non certifiées)</p>}
+          {choix && (
             <div className={p.ovales}>
-              {METIERS_SECONDAIRES.filter((m) => !dejaEnLigne1.includes(m)).map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), m))}
+              {[...METIERS_D_AUTEUR, ...METIERS_PRO]
+                .filter((m) => !dejaEnLigne1.includes(m))
+                .map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), m))}
             </div>
           )}
-          </>}
           {marque("metiers")}
           {boutonCategorie && (proChoisi || categorie) ? (
             <div className={p.pied}>

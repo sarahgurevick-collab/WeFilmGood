@@ -81,7 +81,7 @@ const METIERS: Record<string, string> = {
   soundengineer: "Sound designer",
   sound_designer: "Sound designer",
   hdecorator: "Chef décorateur",
-  chef_decorateur: "Chef décorateur",
+  chef_decorateur: "Chef déco",
   sfxcreator: "Créateur SFX/IA",
   sfx_digitaux: "Créateur SFX/IA",
   distributeur: "Distributeur",
