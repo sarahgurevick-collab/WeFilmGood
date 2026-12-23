@@ -372,8 +372,10 @@ export default function ProfilEnLigne({
   // ---- Ce que montre le chapeau, à jour de ce qu'on vient de choisir.
   const libelleCategorie = cinefan ? "CinéFan" : CATEGORIES.find((c) => c.value === categorie)?.label;
   // Le choix de « Je suis… » n'est pas reproposé dans « Mes autres compétences ».
+  // D'après le bouton allumé, même avant « Enregistrer » (23/12 : Sarah a
+  // vu « Producteur » allumé en haut et encore proposé dessous).
   const dejaEnLigne1 =
-    categorie === "auteur" ? METIERS_D_AUTEUR : categorie === "producteur" ? ["producteur"] : categorie === "talent" ? [premierEnregistre] : [];
+    choix === "auteur" ? METIERS_D_AUTEUR : choix === "producteur" ? ["producteur"] : choix === "talent" ? [premierMetier || premierEnregistre] : [];
   const metiersRanges = [...METIERS_PRINCIPAUX, ...METIERS_SECONDAIRES].filter((m) => metiers.includes(m));
   // Sans répéter la catégorie, comme sur la fiche du membre (« Producteur · Producteur », 14/12).
   const metiersAffiches = metiersRanges.map((m) => libellesMetiers[m]).filter((l) => l !== libelleCategorie).slice(0, 3);
@@ -532,6 +534,7 @@ export default function ProfilEnLigne({
               vérification pro »). L'auteur-réalisateur choisit « Réalisateur »
               et coche l'écriture ici. */}
           {choix && choix !== "auteur" && <strong className={s.sousTitre}>Mes autres compétences</strong>}
+          {choix && choix !== "auteur" && <p className={p.gris}>Activités secondaires ou en développement (non certifiées)</p>}
           {choix && choix !== "auteur" && <>
           <div className={p.ovales}>
             {METIERS_PRINCIPAUX.filter((m) => !dejaEnLigne1.includes(m)).map((m) => ovale(metiers.includes(m), libellesMetiers[m] ?? m, () => toucherMetier(m), m))}
