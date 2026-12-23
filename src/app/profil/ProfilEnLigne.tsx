@@ -469,8 +469,7 @@ export default function ProfilEnLigne({
         <div className={p.infos}>
           {/* La ligne « Autre talent · Scénariste, … » retirée (23/12/2026, Sarah :
               « n'a plus lieu d'être ») : « Je suis… » le dit juste dessous.
-              Le CinéFan, qui n'a pas cette ligne, garde son mot. */}
-          {cinefan && <p className={profilStyles.afficheLigne}>CinéFan</p>}
+              « CinéFan » retiré aussi, à sa demande le même jour. */}
           {lieu && <p className={profilStyles.afficheLigne}>{lieu}</p>}
           {donnees.validation_status === "en_attente" && (
             <p className={profilStyles.afficheAttente}>
