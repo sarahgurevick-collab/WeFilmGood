@@ -7,7 +7,9 @@
 //   docker exec supabase-db psql -U postgres -At -F$'\t' -c "select id, tmdb_id, source from films_cnc where tmdb_id is not null order by id" > a-chercher.tsv
 //   node scripts/recuperer-titres-origine-tmdb.mjs a-chercher.tsv titres.tsv
 //
-// Sortie : id <tab> titre d'origine. Se relance sans risque : les lignes déjà
+// Sortie : id <tab> titre d'origine <tab> titre anglais. Les séries (source
+// tmdb-serie) ont leur numéro dans brut->tmdb : coalesce(tmdb_id::text, brut->>'tmdb').
+// Se relance sans risque : les lignes déjà
 // dans la sortie sont sautées. Clé : TMDB_READ_TOKEN dans .env.local.
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 
@@ -32,9 +34,11 @@ for (let i = 0; i < lignes.length; i += 20) {
   const paquet = await Promise.all(
     lignes.slice(i, i + 20).map(async ([id, tmdbId, source]) => {
       const serie = source === "tmdb-serie";
-      const d = await tmdb(`/${serie ? "tv" : "movie"}/${tmdbId}?language=fr-FR`);
-      const titre = (serie ? d?.original_name : d?.original_title) ?? "";
-      return `${id}\t${titre.replace(/[\t\n\r]+/g, " ").trim()}`;
+      // En anglais : la même réponse donne le titre d'origine et le titre
+      // international (« Two Days, One Night » pour « Deux jours, une nuit »).
+      const d = await tmdb(`/${serie ? "tv" : "movie"}/${tmdbId}?language=en-US`);
+      const propre = (t) => (t ?? "").replace(/[\t\n\r]+/g, " ").trim();
+      return `${id}\t${propre(serie ? d?.original_name : d?.original_title)}\t${propre(serie ? d?.name : d?.title)}`;
     }),
   );
   appendFileSync(sortie, paquet.join("\n") + "\n");
