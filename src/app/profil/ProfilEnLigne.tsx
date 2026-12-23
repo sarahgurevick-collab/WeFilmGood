@@ -533,6 +533,15 @@ export default function ProfilEnLigne({
                       }}
                       placeholder="Page IMDb ou site internet"
                     />
+                    {/* Le « ? » remis sous le lien pro (23/12/2026, Sarah). */}
+                    <Explication repliee={rempli.identite}>
+                      <span className={p.gris}>
+                        Obligatoire pour un producteur ou un autre talent : ta page IMDb (ou
+                        Unifrance) — de quoi montrer au moins une expérience sur un film, un court
+                        métrage ou un clip. C&apos;est sur cette référence que l&apos;administration
+                        valide ton profil.
+                      </span>
+                    </Explication>
                   </div>
                 )}
               </>
