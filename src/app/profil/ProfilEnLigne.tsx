@@ -467,13 +467,10 @@ export default function ProfilEnLigne({
         </Explication>}
 
         <div className={p.infos}>
-          {(libelleCategorie || metiersAffiches.length > 0) && (
-            <p className={profilStyles.afficheLigne}>
-              {[libelleCategorie, metiersAffiches.join(", ")]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          )}
+          {/* La ligne « Autre talent · Scénariste, … » retirée (23/12/2026, Sarah :
+              « n'a plus lieu d'être ») : « Je suis… » le dit juste dessous.
+              Le CinéFan, qui n'a pas cette ligne, garde son mot. */}
+          {cinefan && <p className={profilStyles.afficheLigne}>CinéFan</p>}
           {lieu && <p className={profilStyles.afficheLigne}>{lieu}</p>}
           {donnees.validation_status === "en_attente" && (
             <p className={profilStyles.afficheAttente}>
