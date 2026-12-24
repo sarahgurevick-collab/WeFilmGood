@@ -115,7 +115,7 @@ export function composerEmail(
   // Le logo commun Maison des Scénaristes + WeFilmGood (image donnée par
   // Sarah le 24/12 : « Je change le logo en bas de l'email »).
   const logo = m.avec_logo
-    ? `<p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/logo-maison-wefilmgood.jpg" alt="Maison des Scénaristes et WeFilmGood" width="240" style="display: block; width: 240px; height: auto; border: 0;"></a></p>`
+    ? `<p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/logo-maison-wefilmgood.jpg" alt="Maison des Scénaristes et WeFilmGood" width="120" style="display: block; width: 120px; height: auto; border: 0;"></a></p>`
     : "";
   // Les logos des festivals, côte à côte au-dessus du message (0498).
   const festivals = APPELS.filter((a) => (m.logos_tete ?? []).includes(a.logo));
