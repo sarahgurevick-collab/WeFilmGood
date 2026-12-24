@@ -83,7 +83,9 @@ async function toutesLesLignes(table, colonnes, cle) {
     if (data.length < 1000) return lignes;
   }
 }
-const paysDe = new Map((await toutesLesLignes("profiles", "id, country", "id")).map((p) => [p.id, p.country]));
+const profils = await toutesLesLignes("profiles", "id, country, city", "id");
+const paysDe = new Map(profils.map((p) => [p.id, p.country]));
+const villeDe = new Map(profils.map((p) => [p.id, p.city]));
 const languesDe = new Map();
 for (const l of await toutesLesLignes("profile_languages", "profile_id, language_code", "profile_id, language_code")) {
   if (!languesDe.has(l.profile_id)) languesDe.set(l.profile_id, new Set());
@@ -108,11 +110,12 @@ function pays(m) {
 //  2. sinon son pays décide : pays francophone → « Français », tout autre
 //     pays → « English » ;
 //  3. ni langue ni pays → « English » (« mets plutôt en anglais »).
-// Le Canada est rangé parmi les pays francophones (choix par défaut, la
-// majorité des Canadiens du site qui ont répondu indiquent le français).
+// Le Canada est coupé en deux — Sarah, 24/12 : « les Montréalais et les
+// autres » : ville de Montréal → « Français », toute autre ville ou pas de
+// ville → « English ».
 const METIERS_PAR_LANGUE = ["producteur"];
 const PAYS_FRANCOPHONES = new Set([
-  "FR", "BE", "CH", "LU", "MC", "CA",
+  "FR", "BE", "CH", "LU", "MC",
   "DZ", "MA", "TN", "MR",
   "SN", "CI", "CM", "CD", "CG", "BJ", "GA", "TG", "BF", "GN", "ML", "NE", "TD", "CF", "DJ", "BI", "KM", "MG", "MU",
   "HT", "RE", "GP", "MQ", "GF", "YT", "NC", "PF", "PM", "WF", "BL", "MF",
@@ -123,6 +126,7 @@ function langueDEnvoi(m) {
   if (langues?.has("en")) return "en";
   const code = paysDe.get(m.profile_id);
   if (!code) return "en";
+  if (code === "CA") return /^montr[eé]al/i.test((villeDe.get(m.profile_id) ?? "").trim()) ? "fr" : "en";
   return PAYS_FRANCOPHONES.has(code) ? "fr" : "en";
 }
 
