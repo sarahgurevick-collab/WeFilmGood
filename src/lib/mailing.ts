@@ -120,10 +120,10 @@ export function composerEmail(
   // Les logos des festivals, côte à côte au-dessus du message (0498).
   const festivals = APPELS.filter((a) => (m.logos_tete ?? []).includes(a.logo));
   const tete = festivals.length
-    ? `<p style="margin: 0 0 24px;">${festivals
+    ? `<p style="margin: 0 0 24px; text-align: center;">${festivals
         .map(
           (a) =>
-            `<img src="${SITE}${a.logo}" alt="${echapper(a.festival)}" width="90" height="90" style="display: inline-block; width: 90px; height: 90px; border: 0; margin-right: 18px; vertical-align: middle;">`,
+            `<img src="${SITE}${a.logo}" alt="${echapper(a.festival)}" width="90" height="90" style="display: inline-block; width: 90px; height: 90px; border: 0; margin: 0 9px; vertical-align: middle;">`,
         )
         .join("")}</p>`
     : "";
