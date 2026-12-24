@@ -41,6 +41,7 @@ export type Mailing = {
   metiers: string[];
   langues: string[];
   depot_annee: number | null;
+  avec_logo: boolean;
   statut: "brouillon" | "envoi" | "envoye" | "interrompu";
   nb_destinataires: number | null;
   nb_envoyes: number;
@@ -96,7 +97,7 @@ function lienSur(url: string | null): string | null {
 
 /** L'email tel que le reçoit un destinataire. `{prénom}` est remplacé. */
 export function composerEmail(
-  m: Pick<Mailing, "corps" | "bouton_libelle" | "bouton_lien">,
+  m: Pick<Mailing, "corps" | "bouton_libelle" | "bouton_lien" | "avec_logo">,
   destinataire: { profileId: string; prenom: string | null },
 ): string {
   const prenom = echapper(destinataire.prenom ?? "");
@@ -109,10 +110,15 @@ export function composerEmail(
     lien && m.bouton_libelle?.trim()
       ? `<p style="margin: 28px 0;"><a href="${echapper(lien)}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">${echapper(m.bouton_libelle.trim())}</a></p>`
       : "";
+  // Le même logo, à la même taille, que la relance des talents d'équipe (20/12).
+  const logo = m.avec_logo
+    ? `<p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/label-wfg.png" alt="WeFilmGood" width="110" style="display: block; width: 110px; height: auto; border: 0;"></a></p>`
+    : "";
   return `
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 560px; font-size: 15px; line-height: 1.5;">
       ${corps}
       ${bouton}
+      ${logo}
       <p style="font-size: 12px; color: #666; margin-top: 36px; border-top: 1px solid #ddd; padding-top: 12px;">
         Tu reçois cet email parce que tu es inscrit sur WeFilmGood.
         <a href="${lienDesinscription(destinataire.profileId)}" style="color: #666;">Ne plus recevoir ces emails</a>

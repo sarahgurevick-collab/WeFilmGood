@@ -74,6 +74,7 @@ export async function enregistrerMailing(formData: FormData) {
       metiers: liste(formData, "metiers"),
       langues: liste(formData, "langues"),
       depot_annee: formData.get("depot_annee") ? ANNEE_DEPOT : null,
+      avec_logo: Boolean(formData.get("avec_logo")),
     })
     .eq("id", id)
     .select("*")
