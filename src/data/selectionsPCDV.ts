@@ -12,7 +12,7 @@ export const SELECTIONS_PCDV: AnneeSelection[] = [
           '"Les terres fertiles" - Alexandra Mignien - France',
           '"Pardonner" - Caroline Mennereau - France',
           '"Hors-sol" - Sébastien Conche - France',
-          "\"Kill Jean / Escapade d'une groupie\" - Alain Mamou Mani - France",
+          '"Point K" - Hadrien Touret - France',
         ],
       },
     ],
