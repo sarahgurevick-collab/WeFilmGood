@@ -218,7 +218,7 @@ export default async function MailingPage({
         </label>
         <div className={formStyles.field}>
           <span>Message</span>
-          <RichTextEditor name="corps" defaultValue={m.corps} />
+          <RichTextEditor name="corps" defaultValue={m.corps} alignement />
           <p className={formStyles.hint}>
             Écris {"{prénom}"} là où le prénom de la personne doit apparaître (« Bonjour {"{prénom}"}, »).
             Une adresse écrite en entier (https://…) devient un lien.

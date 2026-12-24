@@ -50,6 +50,41 @@ const SurlignerSubjectif = Extension.create({
 });
 
 /**
+ * L'alignement d'un paragraphe ou d'un titre (24/12, Sarah, pour le
+ * mailing : « gauche-centré-droite ou justifié »). Il est écrit dans le
+ * texte lui-même (style text-align), pour arriver tel quel dans l'email.
+ */
+const ALIGNEMENTS = [
+  { cle: "left", libelle: "Gauche" },
+  { cle: "center", libelle: "Centré" },
+  { cle: "right", libelle: "Droite" },
+  { cle: "justify", libelle: "Justifié" },
+] as const;
+type Alignement = (typeof ALIGNEMENTS)[number]["cle"];
+const BLOCS_ALIGNES = ["paragraph", "heading"];
+const Alignement = Extension.create({
+  name: "alignement",
+  addGlobalAttributes() {
+    return [
+      {
+        types: BLOCS_ALIGNES,
+        attributes: {
+          textAlign: {
+            default: null,
+            parseHTML: (element) => {
+              const a = element.style.textAlign;
+              return ALIGNEMENTS.some((x) => x.cle === a) && a !== "left" ? a : null;
+            },
+            renderHTML: (attributes) =>
+              attributes.textAlign ? { style: `text-align: ${attributes.textAlign}` } : {},
+          },
+        },
+      },
+    ];
+  },
+});
+
+/**
  * Éditeur des fiches de lecture. Les lecteurs rédigent sous Word puis
  * collent : TipTap reconstruit le texte dans son propre modèle, ce qui
  * conserve gras, italique, titres et listes tout en écartant le balisage
@@ -65,6 +100,7 @@ export default function RichTextEditor({
   onDraft,
   fiche = false,
   surlignerSubjectif = false,
+  alignement = false,
 }: {
   name: string;
   defaultValue?: string;
@@ -72,6 +108,8 @@ export default function RichTextEditor({
   fiche?: boolean;
   /** Met en rouge, à l'écran seulement, les « je » et « à mon avis » (relecture admin). */
   surlignerSubjectif?: boolean;
+  /** Ajoute les boutons Gauche / Centré / Droite / Justifié (mailing). */
+  alignement?: boolean;
   /** Appelé après une pause dans la frappe, pour conserver le brouillon. */
   onDraft?: (html: string) => Promise<string | null>;
 }) {
@@ -102,6 +140,7 @@ export default function RichTextEditor({
       TextStyle,
       Color,
       ...(surlignerSubjectif ? [SurlignerSubjectif] : []),
+      ...(alignement ? [Alignement] : []),
     ],
     content: defaultValue,
     immediatelyRender: false,
@@ -116,6 +155,23 @@ export default function RichTextEditor({
   });
 
   const bouton = (actif: boolean) => (actif ? styles.buttonActive : styles.button);
+
+  // L'alignement du paragraphe où se trouve le curseur (gauche par défaut).
+  const aligne = (cle: Alignement) =>
+    !!editor &&
+    BLOCS_ALIGNES.some((type) =>
+      cle === "left"
+        ? editor.isActive(type) && !editor.getAttributes(type).textAlign
+        : editor.isActive(type, { textAlign: cle }),
+    );
+  const aligner = (cle: Alignement) => {
+    if (!editor) return;
+    let chaine = editor.chain().focus();
+    for (const type of BLOCS_ALIGNES) {
+      chaine = chaine.updateAttributes(type, { textAlign: cle === "left" ? null : cle });
+    }
+    chaine.run();
+  };
 
   return (
     <div className={styles.wrapper}>
@@ -181,6 +237,12 @@ export default function RichTextEditor({
           >
             Citation
           </button>
+          {alignement &&
+            ALIGNEMENTS.map((a) => (
+              <button key={a.cle} type="button" className={bouton(aligne(a.cle))} onClick={() => aligner(a.cle)}>
+                {a.libelle}
+              </button>
+            ))}
         </div>
       )}
 
