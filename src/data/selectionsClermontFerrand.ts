@@ -3,6 +3,24 @@ import type { AnneeSelection } from "./selectionsCannes";
 /** Sélections du festival de Clermont-Ferrand, année par année. */
 export const SELECTIONS_CLERMONT_FERRAND: AnneeSelection[] = [
   {
+    annee: 2027,
+    blocs: [
+      {
+        titre: "Writers-Producers Meetings",
+        entrees: [
+          "À travers la porte - France - Caroline Mennereau",
+          "Attaque de panique - France - José Eon",
+          "La passation - France - Wagner Cardena",
+          "La sirène - France - Aurélia Raoull",
+          "La tête la première - France - Maxime Nieto",
+          "Labyrinthe et laboratoire - France - Didier Philippe",
+          "Under Another Sky - Liban - Farah Shaer",
+          "Yurchenko - France - Zoé Authier",
+        ],
+      },
+    ],
+  },
+  {
     annee: 2026,
     blocs: [
       {
