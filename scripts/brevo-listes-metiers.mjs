@@ -110,9 +110,33 @@ function pays(m) {
 //  2. sinon son pays décide : pays francophone → « Français », tout autre
 //     pays → « English » ;
 //  3. ni langue ni pays → « English » (« mets plutôt en anglais »).
-// Le Canada est coupé en deux — Sarah, 24/12 : « les Montréalais et les
-// autres » : ville de Montréal → « Français », toute autre ville ou pas de
-// ville → « English ».
+// Le Canada est coupé en deux — Sarah, 24/12 : « les Québécois et les
+// autres » : ville du Québec → « Français », toute autre ville ou pas de
+// ville → « English ». Le site ne connaît pas la province : le Québec est
+// reconnu par ses villes (celles que les membres ont écrites, plus les
+// grandes villes de la province) ou par « Québec » / « QC » dans la ville.
+const VILLES_DU_QUEBEC = [
+  "montreal", "quebec", "laval", "gatineau", "longueuil", "sherbrooke", "saguenay", "levis", "trois-rivieres",
+  "terrebonne", "brossard", "repentigny", "drummondville", "granby", "blainville", "shawinigan", "rimouski",
+  "joliette", "victoriaville", "saint-hyacinthe", "chateauguay", "rouyn-noranda", "mirabel", "boisbriand",
+  "chambly", "eastman", "otterburn park", "pont-rouge", "saint-hubert", "saint-cuthbert", "saint-lambert",
+  "saint-leonard", "saint-henri", "saint-jerome", "sainte-catherine-de-hatley", "saint-basile-le-grand",
+  "saint-jean-sur-richelieu", "stoneham", "verdun", "westmount", "wesmount", "cowansville", "deux-montagnes",
+  "knowlton", "l'assomption", "l'epiphanie", "notre-dame-de-l'ile-perrot",
+];
+function auQuebec(ville) {
+  const v = (ville ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\bste\b\.?/g, "sainte")
+    .replace(/\bst\b\.?/g, "saint")
+    .replace(/saint(e?) /g, "saint$1-")
+    .trim();
+  if (!v) return false;
+  if (/\bqc\b/.test(v)) return true;
+  return VILLES_DU_QUEBEC.some((q) => v === q || v.startsWith(q + "-") || v.startsWith(q + ",") || v.includes(" " + q) || v.includes("," + q));
+}
 const METIERS_PAR_LANGUE = ["producteur"];
 const PAYS_FRANCOPHONES = new Set([
   "FR", "BE", "CH", "LU", "MC",
@@ -126,7 +150,7 @@ function langueDEnvoi(m) {
   if (langues?.has("en")) return "en";
   const code = paysDe.get(m.profile_id);
   if (!code) return "en";
-  if (code === "CA") return /^montr[eé]al/i.test((villeDe.get(m.profile_id) ?? "").trim()) ? "fr" : "en";
+  if (code === "CA") return auQuebec(villeDe.get(m.profile_id)) ? "fr" : "en";
   return PAYS_FRANCOPHONES.has(code) ? "fr" : "en";
 }
 
