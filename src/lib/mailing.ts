@@ -112,9 +112,10 @@ export function composerEmail(
     lien && m.bouton_libelle?.trim()
       ? `<p style="margin: 28px 0;"><a href="${echapper(lien)}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">${echapper(m.bouton_libelle.trim())}</a></p>`
       : "";
-  // Le même logo, à la même taille, que la relance des talents d'équipe (20/12).
+  // Le logo commun Maison des Scénaristes + WeFilmGood (image donnée par
+  // Sarah le 24/12 : « Je change le logo en bas de l'email »).
   const logo = m.avec_logo
-    ? `<p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/label-wfg.png" alt="WeFilmGood" width="110" style="display: block; width: 110px; height: auto; border: 0;"></a></p>`
+    ? `<p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/logo-maison-wefilmgood.jpg" alt="Maison des Scénaristes et WeFilmGood" width="240" style="display: block; width: 240px; height: auto; border: 0;"></a></p>`
     : "";
   // Les logos des festivals, côte à côte au-dessus du message (0498).
   const festivals = APPELS.filter((a) => (m.logos_tete ?? []).includes(a.logo));

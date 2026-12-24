@@ -234,7 +234,7 @@ export default async function MailingPage({
         </label>
         <label className={formStyles.checkline} style={{ fontSize: 14 }}>
           <input type="checkbox" name="avec_logo" defaultChecked={m.avec_logo} />
-          <span>Logo WeFilmGood sous le message</span>
+          <span>Logo Maison des Scénaristes et WeFilmGood sous le message</span>
         </label>
 
         <div className={formStyles.pied} style={{ gap: 12, flexWrap: "wrap" }}>
