@@ -4,6 +4,7 @@ import DOMPurify from "isomorphic-dompurify";
 import { echapper } from "@/lib/brevo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SITE } from "@/lib/adresse-du-site";
+import { APPELS } from "@/app/appels-a-projets/appels";
 
 /**
  * Les mailings de masse aux membres (16/11/2026, Sarah) : WFG 2 choisit les
@@ -42,6 +43,7 @@ export type Mailing = {
   langues: string[];
   depot_annee: number | null;
   avec_logo: boolean;
+  logos_tete: string[];
   statut: "brouillon" | "envoi" | "envoye" | "interrompu";
   nb_destinataires: number | null;
   nb_envoyes: number;
@@ -97,7 +99,7 @@ function lienSur(url: string | null): string | null {
 
 /** L'email tel que le reçoit un destinataire. `{prénom}` est remplacé. */
 export function composerEmail(
-  m: Pick<Mailing, "corps" | "bouton_libelle" | "bouton_lien" | "avec_logo">,
+  m: Pick<Mailing, "corps" | "bouton_libelle" | "bouton_lien" | "avec_logo" | "logos_tete">,
   destinataire: { profileId: string; prenom: string | null },
 ): string {
   const prenom = echapper(destinataire.prenom ?? "");
@@ -114,8 +116,19 @@ export function composerEmail(
   const logo = m.avec_logo
     ? `<p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/label-wfg.png" alt="WeFilmGood" width="110" style="display: block; width: 110px; height: auto; border: 0;"></a></p>`
     : "";
+  // Les logos des festivals, côte à côte au-dessus du message (0498).
+  const festivals = APPELS.filter((a) => (m.logos_tete ?? []).includes(a.logo));
+  const tete = festivals.length
+    ? `<p style="margin: 0 0 24px;">${festivals
+        .map(
+          (a) =>
+            `<img src="${SITE}${a.logo}" alt="${echapper(a.festival)}" width="90" height="90" style="display: inline-block; width: 90px; height: 90px; border: 0; margin-right: 18px; vertical-align: middle;">`,
+        )
+        .join("")}</p>`
+    : "";
   return `
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 560px; font-size: 15px; line-height: 1.5;">
+      ${tete}
       ${corps}
       ${bouton}
       ${logo}

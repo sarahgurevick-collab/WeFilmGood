@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { APPELS } from "@/app/appels-a-projets/appels";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   ANNEE_DEPOT,
@@ -75,6 +76,7 @@ export async function enregistrerMailing(formData: FormData) {
       langues: liste(formData, "langues"),
       depot_annee: formData.get("depot_annee") ? ANNEE_DEPOT : null,
       avec_logo: Boolean(formData.get("avec_logo")),
+      logos_tete: liste(formData, "logos_tete").filter((l) => APPELS.some((a) => a.logo === l)),
     })
     .eq("id", id)
     .select("*")

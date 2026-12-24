@@ -7,6 +7,7 @@ import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { nomDeLangue } from "@/lib/langues";
+import { APPELS } from "@/app/appels-a-projets/appels";
 import {
   ANNEE_DEPOT,
   CATEGORIES_MAILING,
@@ -203,6 +204,14 @@ export default async function MailingPage({
         </label>
 
         <h2 style={{ fontSize: 18, margin: "16px 0 0" }}>Le message</h2>
+        <fieldset style={famille}>
+          <strong>Logos de festivals au-dessus du message</strong>
+          <Cases
+            nom="logos_tete"
+            choix={APPELS.map((a) => ({ cle: a.logo, libelle: a.festival }))}
+            coches={m.logos_tete ?? []}
+          />
+        </fieldset>
         <label className={formStyles.field}>
           <span>Objet</span>
           <input type="text" name="objet" defaultValue={m.objet} maxLength={150} />
