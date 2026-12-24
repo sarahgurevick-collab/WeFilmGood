@@ -13,6 +13,9 @@
 //    exact du site ;
 //  - mêmes exclusions que les mailings du site (fonction
 //    mailing_destinataires) : lecteurs, adresses fictives, désinscrits.
+// Depuis le 24/12/2026 : le pays de chaque contact (champ « PAYS ») et, pour
+// les producteurs, deux listes en plus, « Français » et « English ».
+// Aperçu sans rien écrire : node scripts/brevo-listes-metiers.mjs --apercu
 // Garde-fou : si plus d'un cinquième d'une liste devait partir d'un coup,
 // rien n'est retiré (une lecture ratée de la base ne vide pas les listes).
 
@@ -70,14 +73,87 @@ async function contactsDeLaListe(id) {
   }
 }
 
-const { data: roles } = await supabase.from("roles").select("slug, label_fr").neq("slug", "lecteur").order("position");
-const bilan = [];
-for (const role of roles) {
-  const membres = await tout("mailing_destinataires", { p_categories: [], p_metiers: [role.slug], p_langues: [] });
-  if (membres.length === 0) continue;
+// Le pays et les langues de chaque membre (24/12/2026, Sarah).
+async function toutesLesLignes(table, colonnes, cle) {
+  const lignes = [];
+  for (let debut = 0; ; debut += 1000) {
+    const { data, error } = await supabase.from(table).select(colonnes).order(cle).range(debut, debut + 999);
+    if (error) throw error;
+    lignes.push(...data);
+    if (data.length < 1000) return lignes;
+  }
+}
+const paysDe = new Map((await toutesLesLignes("profiles", "id, country", "id")).map((p) => [p.id, p.country]));
+const languesDe = new Map();
+for (const l of await toutesLesLignes("profile_languages", "profile_id, language_code", "profile_id, language_code")) {
+  if (!languesDe.has(l.profile_id)) languesDe.set(l.profile_id, new Set());
+  languesDe.get(l.profile_id).add(l.language_code);
+}
+const nomDuPays = new Intl.DisplayNames(["fr"], { type: "region" });
+function pays(m) {
+  const code = paysDe.get(m.profile_id);
+  if (!code) return null;
+  try {
+    return nomDuPays.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
 
-  const nom = `${PREFIXE}${role.label_fr}`;
+// Les métiers qui ont en plus deux listes par langue — Sarah, 24/12/2026 :
+// « producteurs anglais / producteurs français », pour séparer ses envois.
+// La règle, validée par elle le 24/12 :
+//  1. le membre a indiqué ses langues : français (seul ou avec l'anglais)
+//     → « Français » ; anglais sans français → « English » ;
+//  2. sinon son pays décide : pays francophone → « Français », tout autre
+//     pays → « English » ;
+//  3. ni langue ni pays → « English » (« mets plutôt en anglais »).
+// Le Canada est rangé parmi les pays francophones (choix par défaut, la
+// majorité des Canadiens du site qui ont répondu indiquent le français).
+const METIERS_PAR_LANGUE = ["producteur"];
+const PAYS_FRANCOPHONES = new Set([
+  "FR", "BE", "CH", "LU", "MC", "CA",
+  "DZ", "MA", "TN", "MR",
+  "SN", "CI", "CM", "CD", "CG", "BJ", "GA", "TG", "BF", "GN", "ML", "NE", "TD", "CF", "DJ", "BI", "KM", "MG", "MU",
+  "HT", "RE", "GP", "MQ", "GF", "YT", "NC", "PF", "PM", "WF", "BL", "MF",
+]);
+function langueDEnvoi(m) {
+  const langues = languesDe.get(m.profile_id);
+  if (langues?.has("fr")) return "fr";
+  if (langues?.has("en")) return "en";
+  const code = paysDe.get(m.profile_id);
+  if (!code) return "en";
+  return PAYS_FRANCOPHONES.has(code) ? "fr" : "en";
+}
+
+// Les noms que ces listes portaient avant que le métier soit renommé sur le
+// site (23/12/2026).
+const ANCIENS_NOMS = {
+  [`${PREFIXE}Auteur BD`]: [`${PREFIXE}Auteur de BD`],
+  [`${PREFIXE}Romancier / Écrivain`]: [`${PREFIXE}Romancier`],
+  [`${PREFIXE}Dramaturge`]: [`${PREFIXE}Auteur de Théâtre`],
+  [`${PREFIXE}Chef déco`]: [`${PREFIXE}Chef décorateur`],
+};
+
+const APERCU = process.argv.includes("--apercu");
+const bilan = [];
+
+/** Une liste Brevo remise à l'image exacte de ces membres. */
+async function synchroniser(nom, membres) {
+  if (APERCU) {
+    console.log(`${nom} : ${membres.length} membres (aperçu, rien n'est écrit)`);
+    return;
+  }
   let liste = existantes.find((l) => l.name === nom);
+  // Un métier renommé sur le site garde sa liste : elle est renommée, pas
+  // refaite à côté de l'ancienne.
+  const ancienne = !liste && existantes.find((l) => (ANCIENS_NOMS[nom] ?? []).includes(l.name));
+  if (ancienne) {
+    await brevo(`/contacts/lists/${ancienne.id}`, { method: "PUT", body: { name: nom } });
+    console.log(`« ${ancienne.name} » renommée « ${nom} » (liste ${ancienne.id})`);
+    ancienne.name = nom;
+    liste = ancienne;
+  }
   if (!liste) liste = await brevo("/contacts/lists", { method: "POST", body: { name: nom, folderId: dossier.id } });
 
   const import_ = await brevo("/contacts/import", {
@@ -86,11 +162,17 @@ for (const role of roles) {
       listIds: [liste.id],
       updateExistingContacts: true,
       emptyContactsAttributes: false,
-      jsonBody: membres.map((m) => ({ email: m.email, attributes: m.prenom ? { PRENOM: m.prenom } : {} })),
+      jsonBody: membres.map((m) => {
+        const attributes = {};
+        if (m.prenom) attributes.PRENOM = m.prenom;
+        const p = pays(m);
+        if (p) attributes.PAYS = p;
+        return { email: m.email, attributes };
+      }),
     },
   });
 
-  // Ceux qui sont dans la liste Brevo mais plus parmi les membres du métier.
+  // Ceux qui sont dans la liste Brevo mais plus parmi les membres attendus.
   const attendus = new Set(membres.map((m) => m.email.toLowerCase()));
   const enTrop = (await contactsDeLaListe(liste.id)).filter((e) => !attendus.has(e.toLowerCase()));
   let retires = 0;
@@ -108,5 +190,24 @@ for (const role of roles) {
 
   bilan.push({ liste: nom, id: liste.id, membres: membres.length, retires, import: import_.processId });
   console.log(`${nom} : ${membres.length} membres, ${retires} retirés (liste ${liste.id}, import ${import_.processId})`);
+}
+
+// Le champ « PAYS » des contacts, créé s'il manque.
+if (!APERCU) {
+  const { attributes = [] } = await brevo("/contacts/attributes");
+  if (!attributes.some((a) => a.name === "PAYS")) {
+    await brevo("/contacts/attributes/normal/PAYS", { method: "POST", body: { type: "text" } });
+  }
+}
+
+const { data: roles } = await supabase.from("roles").select("slug, label_fr").neq("slug", "lecteur").order("position");
+for (const role of roles) {
+  const membres = await tout("mailing_destinataires", { p_categories: [], p_metiers: [role.slug], p_langues: [] });
+  if (membres.length === 0) continue;
+  await synchroniser(`${PREFIXE}${role.label_fr}`, membres);
+  if (METIERS_PAR_LANGUE.includes(role.slug)) {
+    await synchroniser(`${PREFIXE}${role.label_fr} – Français`, membres.filter((m) => langueDEnvoi(m) === "fr"));
+    await synchroniser(`${PREFIXE}${role.label_fr} – English`, membres.filter((m) => langueDEnvoi(m) === "en"));
+  }
 }
 console.log(`${new Date().toISOString()} — ${bilan.length} listes mises à jour.`);
