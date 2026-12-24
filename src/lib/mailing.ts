@@ -25,6 +25,9 @@ export const CATEGORIES_MAILING: { cle: string; libelle: string }[] = [
   { cle: "cinephile", libelle: "CinéFans" },
 ];
 
+/** L'année proposée pour « auteurs qui ont déposé un projet en … » (0496). */
+export const ANNEE_DEPOT = 2026;
+
 export type Mailing = {
   id: string;
   created_at: string;
@@ -37,6 +40,7 @@ export type Mailing = {
   categories: string[];
   metiers: string[];
   langues: string[];
+  depot_annee: number | null;
   statut: "brouillon" | "envoi" | "envoye" | "interrompu";
   nb_destinataires: number | null;
   nb_envoyes: number;

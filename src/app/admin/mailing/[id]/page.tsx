@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { nomDeLangue } from "@/lib/langues";
 import {
+  ANNEE_DEPOT,
   CATEGORIES_MAILING,
   EXPEDITEURS,
   REPONDRE_A,
@@ -113,8 +114,8 @@ export default async function MailingPage({
     admin.from("roles").select("slug, label_fr").neq("slug", "lecteur").order("position"),
     admin.from("profile_languages").select("language_code").limit(20000),
     admin.rpc(
-      "mailing_destinataires",
-      { p_categories: m.categories, p_metiers: m.metiers, p_langues: m.langues },
+      "mailing_destinataires_cible",
+      { p_categories: m.categories, p_metiers: m.metiers, p_langues: m.langues, p_depot_annee: m.depot_annee },
       { count: "exact", head: true },
     ),
     creditsBrevo(),
@@ -164,6 +165,15 @@ export default async function MailingPage({
             choix={codes.map((c) => ({ cle: c, libelle: nomDeLangue(c) ?? c }))}
             coches={m.langues}
           />
+        </fieldset>
+        <fieldset style={famille}>
+          <strong>Dépôt</strong>
+          <div style={cases}>
+            <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 14 }}>
+              <input type="checkbox" name="depot_annee" defaultChecked={m.depot_annee !== null} />
+              Seulement les auteurs qui ont déposé un projet en {m.depot_annee ?? ANNEE_DEPOT}
+            </label>
+          </div>
         </fieldset>
         <p style={{ fontWeight: 700, fontSize: 18, margin: 0 }}>
           {nb.toLocaleString("fr-FR")} destinataire{nb > 1 ? "s" : ""}

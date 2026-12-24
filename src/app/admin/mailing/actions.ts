@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  ANNEE_DEPOT,
   CATEGORIES_MAILING,
   EXPEDITEURS,
   REPONDRE_A,
@@ -72,6 +73,7 @@ export async function enregistrerMailing(formData: FormData) {
       categories: liste(formData, "categories").filter((c) => categoriesPermises.includes(c)),
       metiers: liste(formData, "metiers"),
       langues: liste(formData, "langues"),
+      depot_annee: formData.get("depot_annee") ? ANNEE_DEPOT : null,
     })
     .eq("id", id)
     .select("*")
@@ -97,8 +99,8 @@ export async function enregistrerMailing(formData: FormData) {
   // Envoyer : la case de confirmation, puis assez de crédits chez Brevo.
   if (!formData.get("confirme")) redirect(`${page}?erreur=confirmation`);
   const { count } = await admin.rpc(
-    "mailing_destinataires",
-    { p_categories: m.categories, p_metiers: m.metiers, p_langues: m.langues },
+    "mailing_destinataires_cible",
+    { p_categories: m.categories, p_metiers: m.metiers, p_langues: m.langues, p_depot_annee: m.depot_annee },
     { count: "exact", head: true },
   );
   if (!count) redirect(`${page}?erreur=personne`);
