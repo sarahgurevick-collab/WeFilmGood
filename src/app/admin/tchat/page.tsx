@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
@@ -5,10 +6,33 @@ import { INFORMATIONS_PAR_DEFAUT } from "@/lib/assistant/connaissances";
 import { createClient } from "@/lib/supabase/server";
 import NavAdmin from "../NavAdmin";
 import { enregistrerConnaissances, revenirVersionPrecedente } from "./actions";
+import adminStyles from "../admin.module.css";
 import styles from "./tchat.module.css";
 
+type Echange = {
+  id: number;
+  created_at: string;
+  visiteur: boolean;
+  question: string;
+  reponse: string;
+  profil: { id: string; display_name: string | null; full_name: string | null } | null;
+};
+
+const jourEtHeure = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "2-digit",
+  month: "2-digit",
+  year: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
 /**
- * Ce que sait le tchat : l'administration écrit elle-même les
+ * Le tchat vu de l'administration. En tête, les questions posées à Mira et
+ * ses réponses, les plus récentes en haut (25/12/2026, Sarah : « ce qui
+ * m'intéresse c'est de lire les questions posées et ce que Mira répond ») ;
+ * elles sont gardées depuis ce jour-là seulement. En dessous, replié parce
+ * qu'elle ne s'en sert pas, ce que sait le tchat : l'administration écrit elle-même les
  * informations sur le site que le tchat utilise pour répondre. Les règles
  * de conduite (ne pas inventer, pas d'avis sur les projets…) restent
  * dans le code et ne se modifient pas ici.
@@ -34,6 +58,13 @@ export default async function TchatAdminPage({
       profil: { full_name: string | null } | null;
     }>();
 
+  const { data: echanges } = await supabase
+    .from("assistant_echanges")
+    .select("id, created_at, visiteur, question, reponse, profil:profiles(id, display_name, full_name)")
+    .order("created_at", { ascending: false })
+    .limit(500)
+    .returns<Echange[]>();
+
   const texte = ligne?.texte ?? INFORMATIONS_PAR_DEFAUT;
   const date = ligne
     ? new Date(ligne.modifie_le).toLocaleString("fr-FR", {
@@ -44,7 +75,41 @@ export default async function TchatAdminPage({
     : null;
 
   return (
-    <PageShell nav="admin" avantTitre={<NavAdmin />} title="Ce que sait le tchat" theme="clair">
+    <PageShell nav="admin" avantTitre={<NavAdmin />} title="Tchat" theme="clair">
+      <table className={adminStyles.table}>
+        <thead>
+          <tr>
+            <th style={{ width: "16%" }}>Date</th>
+            <th style={{ width: "32%" }}>Question</th>
+            <th>Réponse de Mira</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(echanges ?? []).map((e) => (
+            <tr key={e.id}>
+              <td>
+                {jourEtHeure.format(new Date(e.created_at))}
+                <div style={{ fontSize: 11, opacity: 0.7 }}>
+                  {e.profil ? (
+                    <Link href={`/membres/${e.profil.id}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
+                      {e.profil.display_name || e.profil.full_name || "Sans nom"}
+                    </Link>
+                  ) : e.visiteur ? (
+                    "Visiteur"
+                  ) : (
+                    "Membre"
+                  )}
+                </div>
+              </td>
+              <td style={{ whiteSpace: "pre-wrap", fontSize: 13 }}>{e.question}</td>
+              <td style={{ whiteSpace: "pre-wrap", fontSize: 13 }}>{e.reponse || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <details style={{ marginTop: 48 }} open={!!(enregistre || retour || erreur)}>
+        <summary style={{ cursor: "pointer", fontSize: 14 }}>Ce que sait le tchat</summary>
       <p className={formStyles.hint}>
         Le tchat répond aux questions des visiteurs et des membres à partir de ce texte, et de
         rien d&apos;autre. Écris simplement, comme tu l&apos;expliquerais à quelqu&apos;un :
@@ -83,6 +148,7 @@ export default async function TchatAdminPage({
           </button>
         </form>
       )}
+      </details>
     </PageShell>
   );
 }

@@ -5,13 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./admin.module.css";
 
-// Les sept premières, les plus utilisées, sont plus grosses et seules sur la première ligne.
-const NB_PRINCIPALES = 7;
+// Les huit premières, les plus utilisées, sont plus grosses et seules sur la première ligne.
+const NB_PRINCIPALES = 8;
 
 const PAGES = [
   // L'état des lieux permanent, en premier (25/12, Sarah : « c'est la page à mettre en 1er ») :
   // fréquentation, nouveaux connectés, adresses refusées.
   { href: "/admin/suivi", libelle: "Suivi" },
+  // Les questions posées à Mira et ses réponses, en n°2 (25/12, Sarah).
+  { href: "/admin/tchat", libelle: "Tchat" },
   { href: "/admin/projets-en-attente", libelle: "Projets en attente" },
   { href: "/admin/fiches-a-valider", libelle: "Fiches à valider" },
   { href: "/admin/fiches", libelle: "Projets" },
@@ -41,7 +43,6 @@ const PAGES = [
   { href: "/admin/cinefans-metier", libelle: "CinéFans avec un métier" },
   { href: "/admin/temoignages", libelle: "Témoignages" },
   { href: "/admin/ateliers", libelle: "Ateliers" },
-  { href: "/admin/tchat", libelle: "Tchat" },
   { href: "/admin/recherches", libelle: "Recherches" },
 ];
 

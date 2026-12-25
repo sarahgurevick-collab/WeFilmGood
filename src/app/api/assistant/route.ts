@@ -1,5 +1,6 @@
 import { consignesAssistant } from "@/lib/assistant/connaissances";
 import { MODELES_OPENROUTER } from "@/lib/assistant/modele";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { SITE } from "@/lib/adresse-du-site";
 
@@ -182,7 +183,9 @@ export async function POST(request: Request) {
       models: MODELES_OPENROUTER,
       stream: true,
       temperature: 0.3,
-      max_tokens: 800,
+      // Les modèles de secours réfléchissent avant d'écrire, et cette réflexion
+      // compte dans le plafond : à 800, la réponse pouvait rester vide (25/12).
+      max_tokens: 2500,
       messages: [
         // Une seule consigne : certains modèles (Gemma) n'en acceptent qu'une.
         { role: "system", content: `${consignesAssistant(informations as string | null)}\n\n${contexte}` },
@@ -202,6 +205,26 @@ export async function POST(request: Request) {
   const encodeur = new TextEncoder();
   let reste = "";
 
+  // La question et la réponse sont gardées pour l'administration, qui les
+  // lit dans /admin/tchat (25/12, Sarah). Une seule fois, à la fin de la
+  // réponse ou si la personne ferme le tchat avant. Rien qui identifie un
+  // visiteur sans compte.
+  const question = messages[messages.length - 1].content;
+  let texteReponse = "";
+  let garde = false;
+  const garderEchange = () => {
+    if (garde) return;
+    garde = true;
+    const admin = createAdminClient();
+    if (!admin) return;
+    admin
+      .from("assistant_echanges")
+      .insert({ profile_id: membre?.id ?? null, visiteur: !membre, question, reponse: texteReponse })
+      .then(({ error }) => {
+        if (error) console.error("assistant échange non gardé", error.message);
+      });
+  };
+
   const flux = new ReadableStream<Uint8Array>({
     async pull(controleur) {
       // On lit jusqu'à avoir du texte à transmettre (ou la fin) : certains
@@ -209,6 +232,7 @@ export async function POST(request: Request) {
       for (;;) {
         const { value, done } = await lecture.read();
         if (done) {
+          garderEchange();
           controleur.close();
           return;
         }
@@ -222,6 +246,7 @@ export async function POST(request: Request) {
           try {
             const morceau = JSON.parse(donnee).choices?.[0]?.delta?.content;
             if (morceau) {
+              texteReponse += morceau;
               controleur.enqueue(encodeur.encode(morceau));
               transmis = true;
             }
@@ -233,6 +258,7 @@ export async function POST(request: Request) {
       }
     },
     cancel() {
+      garderEchange();
       lecture.cancel().catch(() => {});
     },
   });
