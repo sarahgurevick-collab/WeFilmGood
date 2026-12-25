@@ -1,4 +1,5 @@
 import { consignesAssistant } from "@/lib/assistant/connaissances";
+import { claudeDisponible, reponseClaude } from "@/lib/assistant/claude";
 import { MODELES_OPENROUTER } from "@/lib/assistant/modele";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -14,7 +15,10 @@ import { SITE } from "@/lib/adresse-du-site";
  * adresse IP pour un visiteur) protège la facture.
  */
 
-const PLAFOND_JOUR = 60;
+// Pas de limite pour un membre connecté pendant le lancement (25/12, Sarah :
+// « pas de limite Question Réponse pour Mira pendant cette période de
+// lancement »). Avant : 60 questions par jour.
+const PLAFOND_JOUR = Infinity;
 /** Un visiteur non connecté, compté par adresse IP. */
 const PLAFOND_VISITEUR = 20;
 const HISTORIQUE = 16;
@@ -91,7 +95,7 @@ export async function GET() {
         nom: null,
         prenom: null,
         email: "",
-        ia: !!process.env.OPENROUTER_API_KEY,
+        ia: claudeDisponible() || !!process.env.OPENROUTER_API_KEY,
       },
       { headers: { "Cache-Control": "no-store" } },
     );
@@ -104,7 +108,7 @@ export async function GET() {
           prenom: membre.prenom,
           email: membre.email,
           // Sans clé, pas de réponse automatique : le tchat transmet à l'équipe.
-          ia: !!process.env.OPENROUTER_API_KEY,
+          ia: claudeDisponible() || !!process.env.OPENROUTER_API_KEY,
         }
       : { actif: false, ...visiteur },
     { headers: { "Cache-Control": "no-store" } },
@@ -113,7 +117,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const cle = process.env.OPENROUTER_API_KEY;
-  if (!cle) return Response.json({ erreur: "indisponible" }, { status: 503 });
+  if (!cle && !claudeDisponible()) return Response.json({ erreur: "indisponible" }, { status: 503 });
 
   const membre = await membreAutorise();
   let compte: string;
@@ -171,40 +175,6 @@ export async function POST(request: Request) {
   // par l'administration ; à défaut, la version de départ du code.
   const { data: informations } = await (await createClient()).rpc("connaissances_tchat");
 
-  const reponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${cle}`,
-      "Content-Type": "application/json",
-      "HTTP-Referer": SITE,
-      "X-Title": "WeFilmGood",
-    },
-    body: JSON.stringify({
-      models: MODELES_OPENROUTER,
-      stream: true,
-      temperature: 0.3,
-      // Les modèles de secours réfléchissent avant d'écrire, et cette réflexion
-      // compte dans le plafond : à 800, la réponse pouvait rester vide (25/12).
-      max_tokens: 2500,
-      messages: [
-        // Une seule consigne : certains modèles (Gemma) n'en acceptent qu'une.
-        { role: "system", content: `${consignesAssistant(informations as string | null)}\n\n${contexte}` },
-        ...messages,
-      ],
-    }),
-  });
-
-  if (!reponse.ok || !reponse.body) {
-    console.error("assistant OpenRouter", reponse.status, await reponse.text().catch(() => ""));
-    return Response.json({ erreur: "modèle" }, { status: 502 });
-  }
-
-  // OpenRouter répond en « server-sent events » : on n'en garde que le texte.
-  const lecture = reponse.body.getReader();
-  const decodeur = new TextDecoder();
-  const encodeur = new TextEncoder();
-  let reste = "";
-
   // La question et la réponse sont gardées pour l'administration, qui les
   // lit dans /admin/tchat (25/12, Sarah). Une seule fois, à la fin de la
   // réponse ou si la personne ferme le tchat avant. Rien qui identifie un
@@ -224,6 +194,68 @@ export async function POST(request: Request) {
         if (error) console.error("assistant échange non gardé", error.message);
       });
   };
+
+  const encodeur = new TextEncoder();
+  const consignes = consignesAssistant(informations as string | null);
+
+  // Claude d'abord, quand sa clé est là (25/12, Sarah). S'il ne peut rien
+  // écrire, les modèles gratuits d'OpenRouter prennent le relais.
+  const claude = await reponseClaude(consignes, contexte, messages);
+  if (claude) {
+    const fluxClaude = new ReadableStream<Uint8Array>({
+      async pull(controleur) {
+        const { value, done } = await claude.textes.next();
+        if (done) {
+          garderEchange();
+          controleur.close();
+          return;
+        }
+        texteReponse += value;
+        controleur.enqueue(encodeur.encode(value));
+      },
+      cancel() {
+        garderEchange();
+        claude.arreter();
+      },
+    });
+    return new Response(fluxClaude, {
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+  if (!cle) return Response.json({ erreur: "modèle" }, { status: 502 });
+
+  const reponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${cle}`,
+      "Content-Type": "application/json",
+      "HTTP-Referer": SITE,
+      "X-Title": "WeFilmGood",
+    },
+    body: JSON.stringify({
+      models: MODELES_OPENROUTER,
+      stream: true,
+      temperature: 0.3,
+      // Les modèles de secours réfléchissent avant d'écrire, et cette réflexion
+      // compte dans le plafond : à 800, la réponse pouvait rester vide (25/12).
+      max_tokens: 2500,
+      messages: [
+        // Une seule consigne : certains modèles (Gemma) n'en acceptent qu'une.
+        { role: "system", content: `${consignes}\n\n${contexte}` },
+        ...messages,
+      ],
+    }),
+  });
+
+  if (!reponse.ok || !reponse.body) {
+    console.error("assistant OpenRouter", reponse.status, await reponse.text().catch(() => ""));
+    return Response.json({ erreur: "modèle" }, { status: 502 });
+  }
+
+  // OpenRouter répond en « server-sent events » : on n'en garde que le texte.
+  const lecture = reponse.body.getReader();
+  const decodeur = new TextDecoder();
+  let reste = "";
 
   const flux = new ReadableStream<Uint8Array>({
     async pull(controleur) {

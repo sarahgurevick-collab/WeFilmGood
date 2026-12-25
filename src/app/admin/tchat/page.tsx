@@ -76,6 +76,41 @@ export default async function TchatAdminPage({
     .limit(300)
     .returns<{ id: string; created_at: string; nom: string | null; email: string; message: string }[]>();
 
+  // Tout ce qu'un même auteur a envoyé est rassemblé (25/12, Sarah : « de
+  // rassembler les échanges d'un même auteur serait utile »), la personne la
+  // plus récente en haut, ses messages dans l'ordre où elle les a écrits.
+  // Un envoi repris en entier dans un envoi suivant (le membre a cliqué deux
+  // fois sur « Transmettre à l'équipe ») n'est pas répété.
+  const parAdresse = new Map<string, { email: string; nom: string | null; messages: NonNullable<typeof transmis> }>();
+  for (const m of [...(transmis ?? [])].reverse()) {
+    const cle = m.email.trim().toLowerCase();
+    const p = parAdresse.get(cle) ?? { email: m.email, nom: m.nom, messages: [] };
+    p.nom = m.nom ?? p.nom;
+    p.messages.push(m);
+    parAdresse.set(cle, p);
+  }
+  const personnes = [...parAdresse.values()]
+    .map((p) => ({
+      ...p,
+      messages: p.messages.filter(
+        (m, i) => !p.messages.slice(i + 1).some((suivant) => suivant.message.startsWith(m.message)),
+      ),
+    }))
+    .sort((a, b) =>
+      b.messages[b.messages.length - 1].created_at.localeCompare(a.messages[a.messages.length - 1].created_at),
+    );
+
+  // Pareil pour les questions posées à Mira : un bloc par membre. Les
+  // visiteurs sans compte ne se reconnaissent pas entre eux : une ligne chacun.
+  const parAuteur = new Map<string, Echange[]>();
+  for (const e of [...(echanges ?? [])].reverse()) {
+    const cle = e.profil?.id ?? `seul-${e.id}`;
+    parAuteur.set(cle, [...(parAuteur.get(cle) ?? []), e]);
+  }
+  const auteurs = [...parAuteur.values()].sort((a, b) =>
+    b[b.length - 1].created_at.localeCompare(a[a.length - 1].created_at),
+  );
+
   const texte = ligne?.texte ?? INFORMATIONS_PAR_DEFAUT;
   const date = ligne
     ? new Date(ligne.modifie_le).toLocaleString("fr-FR", {
@@ -92,18 +127,33 @@ export default async function TchatAdminPage({
       </h2>
       <table className={adminStyles.table} style={{ marginBottom: 48 }}>
         <tbody>
-          {(transmis ?? []).map((m) => (
-            <tr key={m.id}>
+          {personnes.map((p) => (
+            <tr key={p.email}>
               <td style={{ width: "22%" }}>
-                {jourEtHeure.format(new Date(m.created_at))}
+                {jourEtHeure.format(new Date(p.messages[p.messages.length - 1].created_at))}
                 <div style={{ fontSize: 11 }}>
-                  {m.nom && <div>{m.nom}</div>}
-                  <a href={`mailto:${m.email}`} style={{ textDecoration: "underline" }}>
-                    {m.email}
+                  {p.nom && <div>{p.nom}</div>}
+                  <a href={`mailto:${p.email}`} style={{ textDecoration: "underline" }}>
+                    {p.email}
                   </a>
                 </div>
               </td>
-              <td style={{ whiteSpace: "pre-wrap", fontSize: 13 }}>{m.message}</td>
+              <td style={{ fontSize: 13 }}>
+                {p.messages.map((m, i) => (
+                  <div
+                    key={m.id}
+                    style={{
+                      whiteSpace: "pre-wrap",
+                      ...(i > 0 ? { marginTop: 14, paddingTop: 14, borderTop: "1px dashed var(--bordure-douce)" } : {}),
+                    }}
+                  >
+                    {p.messages.length > 1 && (
+                      <div style={{ fontSize: 11, opacity: 0.7 }}>{jourEtHeure.format(new Date(m.created_at))}</div>
+                    )}
+                    {m.message}
+                  </div>
+                ))}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -118,26 +168,30 @@ export default async function TchatAdminPage({
           </tr>
         </thead>
         <tbody>
-          {(echanges ?? []).map((e) => (
-            <tr key={e.id}>
-              <td>
-                {jourEtHeure.format(new Date(e.created_at))}
-                <div style={{ fontSize: 11, opacity: 0.7 }}>
-                  {e.profil ? (
-                    <Link href={`/membres/${e.profil.id}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
-                      {e.profil.display_name || e.profil.full_name || "Sans nom"}
-                    </Link>
-                  ) : e.visiteur ? (
-                    "Visiteur"
-                  ) : (
-                    "Membre"
-                  )}
-                </div>
-              </td>
-              <td style={{ whiteSpace: "pre-wrap", fontSize: 13 }}>{e.question}</td>
-              <td style={{ whiteSpace: "pre-wrap", fontSize: 13 }}>{e.reponse || "—"}</td>
-            </tr>
-          ))}
+          {auteurs.flatMap((groupe) =>
+            groupe.map((e, i) => (
+              <tr key={e.id}>
+                {i === 0 && (
+                  <td rowSpan={groupe.length}>
+                    {jourEtHeure.format(new Date(groupe[groupe.length - 1].created_at))}
+                    <div style={{ fontSize: 11, opacity: 0.7 }}>
+                      {e.profil ? (
+                        <Link href={`/membres/${e.profil.id}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
+                          {e.profil.display_name || e.profil.full_name || "Sans nom"}
+                        </Link>
+                      ) : e.visiteur ? (
+                        "Visiteur"
+                      ) : (
+                        "Membre"
+                      )}
+                    </div>
+                  </td>
+                )}
+                <td style={{ whiteSpace: "pre-wrap", fontSize: 13 }}>{e.question}</td>
+                <td style={{ whiteSpace: "pre-wrap", fontSize: 13 }}>{e.reponse || "—"}</td>
+              </tr>
+            )),
+          )}
         </tbody>
       </table>
 
