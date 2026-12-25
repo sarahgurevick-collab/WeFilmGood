@@ -14,11 +14,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * WFG) voit ses avis du CinéCrush paraître sans passer par le filtre.
  */
 /**
- * Le lien personnel sur « Mon profil » : montré à l'administration seulement
- * tant que Sarah n'a pas validé le titre du bloc (« Ton lien d'invitation »,
- * mots de Claude). Passer à `true` pour l'ouvrir à tous les membres.
+ * Le lien personnel sur « Mon profil » : montré à tous les membres depuis
+ * que Sarah a validé le titre « Ton lien d'invitation » (25/12 : « Oui,
+ * montre-le »). `false` le réserve de nouveau à l'administration.
  */
-export const LIEN_INVITATION_POUR_TOUS = false;
+export const LIEN_INVITATION_POUR_TOUS = true;
 
 export const COOKIE_INVITATION = "wfg_invite_par";
 export const DUREE_INVITATION = 30 * 24 * 3600;
