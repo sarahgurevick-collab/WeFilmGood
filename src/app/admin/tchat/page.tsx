@@ -65,6 +65,17 @@ export default async function TchatAdminPage({
     .limit(500)
     .returns<Echange[]>();
 
+  // Les conversations que les membres ont transmises à l'équipe (25/12,
+  // Sarah : des membres se plaignent que leur message n'arrive pas). Elles
+  // partaient bien, mais seulement par email vers l'adresse d'envoi du
+  // site : les voici aussi ici, pour qu'aucune ne reste sans réponse.
+  const { data: transmis } = await supabase
+    .from("contact_messages")
+    .select("id, created_at, nom, email, message")
+    .order("created_at", { ascending: false })
+    .limit(300)
+    .returns<{ id: string; created_at: string; nom: string | null; email: string; message: string }[]>();
+
   const texte = ligne?.texte ?? INFORMATIONS_PAR_DEFAUT;
   const date = ligne
     ? new Date(ligne.modifie_le).toLocaleString("fr-FR", {
@@ -76,6 +87,28 @@ export default async function TchatAdminPage({
 
   return (
     <PageShell nav="admin" avantTitre={<NavAdmin />} title="Tchat" theme="clair">
+      <h2 style={{ fontSize: 15, margin: "0 0 4px", textTransform: "none", letterSpacing: "normal" }}>
+        Transmis à l&apos;équipe
+      </h2>
+      <table className={adminStyles.table} style={{ marginBottom: 48 }}>
+        <tbody>
+          {(transmis ?? []).map((m) => (
+            <tr key={m.id}>
+              <td style={{ width: "22%" }}>
+                {jourEtHeure.format(new Date(m.created_at))}
+                <div style={{ fontSize: 11 }}>
+                  {m.nom && <div>{m.nom}</div>}
+                  <a href={`mailto:${m.email}`} style={{ textDecoration: "underline" }}>
+                    {m.email}
+                  </a>
+                </div>
+              </td>
+              <td style={{ whiteSpace: "pre-wrap", fontSize: 13 }}>{m.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
       <table className={adminStyles.table}>
         <thead>
           <tr>
