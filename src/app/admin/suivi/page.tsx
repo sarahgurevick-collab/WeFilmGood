@@ -10,8 +10,8 @@ import NoteRefusee from "./NoteRefusee";
  * Suivi (25/12/2026, Sarah : « j'ai besoin d'un état des lieux permanent qui
  * me donne des informations sur l'utilisation de WFG2 »). Maquette montrée
  * dans la conversation et acceptée telle quelle (« Oui, code-la ») :
- * compteurs de fréquentation, nouvelles personnes connectées (elles restent
- * là après leur validation), adresses refusées par Brevo avec une note et la
+ * compteurs de fréquentation, nouvelles personnes connectées (toutes depuis
+ * l'ouverture, les plus récentes en haut ; elles restent là après leur validation), adresses refusées par Brevo avec une note et la
  * case « retrouvé », activité de la semaine, membres venus une fois.
  *
  * Les connexions viennent du journal que la base tient depuis l'ouverture
@@ -46,6 +46,7 @@ type Personne = { id: string; nom: string; metier: string | null };
 type Suivi = {
   compteurs: { aujourdhui: number; sept: number; trente: number; deja: number; jamais: number };
   nouvelles: (Personne & { wfg1: boolean; premiere: string })[];
+  nouvelles_30: number;
   refusees: (Personne & { email: string; projets: number; note: string | null; retrouve_le: string | null })[];
   semaine: { fiches: number; profils: number; adhesions: number; lectures: number; messages: number };
   pas_revenus_total: number;
@@ -58,6 +59,7 @@ const jourEtHeure = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
   day: "2-digit",
   month: "2-digit",
+  year: "2-digit",
   hour: "2-digit",
   minute: "2-digit",
 });
@@ -116,7 +118,9 @@ export default async function SuiviPage() {
       </div>
 
       <h2 style={titreBloc}>Nouvelles personnes connectées</h2>
-      <p style={precision}>{nombre(s.nouvelles.length)} depuis 30 jours</p>
+      <p style={precision}>
+        {nombre(s.nouvelles.length)} depuis l&apos;ouverture · {nombre(s.nouvelles_30)} depuis 30 jours
+      </p>
       <table className={styles.table}>
         <thead>
           <tr>
