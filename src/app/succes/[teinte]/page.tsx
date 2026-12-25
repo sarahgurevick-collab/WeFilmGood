@@ -38,7 +38,7 @@ export default async function FicheExemple({
 
   return (
     <div className={styles.page}>
-      <EnTeteAnime connecte={!!user} portrait={portrait} entree={estAdmin === true ? "/admin/fiches-a-valider" : "/galaxies"} />
+      <EnTeteAnime connecte={!!user} portrait={portrait} entree={estAdmin === true ? "/admin/suivi" : "/galaxies"} />
 
       <Link
         href={`/succes/${precedent}`}

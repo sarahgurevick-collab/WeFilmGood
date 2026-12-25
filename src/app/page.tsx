@@ -91,7 +91,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
   return (
     <>
       <HashSession />
-      <EnTeteAnime connecte={!!auth?.user} portrait={portrait} entree={estAdmin === true ? "/admin/fiches-a-valider" : "/galaxies"} />
+      <EnTeteAnime connecte={!!auth?.user} portrait={portrait} entree={estAdmin === true ? "/admin/suivi" : "/galaxies"} />
       {/* L'ancien en-tête (mur de pitchs, « 10 ans » et compteurs) est
           remplacé par la galaxie. Le décompte reviendra ailleurs, place
           à décider avec Sarah. */}

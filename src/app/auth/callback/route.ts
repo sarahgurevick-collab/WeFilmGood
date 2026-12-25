@@ -67,11 +67,11 @@ export async function GET(request: NextRequest) {
     return vers(next === "/" ? "/profil?bienvenue=1" : next);
   }
 
-  // Comme après un lien par email : une administratrice commence par les
-  // fiches à valider.
+  // Comme après un lien par email : une administratrice commence par le
+  // suivi (25/12, Sarah : « Quand je me connecte, je tombe là-dessus »).
   if (next === "/") {
     const { data: estAdmin } = await supabase.rpc("is_admin");
-    if (estAdmin === true) return vers("/admin/fiches-a-valider");
+    if (estAdmin === true) return vers("/admin/suivi");
     // Un membre déjà inscrit arrive sur la Carte des étoiles (02/10).
     return vers("/galaxies");
   }
