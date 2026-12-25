@@ -426,6 +426,28 @@ export default async function MembresPage({
     }
   }
 
+  // Qui a invité chaque membre (25/12, Sarah ; 0505) : case vide = inscrit
+  // directement, donc à surveiller de plus près.
+  const invitantDe = new Map<string, { id: string; nom: string }>();
+  if (service && affichage.has("invite") && visibles.length) {
+    const { data: liens } = await service
+      .from("recommandations")
+      .select("invite_id, invitant_id")
+      .in("invite_id", visibles.map((m) => m.profile_id))
+      .not("invitant_id", "is", null);
+    const lignes = (liens ?? []) as { invite_id: string; invitant_id: string }[];
+    if (lignes.length) {
+      const { data: noms } = await service
+        .from("profiles")
+        .select("id, full_name")
+        .in("id", [...new Set(lignes.map((l) => l.invitant_id))]);
+      const nomDe = new Map(((noms ?? []) as { id: string; full_name: string | null }[]).map((n) => [n.id, n.full_name]));
+      for (const l of lignes) {
+        invitantDe.set(l.invite_id, { id: l.invitant_id, nom: nomDe.get(l.invitant_id)?.trim() || "Sans nom" });
+      }
+    }
+  }
+
   // Le mémo de l'administration sur le profil (07/12, d'abord pour les
   // membres sans doute décédés), lu sous le nom.
   const memoDe = new Map<string, string>();
@@ -575,6 +597,7 @@ export default async function MembresPage({
             ["activite", "Dernière activité"],
             ["controle", "Nom sur la page du lien"],
             ["satisfaction", "Satisfaction des auteurs"],
+            ["invite", "Invité par"],
           ]}
           cochees={[...affichage]}
         />
@@ -614,6 +637,7 @@ export default async function MembresPage({
               {affichage.has("inscription") && <th>Inscrit</th>}
               {affichage.has("activite") && <th>Dernière activité</th>}
               {affichage.has("satisfaction") && <th>Satisfaction des auteurs</th>}
+              {affichage.has("invite") && <th>Invité par</th>}
               <th></th>
             </tr>
           </thead>
@@ -778,6 +802,17 @@ export default async function MembresPage({
                             </span>
                           );
                         })}
+                      </Link>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                )}
+                {affichage.has("invite") && (
+                  <td>
+                    {invitantDe.has(m.profile_id) ? (
+                      <Link href={`/membres/${invitantDe.get(m.profile_id)!.id}`}>
+                        {invitantDe.get(m.profile_id)!.nom}
                       </Link>
                     ) : (
                       "—"

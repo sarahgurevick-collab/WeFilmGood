@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { filtrerCommentaire } from "@/lib/cinecrush-filtre";
+import { estRecommande } from "@/lib/recommandations";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -30,7 +31,10 @@ export async function commenterCineCrush(formData: FormData) {
     ? await admin.from("cinecrush_reglages").select("valeur").eq("cle", "filtre_ia").maybeSingle<{ valeur: boolean }>()
     : { data: null };
   const filtre = reglage?.valeur ?? true;
-  const verdict = filtre ? await filtrerCommentaire(contenu) : { ok: true as const };
+  // Une personne recommandée par une personne sûre (25/12, Sarah : « c'est
+  // moins de travail pour Mira ») : son avis paraît sans passer par le filtre.
+  const verdict =
+    filtre && !(await estRecommande(user.id)) ? await filtrerCommentaire(contenu) : { ok: true as const };
 
   const { error } = await supabase.from("cinecrush_commentaires").insert({
     cinecrush_id: cinecrushId,

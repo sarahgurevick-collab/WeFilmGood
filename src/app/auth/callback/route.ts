@@ -3,6 +3,7 @@ import { cheminSur } from "@/lib/lien-magique";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { HOTE } from "@/lib/adresse-du-site";
+import { noterInvitation } from "@/lib/recommandations";
 
 /**
  * Retour de Google. On échange le code contre une session, puis on emmène
@@ -64,6 +65,8 @@ export async function GET(request: NextRequest) {
           .eq("id", user.id);
       }
     }
+    // Venu par le lien personnel d'un membre : on retient qui l'a invité.
+    await noterInvitation(user.id);
     return vers(next === "/" ? "/profil?bienvenue=1" : next);
   }
 

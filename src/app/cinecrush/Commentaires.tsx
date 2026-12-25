@@ -13,6 +13,8 @@ export type Avis = {
   auteur: { full_name: string | null } | null;
   /** La photo du signataire, ou la lettre de son métier (posée par la page). */
   avatar?: { src: string | null; lettre: string };
+  /** Le prénom de celui qui l'a invité sur WeFilmGood (25/12, Sarah). */
+  invitePar?: string;
   /** Le nombre de pouces, et si le mien y est. */
   pouces?: number;
   pouceDeMoi?: boolean;
@@ -92,6 +94,7 @@ export default function Commentaires({
           {estAuteurProjet ? " · l'auteur du projet" : ""} · {quand(a.cree_le)}
           {enAttente ? " · en attente de relecture, visible de toi seul" : ""}
         </p>
+        {a.invitePar && <p className={styles.invitePar}>Invité par {a.invitePar}</p>}
         <p className={styles.texte}>{a.contenu}</p>
         <div className={styles.gestes}>
           {!enAttente && (

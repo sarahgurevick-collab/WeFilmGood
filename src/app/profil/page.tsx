@@ -17,6 +17,9 @@ import { prenomEtNomProposes } from "@/lib/noms";
 import p from "./profil-en-ligne.module.css";
 import styles from "./profil.module.css";
 import { photoNette } from "@/lib/photo";
+import { SITE } from "@/lib/adresse-du-site";
+import { codeDInvitation, LIEN_INVITATION_POUR_TOUS } from "@/lib/recommandations";
+import PartageProjet from "../projet/[id]/PartageProjet";
 
 const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -102,6 +105,11 @@ export default async function ProfilPage({
           .order("created_at", { ascending: true })
       : { data: [] };
   const filmsPreferes = (filmsPreferesBruts ?? []) as { id: string; titre: string; film_id: number | null }[];
+
+  // Le lien personnel d'invitation (0505).
+  const { data: administre } = LIEN_INVITATION_POUR_TOUS ? { data: true } : await supabase.rpc("is_admin");
+  const codeInvitation = administre === true ? await codeDInvitation(user.id) : null;
+  const lienInvitation = codeInvitation ? `${SITE}/i/${codeInvitation}` : null;
 
   return (
     // Fond blanc, comme « Mes projets » (04/12, Sarah : « en blanc on le voit mieux »).
@@ -207,6 +215,15 @@ export default async function ProfilPage({
           ) : null
         }
       />
+
+      {/* Le lien personnel (25/12, Sarah : « comment voir qui recommande
+          qui ») : qui s'inscrit par ce lien garde « Invité par Prénom ». */}
+      {lienInvitation && (
+        <div className={styles.compte}>
+          <p className={styles.surtitre}>Ton lien d&apos;invitation</p>
+          <PartageProjet url={lienInvitation} />
+        </div>
+      )}
 
       {/* Se déconnecter et quitter la plateforme sont rangés à part : on
           reste connecté avec le lien magique, un gros bouton faisait

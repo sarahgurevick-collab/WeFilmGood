@@ -1,4 +1,5 @@
 import "server-only";
+import { invitantDuVisiteur } from "@/lib/recommandations";
 
 import { headers } from "next/headers";
 import { echapper, envoyerEmail } from "@/lib/brevo";
@@ -292,10 +293,16 @@ export async function envoyerLienDInscription(
     return { ok: false, erreur: "L'inscription est momentanément indisponible." };
   }
 
+  // Arrivé par le lien personnel d'un membre (/i/CODE) : le compte retient
+  // qui l'a invité (0505).
+  const invitant = await invitantDuVisiteur();
+
   const { data, error } = await admin.auth.admin.generateLink({
     type: "invite",
     email,
-    options: { data: { ...(nom ? { full_name: nom } : {}), ...donnees } },
+    options: {
+      data: { ...(nom ? { full_name: nom } : {}), ...donnees, ...(invitant ? { invite_par: invitant } : {}) },
+    },
   });
 
   if (error) {

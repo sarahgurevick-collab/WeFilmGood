@@ -1,3 +1,4 @@
+import { invitantsDe } from "@/lib/recommandations";
 import LigneMetiers, { Coche } from "@/components/LigneMetiers";
 import { archivesDuProfil } from "@/lib/archives-lecture";
 import FicheArchivee from "@/components/FicheArchivee";
@@ -303,6 +304,8 @@ export default async function ProfilMembrePage({
     .filter((m) => m !== "lecteur")
     .map((m) => libelles.get(m));
   const cinefan = membre.category === "cinephile";
+  // « Invité par Prénom » (25/12, Sarah : la recommandation doit se voir).
+  const invitePar = (await invitantsDe([membre.id])).get(membre.id);
   const { data: filmsPreferesBruts } = cinefan
     ? await supabase.from("profil_films_preferes").select("id, titre, film_id").eq("profile_id", membre.id).order("created_at", { ascending: true })
     : { data: [] };
@@ -395,6 +398,7 @@ export default async function ProfilMembrePage({
         )}
         {lieu && <p className={styles.info}>{lieu}</p>}
         {langues && <p className={styles.info}>{langues}</p>}
+        {invitePar && !masque && <p className={styles.info}>Invité par {invitePar}</p>}
         {/* La société du producteur (14/11, Sarah). */}
         {membre.societe && !masque && <p className={styles.societe}>{membre.societe}</p>}
         {soleil}

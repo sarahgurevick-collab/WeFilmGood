@@ -190,6 +190,14 @@
   color: var(--fg);
 }
 
+/* « Invité par Prénom » (25/12) : en petit sous le nom, c'est le visage du
+   signataire qui passe en premier. */
+.invitePar {
+  margin: -2px 0 4px;
+  font-size: 12px;
+  color: var(--dim);
+}
+
 .texte {
   margin: 0;
   white-space: pre-wrap;

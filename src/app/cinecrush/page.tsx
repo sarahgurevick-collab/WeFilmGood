@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import Chrono from "./Chrono";
 import Commentaires, { type Avis } from "./Commentaires";
 import { avatarsDe } from "../mes-messages/avatars";
+import { invitantsDe } from "@/lib/recommandations";
 import styles from "./cinecrush.module.css";
 import VoteEtoile from "./VoteEtoile";
 import { QuatreDuMois, ResultatsDuMois, type CaseDuMois, type Resultat } from "./QuatreDuMois";
@@ -249,8 +250,11 @@ export default async function CineCrushPage({
           .returns<{ commentaire_id: string; profile_id: string }[]>()
       : Promise.resolve({ data: [] as { commentaire_id: string; profile_id: string }[] }),
   ]);
+  // « Invité par Prénom » sous le nom du signataire (25/12, Sarah).
+  const invitants = await invitantsDe((avis ?? []).map((a) => a.auteur_id));
   for (const a of avis ?? []) {
     a.auteur = { full_name: signataires.get(a.auteur_id) ?? null };
+    a.invitePar = invitants.get(a.auteur_id);
     a.avatar = photos.get(a.auteur_id) ?? { src: null, lettre: "?" };
     const siens = (pouces ?? []).filter((p) => p.commentaire_id === a.id);
     a.pouces = siens.length;
