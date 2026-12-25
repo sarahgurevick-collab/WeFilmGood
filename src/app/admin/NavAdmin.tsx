@@ -17,6 +17,8 @@ const PAGES = [
   { href: "/admin/cinecrush", libelle: "CinéCrush" },
   { href: "/admin/mailing", libelle: "Mailing" },
   { href: "/admin/archives-lecture", libelle: "Archives de lecture" },
+  // L'état des lieux permanent : fréquentation, nouveaux connectés, adresses refusées (25/12, Sarah).
+  { href: "/admin/suivi", libelle: "Suivi" },
   { href: "/admin/statistiques", libelle: "Statistiques" },
   { href: "/admin/femme-homme", libelle: "Femme / homme" },
   { href: "/admin/films-proches", libelle: "Films proches" },
