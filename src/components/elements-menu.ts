@@ -1,4 +1,4 @@
-import { CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
+import { CINECRUSH_MONTRE } from "@/lib/cinecrush-ouvert";
 
 /** La liste du « Menu » : la même sur la bande blanche (EnTeteAnime) et sur
     la barre noire (MenuBarre, 24/11). */
@@ -34,7 +34,7 @@ export function elementsDeLAccueil(avecFilmProche: boolean) {
 
 export function elementsDuMenu(avecFilmProche: boolean) {
   // CinéCrush fermé (12/12, Sarah) : sa ligne sort du Menu (cinecrush-ouvert.ts).
-  const base = CINECRUSH_OUVERT ? ELEMENTS_MENU : ELEMENTS_MENU.filter((el) => el.href !== "/cinecrush");
+  const base = CINECRUSH_MONTRE ? ELEMENTS_MENU : ELEMENTS_MENU.filter((el) => el.href !== "/cinecrush");
   const vivants = base.filter((el) => el.special).length;
   return avecFilmProche ? [...base.slice(0, vivants), FILM_PROCHE, ...base.slice(vivants)] : base;
 }

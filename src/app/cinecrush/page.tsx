@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CINECRUSH_MESSAGE_ATTENTE, CINECRUSH_OUVERT, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
+import { CINECRUSH_MESSAGE_ATTENTE, CINECRUSH_OUVERT, CINECRUSH_VISIBLE, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
 import Frise, { type EtapeFrise } from "@/components/Frise";
 import CaseEmailAvion from "@/components/CaseEmailAvion";
 import PageShell from "@/components/PageShell";
@@ -100,7 +100,10 @@ export default async function CineCrushPage({
   // lisent le message d'attente (16/12) ; l'administration le voit avec ?apercu=1.
   if (!CINECRUSH_OUVERT) {
     const { data: administre } = user ? await supabase.rpc("is_admin") : { data: false };
-    if (administre !== true || apercu === "1") {
+    // Depuis le 26/12 (Sarah : « Rend la page visible partout ») : tout membre
+    // connecté voit la page d'essai ; le message d'attente reste aux visiteurs.
+    const voitLaPage = CINECRUSH_VISIBLE ? !!user : administre === true;
+    if (!voitLaPage || apercu === "1") {
       return (
         <PageShell title="CinéCrush" enTeteAnime connecte={!!user}>
           {CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
@@ -149,7 +152,7 @@ export default async function CineCrushPage({
     );
   }
 
-  const [{ data: dimanche }, { data: fin }, { data: crushs }, { data: estAdmin }] = await Promise.all([
+  const [{ data: dimanche }, { data: fin }, { data: tousLesCrushs }, { data: estAdmin }] = await Promise.all([
     supabase.rpc("dimanche_de_la_semaine").returns<string>(),
     supabase.rpc("cinecrush_fin_de_semaine").returns<string>(),
     clientCartes(supabase)
@@ -161,6 +164,14 @@ export default async function CineCrushPage({
       .returns<Crush[]>(),
     supabase.rpc("is_admin"),
   ]);
+  // Avant le lancement, un membre ne voit que le faux projet (26/12, Sarah :
+  // « Même si c'est avec de faux exemples ») : les semaines d'essai programmées
+  // avec de vrais projets, dont les auteurs ne savent rien, restent à
+  // l'administration.
+  const crushs =
+    CINECRUSH_OUVERT || estAdmin === true
+      ? tousLesCrushs
+      : (tousLesCrushs ?? []).filter((c) => c.project?.id === PROJET_ESSAI_CINECRUSH);
   // Le vote avec des projets fictifs, pour l'administration seule.
   if (estAdmin === true && (exemple === "semaine" || exemple === "mois")) {
     return (

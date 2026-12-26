@@ -1,4 +1,4 @@
-import { CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
+import { CINECRUSH_MONTRE } from "@/lib/cinecrush-ouvert";
 /**
  * Les séquences filmées des tutoriels (08/11/2026, Sarah : « Peux-tu mettre
  * ces vidéos dans l'onglet tutoriel ? »). Les fichiers MP4 et leur image
@@ -42,7 +42,7 @@ const TOUS_LES_TUTORIELS: Tutoriel[] = [
 ];
 
 /** CinéCrush fermé (12/12, Sarah) : son film ne se montre pas (cinecrush-ouvert.ts). */
-export const TUTORIELS: Tutoriel[] = CINECRUSH_OUVERT
+export const TUTORIELS: Tutoriel[] = CINECRUSH_MONTRE
   ? TOUS_LES_TUTORIELS
   : TOUS_LES_TUTORIELS.filter((t) => t.slug !== "cinecrush");
 

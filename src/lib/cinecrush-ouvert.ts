@@ -17,6 +17,22 @@
 export const CINECRUSH_OUVERT = false;
 
 /**
+ * La page se montre avant le lancement (26/12/2026, Sarah : « Remets le
+ * CinéCrush dans le Menu. Rend la page visible partout où elle doit l'être.
+ * On termine le design today. Même si c'est avec de faux exemples »). Tant
+ * que `CINECRUSH_OUVERT` est faux et celui-ci vrai : le CinéCrush est dans le
+ * Menu, les tutoriels et le rappel des Galaxies, et tout membre connecté voit
+ * la page avec le faux projet « Coming Soon ». Restent fermés jusqu'au
+ * lancement : les vrais projets, le ComedyPitch et le MusicPitch du
+ * CinéCrush, la page /cinefan, le projet de l'accueil. Repasser à `false`
+ * pour tout cacher de nouveau.
+ */
+export const CINECRUSH_VISIBLE = true;
+
+/** Le CinéCrush se montre-t-il dans le site (Menu, tutoriels, rappel, page) ? */
+export const CINECRUSH_MONTRE = CINECRUSH_OUVERT || CINECRUSH_VISIBLE;
+
+/**
  * Le message de /cinecrush avant le lancement (16/12/2026, Sarah : « Je vais
  * écrire un message et donner une date de démarrage en 2027 »). Un paragraphe
  * par ligne. En attendant son texte : sa phrase du rond central de l'accueil.
