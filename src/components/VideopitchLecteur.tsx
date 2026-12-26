@@ -15,7 +15,10 @@ export default function VideopitchLecteur({
   langue: langueImposee,
   lien,
   auto = false,
+  intitule = "StoryPitch",
 }: {
+  /** Ce que la vidéo est, pour les lecteurs d'écran (« Long métrage » au CinéCrush). */
+  intitule?: string;
   /** Lecture automatique, son coupé (fiche projet, ligne « StoryPitch » du tambour, 06/12). */
   auto?: boolean;
   fr: string | null;
@@ -72,7 +75,7 @@ export default function VideopitchLecteur({
           src={`https://player.vimeo.com/video/${vimeoId}${auto ? "?autoplay=1&muted=1" : ""}`}
           allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
-          title={`StoryPitch — ${titre}`}
+          title={`${intitule} — ${titre}`}
         />
       </div>
     </div>

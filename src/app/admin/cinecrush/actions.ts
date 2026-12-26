@@ -132,6 +132,28 @@ export async function retirerFilmCineCrush(formData: FormData) {
   retour();
 }
 
+/**
+ * La vidéo Vimeo du long métrage (26/12/2026, Sarah ; 0507). On colle
+ * l'adresse de la page Vimeo ou du lecteur ; on n'en garde que le numéro,
+ * et la clé d'une vidéo non répertoriée. Case vide : la vidéo est retirée.
+ */
+export async function poserVideoFilm(formData: FormData) {
+  const { admin } = await adminConnecte();
+  const filmId = Number(formData.get("film_id"));
+  const colle = ((formData.get("vimeo") as string) ?? "").trim();
+  if (Number.isInteger(filmId) && filmId > 0) {
+    let video: string | null = null;
+    if (colle) {
+      const m = colle.match(/(?:^|vimeo\.com\/(?:[a-z]+\/)*)(\d{6,12})(?:(?:\/|\?h=)([0-9a-f]{6,20}))?/i);
+      if (!m) return retour("Ce lien Vimeo n'est pas reconnu.");
+      video = m[2] ? `${m[1]}?h=${m[2].toLowerCase()}` : m[1];
+    }
+    await admin.from("films_cnc").update({ video_vimeo: video }).eq("id", filmId);
+  }
+  rafraichir();
+  retour();
+}
+
 /** Retirer une semaine programmée (à venir, ou passée si besoin). */
 export async function retirerCineCrush(formData: FormData) {
   const { admin } = await adminConnecte();

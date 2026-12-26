@@ -232,7 +232,7 @@ export default async function CineCrushPage({
   const { data: crushFilm } = enCours
     ? await clientCartes(supabase)
         .from("cinecrush")
-        .select("film:films_cnc(titre, titre_affiche, realisateur, annee_sortie, annee_agrement)")
+        .select("film:films_cnc(titre, titre_affiche, realisateur, annee_sortie, annee_agrement, video_vimeo)")
         .eq("id", enCours.id)
         .maybeSingle<{
           film: {
@@ -241,6 +241,7 @@ export default async function CineCrushPage({
             realisateur: string | null;
             annee_sortie: number | null;
             annee_agrement: number | null;
+            video_vimeo: string | null;
           } | null;
         }>()
     : { data: null };
@@ -436,7 +437,16 @@ export default async function CineCrushPage({
               <ProjetOuFilm
                 projet={projet}
                 film={
-      <div className={styles.filmProche}>
+                  <>
+                    {filmProche.video_vimeo && (
+                      <VideopitchLecteur
+                        fr={filmProche.video_vimeo}
+                        en={null}
+                        titre={filmProche.titre_affiche || filmProche.titre}
+                        intitule="Long métrage"
+                      />
+                    )}
+                  <div className={styles.filmProche}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/api/films/affiche-cinecrush?id=${enCours.id}`} alt="" className={styles.filmAffiche} />
                     <div>
@@ -451,6 +461,7 @@ export default async function CineCrushPage({
                       </p>
                     </div>
                   </div>
+                  </>
                 }
               />
             ) : (

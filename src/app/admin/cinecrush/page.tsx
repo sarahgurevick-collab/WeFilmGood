@@ -8,7 +8,7 @@ import NavAdmin from "../NavAdmin";
 import adminStyles from "../admin.module.css";
 import { sansProjet } from "@/lib/cinecrush-mois";
 import { CADRES } from "@/lib/cinecrush-cadres";
-import { changerCadre, modererCommentaire, programmerCineCrush, reglerFiltreIa, retirerCineCrush, retirerFilmCineCrush } from "./actions";
+import { changerCadre, modererCommentaire, programmerCineCrush, reglerFiltreIa, retirerCineCrush, retirerFilmCineCrush, poserVideoFilm } from "./actions";
 
 /**
  * CinéCrush, côté administration (24/10/2026, Sarah) : la programmation,
@@ -21,7 +21,7 @@ type Semaine = {
   id: string;
   semaine: string;
   cadre: string;
-  film: { id: number; titre: string; titre_affiche: string | null; annee_sortie: number | null } | null;
+  film: { id: number; titre: string; titre_affiche: string | null; annee_sortie: number | null; video_vimeo: string | null } | null;
   project: { id: string; title: string; owner: { full_name: string | null } | null } | null;
 };
 
@@ -67,7 +67,7 @@ export default async function CineCrushAdminPage({
     await Promise.all([
       admin
         .from("cinecrush")
-        .select("id, semaine, cadre, film:films_cnc(id, titre, titre_affiche, annee_sortie), project:projects(id, title, owner:profiles!projects_owner_id_fkey(full_name))")
+        .select("id, semaine, cadre, film:films_cnc(id, titre, titre_affiche, annee_sortie, video_vimeo), project:projects(id, title, owner:profiles!projects_owner_id_fkey(full_name))")
         .order("semaine", { ascending: false })
         .returns<Semaine[]>(),
       supabase.rpc("cinecrush_candidats", { p_limite: 60 }),
@@ -196,6 +196,19 @@ export default async function CineCrushAdminPage({
                         <input type="hidden" name="id" value={s.id} />
                         <button type="submit" className={adminStyles.linkButton}>
                           Retirer
+                        </button>
+                      </form>
+                      <form action={poserVideoFilm} className={adminStyles.inlineForm}>
+                        <input type="hidden" name="film_id" value={s.film.id} />
+                        <input
+                          type="text"
+                          name="vimeo"
+                          defaultValue={s.film.video_vimeo ? `https://vimeo.com/${s.film.video_vimeo.replace("?h=", "/")}` : ""}
+                          placeholder="Lien Vimeo du film"
+                          aria-label="Lien Vimeo du film"
+                        />
+                        <button type="submit" className={adminStyles.linkButton}>
+                          Enregistrer
                         </button>
                       </form>
                     </>
