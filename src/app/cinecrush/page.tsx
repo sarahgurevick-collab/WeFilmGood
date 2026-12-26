@@ -453,6 +453,8 @@ export default async function CineCrushPage({
           <p className={styles.semaine}>
             Semaine du {dateCourte(enCours.semaine)}
           </p>
+          {/* Cadre de glace autour du faux projet « Coming Soon » (26/12, Sarah). */}
+          <div className={enCours.project!.id === PROJET_ESSAI_CINECRUSH ? styles.glace : undefined}>
           {(() => {
             const projet = (
               <>
@@ -515,6 +517,7 @@ export default async function CineCrushPage({
               projet
             );
           })()}
+          </div>
 
           {estLeMien !== true && <VoteEtoile cinecrushId={enCours.id} depart={!!monVote} />}
           <QuatreDuMois cases={casesDuMois} />
