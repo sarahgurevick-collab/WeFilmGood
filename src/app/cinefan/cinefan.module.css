@@ -309,6 +309,11 @@
   filter: brightness(1.12);
 }
 
+/* La case « Rejoins les CinéFans » du visiteur, à la place du bouton. */
+.rejoindre {
+  margin-top: 30px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .traits path,
   .rond,

@@ -28,10 +28,13 @@ function secret(): Buffer | null {
   return createHash("sha256").update(`photos-nettes:${cle}`).digest();
 }
 
-function signature(chemin: string, echeance: number): string | null {
+function signature(chemin: string, echeance: number, taille?: number): string | null {
   const s = secret();
   if (!s) return null;
-  return createHmac("sha256", s).update(`${chemin}\n${echeance}`).digest("base64url");
+  // La taille fait partie de la signature : l'adresse d'une miniature ne
+  // donne jamais la photo entière, même en retirant « t » de l'adresse.
+  const texte = taille ? `${chemin}\n${echeance}\nminiature:${taille}` : `${chemin}\n${echeance}`;
+  return createHmac("sha256", s).update(texte).digest("base64url");
 }
 
 /** Le chemin du fichier dans le dossier des photos, tiré de l'adresse gardée dans le profil. */
@@ -70,10 +73,26 @@ export function photoNette(adresse: string | null | undefined): string | null {
   return photoDuChemin(chemin);
 }
 
-/** La signature est-elle la bonne, et encore valable ? */
-export function signatureValable(chemin: string, echeance: number, recue: string): boolean {
+/**
+ * L'adresse d'une MINIATURE (26/12/2026, page CinéFan ouverte aux visiteurs) :
+ * le serveur réduit la photo à un carré de `taille` pixels avant de l'envoyer.
+ * Ouverte à part, elle reste minuscule : la photo nette ne sort pas par là.
+ * Une image qui n'est pas dans le dossier des photos n'est pas montrée.
+ */
+export const TAILLES_MINIATURE = [120] as const;
+export function photoMiniature(adresse: string | null | undefined, taille: (typeof TAILLES_MINIATURE)[number] = 120): string | null {
+  const chemin = cheminDeLaPhoto(adresse);
+  if (!chemin) return null;
+  const echeance = (Math.floor(Date.now() / 1000 / JOUR) + 2) * JOUR;
+  const s = signature(chemin, echeance, taille);
+  if (!s) return null;
+  return `/api/photo?c=${encodeURIComponent(chemin)}&e=${echeance}&t=${taille}&s=${s}`;
+}
+
+/** La signature est-elle la bonne, et encore valable ? Avec `taille` : celle d'une miniature. */
+export function signatureValable(chemin: string, echeance: number, recue: string, taille?: number): boolean {
   if (!Number.isFinite(echeance) || echeance < Date.now() / 1000) return false;
-  const attendue = signature(chemin, echeance);
+  const attendue = signature(chemin, echeance, taille);
   if (!attendue) return false;
   const a = Buffer.from(attendue);
   const b = Buffer.from(recue);

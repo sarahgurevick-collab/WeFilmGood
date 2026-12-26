@@ -9,6 +9,8 @@ import CielEtoile from "@/components/CielEtoile";
 import EnTeteAnime from "@/components/EnTeteAnime";
 import { portraitDuMembre } from "@/lib/portrait-membre";
 import GalaxieAccueil from "@/components/GalaxieAccueil";
+import { CINEFAN_MONTRE } from "@/lib/cinecrush-ouvert";
+import { nombreDeCinefans } from "./cinefan/compte";
 import RechercheAccueil from "@/components/RechercheAccueil";
 import HashSession from "@/components/HashSession";
 import NuageAccueil from "@/components/NuageAccueil";
@@ -85,6 +87,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
   // Déjà connecté, le bonhomme mène où mène une connexion (02/12, Sarah) :
   // les Galaxies, ou les fiches à valider pour l'administration.
   const { data: estAdmin } = auth?.user ? await supabase.rpc("is_admin") : { data: false };
+  const cinefans = CINEFAN_MONTRE ? await nombreDeCinefans() : null;
   // Son portrait à la place du bonhomme (07/12, Sarah : « Oui, mets ma photo »).
   const portrait = auth?.user ? await portraitDuMembre(supabase, auth.user.id) : null;
 
@@ -99,6 +102,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         projet={projetOrbite}
         // L'administration, connectée, voit la case email du visiteur avec /?apercu=1 (17/12, Sarah).
         visiteur={!auth?.user || (estAdmin === true && apercu === "1")}
+        // Le lien vers la page des CinéFans (26/12, Sarah), une fois la vitrine ouverte.
+        cinefans={cinefans}
       />
 
       {/* L'ordre de l'accueil (01/12, Sarah) : la bande blanche « Créons
