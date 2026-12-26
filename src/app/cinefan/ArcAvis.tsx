@@ -39,16 +39,23 @@ const position = (r: number, angle: number): CSSProperties => {
 
 export default function ArcAvis({
   avis,
+  total,
   chiffres,
+  autresChiffres = [],
   children,
 }: {
+  /** Les avis les plus appréciés, trois ou quatre : un portrait chacun sur les arcs. */
   avis: AvisArc[];
+  /** Le nombre d'avis de la semaine, dans la pastille du haut. */
+  total: number;
+  /** Les chiffres au creux des arcs. */
   chiffres: { valeur: number; libelle: string }[];
+  /** Les autres chiffres du récapitulatif, sous les arcs. */
+  autresChiffres?: { valeur: number; libelle: string }[];
   /** Le projet de la semaine, posé entre les arcs et l'avis affiché. */
   children: ReactNode;
 }) {
   const visibles = avis.slice(0, PLACES.length);
-  const enPlus = avis.length - visibles.length;
   const [actif, setActif] = useState(0);
   const [pause, setPause] = useState(false);
 
@@ -77,13 +84,14 @@ export default function ArcAvis({
         </svg>
 
         <span className={styles.pastille} style={position(R_EXT, 90)}>
-          {avis.length} avis
+          {total.toLocaleString("fr-FR")} avis
         </span>
 
         {PLACES.map((p, i) => {
           const a = visibles[i];
           const style = { ...position(p.r, p.angle), "--i": i } as CSSProperties;
-          if (!a) return <span key={i} className={`${styles.rond} ${styles.libre}`} style={style} aria-hidden="true" />;
+          // Les arcs ne portent que les avis mis en valeur : pas de place vide (26/12).
+          if (!a) return null;
           return (
             <button
               key={a.id}
@@ -101,12 +109,6 @@ export default function ArcAvis({
           );
         })}
 
-        {enPlus > 0 && (
-          <span className={`${styles.pastille} ${styles.pastillePlus}`} style={position(R_INT, 60)}>
-            +{enPlus}
-          </span>
-        )}
-
         <dl className={styles.chiffres}>
           {chiffres.map((c) => (
             <div key={c.libelle}>
@@ -116,6 +118,17 @@ export default function ArcAvis({
           ))}
         </dl>
       </div>
+
+      {autresChiffres.length > 0 && (
+        <dl className={styles.autresChiffres}>
+          {autresChiffres.map((c) => (
+            <div key={c.libelle}>
+              <dd>{c.valeur.toLocaleString("fr-FR")}</dd>
+              <dt>{c.libelle}</dt>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <div className={styles.projet}>{children}</div>
 
@@ -128,7 +141,7 @@ export default function ArcAvis({
           </figcaption>
         </figure>
       ) : (
-        <p className={styles.sansAvis}>Pas encore d&apos;avis : le premier est à toi.</p>
+        total === 0 && <p className={styles.sansAvis}>Pas encore d&apos;avis : le premier est à toi.</p>
       )}
     </div>
   );
