@@ -24,7 +24,6 @@ export const CINECRUSH_OUVERT = false;
 // accent, comme partout sur le site. Avant : sa phrase du rond central,
 // « Bientôt, vote pour le CinéCrush de la semaine ».
 export const CINECRUSH_MESSAGE_ATTENTE = [
-  "Le CinéCrush est un rendez-vous hebdomadaire pour soutenir des projets de film, découvrir des films réalisés et trop peu diffusés et dialoguer avec celles et ceux qui les portent.",
   "Le CinéCrush reprend le principe du vote du public pour le film qu'il aimerait voir porté à l'écran testé lors des dernières éditions du Festival des Cinémas du Monde.",
   "Chaque semaine tu découvres un projet en développement sur WeFilmGood. On te propose aussi un long métrage qui reprend des thématiques proches.",
   "Tu écoutes un StoryPitch de 2 minutes max, tu donnes ton avis sur l'histoire, tu échanges directement avec l'auteur, tu votes pour le film que tu aimerais voir réalisé. Première édition prévue mi-janvier.",
