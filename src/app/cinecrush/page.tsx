@@ -424,7 +424,17 @@ export default async function CineCrushPage({
 
   return (
     <PageShell title="CinéCrush" enTeteAnime connecte>
-      <p className={styles.intro}>{ACCROCHE}</p>
+      {/* Avant le lancement, le membre lit le texte de Sarah du 26/12 au-dessus
+          du faux projet (« Je ne vois pas mon texte pour le CinéCrush »). */}
+      {CINECRUSH_OUVERT ? (
+        <p className={styles.intro}>{ACCROCHE}</p>
+      ) : (
+        CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
+          <p key={paragraphe} className={styles.intro}>
+            {paragraphe}
+          </p>
+        ))
+      )}
 
       {!enCours && blocResultats}
       {!enCours && !(blocResultats && sansProjet(dimancheEnCours)) && (
