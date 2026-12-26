@@ -11,6 +11,7 @@ import Chrono from "./Chrono";
 import Commentaires, { type Avis } from "./Commentaires";
 import { avatarsDe } from "../mes-messages/avatars";
 import { invitantsDe } from "@/lib/recommandations";
+import { prenomAvantNom } from "@/lib/nom-realisateur";
 import styles from "./cinecrush.module.css";
 import VoteEtoile from "./VoteEtoile";
 import { QuatreDuMois, ResultatsDuMois, type CaseDuMois, type Resultat } from "./QuatreDuMois";
@@ -223,6 +224,26 @@ export default async function CineCrushPage({
     .filter((c) => c.project && c.semaine <= dimancheEnCours)
     .sort((a, b) => (a.semaine < b.semaine ? 1 : -1));
   const enCours = liste.find((c) => c.semaine === dimancheEnCours) ?? null;
+
+  // Le long métrage proposé avec le projet de la semaine (26/12, Sarah ;
+  // 0506). La base de films est fermée aux membres : le serveur lit, la page
+  // ne reçoit que le titre, le réalisateur et l'année.
+  const { data: crushFilm } = enCours
+    ? await clientCartes(supabase)
+        .from("cinecrush")
+        .select("film:films_cnc(titre, titre_affiche, realisateur, annee_sortie, annee_agrement)")
+        .eq("id", enCours.id)
+        .maybeSingle<{
+          film: {
+            titre: string;
+            titre_affiche: string | null;
+            realisateur: string | null;
+            annee_sortie: number | null;
+            annee_agrement: number | null;
+          } | null;
+        }>()
+    : { data: null };
+  const filmProche = crushFilm?.film ?? null;
   // Le talent a vu le CinéCrush de la semaine : le rappel en fenêtre des
   // Galaxies ne s'affiche plus pour lui (24/11, Sarah, migration 0326).
   if (enCours) {
@@ -407,6 +428,25 @@ export default async function CineCrushPage({
 
           {estLeMien !== true && <VoteEtoile cinecrushId={enCours.id} depart={!!monVote} />}
           <QuatreDuMois cases={casesDuMois} />
+
+          {/* Le long métrage proche (26/12, Sarah). La phrase est la sienne. */}
+          {filmProche && (
+            <div className={styles.filmProche}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/films/affiche-cinecrush?id=${enCours.id}`} alt="" className={styles.filmAffiche} />
+              <div>
+                <p className={styles.filmPhrase}>
+                  On te propose aussi un long métrage qui reprend des thématiques proches.
+                </p>
+                <p className={styles.filmTitre}>{filmProche.titre_affiche || filmProche.titre}</p>
+                <p className={styles.filmInfos}>
+                  {[prenomAvantNom(filmProche.realisateur), filmProche.annee_sortie ?? filmProche.annee_agrement]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+            </div>
+          )}
 
           <Commentaires
             cinecrushId={enCours.id}

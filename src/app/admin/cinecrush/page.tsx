@@ -8,7 +8,7 @@ import NavAdmin from "../NavAdmin";
 import adminStyles from "../admin.module.css";
 import { sansProjet } from "@/lib/cinecrush-mois";
 import { CADRES } from "@/lib/cinecrush-cadres";
-import { changerCadre, modererCommentaire, programmerCineCrush, reglerFiltreIa, retirerCineCrush } from "./actions";
+import { changerCadre, modererCommentaire, programmerCineCrush, reglerFiltreIa, retirerCineCrush, retirerFilmCineCrush } from "./actions";
 
 /**
  * CinéCrush, côté administration (24/10/2026, Sarah) : la programmation,
@@ -21,6 +21,7 @@ type Semaine = {
   id: string;
   semaine: string;
   cadre: string;
+  film: { id: number; titre: string; titre_affiche: string | null; annee_sortie: number | null } | null;
   project: { id: string; title: string; owner: { full_name: string | null } | null } | null;
 };
 
@@ -66,7 +67,7 @@ export default async function CineCrushAdminPage({
     await Promise.all([
       admin
         .from("cinecrush")
-        .select("id, semaine, cadre, project:projects(id, title, owner:profiles!projects_owner_id_fkey(full_name))")
+        .select("id, semaine, cadre, film:films_cnc(id, titre, titre_affiche, annee_sortie), project:projects(id, title, owner:profiles!projects_owner_id_fkey(full_name))")
         .order("semaine", { ascending: false })
         .returns<Semaine[]>(),
       supabase.rpc("cinecrush_candidats", { p_limite: 60 }),
@@ -159,6 +160,7 @@ export default async function CineCrushAdminPage({
               <th>État</th>
               <th>Votes</th>
               <th>Cadre</th>
+              <th>Long métrage proche</th>
               <th></th>
             </tr>
           </thead>
@@ -184,6 +186,23 @@ export default async function CineCrushAdminPage({
                       Changer
                     </button>
                   </form>
+                </td>
+                <td>
+                  {s.film ? (
+                    <>
+                      {s.film.titre_affiche || s.film.titre}
+                      {s.film.annee_sortie ? ` (${s.film.annee_sortie})` : ""}{" "}
+                      <form action={retirerFilmCineCrush} className={adminStyles.inlineForm}>
+                        <input type="hidden" name="id" value={s.id} />
+                        <button type="submit" className={adminStyles.linkButton}>
+                          Retirer
+                        </button>
+                      </form>
+                    </>
+                  ) : null}{" "}
+                  {s.project && (
+                    <Link href={`/admin/films-proches?projet=${s.project.id}`}>{s.film ? "Changer" : "Choisir"}</Link>
+                  )}
                 </td>
                 <td>
                   <form action={retirerCineCrush}>

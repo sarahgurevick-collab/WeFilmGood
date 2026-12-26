@@ -321,3 +321,44 @@
 .fil[open] > summary::after {
   content: " ▴";
 }
+
+/* Le long métrage proche, à côté du projet de la semaine (26/12/2026). */
+.filmProche {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  max-width: 800px;
+  margin: 28px auto 8px;
+  padding: 16px;
+  border: 1px solid var(--bordure);
+  border-radius: 14px;
+}
+
+.filmAffiche {
+  width: 110px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: none;
+  background: var(--surface);
+}
+
+.filmPhrase {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+.filmTitre {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.filmInfos {
+  margin: 0;
+  font-size: 14px;
+  color: var(--dim);
+}

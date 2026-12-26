@@ -109,6 +109,29 @@ export async function changerCadre(formData: FormData) {
   retour();
 }
 
+/**
+ * Le long métrage proposé avec le CinéCrush (26/12/2026, Sarah ; 0506) :
+ * choisi sous un film de /admin/films-proches, retiré depuis la programmation.
+ */
+export async function choisirFilmCineCrush(formData: FormData) {
+  const { admin } = await adminConnecte();
+  const projectId = ((formData.get("project_id") as string) ?? "").trim();
+  const filmId = Number(formData.get("film_id"));
+  if (projectId && Number.isInteger(filmId) && filmId > 0) {
+    await admin.from("cinecrush").update({ film_id: filmId }).eq("project_id", projectId);
+  }
+  rafraichir();
+  retour();
+}
+
+export async function retirerFilmCineCrush(formData: FormData) {
+  const { admin } = await adminConnecte();
+  const id = (formData.get("id") as string) ?? "";
+  if (id) await admin.from("cinecrush").update({ film_id: null }).eq("id", id);
+  rafraichir();
+  retour();
+}
+
 /** Retirer une semaine programmée (à venir, ou passée si besoin). */
 export async function retirerCineCrush(formData: FormData) {
   const { admin } = await adminConnecte();

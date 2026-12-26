@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import adminStyles from "../admin.module.css";
 import NavAdmin from "../NavAdmin";
 import { ajouterFilmAVoir } from "../fiches/films-a-voir-actions";
+import { choisirFilmCineCrush } from "../cinecrush/actions";
 
 /**
  * Films proches (Sarah, 21/11/2026) : un outil d'administration, pour
@@ -200,7 +201,26 @@ export default async function FilmsProchesPage({
     ? await supabase.from("projet_films_a_voir").select("film_id").eq("project_id", cible.id)
     : { data: [] };
   const dejaAjoutes = new Set((dejaAVoir ?? []).map((x) => Number(x.film_id)));
-  const boutonAjout = (filmId: number) =>
+  // Le projet est programmé en CinéCrush : un film de la liste peut devenir
+  // le long métrage proposé avec lui (26/12, Sarah ; 0506).
+  const { data: crushDeLaCible } = cible
+    ? await supabase.from("cinecrush").select("id, film_id").eq("project_id", cible.id).maybeSingle<{ id: string; film_id: number | null }>()
+    : { data: null };
+  const boutonCineCrush = (filmId: number) =>
+    !cible || !crushDeLaCible ? null : Number(crushDeLaCible.film_id) === filmId ? (
+      <span style={{ display: "block", fontSize: 13, color: "var(--dim)" }}>
+        Long métrage du CinéCrush de {cible.title}
+      </span>
+    ) : (
+      <form action={choisirFilmCineCrush} style={{ marginTop: 4 }}>
+        <input type="hidden" name="project_id" value={cible.id} />
+        <input type="hidden" name="film_id" value={filmId} />
+        <button type="submit" style={{ fontSize: 13, cursor: "pointer" }}>
+          Choisir pour le CinéCrush de {cible.title}
+        </button>
+      </form>
+    );
+  const boutonAVoir = (filmId: number) =>
     !cible ? null : dejaAjoutes.has(filmId) ? (
       <span style={{ display: "block", fontSize: 13, color: "var(--dim)" }}>
         Dans les films à voir de {cible.title}
@@ -215,6 +235,13 @@ export default async function FilmsProchesPage({
         </button>
       </form>
     );
+
+  const boutonAjout = (filmId: number) => (
+    <>
+      {boutonAVoir(filmId)}
+      {boutonCineCrush(filmId)}
+    </>
+  );
 
   const cherche = !!projet || !!film || mots.length > 0;
   let films: Film[] = [];
