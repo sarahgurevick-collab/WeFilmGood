@@ -1,3 +1,4 @@
+import Link from "next/link";
 import formStyles from "@/components/form.module.css";
 import AvatarMembre from "@/components/AvatarMembre";
 import { basculerPouce, commenterCineCrush, retirerMonCommentaire } from "./actions";
@@ -37,9 +38,20 @@ export default function Commentaires({
   auteurProjetId,
   moi,
   avis,
+  total,
+  tri,
+  montres,
+  reste,
   erreur,
   attente,
 }: {
+  /** Le nombre d'avis publiés, affichés ou non. */
+  total: number;
+  /** Le tri en cours ; la page a déjà rangé et coupé la liste (26/12). */
+  tri: "apprecies" | "recents";
+  /** Combien d'avis sont montrés, et combien restent à montrer. */
+  montres: number;
+  reste: number;
   cinecrushId: string;
   auteurProjetId: string;
   moi: string;
@@ -158,7 +170,7 @@ export default function Commentaires({
 
   return (
     <section id="commentaires" className={styles.commentaires}>
-      <h2>Les avis{racines.length ? ` (${avis.filter((a) => a.statut === "publie").length})` : ""}</h2>
+      <h2>Les avis{total ? ` (${total})` : ""}</h2>
       {erreur === "vide" && <p className={formStyles.error}>Écris quelque chose avant de publier.</p>}
       {erreur === "semaine" && (
         <p className={formStyles.error}>Ce CinéCrush n&apos;est plus celui de la semaine : les avis sont fermés.</p>
@@ -172,11 +184,37 @@ export default function Commentaires({
       {racines.length === 0 ? (
         <p className={formStyles.hint}>Pas encore d&apos;avis : le premier est à toi.</p>
       ) : (
-        <ul className={styles.liste}>
-          {racines.map((a) => (
-            <Un key={a.id} a={a} />
-          ))}
-        </ul>
+        <>
+          {/* Le tri de YouTube (26/12, Sarah). Libellés proposés par moi. */}
+          <p className={styles.tri}>
+            Trier par{" "}
+            <Link href="/cinecrush#commentaires" aria-current={tri === "apprecies" ? "true" : undefined} scroll={false}>
+              Les plus appréciés
+            </Link>
+            <Link
+              href="/cinecrush?tri=recents#commentaires"
+              aria-current={tri === "recents" ? "true" : undefined}
+              scroll={false}
+            >
+              Les plus récents
+            </Link>
+          </p>
+          <ul className={styles.liste}>
+            {racines.map((a) => (
+              <Un key={a.id} a={a} />
+            ))}
+          </ul>
+          {reste > 0 && (
+            <p className={styles.suite}>
+              <Link
+                href={`/cinecrush?${tri === "recents" ? "tri=recents&" : ""}voir=${montres + 20}#commentaires`}
+                scroll={false}
+              >
+                Afficher plus d&apos;avis
+              </Link>
+            </p>
+          )}
+        </>
       )}
     </section>
   );

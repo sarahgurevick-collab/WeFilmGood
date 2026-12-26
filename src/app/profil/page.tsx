@@ -221,6 +221,12 @@ export default async function ProfilPage({
       {lienInvitation && (
         <div className={styles.compte}>
           <p className={styles.surtitre}>Ton lien d&apos;invitation</p>
+          {/* Phrase de moi, à la demande de Sarah (26/12 : « Pour l'instant
+              met une phrase à toi »), en attendant la sienne. */}
+          <p className={styles.noteInvitation}>
+            Envoie ce lien aux personnes que tu veux inviter sur WeFilmGood. Celles qui s&apos;inscrivent avec lui
+            gardent la mention « Invité par » suivie de ton prénom.
+          </p>
           <PartageProjet url={lienInvitation} />
         </div>
       )}

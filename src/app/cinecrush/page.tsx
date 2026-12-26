@@ -81,12 +81,15 @@ async function suivreLaSemaine(adminId: string) {
   else await admin.from("cinecrush").insert({ project_id: PROJET_ESSAI_CINECRUSH, semaine: dimanche, cree_par: adminId });
 }
 
+/** Le nombre d'avis montrés à la fois (26/12). */
+const PAQUET_AVIS = 20;
+
 export default async function CineCrushPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erreur?: string; attente?: string; apercu?: string; exemple?: string }>;
+  searchParams: Promise<{ erreur?: string; attente?: string; apercu?: string; exemple?: string; tri?: string; voir?: string }>;
 }) {
-  const { erreur, attente, apercu, exemple } = await searchParams;
+  const { erreur, attente, apercu, exemple, tri, voir } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -277,7 +280,7 @@ export default async function CineCrushPage({
         .maybeSingle<{ videopitch_fr: string | null; videopitch_en: string | null }>()
     : { data: null };
 
-  const { data: avis } = enCours
+  const { data: avisBruts } = enCours
     ? await supabase
         .from("cinecrush_commentaires")
         .select("id, parent_id, auteur_id, contenu, statut, cree_le, auteur:profiles!cinecrush_commentaires_auteur_id_fkey(full_name)")
@@ -286,28 +289,51 @@ export default async function CineCrushPage({
         .order("cree_le", { ascending: true })
         .returns<Avis[]>()
     : { data: [] };
-  const signataires = await nomsDe((avis ?? []).map((a) => a.auteur_id));
-  // La photo de chaque signataire et les pouces de chaque avis (07/12, Sarah,
-  // « le système de YouTube »).
-  const [photos, { data: pouces }] = await Promise.all([
-    avatarsDe(supabase, [...new Set((avis ?? []).map((a) => a.auteur_id))]),
-    (avis ?? []).length > 0
-      ? supabase
+  // Les pouces de chaque avis (07/12, Sarah, « le système de YouTube »).
+  const tousLesAvis = avisBruts ?? [];
+  const { data: pouces } =
+    tousLesAvis.length > 0
+      ? await supabase
           .from("cinecrush_pouces")
           .select("commentaire_id, profile_id")
-          .in("commentaire_id", (avis ?? []).map((a) => a.id))
+          .in("commentaire_id", tousLesAvis.map((a) => a.id))
           .returns<{ commentaire_id: string; profile_id: string }[]>()
-      : Promise.resolve({ data: [] as { commentaire_id: string; profile_id: string }[] }),
-  ]);
-  // « Invité par Prénom » sous le nom du signataire (25/12, Sarah).
-  const invitants = await invitantsDe((avis ?? []).map((a) => a.auteur_id));
-  for (const a of avis ?? []) {
-    a.auteur = { full_name: signataires.get(a.auteur_id) ?? null };
-    a.invitePar = invitants.get(a.auteur_id);
-    a.avatar = photos.get(a.auteur_id) ?? { src: null, lettre: "?" };
+      : { data: [] as { commentaire_id: string; profile_id: string }[] };
+  for (const a of tousLesAvis) {
     const siens = (pouces ?? []).filter((p) => p.commentaire_id === a.id);
     a.pouces = siens.length;
     a.pouceDeMoi = siens.some((p) => p.profile_id === user.id);
+  }
+  // Le tri et les paquets (26/12, Sarah : des centaines d'avis attendus,
+  // « Oui aussi pour les meilleurs commentaires ») : les plus appréciés
+  // d'abord, ou les plus récents ; les miens toujours en tête ; vingt à la
+  // fois. Les réponses suivent leur avis, dans l'ordre où elles sont venues.
+  const triRecents = tri === "recents";
+  const racines = tousLesAvis
+    .filter((a) => !a.parent_id)
+    .sort((x, y) => {
+      const mien = Number(y.auteur_id === user.id) - Number(x.auteur_id === user.id);
+      if (mien) return mien;
+      if (!triRecents && (y.pouces ?? 0) !== (x.pouces ?? 0)) return (y.pouces ?? 0) - (x.pouces ?? 0);
+      return y.cree_le.localeCompare(x.cree_le);
+    });
+  const combien = Math.min(Math.max(Number.parseInt(voir ?? "", 10) || PAQUET_AVIS, PAQUET_AVIS), 2000);
+  const racinesMontrees = racines.slice(0, combien);
+  const montrees = new Set(racinesMontrees.map((a) => a.id));
+  const avis = [...racinesMontrees, ...tousLesAvis.filter((a) => a.parent_id && montrees.has(a.parent_id))];
+  const totalAvis = tousLesAvis.filter((a) => a.statut === "publie").length;
+  // Noms, photos et « Invité par Prénom » (25/12, Sarah) : seulement pour
+  // les avis affichés.
+  const idsSignataires = [...new Set(avis.map((a) => a.auteur_id))];
+  const [signataires, photos, invitants] = await Promise.all([
+    nomsDe(idsSignataires),
+    avatarsDe(supabase, idsSignataires),
+    invitantsDe(idsSignataires),
+  ]);
+  for (const a of avis) {
+    a.auteur = { full_name: signataires.get(a.auteur_id) ?? null };
+    a.invitePar = invitants.get(a.auteur_id);
+    a.avatar = photos.get(a.auteur_id) ?? { src: null, lettre: "?" };
   }
 
   // Mon étoile sur le projet de la semaine ; l'auteur ne vote pas pour le sien.
@@ -476,7 +502,11 @@ export default async function CineCrushPage({
             cinecrushId={enCours.id}
             auteurProjetId={enCours.project!.owner_id}
             moi={user.id}
-            avis={avis ?? []}
+            avis={avis}
+            total={totalAvis}
+            tri={triRecents ? "recents" : "apprecies"}
+            montres={racinesMontrees.length}
+            reste={racines.length - racinesMontrees.length}
             erreur={erreur}
             attente={attente === "1"}
           />

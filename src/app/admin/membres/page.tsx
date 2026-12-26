@@ -429,6 +429,18 @@ export default async function MembresPage({
   // Qui a invité chaque membre (25/12, Sarah ; 0505) : case vide = inscrit
   // directement, donc à surveiller de plus près.
   const invitantDe = new Map<string, { id: string; nom: string }>();
+  // Combien de personnes chaque membre a amenées (26/12, Sarah : « On pourra
+  // voir combien ils en amènent ? »).
+  const aInvite = new Map<string, number>();
+  if (service && affichage.has("invite") && visibles.length) {
+    const { data: amenes } = await service
+      .from("recommandations")
+      .select("invitant_id")
+      .in("invitant_id", visibles.map((m) => m.profile_id));
+    for (const l of (amenes ?? []) as { invitant_id: string }[]) {
+      aInvite.set(l.invitant_id, (aInvite.get(l.invitant_id) ?? 0) + 1);
+    }
+  }
   if (service && affichage.has("invite") && visibles.length) {
     const { data: liens } = await service
       .from("recommandations")
@@ -637,6 +649,7 @@ export default async function MembresPage({
               {affichage.has("inscription") && <th>Inscrit</th>}
               {affichage.has("activite") && <th>Dernière activité</th>}
               {affichage.has("satisfaction") && <th>Satisfaction des auteurs</th>}
+              {affichage.has("invite") && <th>A invité</th>}
               {affichage.has("invite") && <th>Invité par</th>}
               <th></th>
             </tr>
@@ -808,6 +821,7 @@ export default async function MembresPage({
                     )}
                   </td>
                 )}
+                {affichage.has("invite") && <td>{aInvite.get(m.profile_id) ?? "—"}</td>}
                 {affichage.has("invite") && (
                   <td>
                     {invitantDe.has(m.profile_id) ? (

@@ -905,3 +905,11 @@ a.manque:hover {
   background: rgba(218, 44, 37, 0.08);
   color: var(--rouge-wfg);
 }
+
+.noteInvitation {
+  margin: 0 0 12px;
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dim);
+}

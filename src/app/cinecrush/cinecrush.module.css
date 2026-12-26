@@ -421,3 +421,35 @@
   outline: 3px solid var(--fg);
   outline-offset: 2px;
 }
+
+/* Le tri des avis et le bouton de la suite (26/12). */
+.tri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--dim);
+}
+
+.tri a,
+.suite a {
+  padding: 6px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tri a[aria-current="true"] {
+  border-color: var(--rouge-wfg, #da2c25);
+  background: var(--rouge-wfg, #da2c25);
+  color: #fff;
+}
+
+.suite {
+  margin: 20px 0 0;
+  text-align: center;
+}
