@@ -2,10 +2,12 @@
  * L'interrupteur du CinéCrush (12/12/2026, Sarah : « Le CinéCrush sera lancé
  * plus tard après avoir fait des tests »). Tant qu'il est à `false`, le
  * CinéCrush ne se montre nulle part aux membres ni aux visiteurs : ni dans
- * le Menu, ni sur les Galaxies, ni sur la page Adhésion, ni dans les
+ * le Menu, ni sur les Galaxies, ni dans les
  * tutoriels ; /cinefan ne s'ouvre qu'à l'administration, et /cinecrush ne
  * montre que le message d'attente ci-dessous (16/12), sauf à
- * l'administration, qui continue ses essais. Rien n'est effacé.
+ * l'administration, qui continue ses essais. Rien n'est effacé. La page
+ * Adhésion, elle, en parle toujours (26/12, Sarah : « Il faut en parler mais
+ * juste masquer la page »).
  *
  * Pour le lancer : passer à `true`, puis construire et redémarrer le site.
  * À ce moment-là, dire aussi le vote à Mira (assistant/connaissances.ts et

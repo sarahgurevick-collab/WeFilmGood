@@ -1,6 +1,5 @@
 "use client";
 
-import { CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
 import Link from "next/link";
 import { euros } from "@/lib/euros";
 import {
@@ -190,8 +189,9 @@ const ADHESION_TOUS: Noeud[] = [
   },
 ];
 
-// CinéCrush fermé (12/12, Sarah) : sa bulle sort de l'orbite (cinecrush-ouvert.ts).
-const ADHESION: Noeud[] = CINECRUSH_OUVERT ? ADHESION_TOUS : ADHESION_TOUS.filter((n) => n.id !== "cinecrush");
+// CinéCrush fermé : sa bulle reste dans l'orbite (26/12, Sarah : « Il faut en
+// parler mais juste masquer la page car le design n'est pas fini »).
+const ADHESION: Noeud[] = ADHESION_TOUS;
 
 const SERVICES: Noeud[] = [
   {
@@ -790,8 +790,8 @@ const RECAP_TOUT: LigneRecap[] = [
   },
 ];
 
-// CinéCrush fermé (12/12, Sarah) : sa ligne sort du récapitulatif.
-const RECAP: LigneRecap[] = CINECRUSH_OUVERT ? RECAP_TOUT : RECAP_TOUT.filter((l) => !l.bulles?.includes("cinecrush"));
+// CinéCrush fermé : sa ligne reste dans le récapitulatif (26/12, Sarah).
+const RECAP: LigneRecap[] = RECAP_TOUT;
 
 // La grille dégressive des adhérents : 3,50 € le soleil au départ (Sarah, 09/12 ; le 08/12 : 2,50 € ; avant : 22, 40, 70 €) ; les non-adhérents paient 5 € le soleil (décision du 10/11).
 // Sans adhésion : 25, 45, 80 €, dégressif aussi (Sarah, 10/12).
