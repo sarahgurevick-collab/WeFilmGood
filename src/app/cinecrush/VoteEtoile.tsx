@@ -41,7 +41,9 @@ export default function VoteEtoile({
   return (
     <div className={styles.vote}>
       <button type="button" className={styles.voter} aria-pressed={donnee} disabled={enCours} onClick={basculer}>
-        <EtoileSpark nombre={0} signe={donnee ? "✓" : ""} taille={112} vague={vague} />
+        {/* Avant le vote, les rayons ondulent doucement, sans fin, pour inviter
+            au clic (26/12, Sarah : « je pensais que cela était animé ? »). */}
+        <EtoileSpark nombre={0} signe={donnee ? "✓" : ""} taille={112} vague={vague} scintille={!donnee} />
         <span>{donnee ? "A voté" : "Voter"}</span>
       </button>
       {rate && (
