@@ -19,7 +19,17 @@ export const CINECRUSH_OUVERT = false;
  * écrire un message et donner une date de démarrage en 2027 »). Un paragraphe
  * par ligne. En attendant son texte : sa phrase du rond central de l'accueil.
  */
-export const CINECRUSH_MESSAGE_ATTENTE = ["Bientôt, vote pour le CinéCrush de la semaine"];
+// Texte de Sarah du 26/12/2026 (« Première édition prévue mi-janvier »). Deux
+// retouches d'orthographe seulement : « CinéCrush » et « Cinémas » avec leur
+// accent, comme partout sur le site. Avant : sa phrase du rond central,
+// « Bientôt, vote pour le CinéCrush de la semaine ».
+export const CINECRUSH_MESSAGE_ATTENTE = [
+  "Le CinéCrush est un rendez-vous hebdomadaire pour soutenir des projets de film, découvrir des films réalisés et trop peu diffusés et dialoguer avec celles et ceux qui les portent.",
+  "Le CinéCrush reprend le principe du vote du public pour le film qu'il aimerait voir porté à l'écran testé lors des dernières éditions du Festival des Cinémas du Monde.",
+  "Chaque semaine tu découvres un projet en développement sur WeFilmGood. On te propose aussi un long métrage qui reprend des thématiques proches.",
+  "Tu écoutes un StoryPitch de 2 minutes max, tu donnes ton avis sur l'histoire, tu échanges directement avec l'auteur, tu votes pour le film que tu aimerais voir réalisé. Première édition prévue mi-janvier.",
+  "Pour garantir l’équité entre tous les films diffusés au fil du mois, les votes du public restent confidentiels jusqu’au bilan mensuel.",
+];
 
 /**
  * Les projets d'exemple du haut de l'accueil tant que le CinéCrush est fermé :
