@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CINECRUSH_MESSAGE_ATTENTE, CINECRUSH_OUVERT } from "@/lib/cinecrush-ouvert";
+import { CINECRUSH_MESSAGE_ATTENTE, CINECRUSH_OUVERT, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
 import Frise, { type EtapeFrise } from "@/components/Frise";
 import CaseEmailAvion from "@/components/CaseEmailAvion";
 import PageShell from "@/components/PageShell";
@@ -56,6 +56,29 @@ const dateCourte = (iso: string) =>
 const ACCROCHE =
   "Le chrono est lancé ! Ce StoryPitch mérite toute ton attention : tu as une semaine pour le découvrir. Laisse un avis en commentaires : ce sont de véritables tremplins magiques pour propulser les histoires !";
 
+/**
+ * Page fermée, essais de l'administration (26/12/2026, Sarah) : le faux
+ * projet « Coming Soon » est le CinéCrush de la semaine en cours. Un projet
+ * n'a qu'une ligne : elle est déplacée de semaine en semaine, à l'ouverture
+ * de la page par l'administration. Rien n'est touché si un autre projet est
+ * déjà programmé cette semaine, ni un cinquième dimanche (la base refuse).
+ */
+async function suivreLaSemaine(adminId: string) {
+  const admin = createAdminClient();
+  if (!admin) return;
+  const { data: dimanche } = await admin.rpc("dimanche_de_la_semaine");
+  if (typeof dimanche !== "string") return;
+  const { data: deja } = await admin.from("cinecrush").select("id").eq("semaine", dimanche).maybeSingle();
+  if (deja) return;
+  const { data: ligne } = await admin
+    .from("cinecrush")
+    .select("id")
+    .eq("project_id", PROJET_ESSAI_CINECRUSH)
+    .maybeSingle<{ id: string }>();
+  if (ligne) await admin.from("cinecrush").update({ semaine: dimanche }).eq("id", ligne.id);
+  else await admin.from("cinecrush").insert({ project_id: PROJET_ESSAI_CINECRUSH, semaine: dimanche, cree_par: adminId });
+}
+
 export default async function CineCrushPage({
   searchParams,
 }: {
@@ -104,6 +127,9 @@ export default async function CineCrushPage({
         </PageShell>
       );
     }
+    // L'administration essaie la page avec le faux projet « Coming Soon » :
+    // on le pose sur la semaine en cours, sans email à personne.
+    await suivreLaSemaine(user!.id);
   }
 
   if (!user) {

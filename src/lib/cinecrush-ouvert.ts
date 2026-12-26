@@ -49,3 +49,11 @@ export function projetVitrineDuJour(maintenant = new Date()): string {
   const numero = Math.floor(Date.parse(`${jourAParis}T00:00:00Z`) / 86_400_000);
   return PROJETS_VITRINE[numero % PROJETS_VITRINE.length];
 }
+
+/**
+ * Le projet d'essai de la page CinéCrush tant qu'elle est fermée (26/12/2026,
+ * Sarah : « afficher la page CinéCrush avec le projet "Coming Soon". Pour
+ * l'instant juste pour moi en admin »). Faux projet, faux porteur. Il suit la
+ * semaine en cours tout seul : voir `suivreLaSemaine` dans cinecrush/page.tsx.
+ */
+export const PROJET_ESSAI_CINECRUSH = PROJETS_VITRINE[0];
