@@ -356,6 +356,27 @@
   pointer-events: none;
 }
 
+/* Le cadre de corde (26/12, Sarah : « copier coller exactement ce modèle ») :
+   une corde d'escalade, ses nœuds et ses mousquetons, détourés de son
+   modèle et tendus par-dessus l'image. Immobile. */
+.corde {
+  position: relative;
+  padding: 2.5% 2.6% 3.1%;
+}
+
+.corde .image {
+  border-radius: 6px;
+}
+
+.corde::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: url("/cinecrush-cadre-corde.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
 /* Le cadre de tableau (24/11, Sarah), pour un drame : un bord blanc et
    droit, un fin liseré autour de l'image comme un passe-partout. Immobile. */
 .tableau {

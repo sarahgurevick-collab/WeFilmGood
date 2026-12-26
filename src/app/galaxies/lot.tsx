@@ -230,6 +230,8 @@ export async function lotDeCartes(
             <div className={duo.tableau}>{image}</div>
           ) : crushCadre === "glace" ? (
             <div className={duo.glace}>{image}</div>
+          ) : crushCadre === "corde" ? (
+            <div className={duo.corde}>{image}</div>
           ) : crushCadre === "fleuri" ? (
             <div className={duo.fleuri}>
               <span className={duo.fleurs} aria-hidden="true" />
