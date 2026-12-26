@@ -8,6 +8,7 @@ export const CADRES = [
   { value: "cinema", label: "Cinéma" },
   { value: "tableau", label: "Tableau" },
   { value: "fleuri", label: "Fleuri" },
+  { value: "glace", label: "Glace" },
 ] as const;
 
 export type Cadre = (typeof CADRES)[number]["value"];

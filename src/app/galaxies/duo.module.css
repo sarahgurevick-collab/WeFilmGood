@@ -331,6 +331,31 @@
   }
 }
 
+/* Le cadre de glace (26/12, Sarah : « de la glace et des cristaux », d'après
+   son modèle) : des blocs de glace autour de l'image, du givre dans les
+   coins. Une image posée par-dessus, découpée en neuf : les coins gardent
+   leur givre, les blocs des bords se répètent. Immobile. */
+.glace {
+  position: relative;
+  padding: 22px;
+  filter: drop-shadow(0 0 18px rgba(133, 183, 235, 0.35));
+}
+
+.glace .image {
+  border-radius: 4px;
+}
+
+.glace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-style: solid;
+  border-width: 46px 91px;
+  border-image: url("/cinecrush-cadre-glace.webp") 28.5% 34.8% round;
+  pointer-events: none;
+}
+
 /* Le cadre de tableau (24/11, Sarah), pour un drame : un bord blanc et
    droit, un fin liseré autour de l'image comme un passe-partout. Immobile. */
 .tableau {

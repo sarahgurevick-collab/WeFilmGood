@@ -453,30 +453,3 @@
   margin: 20px 0 0;
   text-align: center;
 }
-
-/* Cadre de glace du faux projet « Coming Soon » (26/12, Sarah : « J'imagine de
-   la glace et des cristaux »). L'image est posée par-dessus, découpée en neuf :
-   les coins gardent leur givre, les blocs des bords se répètent. --g règle
-   l'épaisseur (1 = glace de 44 px). */
-.glace {
-  --g: 1;
-  position: relative;
-  margin: 18px 0 28px;
-  padding: calc(64px * var(--g)) calc(72px * var(--g));
-}
-
-.glace::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-style: solid;
-  border-width: calc(78px * var(--g)) calc(154px * var(--g));
-  border-image: url("/cinecrush-cadre-glace.webp") 28.5% 34.8% round;
-  pointer-events: none;
-}
-
-@media (max-width: 700px) {
-  .glace {
-    --g: 0.5;
-  }
-}
