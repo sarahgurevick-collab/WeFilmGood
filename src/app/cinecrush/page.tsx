@@ -12,6 +12,7 @@ import Commentaires, { type Avis } from "./Commentaires";
 import { avatarsDe } from "../mes-messages/avatars";
 import { invitantsDe } from "@/lib/recommandations";
 import { prenomAvantNom } from "@/lib/nom-realisateur";
+import ProjetOuFilm from "./ProjetOuFilm";
 import styles from "./cinecrush.module.css";
 import VoteEtoile from "./VoteEtoile";
 import { QuatreDuMois, ResultatsDuMois, type CaseDuMois, type Resultat } from "./QuatreDuMois";
@@ -404,49 +405,61 @@ export default async function CineCrushPage({
           <p className={styles.semaine}>
             Semaine du {dateCourte(enCours.semaine)}
           </p>
-          <h2 className={styles.titre}>
-            <Link href={`/projet/${enCours.project!.id}`}>{enCours.project!.title}</Link>
-          </h2>
-          {enCours.project!.tagline && <p className={styles.tagline}>{enCours.project!.tagline}</p>}
-          {enCours.project!.owner?.full_name && (
-            <p className={styles.auteur}>
-              Un projet de{" "}
-              <Link href={`/membres/${enCours.project!.owner_id}`}>{enCours.project!.owner.full_name}</Link>
-            </p>
-          )}
-          <Chrono finMs={finMs} />
-          {videopitch && (videopitch.videopitch_fr || videopitch.videopitch_en) ? (
-            <VideopitchLecteur
-              fr={videopitch.videopitch_fr}
-              en={videopitch.videopitch_en}
-              titre={enCours.project!.title}
-            />
-          ) : vignetteDe(enCours) ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={vignetteDe(enCours)!} alt="" className={styles.vignette} />
-          ) : null}
+          {(() => {
+            const projet = (
+              <>
+                <h2 className={styles.titre}>
+                  <Link href={`/projet/${enCours.project!.id}`}>{enCours.project!.title}</Link>
+                </h2>
+                {enCours.project!.tagline && <p className={styles.tagline}>{enCours.project!.tagline}</p>}
+                {enCours.project!.owner?.full_name && (
+                  <p className={styles.auteur}>
+                    Un projet de{" "}
+                    <Link href={`/membres/${enCours.project!.owner_id}`}>{enCours.project!.owner.full_name}</Link>
+                  </p>
+                )}
+                <Chrono finMs={finMs} />
+                {videopitch && (videopitch.videopitch_fr || videopitch.videopitch_en) ? (
+                  <VideopitchLecteur
+                    fr={videopitch.videopitch_fr}
+                    en={videopitch.videopitch_en}
+                    titre={enCours.project!.title}
+                  />
+                ) : vignetteDe(enCours) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={vignetteDe(enCours)!} alt="" className={styles.vignette} />
+                ) : null}
+              </>
+            );
+            /* Le long métrage proche (26/12, Sarah). La phrase est la sienne. */
+            return filmProche ? (
+              <ProjetOuFilm
+                projet={projet}
+                film={
+      <div className={styles.filmProche}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/api/films/affiche-cinecrush?id=${enCours.id}`} alt="" className={styles.filmAffiche} />
+                    <div>
+                      <p className={styles.filmPhrase}>
+                        On te propose aussi un long métrage qui reprend des thématiques proches.
+                      </p>
+                      <p className={styles.filmTitre}>{filmProche.titre_affiche || filmProche.titre}</p>
+                      <p className={styles.filmInfos}>
+                        {[prenomAvantNom(filmProche.realisateur), filmProche.annee_sortie ?? filmProche.annee_agrement]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                  </div>
+                }
+              />
+            ) : (
+              projet
+            );
+          })()}
 
           {estLeMien !== true && <VoteEtoile cinecrushId={enCours.id} depart={!!monVote} />}
           <QuatreDuMois cases={casesDuMois} />
-
-          {/* Le long métrage proche (26/12, Sarah). La phrase est la sienne. */}
-          {filmProche && (
-            <div className={styles.filmProche}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/films/affiche-cinecrush?id=${enCours.id}`} alt="" className={styles.filmAffiche} />
-              <div>
-                <p className={styles.filmPhrase}>
-                  On te propose aussi un long métrage qui reprend des thématiques proches.
-                </p>
-                <p className={styles.filmTitre}>{filmProche.titre_affiche || filmProche.titre}</p>
-                <p className={styles.filmInfos}>
-                  {[prenomAvantNom(filmProche.realisateur), filmProche.annee_sortie ?? filmProche.annee_agrement]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-              </div>
-            </div>
-          )}
 
           <Commentaires
             cinecrushId={enCours.id}
