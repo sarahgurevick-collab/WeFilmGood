@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { cadreValide } from "@/lib/cinecrush-cadres";
 import { filtrerCommentaire } from "@/lib/cinecrush-filtre";
 import { estRecommande } from "@/lib/recommandations";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -117,4 +118,21 @@ export async function retirerMonCommentaire(formData: FormData) {
   }
   revalidatePath("/cinecrush");
   redirect("/cinecrush#commentaires");
+}
+
+/**
+ * Le cadre de la carte des Galaxies, choisi depuis la page CinéCrush
+ * (26/12/2026, Sarah : « un sélecteur avec une collection de cadres que je
+ * pourrais utiliser chaque semaine »). Administration seulement.
+ */
+export async function choisirCadre(formData: FormData) {
+  const supabase = await createClient();
+  const { data: estAdmin } = await supabase.rpc("is_admin");
+  if (estAdmin !== true) redirect("/cinecrush");
+  const id = ((formData.get("cinecrush_id") as string) ?? "").trim();
+  const admin = createAdminClient();
+  if (id && admin) await admin.from("cinecrush").update({ cadre: cadreValide(formData.get("cadre")) }).eq("id", id);
+  revalidatePath("/cinecrush");
+  revalidatePath("/galaxies");
+  redirect("/cinecrush");
 }

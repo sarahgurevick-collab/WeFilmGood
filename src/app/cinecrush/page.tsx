@@ -13,6 +13,8 @@ import { avatarsDe } from "../mes-messages/avatars";
 import { invitantsDe } from "@/lib/recommandations";
 import { prenomAvantNom } from "@/lib/nom-realisateur";
 import ProjetOuFilm from "./ProjetOuFilm";
+import { choisirCadre } from "./actions";
+import { CADRES } from "@/lib/cinecrush-cadres";
 import styles from "./cinecrush.module.css";
 import VoteEtoile from "./VoteEtoile";
 import { QuatreDuMois, ResultatsDuMois, type CaseDuMois, type Resultat } from "./QuatreDuMois";
@@ -41,6 +43,7 @@ export const metadata: Metadata = { title: "CinéCrush — WeFilmGood" };
 type Crush = {
   id: string;
   semaine: string;
+  cadre: string;
   project: {
     id: string;
     title: string;
@@ -158,7 +161,7 @@ export default async function CineCrushPage({
     clientCartes(supabase)
       .from("cinecrush")
       .select(
-        "id, semaine, project:projects(id, title, tagline, owner_id, owner:profiles!projects_owner_id_fkey(full_name), files:project_files(storage_path, kind))",
+        "id, semaine, cadre, project:projects(id, title, tagline, owner_id, owner:profiles!projects_owner_id_fkey(full_name), files:project_files(storage_path, kind))",
       )
       .order("semaine", { ascending: true })
       .returns<Crush[]>(),
@@ -515,6 +518,21 @@ export default async function CineCrushPage({
               projet
             );
           })()}
+
+          {/* La collection de cadres (26/12, Sarah) : l'administration choisit ici
+              celui de la carte des Galaxies pour la semaine. */}
+          {estAdmin === true && (
+            <form action={choisirCadre} className={styles.cadres}>
+              <input type="hidden" name="cinecrush_id" value={enCours.id} />
+              <span>Cadre dans les Galaxies</span>
+              {CADRES.map((c) => (
+                <button key={c.value} type="submit" name="cadre" value={c.value} aria-pressed={enCours.cadre === c.value}>
+                  {c.label}
+                </button>
+              ))}
+              <Link href="/galaxies">Voir dans les Galaxies</Link>
+            </form>
+          )}
 
           {estLeMien !== true && <VoteEtoile cinecrushId={enCours.id} depart={!!monVote} />}
           <QuatreDuMois cases={casesDuMois} />

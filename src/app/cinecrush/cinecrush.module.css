@@ -453,3 +453,37 @@
   margin: 20px 0 0;
   text-align: center;
 }
+
+/* La collection de cadres, pour l'administration (26/12, Sarah). */
+.cadres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0;
+  font-size: 14px;
+  color: var(--dim);
+}
+
+.cadres button {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cadres button[aria-pressed="true"] {
+  border-color: var(--rouge-wfg, #da2c25);
+  background: var(--rouge-wfg, #da2c25);
+  color: #fff;
+}
+
+.cadres a {
+  margin-left: 6px;
+  color: var(--fg);
+}
