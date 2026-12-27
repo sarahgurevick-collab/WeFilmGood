@@ -15,6 +15,7 @@ import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
 import Chrono from "./Chrono";
 import Recapitulatif from "./Recapitulatif";
+import FicheProjet from "../projet/[id]/FicheProjet";
 import Commentaires, { type Avis } from "./Commentaires";
 import { avatarsDe } from "../mes-messages/avatars";
 import { invitantsDe } from "@/lib/recommandations";
@@ -301,15 +302,7 @@ export default async function CineCrushPage({
     return chemin ? (urlDe.get(chemin) ?? null) : null;
   };
 
-  // Le StoryPitch de la semaine : la base le rend à tout membre connecté
-  // (peut_voir_videopitch, migration 0204).
-  const { data: videopitch } = enCours
-    ? await supabase
-        .from("project_videopitchs")
-        .select("videopitch_fr, videopitch_en")
-        .eq("project_id", enCours.project!.id)
-        .maybeSingle<{ videopitch_fr: string | null; videopitch_en: string | null }>()
-    : { data: null };
+  // Le StoryPitch de la semaine est la première ligne de la roulette (FicheProjet).
 
   const { data: avisBruts } = enCours
     ? await supabase
@@ -474,29 +467,17 @@ export default async function CineCrushPage({
             Semaine du {dateCourte(enCours.semaine)}
           </p>
           {(() => {
+            // Le projet comme sur sa fiche (27/12, Sarah : « elle doit ressembler
+            // à la fiche projet. Avec la roulette ») : la même roulette, avec
+            // StoryPitch, personnages, équipe, moodboard et inspirations.
             const projet = (
               <>
-                <h2 className={styles.titre}>
-                  <Link href={`/projet/${enCours.project!.id}`}>{enCours.project!.title}</Link>
-                </h2>
-                {enCours.project!.tagline && <p className={styles.tagline}>{enCours.project!.tagline}</p>}
-                {enCours.project!.owner?.full_name && (
-                  <p className={styles.auteur}>
-                    Un projet de{" "}
-                    <Link href={`/membres/${enCours.project!.owner_id}`}>{enCours.project!.owner.full_name}</Link>
-                  </p>
-                )}
                 <Chrono finMs={finMs} />
-                {videopitch && (videopitch.videopitch_fr || videopitch.videopitch_en) ? (
-                  <VideopitchLecteur
-                    fr={videopitch.videopitch_fr}
-                    en={videopitch.videopitch_en}
-                    titre={enCours.project!.title}
-                  />
-                ) : vignetteDe(enCours) ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={vignetteDe(enCours)!} alt="" className={styles.vignette} />
-                ) : null}
+                <FicheProjet
+                  params={Promise.resolve({ id: enCours.project!.id })}
+                  searchParams={Promise.resolve({})}
+                  pourCinecrush
+                />
               </>
             );
             /* Le long métrage proche (26/12, Sarah). La phrase est la sienne. */
