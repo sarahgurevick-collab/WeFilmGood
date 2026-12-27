@@ -34,22 +34,18 @@ export const CINECRUSH_VISIBLE = true;
 export const CINECRUSH_MONTRE = CINECRUSH_OUVERT || CINECRUSH_VISIBLE;
 
 /**
- * La page CinéFan en vitrine (26/12/2026, Sarah : « ce qui doit être visible,
- * c'est la page CinéFan », « Vas-y, depuis l'accueil et le Menu »). À `true`,
- * /cinefan s'ouvre à tous, même sans compte, avec sa ligne dans le Menu et son
- * lien côté CinéFan de l'accueil. Chacun y signe de son prénom seul, pro
- * comme CinéFan, avec un portrait en miniature (« Dans WFG, ce sont les pro
- * que je protège, pas les CinéFan » ; « on ne voit que le prénom »).
- *
- * Avant le lancement du CinéCrush, la page montre sept avis fictifs marqués
- * « Exemple ». Elle reste à `false` tant que Sarah n'a pas relu ces sept
- * avis : d'ici là, l'administration voit la page du visiteur avec
- * /cinefan?apercu=1.
+ * Les arcs du récapitulatif sur la page CinéCrush du VISITEUR (27/12/2026,
+ * Sarah : « Oui, pars sur la page unique » — la page /cinefan n'existe plus).
+ * Ils se montrent d'eux-mêmes au lancement (`CINECRUSH_OUVERT`). Avant, la
+ * semaine de « Coming Soon » n'a presque rien à récapituler : passer ceci à
+ * `true` seulement si Sarah veut les montrer quand même. L'administration les
+ * voit dès maintenant avec /cinecrush?apercu=lancement (et &exemple=1 pour
+ * des nombres fictifs).
  */
-export const CINEFAN_VITRINE = false;
+export const ARCS_AVANT_LANCEMENT = false;
 
-/** La page CinéFan a-t-elle ses liens (Menu, accueil) et s'ouvre-t-elle à tous ? */
-export const CINEFAN_MONTRE = CINECRUSH_OUVERT || CINEFAN_VITRINE;
+/** Le visiteur voit-il les arcs du récapitulatif sur la page CinéCrush ? */
+export const ARCS_VISITEUR = CINECRUSH_OUVERT || ARCS_AVANT_LANCEMENT;
 
 /**
  * Le message de /cinecrush avant le lancement (16/12/2026, Sarah : « Je vais

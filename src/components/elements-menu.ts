@@ -1,4 +1,4 @@
-import { CINECRUSH_MONTRE, CINEFAN_MONTRE } from "@/lib/cinecrush-ouvert";
+import { CINECRUSH_MONTRE } from "@/lib/cinecrush-ouvert";
 
 /** La liste du « Menu » : la même sur la bande blanche (EnTeteAnime) et sur
     la barre noire (MenuBarre, 24/11). */
@@ -10,9 +10,6 @@ export const ELEMENTS_MENU: { label: string; href: string; special?: boolean }[]
   // battement sur quatre, les deux mots sont au rouge : la fusion.
   { label: "CinéCrush", href: "/cinecrush", special: true },
   { label: "CinéVibe", href: "/cinevibe", special: true },
-  // La page des avis (26/12/2026, Sarah : « depuis l'accueil et le Menu ») ;
-  // son libellé est le titre de la page. Absente tant que CINEFAN_MONTRE est faux.
-  { label: "CinéFan", href: "/cinefan" },
   { label: "Adhésion", href: "/adhesion" },
   { label: "Nos appels à projets", href: "/appels-a-projets" },
   { label: "ScenarioLabs", href: "/scenariolab" },
@@ -37,9 +34,7 @@ export function elementsDeLAccueil(avecFilmProche: boolean) {
 
 export function elementsDuMenu(avecFilmProche: boolean) {
   // CinéCrush fermé (12/12, Sarah) : sa ligne sort du Menu (cinecrush-ouvert.ts).
-  const base = ELEMENTS_MENU.filter(
-    (el) => (CINECRUSH_MONTRE || el.href !== "/cinecrush") && (CINEFAN_MONTRE || el.href !== "/cinefan"),
-  );
+  const base = CINECRUSH_MONTRE ? ELEMENTS_MENU : ELEMENTS_MENU.filter((el) => el.href !== "/cinecrush");
   const vivants = base.filter((el) => el.special).length;
   return avecFilmProche ? [...base.slice(0, vivants), FILM_PROCHE, ...base.slice(vivants)] : base;
 }

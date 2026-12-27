@@ -1,62 +1,43 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import {
-  CINECRUSH_MESSAGE_ATTENTE,
-  CINECRUSH_OUVERT,
-  CINEFAN_MONTRE,
-  PROJET_ESSAI_CINECRUSH,
-} from "@/lib/cinecrush-ouvert";
+import "server-only";
+
 import CaseEmailAvion from "@/components/CaseEmailAvion";
-import PageShell from "@/components/PageShell";
-import formStyles from "@/components/form.module.css";
+import { PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
 import { photoMiniature } from "@/lib/photo";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
-import Chrono from "../cinecrush/Chrono";
 import ArcAvis, { type AvisArc } from "./ArcAvis";
-import { nombreDeCinefans } from "./compte";
-import styles from "./cinefan.module.css";
-
-export const metadata: Metadata = { title: "CinéFan — WeFilmGood" };
+import Chrono from "./Chrono";
+import { nombreDeCinefans } from "./compte-cinefans";
+import styles from "./arcs.module.css";
 
 /**
- * CinéFan : le RÉCAPITULATIF des interactions du CinéCrush de la semaine.
+ * Le RÉCAPITULATIF des interactions du CinéCrush de la semaine, pour le
+ * VISITEUR de la page CinéCrush (26-27/12/2026).
  *
- * Histoire. Essai du 01/12/2026 (Sarah : « Tu peux créer une page CinéFan.
- * On verra si on la garde »), d'après « Creator Community Arc » (21st.dev,
- * @wrapcoders) refait à la main : deux arcs où lire les avis un par un.
- * Le 26/12, Sarah : « Il va y avoir des centaines de messages puisque je vise
- * 100 personnes dans chacun des 141 pays », les avis se lisent sur la page
- * CinéCrush (fil façon YouTube), et « cette présentation est nécessaire pour
- * récapituler les interactions ».
+ * Histoire. Essai du 01/12 sur une page à part, /cinefan, d'après « Creator
+ * Community Arc » (21st.dev, @wrapcoders) refait à la main : deux arcs où lire
+ * les avis un par un. Le 26/12, Sarah : « Il va y avoir des centaines de
+ * messages », les avis se lisent dans le fil façon YouTube, et « cette
+ * présentation est nécessaire pour récapituler les interactions ». Le même
+ * jour : « On ne voit pas les vidéos sans être inscrit. Donc ce qui doit être
+ * visible, c'est la page CinéFan ». Puis : « Avoir 2 pages ne me semble
+ * pourtant pas une bonne idée », « Oui, pars sur la page unique » → la page
+ * /cinefan n'existe plus, les arcs sont ce que le visiteur voit du CinéCrush.
  *
- * Ce que la page récapitule (choix de Sarah, 26/12) : les avis, les réponses,
- * les pouces, les pays représentés, les ComedyPitch et les MusicPitch, et les
- * avis les plus appréciés en trois ou quatre portraits sur les arcs (« On
- * verra à l'utilisation comment les mettre en valeur »). PAS les réponses de
- * l'auteur ni les personnes qu'il a invitées (« pas nécessaire de mettre en
- * avant »), PAS le nombre de votes (confidentiels jusqu'au bilan du mois).
+ * Ce qui est récapitulé (choix de Sarah, 26/12) : les avis, les réponses, les
+ * pouces, les pays représentés, les ComedyPitch et les MusicPitch, et les avis
+ * les plus appréciés en quatre portraits sur les arcs. Les réponses de
+ * l'auteur et de ses invités ne sont pas mises en avant : elles se lisent
+ * dans le fil. Le nombre de votes ne se voit qu'au bilan du mois.
  *
- * LA VITRINE (26/12, Sarah : « On ne voit pas les vidéos sans être inscrit.
- * Donc ce qui doit être visible, c'est la page CinéFan »). Avec
- * CINEFAN_MONTRE, la page s'ouvre à tous, même sans compte :
- * - chacun signe de son PRÉNOM seul, pro comme CinéFan, sans métier (« Le pro
- *   comme le CinéFan : on ne voit que le prénom ») ;
- * - le portrait est une MINIATURE faite par le serveur (photoMiniature) ;
- * - le visiteur a la case « Rejoins les CinéFans » à la place du bouton ;
- * - avant le lancement, la semaine récapitulée est celle du faux projet
- *   « Coming Soon », avec ce que les membres y ont vraiment fait. Aucun
- *   chiffre inventé, aucun vrai projet.
- * Tout est compté par le serveur : seuls des nombres, et le prénom, la
- * miniature et le texte des avis les plus appréciés partent au navigateur.
- * L'administration voit la page du visiteur avec /cinefan?apercu=1, et juge
- * le rendu avec des nombres et des avis fictifs par /cinefan?exemple=1.
+ * Chacun signe de son PRÉNOM seul, pro comme CinéFan, sans métier (« Dans
+ * WFG, ce sont les pro que je protège, pas les CinéFan », « on ne voit que le
+ * prénom »), avec un portrait en MINIATURE faite par le serveur. Tout est
+ * compté par le serveur : seuls des nombres, et le prénom, la miniature et le
+ * texte des quatre avis partent au navigateur.
+ *
+ * `avantLancement` : seule la semaine du faux projet « Coming Soon » se
+ * récapitule. `exemple` : nombres et avis fictifs, pour l'administration.
  */
-
-/** La phrase de Sarah, la même que sur la page CinéCrush. */
-const ACCROCHE =
-  "Le chrono est lancé ! Ce StoryPitch mérite toute ton attention : tu as une semaine pour le découvrir. Laisse un avis en commentaires : ce sont de véritables tremplins magiques pour propulser les histoires !";
 
 /** Avis fictifs, montrés à l'administration seulement (?exemple=1). */
 const EXEMPLES: AvisArc[] = [
@@ -168,33 +149,16 @@ const dateCourte = (iso: string) =>
 const quand = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
-export default async function CineFanPage({
-  searchParams,
+export default async function Recapitulatif({
+  avantLancement,
+  exemple = false,
 }: {
-  searchParams: Promise<{ exemple?: string; apercu?: string }>;
+  avantLancement: boolean;
+  exemple?: boolean;
 }) {
-  const { exemple, apercu } = await searchParams;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const { data: administre } = user ? await supabase.rpc("is_admin") : { data: false };
-  const estAdmin = administre === true;
-
-  // Tant que la vitrine n'est pas ouverte : l'administration seulement.
-  if (!CINEFAN_MONTRE && !estAdmin) redirect("/");
-
-  // La page du visiteur : sans compte, ou l'administration avec ?apercu=1.
-  const commeVisiteur = !user || (estAdmin && apercu === "1");
-  // Avant le lancement, personne d'autre que l'administration ne voit les
-  // semaines d'essai : seule celle du faux projet « Coming Soon » se montre.
-  const avantLancement = !CINECRUSH_OUVERT && (!estAdmin || apercu === "1");
-  const modeExemple = estAdmin && exemple === "1" && apercu !== "1";
-
-  // Un visiteur n'a aucun droit dans la base : le serveur lit et compte pour
-  // tout le monde, et la page n'envoie que ce qui est écrit plus bas.
   const admin = createAdminClient();
   const cinefans = await nombreDeCinefans();
+  const modeExemple = exemple;
 
   let enCours: Crush | null = null;
   let finMs: number | null = null;
@@ -281,17 +245,7 @@ export default async function CineFanPage({
   ];
 
   return (
-    <PageShell title="CinéFan" enTeteAnime connecte={!!user}>
-      {avantLancement ? (
-        CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
-          <p key={paragraphe} className={styles.intro}>
-            {paragraphe}
-          </p>
-        ))
-      ) : (
-        <p className={styles.intro}>{ACCROCHE}</p>
-      )}
-
+    <>
       {modeExemple && (
         <p className={styles.exemple}>Exemple : ces nombres et ces avis sont fictifs, toi seule les vois.</p>
       )}
@@ -301,9 +255,7 @@ export default async function CineFanPage({
           {enCours ? (
             <>
               <p className={styles.semaine}>Semaine du {dateCourte(enCours.semaine)}</p>
-              <h2 className={styles.titre}>
-                <Link href="/cinecrush">{enCours.project!.title}</Link>
-              </h2>
+              <h2 className={styles.titre}>{enCours.project!.title}</h2>
               {enCours.project!.tagline && <p className={styles.tagline}>{enCours.project!.tagline}</p>}
               {finMs !== null && (
                 <div className={styles.chrono}>
@@ -316,47 +268,26 @@ export default async function CineFanPage({
           )}
         </ArcAvis>
 
-        {commeVisiteur ? (
-          // Le visiteur laisse son adresse ici, comme côté CinéFan de l'accueil.
-          <div className={styles.rejoindre}>
-            <CaseEmailAvion
-              label={
-                <>
-                  Rejoins
-                  <br />
-                  les CinéFans
-                </>
-              }
-              avionAttend
-              exemple="rejoinsnous@exemple.com"
-              next="/cinecrush"
-              hauteur={56}
-              lettre={0.27}
-              cinefan
-              fete
-            />
-          </div>
-        ) : (
-          enCours && (
-            <Link href="/cinecrush#commentaires" className={styles.bouton}>
-              Publier mon avis
-            </Link>
-          )
-        )}
+        {/* Le visiteur laisse son adresse ici, comme côté CinéFan de l'accueil. */}
+        <div className={styles.rejoindre}>
+          <CaseEmailAvion
+            label={
+              <>
+                Rejoins
+                <br />
+                les CinéFans
+              </>
+            }
+            avionAttend
+            exemple="rejoinsnous@exemple.com"
+            next="/cinecrush"
+            hauteur={56}
+            lettre={0.27}
+            cinefan
+            fete
+          />
+        </div>
       </div>
-
-      {estAdmin && apercu !== "1" && (
-        <p className={formStyles.hint}>
-          Admin : <Link href="/cinefan?apercu=1">voir la page comme un visiteur</Link>
-          {!modeExemple && (
-            <>
-              {" "}
-              · <Link href="/cinefan?exemple=1">voir la page avec des nombres d&apos;exemple</Link>
-            </>
-          )}
-          .
-        </p>
-      )}
-    </PageShell>
+    </>
   );
 }

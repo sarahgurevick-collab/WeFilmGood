@@ -98,13 +98,10 @@ function alterner(a: Place[], b: Place[]): Place[] {
 export default function GalaxieAccueil({
   projet,
   visiteur = false,
-  cinefans = null,
 }: {
   projet: ProjetOrbite | null;
   /** Sans compte : la case email est sous les métiers. */
   visiteur?: boolean;
-  /** Le nombre de CinéFans, lien vers leur page ; absent = pas de lien. */
-  cinefans?: number | null;
 }) {
   const [choix, setChoix] = useState<Place | null>(null);
   const [vedette, setVedette] = useState(0);
@@ -423,13 +420,6 @@ export default function GalaxieAccueil({
               avis et peuvent voter pour le film qu’ils aimeraient le plus voir porté à
               l’écran.
             </p>
-            {/* La page des avis (26/12, Sarah : « depuis l'accueil et le Menu »),
-                à la façon du lien « N témoignages » plus bas : le nombre est compté. */}
-            {cinefans != null && cinefans > 0 && (
-              <p className={styles.lienCinefans}>
-                <Link href="/cinefan">{cinefans.toLocaleString("fr-FR")} CinéFans</Link>
-              </p>
-            )}
           </div>
         )}
       </div>

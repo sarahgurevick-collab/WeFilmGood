@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CINECRUSH_MESSAGE_ATTENTE, CINECRUSH_OUVERT, CINECRUSH_VISIBLE, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
+import {
+  ARCS_VISITEUR,
+  CINECRUSH_MESSAGE_ATTENTE,
+  CINECRUSH_OUVERT,
+  CINECRUSH_VISIBLE,
+  PROJET_ESSAI_CINECRUSH,
+} from "@/lib/cinecrush-ouvert";
 import Frise, { type EtapeFrise } from "@/components/Frise";
 import CaseEmailAvion from "@/components/CaseEmailAvion";
 import PageShell from "@/components/PageShell";
@@ -8,6 +14,7 @@ import VideopitchLecteur from "@/components/VideopitchLecteur";
 import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
 import Chrono from "./Chrono";
+import Recapitulatif from "./Recapitulatif";
 import Commentaires, { type Avis } from "./Commentaires";
 import { avatarsDe } from "../mes-messages/avatars";
 import { invitantsDe } from "@/lib/recommandations";
@@ -106,7 +113,11 @@ export default async function CineCrushPage({
     // Depuis le 26/12 (Sarah : « Rend la page visible partout ») : tout membre
     // connecté voit la page d'essai ; le message d'attente reste aux visiteurs.
     const voitLaPage = CINECRUSH_VISIBLE ? !!user : administre === true;
-    if (!voitLaPage || apercu === "1") {
+    // La page du visiteur telle qu'elle sera au lancement, avec les arcs du
+    // récapitulatif : l'administration seule, par ?apercu=lancement.
+    const apercuLancement = administre === true && apercu === "lancement";
+    if (!voitLaPage || apercu === "1" || apercuLancement) {
+      const avecArcs = (!user && ARCS_VISITEUR) || apercuLancement;
       return (
         <PageShell title="CinéCrush" enTeteAnime connecte={!!user}>
           {CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
@@ -114,9 +125,12 @@ export default async function CineCrushPage({
               {paragraphe}
             </p>
           ))}
+          {/* La page unique (27/12, Sarah) : les arcs du récapitulatif et la
+              case « Rejoins les CinéFans » sont ce que le visiteur voit. */}
+          {avecArcs && <Recapitulatif avantLancement exemple={apercuLancement && exemple === "1"} />}
           {/* Un visiteur laisse son adresse ici aussi (17/12, Sarah), comme
               côté CinéFan de l'accueil. L'administration la voit avec ?apercu=1. */}
-          {(!user || apercu === "1") && (
+          {!avecArcs && (!user || apercu === "1") && (
             <CaseEmailAvion
               label={
                 <>
@@ -147,6 +161,9 @@ export default async function CineCrushPage({
     return (
       <PageShell title="CinéCrush" enTeteAnime connecte={false}>
         <p className={styles.intro}>{ACCROCHE}</p>
+        {/* La page unique (27/12, Sarah) : le visiteur voit les arcs du
+            récapitulatif et s'inscrit par la case « Rejoins les CinéFans ». */}
+        <Recapitulatif avantLancement={false} />
         <p className={formStyles.hint}>
           <Link href="/connexion?next=/cinecrush">Connecte-toi</Link> pour découvrir le CinéCrush de la
           semaine.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import styles from "./cinefan.module.css";
+import styles from "./arcs.module.css";
 
 export type AvisArc = {
   id: string;

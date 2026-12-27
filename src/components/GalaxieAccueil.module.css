@@ -87,28 +87,6 @@
   color: #ededed;
 }
 
-/* Le lien vers la page des CinéFans, comme « N témoignages » plus bas. */
-.lienCinefans {
-  margin: 0;
-  text-align: center;
-  text-transform: none;
-  letter-spacing: normal;
-  font-size: 18px;
-  font-weight: 800;
-}
-
-.lienCinefans a {
-  color: #fff;
-  text-decoration: underline;
-  text-decoration-color: #da2c25;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-}
-
-.lienCinefans a:hover {
-  color: #ff6b63;
-}
-
 /* La place de deux lignes est toujours gardée. */
 .phraseMetier {
   min-height: 3.1em;
