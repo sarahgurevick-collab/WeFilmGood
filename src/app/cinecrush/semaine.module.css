@@ -1,0 +1,359 @@
+/* Le haut de la page CinéCrush (27/12/2026, maquette de Sarah) : un lecteur,
+   la note en étoiles dorées, la ligne du long métrage offert, puis les
+   cartes des personnages et des films d'inspiration. */
+.semaine {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 900px;
+  margin: 0 auto 28px;
+}
+
+.ecran {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+}
+
+.ecran iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.surEcran,
+.auteur {
+  position: absolute;
+  left: 14px;
+  pointer-events: none;
+  color: #fff;
+}
+
+.surEcran {
+  top: 12px;
+  font-weight: 700;
+  text-shadow: 0 1px 6px #000;
+}
+
+.auteur {
+  bottom: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 16px 5px 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  font-size: 17px;
+}
+
+.auteur img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #da2c25;
+  object-fit: cover;
+}
+
+.langue {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: #da2c25;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ---------- La note ---------- */
+.note,
+.film {
+  padding: 14px 18px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 14px;
+  background: var(--surface-actif);
+}
+
+.note {
+  border-color: #8a6f1e;
+}
+
+.noteLigne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.noteQuestion {
+  font-weight: 700;
+}
+
+.etoiles {
+  display: inline-flex;
+}
+
+.etoiles button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.etoilePleine {
+  color: #f2c230;
+}
+
+.etoileVide {
+  color: #4a4a4a;
+}
+
+.etoiles button:focus-visible,
+.valider:focus-visible,
+.rond:focus-visible,
+.offert:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.noteNombre {
+  padding: 4px 12px;
+  border: 1px solid #8a6f1e;
+  border-radius: 999px;
+  color: #f2c230;
+  font-size: 14px;
+}
+
+.valider,
+.offert {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2c230;
+  color: #2b2000;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.valider:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.noteSous,
+.filmSous {
+  margin: 8px 0 0;
+  text-align: right;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.rate {
+  margin: 8px 0 0;
+  color: #ff8a80;
+}
+
+/* ---------- Le long métrage offert ---------- */
+.filmLigne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+
+.filmAffiche {
+  width: 48px;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.filmPortrait {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #da2c25;
+  object-fit: cover;
+}
+
+.filmTexte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.filmTexte b {
+  font-size: 17px;
+}
+
+.filmTexte span {
+  font-size: 14px;
+  color: var(--dim);
+}
+
+.voirBio {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.bio {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.filmBoutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.rond {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 999px;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.offert {
+  margin-left: 0;
+}
+
+.verrou {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #7a2a25;
+  border-radius: 999px;
+  background: #2a1210;
+  color: #ff8a80;
+  font-weight: 700;
+}
+
+/* ---------- Les cartes : personnages, films d'inspiration ---------- */
+.bloc {
+  max-width: 900px;
+  margin: 0 auto 28px;
+}
+
+.blocTitre {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 10px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 14px;
+  background: var(--surface-actif);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+a.carte:hover {
+  border-color: #fff;
+}
+
+.carteImage {
+  flex: none;
+  width: 68px;
+  height: 90px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #1f1f1f;
+}
+
+.carteTexte {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.carteTexte b {
+  font-size: 16px;
+}
+
+.carteTexte span {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+
+@media (max-width: 720px) {
+  .valider,
+  .filmBoutons {
+    margin-left: 0;
+  }
+
+  .noteSous,
+  .filmSous {
+    text-align: left;
+  }
+
+  .auteur {
+    bottom: 48px;
+    font-size: 15px;
+  }
+
+  /* Sur téléphone, les cartes défilent sur une ligne (maquette). */
+  .cartes {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x mandatory;
+  }
+
+  .cartes li {
+    flex: none;
+    width: 78%;
+    scroll-snap-align: start;
+  }
+}

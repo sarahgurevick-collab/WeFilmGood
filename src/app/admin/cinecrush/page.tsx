@@ -8,7 +8,7 @@ import NavAdmin from "../NavAdmin";
 import adminStyles from "../admin.module.css";
 import { sansProjet } from "@/lib/cinecrush-mois";
 import { CADRES } from "@/lib/cinecrush-cadres";
-import { changerCadre, modererCommentaire, programmerCineCrush, reglerFiltreIa, retirerCineCrush, retirerFilmCineCrush, poserVideoFilm } from "./actions";
+import { changerCadre, modererCommentaire, programmerCineCrush, reglerFiltreIa, retirerCineCrush, retirerFilmCineCrush, poserAutourDuFilm, poserVideoFilm } from "./actions";
 
 /**
  * CinéCrush, côté administration (24/10/2026, Sarah) : la programmation,
@@ -21,7 +21,16 @@ type Semaine = {
   id: string;
   semaine: string;
   cadre: string;
-  film: { id: number; titre: string; titre_affiche: string | null; annee_sortie: number | null; video_vimeo: string | null } | null;
+  film: {
+    id: number;
+    titre: string;
+    titre_affiche: string | null;
+    annee_sortie: number | null;
+    video_vimeo: string | null;
+    bande_annonce: string | null;
+    realisateur_bio: string | null;
+    realisateur_portrait: string | null;
+  } | null;
   project: { id: string; title: string; owner: { full_name: string | null } | null } | null;
 };
 
@@ -67,7 +76,7 @@ export default async function CineCrushAdminPage({
     await Promise.all([
       admin
         .from("cinecrush")
-        .select("id, semaine, cadre, film:films_cnc(id, titre, titre_affiche, annee_sortie, video_vimeo), project:projects(id, title, owner:profiles!projects_owner_id_fkey(full_name))")
+        .select("id, semaine, cadre, film:films_cnc(id, titre, titre_affiche, annee_sortie, video_vimeo, bande_annonce, realisateur_bio, realisateur_portrait), project:projects(id, title, owner:profiles!projects_owner_id_fkey(full_name))")
         .order("semaine", { ascending: false })
         .returns<Semaine[]>(),
       supabase.rpc("cinecrush_candidats", { p_limite: 60 }),
@@ -207,6 +216,36 @@ export default async function CineCrushAdminPage({
                           placeholder="Lien Vimeo du film"
                           aria-label="Lien Vimeo du film"
                         />
+                        <button type="submit" className={adminStyles.linkButton}>
+                          Enregistrer
+                        </button>
+                      </form>
+                      {/* Bande-annonce, bio et portrait du réalisateur (27/12, maquette de Sarah). */}
+                      <form action={poserAutourDuFilm} className={adminStyles.inlineForm}>
+                        <input type="hidden" name="film_id" value={s.film.id} />
+                        <input
+                          type="text"
+                          name="bande_annonce"
+                          defaultValue={s.film.bande_annonce ?? ""}
+                          placeholder="Lien de la bande-annonce"
+                          aria-label="Lien de la bande-annonce"
+                        />
+                        <textarea
+                          name="bio"
+                          rows={3}
+                          defaultValue={s.film.realisateur_bio ?? ""}
+                          placeholder="Bio du réalisateur"
+                          aria-label="Bio du réalisateur"
+                        />
+                        <label>
+                          Portrait du réalisateur{s.film.realisateur_portrait ? " (déjà posé)" : ""}{" "}
+                          <input type="file" name="portrait" accept="image/*" />
+                        </label>
+                        {s.film.realisateur_portrait && (
+                          <label>
+                            <input type="checkbox" name="retirer_portrait" /> Retirer le portrait
+                          </label>
+                        )}
                         <button type="submit" className={adminStyles.linkButton}>
                           Enregistrer
                         </button>

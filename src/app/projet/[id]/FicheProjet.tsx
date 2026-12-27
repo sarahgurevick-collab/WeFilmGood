@@ -1,4 +1,5 @@
 import AjouterUnTalent from "./AjouterUnTalent";
+import CartesProjet from "../../cinecrush/CartesProjet";
 import CarteMatch from "../CarteMatch";
 import { chargerMatch } from "../match";
 import BandeauEnregistre from "@/components/BandeauEnregistre";
@@ -102,15 +103,11 @@ const PERSONNAGE_LISIBLE: Record<string, string> = {
 /**
  * La fiche projet (la page /projet/[id] ne fait que l'appeler).
  *
- * `pourCinecrush` (27/12/2026, Sarah : la page du CinéCrush « doit ressembler
- * à la fiche projet. Avec la roulette. Les lignes de la fiche projet
- * (moodboard, personnages, inspirations, équipe, storypitch) ») : la même
- * roulette, posée dans la page CinéCrush pour le projet de la semaine, avec
- * ces cinq lignes seulement — ni logline, ni avis WeFilmGood, ni autres
- * projets, ni soleil, ni cœur. Elle s'ouvre à tout membre connecté, CinéFan
- * compris : l'équipe y a son nom et sa photo (comme sur l'accueil), mais
- * l'enveloppe pour écrire reste à qui y a droit sur la fiche. Aucune vue
- * n'est comptée. Rien d'autre de la fiche n'est rendu.
+ * `pourCinecrush` (27/12/2026, Sarah) : sur la page CinéCrush, sous le lecteur,
+ * seulement les cartes des personnages (« importants ») et des films
+ * d'inspiration du projet de la semaine — ni roulette (« je peux complètement
+ * supprimer cet effet de roue »), ni équipe, ni moodboard. Ouvert à tout
+ * membre connecté, CinéFan compris. Aucune vue n'est comptée.
  */
 export default async function FicheProjet({
   params,
@@ -744,40 +741,11 @@ export default async function FicheProjet({
           ));
         })();
 
-  // La roulette seule, pour la page CinéCrush : cinq lignes, pas de soleil.
+  // Pour la page CinéCrush : les cartes des personnages et des films d'inspiration.
   if (pourCinecrush) {
     return (
       <>
-        <TambourProjet
-          incruste
-          admin={estAdmin === true ? { projetId: project.id } : null}
-          logline={null}
-          synopsis={null}
-          avis={null}
-          videopitch={videopitchTambour}
-          bandeAnnonce={bandeAnnonceTambour}
-          langueProjet={project.language}
-          personnages={personnagesTambour}
-          personnageOuvert={personnage ?? null}
-          equipe={equipe}
-          porteur={project.owner_id}
-          moodboard={moodboardTambour}
-          inspirations={filmsProches}
-          image={urlVignette}
-          titre={project.title}
-          titreBrut={project.title}
-          reperes={lesReperes}
-          tagline={project.tagline}
-          bandeau={project.bandeau}
-          apresTitre={
-            project.status === "labellise" ? (
-              <span className={labelStyles.exposant}>
-                <LabelWFG hauteur={30} sansFond />
-              </span>
-            ) : undefined
-          }
-          extras={<LignePartenariats libelles={(selections ?? []).map((x) => x.libelle)} />}
-        />
+        <CartesProjet projetId={project.id} personnages={personnagesTambour} films={filmsProches} />
         {(musicEnLigne.length > 0 || deposerMusicPitch) && (
           <div id="musicpitch" className={comedyStyles.musicpitch}>
             <BlocMusicPitch

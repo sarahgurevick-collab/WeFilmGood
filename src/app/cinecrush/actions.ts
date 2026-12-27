@@ -79,30 +79,48 @@ export async function basculerPouce(formData: FormData) {
 }
 
 /**
- * L'étoile du CinéFan (17/12/2026, Sarah) : donnée ou reprise pendant la
- * semaine du projet. Les règles sont dans la base (0482) : une par membre,
- * jamais sur son propre projet, plus rien une fois la semaine finie.
+ * La note du CinéFan (27/12/2026, Sarah : « Le vote devient une note sur 5 ») :
+ * de 1 à 5 étoiles, donnée ou changée pendant la semaine du projet. Les règles
+ * sont dans la base (0482, 0510) : une par membre, jamais sur son propre
+ * projet, plus rien une fois la semaine finie.
  */
-export async function voterCineCrush(cinecrushId: string, oui: boolean): Promise<boolean> {
+export async function noterCineCrush(cinecrushId: string, note: number): Promise<boolean> {
+  if (!Number.isInteger(note) || note < 1 || note > 5) return false;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return false;
-  if (oui) {
-    const { error } = await supabase
-      .from("cinecrush_votes")
-      .insert({ cinecrush_id: cinecrushId, profile_id: user.id });
-    // Déjà donnée (deux onglets ouverts) : c'est bien ce qu'il voulait.
-    return !error || error.code === "23505";
-  }
-  const { data, error } = await supabase
+  // D'abord changer la note déjà donnée ; sinon en poser une. (La base ne
+  // laisse modifier que la colonne « note » : pas d'upsert ici.)
+  const { data: changee, error: erreurChange } = await supabase
     .from("cinecrush_votes")
-    .delete()
+    .update({ note })
     .eq("cinecrush_id", cinecrushId)
     .eq("profile_id", user.id)
     .select("cinecrush_id");
-  return !error && (data ?? []).length > 0;
+  if (erreurChange) return false;
+  if (changee && changee.length > 0) return true;
+  const { error } = await supabase
+    .from("cinecrush_votes")
+    .insert({ cinecrush_id: cinecrushId, profile_id: user.id, note });
+  return !error;
+}
+
+/**
+ * Le StoryPitch de la semaine a été regardé jusqu'au bout (27/12/2026, Sarah) :
+ * avec la note, c'est ce qui débloque le film cadeau.
+ */
+export async function storypitchVu(cinecrushId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+  const { error } = await supabase
+    .from("cinecrush_storypitch_vus")
+    .upsert({ cinecrush_id: cinecrushId, profile_id: user.id }, { onConflict: "cinecrush_id,profile_id", ignoreDuplicates: true });
+  return !error;
 }
 
 /** Retirer son propre commentaire. */

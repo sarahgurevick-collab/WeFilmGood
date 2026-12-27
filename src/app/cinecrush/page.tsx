@@ -10,7 +10,6 @@ import {
 import Frise, { type EtapeFrise } from "@/components/Frise";
 import CaseEmailAvion from "@/components/CaseEmailAvion";
 import PageShell from "@/components/PageShell";
-import VideopitchLecteur from "@/components/VideopitchLecteur";
 import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
 import Chrono from "./Chrono";
@@ -19,12 +18,14 @@ import FicheProjet from "../projet/[id]/FicheProjet";
 import Commentaires, { type Avis } from "./Commentaires";
 import { avatarsDe } from "../mes-messages/avatars";
 import { invitantsDe } from "@/lib/recommandations";
-import { prenomAvantNom } from "@/lib/nom-realisateur";
-import ProjetOuFilm from "./ProjetOuFilm";
 import { choisirCadre } from "./actions";
 import { CADRES } from "@/lib/cinecrush-cadres";
 import styles from "./cinecrush.module.css";
-import VoteEtoile from "./VoteEtoile";
+import NoteEtoiles from "./NoteEtoiles";
+import SemaineCinecrush from "./SemaineCinecrush";
+import { photoMiniature } from "@/lib/photo";
+import { lecteurBandeAnnonce } from "@/lib/videopitch";
+import { prenomAvantNom } from "@/lib/nom-realisateur";
 import { QuatreDuMois, ResultatsDuMois, type CaseDuMois, type Resultat } from "./QuatreDuMois";
 import { moisDe, moisFini, nomDuMois, rangDansLeMois, sansProjet } from "@/lib/cinecrush-mois";
 import { clientCartes, clientProfils, createAdminClient } from "@/lib/supabase/admin";
@@ -211,7 +212,7 @@ export default async function CineCrushPage({
         ) : (
           <section>
             <h2 className={styles.titre}>Projet 3</h2>
-            <VoteEtoile cinecrushId={null} depart={false} />
+            <NoteEtoiles cinecrushId={null} depart={null} avecFilm={false} />
             <QuatreDuMois
               cases={[
                 { id: "e1", titre: "Projet 1", etat: "masque" },
@@ -267,7 +268,7 @@ export default async function CineCrushPage({
   const { data: crushFilm } = enCours
     ? await clientCartes(supabase)
         .from("cinecrush")
-        .select("film:films_cnc(titre, titre_affiche, realisateur, annee_sortie, annee_agrement, video_vimeo)")
+        .select("film:films_cnc(titre, titre_affiche, realisateur, annee_sortie, annee_agrement, video_vimeo, bande_annonce, realisateur_bio, realisateur_portrait)")
         .eq("id", enCours.id)
         .maybeSingle<{
           film: {
@@ -277,6 +278,9 @@ export default async function CineCrushPage({
             annee_sortie: number | null;
             annee_agrement: number | null;
             video_vimeo: string | null;
+            bande_annonce: string | null;
+            realisateur_bio: string | null;
+            realisateur_portrait: string | null;
           } | null;
         }>()
     : { data: null };
@@ -302,7 +306,23 @@ export default async function CineCrushPage({
     return chemin ? (urlDe.get(chemin) ?? null) : null;
   };
 
-  // Le StoryPitch de la semaine est la première ligne de la roulette (FicheProjet).
+  // Le StoryPitch de la semaine : la base le rend à tout membre connecté
+  // (peut_voir_videopitch, migration 0204). Avec lui, le portrait de l'auteur,
+  // en miniature faite par le serveur.
+  const [{ data: videopitch }, { data: porteur }] = enCours
+    ? await Promise.all([
+        supabase
+          .from("project_videopitchs")
+          .select("videopitch_fr, videopitch_en")
+          .eq("project_id", enCours.project!.id)
+          .maybeSingle<{ videopitch_fr: string | null; videopitch_en: string | null }>(),
+        clientProfils(supabase)
+          .from("profiles")
+          .select("avatar_url")
+          .eq("id", enCours.project!.owner_id)
+          .maybeSingle<{ avatar_url: string | null }>(),
+      ])
+    : [{ data: null }, { data: null }];
 
   const { data: avisBruts } = enCours
     ? await supabase
@@ -363,10 +383,20 @@ export default async function CineCrushPage({
   // Mon étoile sur le projet de la semaine ; l'auteur ne vote pas pour le sien.
   const [{ data: monVote }, { data: estLeMien }] = enCours
     ? await Promise.all([
-        supabase.from("cinecrush_votes").select("cinecrush_id").eq("cinecrush_id", enCours.id).maybeSingle(),
+        supabase.from("cinecrush_votes").select("note").eq("cinecrush_id", enCours.id).maybeSingle<{ note: number }>(),
         supabase.rpc("cinecrush_est_le_mien", { p_cinecrush: enCours.id }),
       ])
     : [{ data: null }, { data: null }];
+  // Le film cadeau (27/12, Sarah : « Il faut avoir vu le storypitch ET avoir
+  // voté pour débloquer le film ») : c'est le serveur qui décide, la vidéo du
+  // film ne part pas vers la page avant. Un projet sans StoryPitch ne peut
+  // pas l'exiger ; l'auteur du projet et l'administration voient le film.
+  const { data: storypitchVu } = enCours
+    ? await supabase.from("cinecrush_storypitch_vus").select("vu_le").eq("cinecrush_id", enCours.id).maybeSingle()
+    : { data: null };
+  const aStoryPitch = Boolean(videopitch?.videopitch_fr || videopitch?.videopitch_en);
+  const filmDebloque =
+    estAdmin === true || estLeMien === true || (!!monVote && (!!storypitchVu || !aStoryPitch));
 
   // Les quatre du mois en cours, sans nombre. Ce qui vient reste une surprise.
   const casesDuMois: CaseDuMois[] = [];
@@ -466,56 +496,41 @@ export default async function CineCrushPage({
           <p className={styles.semaine}>
             Semaine du {dateCourte(enCours.semaine)}
           </p>
-          {(() => {
-            // Le projet comme sur sa fiche (27/12, Sarah : « elle doit ressembler
-            // à la fiche projet. Avec la roulette ») : la même roulette, avec
-            // StoryPitch, personnages, équipe, moodboard et inspirations.
-            const projet = (
-              <>
-                <Chrono finMs={finMs} />
-                <FicheProjet
-                  params={Promise.resolve({ id: enCours.project!.id })}
-                  searchParams={Promise.resolve({})}
-                  pourCinecrush
-                />
-              </>
-            );
-            /* Le long métrage proche (26/12, Sarah). La phrase est la sienne. */
-            return filmProche ? (
-              <ProjetOuFilm
-                projet={projet}
-                film={
-                  <>
-                    {filmProche.video_vimeo && (
-                      <VideopitchLecteur
-                        fr={filmProche.video_vimeo}
-                        en={null}
-                        titre={filmProche.titre_affiche || filmProche.titre}
-                        intitule="Long métrage"
-                      />
-                    )}
-                  <div className={styles.filmProche}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/api/films/affiche-cinecrush?id=${enCours.id}`} alt="" className={styles.filmAffiche} />
-                    <div>
-                      <p className={styles.filmPhrase}>
-                        On te propose aussi un long métrage qui reprend des thématiques proches.
-                      </p>
-                      <p className={styles.filmTitre}>{filmProche.titre_affiche || filmProche.titre}</p>
-                      <p className={styles.filmInfos}>
-                        {[prenomAvantNom(filmProche.realisateur), filmProche.annee_sortie ?? filmProche.annee_agrement]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    </div>
-                  </div>
-                  </>
-                }
-              />
-            ) : (
-              projet
-            );
-          })()}
+          <h2 className={styles.titre}>
+            <Link href={`/projet/${enCours.project!.id}`}>{enCours.project!.title}</Link>
+          </h2>
+          {enCours.project!.tagline && <p className={styles.tagline}>{enCours.project!.tagline}</p>}
+          <Chrono finMs={finMs} />
+          {/* Un seul lecteur, la note sur 5, le film offert (27/12, maquette de Sarah). */}
+          <SemaineCinecrush
+            cinecrushId={enCours.id}
+            titre={enCours.project!.title}
+            storypitch={{ fr: videopitch?.videopitch_fr ?? null, en: videopitch?.videopitch_en ?? null }}
+            auteur={{
+              nom: enCours.project!.owner?.full_name ?? null,
+              photo: porteur?.avatar_url ? photoMiniature(porteur.avatar_url) : null,
+            }}
+            vuDepart={!!storypitchVu}
+            noteDepart={monVote?.note ?? null}
+            peutVoter={estLeMien !== true}
+            debloque={filmDebloque}
+            film={
+              filmProche
+                ? {
+                    titre: filmProche.titre_affiche || filmProche.titre,
+                    infos: [prenomAvantNom(filmProche.realisateur), filmProche.annee_sortie ?? filmProche.annee_agrement]
+                      .filter(Boolean)
+                      .join(" · "),
+                    realisateur: prenomAvantNom(filmProche.realisateur) || null,
+                    affiche: `/api/films/affiche-cinecrush?id=${enCours.id}`,
+                    portrait: filmProche.realisateur_portrait ? `/api/films/realisateur-cinecrush?id=${enCours.id}` : null,
+                    bio: filmProche.realisateur_bio,
+                    bandeAnnonce: lecteurBandeAnnonce(filmProche.bande_annonce),
+                    vimeo: filmDebloque ? filmProche.video_vimeo : null,
+                  }
+                : null
+            }
+          />
 
           {/* La collection de cadres (26/12, Sarah) : l'administration choisit ici
               celui de la carte des Galaxies pour la semaine. */}
@@ -532,7 +547,12 @@ export default async function CineCrushPage({
             </form>
           )}
 
-          {estLeMien !== true && <VoteEtoile cinecrushId={enCours.id} depart={!!monVote} />}
+          {/* Les personnages et les films d'inspiration, en cartes. */}
+          <FicheProjet
+            params={Promise.resolve({ id: enCours.project!.id })}
+            searchParams={Promise.resolve({})}
+            pourCinecrush
+          />
           <QuatreDuMois cases={casesDuMois} />
 
           <Commentaires

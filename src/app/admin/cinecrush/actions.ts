@@ -1,5 +1,7 @@
 "use server";
 
+import sharp from "sharp";
+import { lecteurBandeAnnonce } from "@/lib/videopitch";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { echapper, envoyerEmail } from "@/lib/brevo";
@@ -149,6 +151,42 @@ export async function poserVideoFilm(formData: FormData) {
       video = m[2] ? `${m[1]}?h=${m[2].toLowerCase()}` : m[1];
     }
     await admin.from("films_cnc").update({ video_vimeo: video }).eq("id", filmId);
+  }
+  rafraichir();
+  retour();
+}
+
+/**
+ * Autour du long métrage (27/12/2026, maquette de Sarah) : sa bande-annonce,
+ * la bio et le portrait de qui l'a réalisé. Un champ vidé retire l'élément ;
+ * le portrait ne change que si une image est choisie. Rien ne s'affiche sur
+ * la page CinéCrush pour ce qui est vide.
+ */
+export async function poserAutourDuFilm(formData: FormData) {
+  const { admin } = await adminConnecte();
+  const filmId = Number(formData.get("film_id"));
+  if (Number.isInteger(filmId) && filmId > 0) {
+    const lien = ((formData.get("bande_annonce") as string) ?? "").trim();
+    if (lien && !lecteurBandeAnnonce(lien)) return retour("Ce lien de bande-annonce n'est pas reconnu.");
+    const bio = ((formData.get("bio") as string) ?? "").trim().slice(0, 3000);
+    const maj: Record<string, string | null> = { bande_annonce: lien || null, realisateur_bio: bio || null };
+    const image = formData.get("portrait");
+    if (image instanceof File && image.size > 0) {
+      if (image.size > 10 * 1024 * 1024) return retour("L'image du portrait est trop lourde (10 Mo au plus).");
+      let jpeg: Buffer;
+      try {
+        jpeg = await sharp(Buffer.from(await image.arrayBuffer())).rotate().resize(240, 240, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer();
+      } catch {
+        return retour("Cette image n'a pas pu être lue.");
+      }
+      const chemin = `films/realisateur-${filmId}.jpg`;
+      const { error } = await admin.storage.from("project-media").upload(chemin, jpeg, { contentType: "image/jpeg", upsert: true });
+      if (error) return retour("Le portrait n'a pas pu être enregistré.");
+      maj.realisateur_portrait = chemin;
+    } else if (formData.get("retirer_portrait") === "on") {
+      maj.realisateur_portrait = null;
+    }
+    await admin.from("films_cnc").update(maj).eq("id", filmId);
   }
   rafraichir();
   retour();

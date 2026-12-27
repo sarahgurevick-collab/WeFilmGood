@@ -429,10 +429,7 @@ export default function TambourProjet({
   extras,
   ferme,
   bandeau,
-  incruste = false,
 }: {
-  /** Posée dans une autre page (le CinéCrush, 27/12) : sous son en-tête, pas tout en haut. */
-  incruste?: boolean;
   /** L'image du projet, en fond de toute la scène (adresse signée). */
   image: string | null;
   /** Le titre et la tagline, en haut quand le rouleau tourne. */
@@ -776,7 +773,7 @@ export default function TambourProjet({
   return (
     <section
       ref={scene}
-      className={`${styles.scene} ${incruste ? styles.incruste : ""} ${mood ? styles.clair : ""}`}
+      className={`${styles.scene} ${mood ? styles.clair : ""}`}
       onPointerDown={appui}
       onPointerMove={glisse}
       onPointerUp={lache}

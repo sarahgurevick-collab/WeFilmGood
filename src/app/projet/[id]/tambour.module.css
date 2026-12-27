@@ -1201,23 +1201,3 @@
     overflow: hidden;
   }
 }
-
-/* La roulette posée dans la page CinéCrush (27/12/2026) : sous l'en-tête de
-   la page, donc sans remonter sous la barre du site, et un peu moins haute
-   pour que la suite (vote, avis) se devine. En fin de fichier pour passer
-   après les réglages de .scene, téléphone compris. */
-.incruste {
-  --haut: 18px;
-  --bas: 20px;
-  height: min(100svh, 860px);
-  margin: 8px -32px 36px;
-}
-
-@media (max-width: 720px) {
-  .incruste {
-    --haut: 14px;
-    --bas: 20px;
-    height: min(92svh, 760px);
-    margin: 8px -16px 28px;
-  }
-}
