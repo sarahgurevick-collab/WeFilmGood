@@ -89,3 +89,11 @@ export function projetVitrineDuJour(maintenant = new Date()): string {
  * semaine en cours tout seul : voir `suivreLaSemaine` dans cinecrush/page.tsx.
  */
 export const PROJET_ESSAI_CINECRUSH = PROJETS_VITRINE[0];
+
+/**
+ * Le premier mois du CinéCrush Slate (27/12/2026, Sarah). Les mois d'avant
+ * ne se montrent qu'à l'administration : leurs semaines étaient des essais,
+ * avec de vrais projets dont les auteurs ne savent rien. À corriger si le
+ * lancement glisse.
+ */
+export const PREMIER_MOIS_SLATE = "2027-01";

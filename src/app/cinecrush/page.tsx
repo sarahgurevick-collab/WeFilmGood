@@ -5,6 +5,7 @@ import {
   CINECRUSH_MESSAGE_ATTENTE,
   CINECRUSH_OUVERT,
   CINECRUSH_VISIBLE,
+  PREMIER_MOIS_SLATE,
   PROJET_ESSAI_CINECRUSH,
 } from "@/lib/cinecrush-ouvert";
 import Frise, { type EtapeFrise } from "@/components/Frise";
@@ -26,7 +27,7 @@ import SemaineCinecrush from "./SemaineCinecrush";
 import { photoMiniature } from "@/lib/photo";
 import { lecteurBandeAnnonce } from "@/lib/videopitch";
 import { prenomAvantNom } from "@/lib/nom-realisateur";
-import { QuatreDuMois, ResultatsDuMois, type CaseDuMois, type Resultat } from "./QuatreDuMois";
+import { QuatreDuMois, type CaseDuMois } from "./QuatreDuMois";
 import { moisDe, moisFini, nomDuMois, rangDansLeMois, sansProjet } from "@/lib/cinecrush-mois";
 import { clientCartes, clientProfils, createAdminClient } from "@/lib/supabase/admin";
 
@@ -205,10 +206,9 @@ export default async function CineCrushPage({
           </Link>
         </p>
         {exemple === "mois" ? (
-          <ResultatsDuMois
-            mois={nomDuMois("2027-01")}
-            resultats={[128, 203, 96, 171].map((votes, i) => ({ id: `e${i}`, titre: `Projet ${i + 1}`, votes }))}
-          />
+          <p className={styles.slate}>
+            <Link href="/cinecrush/slate?exemple=1">CinéCrush Slate</Link>
+          </p>
         ) : (
           <section>
             <h2 className={styles.titre}>Projet 3</h2>
@@ -416,30 +416,15 @@ export default async function CineCrushPage({
     }
   }
 
-  // Le dernier mois fini, ses étoiles dévoilées. Un mois sans aucun vote
-  // (avant le 17/12/2026) ne se montre pas.
+  // Le dernier mois fini : son classement est sur le CinéCrush Slate (27/12,
+  // Sarah), où les notes se dévoilent. Ici, seulement le lien. Les mois
+  // d'essai d'avant le premier Slate restent à l'administration.
   const dernierMois = liste.map((c) => moisDe(c.semaine)).find((m) => moisFini(m, dimancheEnCours));
-  let resultats: Resultat[] = [];
-  if (dernierMois) {
-    const { data: comptes } = await supabase.rpc("cinecrush_resultats", { p_mois: `${dernierMois}-01` });
-    const votesDe = new Map(
-      ((comptes ?? []) as { cinecrush_id: string; votes: number }[]).map((v) => [v.cinecrush_id, Number(v.votes)]),
-    );
-    resultats = liste
-      .filter((c) => moisDe(c.semaine) === dernierMois && votesDe.has(c.id))
-      .map((c) => ({
-        id: c.id,
-        titre: c.project!.title,
-        lien: `/projet/${c.project!.id}`,
-        vignette: vignetteDe(c),
-        votes: votesDe.get(c.id)!,
-      }))
-      .reverse();
-    if (!resultats.some((r) => r.votes > 0)) resultats = [];
-  }
   const blocResultats =
-    dernierMois && resultats.length > 0 ? (
-      <ResultatsDuMois mois={nomDuMois(dernierMois)} resultats={resultats} />
+    dernierMois && (estAdmin === true || (CINECRUSH_OUVERT && dernierMois >= PREMIER_MOIS_SLATE)) ? (
+      <p className={styles.slate}>
+        <Link href={`/cinecrush/slate?mois=${dernierMois}`}>CinéCrush Slate — {nomDuMois(dernierMois)}</Link>
+      </p>
     ) : null;
 
   const etapes: EtapeFrise[] = liste.map((c) => {

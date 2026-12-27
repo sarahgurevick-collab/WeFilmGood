@@ -487,3 +487,15 @@
   margin-left: 6px;
   color: var(--fg);
 }
+
+/* Le lien vers le CinéCrush Slate du dernier mois fini (27/12). */
+.slate {
+  margin: 0 0 40px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.slate a {
+  color: var(--fg);
+  text-underline-offset: 5px;
+}

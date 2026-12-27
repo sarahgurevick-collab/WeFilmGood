@@ -1,0 +1,214 @@
+import "server-only";
+import { moisDe, moisFini } from "@/lib/cinecrush-mois";
+import { prenomAvantNom } from "@/lib/nom-realisateur";
+import { nomDuPays } from "@/lib/pays";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/**
+ * Le CinéCrush Slate (27/12/2026, Sarah) : la page de fin de mois. Les quatre
+ * projets du mois classés par note moyenne, une fois la quatrième semaine
+ * finie — jamais avant : les notes restent secrètes pendant le mois.
+ *
+ * Tout est lu par le serveur (clé de service) : un membre ne lit que ses
+ * propres notes dans la base. C'est la page qui choisit ensuite ce qu'elle
+ * montre à qui :
+ *   - sans compte : rang, image, titre, PRÉNOM de l'auteur, note moyenne
+ *     (« la note seule pour le public », « Pas le nom dans un premier temps ») ;
+ *   - membre connecté : en plus, nombre de votes, votes par pays, nombre
+ *     d'avis, long métrage de la semaine.
+ */
+
+export type LigneSlate = {
+  id: string;
+  semaine: string;
+  projetId: string;
+  auteurId: string;
+  titre: string;
+  /** Le prénom seul de l'auteur. */
+  prenom: string | null;
+  vignette: string | null;
+  /** null : personne n'a noté ce projet. */
+  note: number | null;
+  votes: number;
+  avis: number;
+  /** Les votes par pays, du plus nombreux au moins nombreux. */
+  pays: { nom: string; votes: number }[];
+  film: string | null;
+};
+
+export type Slate = {
+  mois: string;
+  lignes: LigneSlate[];
+  /** Les mois finis qui ont un palmarès, du plus ancien au plus récent. */
+  moisFinis: string[];
+};
+
+type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
+
+/** Toutes les lignes d'une lecture : la base n'en rend que mille à la fois. */
+async function toutes<T>(lire: (de: number, a: number) => PromiseLike<{ data: T[] | null }>): Promise<T[]> {
+  const PAQUET = 1000;
+  const lignes: T[] = [];
+  for (let de = 0; ; de += PAQUET) {
+    const { data } = await lire(de, de + PAQUET - 1);
+    lignes.push(...(data ?? []));
+    if (!data || data.length < PAQUET) return lignes;
+  }
+}
+
+async function dimancheEnCours(admin: Admin): Promise<string | null> {
+  const { data } = await admin.rpc("dimanche_de_la_semaine");
+  return typeof data === "string" ? data : null;
+}
+
+/** Les mois finis où un CinéCrush a été programmé. */
+async function moisFinis(admin: Admin, dimanche: string): Promise<string[]> {
+  const { data } = await admin.from("cinecrush").select("semaine").order("semaine", { ascending: true });
+  const mois = new Set(((data ?? []) as { semaine: string }[]).map((c) => moisDe(c.semaine)));
+  return [...mois].filter((m) => moisFini(m, dimanche));
+}
+
+/**
+ * Le Slate d'un mois « AAAA-MM », ou du dernier mois fini si `mois` est vide.
+ * null : pas de mois fini, mois inconnu, ou mois pas encore fini.
+ */
+export async function slateDuMois(mois: string | undefined): Promise<Slate | null> {
+  const admin = createAdminClient();
+  if (!admin) return null;
+  const dimanche = await dimancheEnCours(admin);
+  if (!dimanche) return null;
+  const finis = await moisFinis(admin, dimanche);
+  const choisi = mois ?? finis[finis.length - 1];
+  if (!choisi || !/^\d{4}-\d{2}$/.test(choisi) || !finis.includes(choisi)) return null;
+
+  type Crush = {
+    id: string;
+    semaine: string;
+    project: {
+      id: string;
+      title: string;
+      owner_id: string;
+      files: { storage_path: string; kind: string }[];
+    } | null;
+    film: {
+      titre: string;
+      titre_affiche: string | null;
+      realisateur: string | null;
+      annee_sortie: number | null;
+      annee_agrement: number | null;
+    } | null;
+  };
+  const { data: crushsBruts } = await admin
+    .from("cinecrush")
+    .select(
+      "id, semaine, project:projects(id, title, owner_id, files:project_files(storage_path, kind)), film:films_cnc(titre, titre_affiche, realisateur, annee_sortie, annee_agrement)",
+    )
+    .gte("semaine", `${choisi}-01`)
+    .lte("semaine", `${choisi}-28`)
+    .order("semaine", { ascending: true })
+    .returns<Crush[]>();
+  const crushs = (crushsBruts ?? []).filter((c) => c.project);
+  if (crushs.length === 0) return null;
+  const ids = crushs.map((c) => c.id);
+
+  const [votes, avis, { data: auteurs }, { data: signes }] = await Promise.all([
+    toutes<{ cinecrush_id: string; note: number; profil: { country: string | null } | null }>((de, a) =>
+      admin
+        .from("cinecrush_votes")
+        .select("cinecrush_id, note, profil:profiles(country)")
+        .in("cinecrush_id", ids)
+        .order("cree_le", { ascending: true })
+        .range(de, a)
+        .returns<{ cinecrush_id: string; note: number; profil: { country: string | null } | null }[]>(),
+    ),
+    Promise.all(
+      ids.map((id) =>
+        admin
+          .from("cinecrush_commentaires")
+          .select("id", { count: "exact", head: true })
+          .eq("cinecrush_id", id)
+          .eq("statut", "publie"),
+      ),
+    ),
+    admin
+      .from("profiles")
+      .select("id, first_name, full_name")
+      .in("id", crushs.map((c) => c.project!.owner_id)),
+    admin.storage.from("project-media").createSignedUrls(
+      crushs
+        .map((c) => c.project!.files.find((f) => f.kind === "vignette")?.storage_path)
+        .filter((c): c is string => !!c),
+      60 * 60,
+    ),
+  ]);
+  const prenomDe = new Map(
+    ((auteurs ?? []) as { id: string; first_name: string | null; full_name: string | null }[]).map((p) => [
+      p.id,
+      p.first_name?.trim() || p.full_name?.trim().split(/\s+/)[0] || null,
+    ]),
+  );
+  const urlDe = new Map((signes ?? []).map((s) => [s.path, s.signedUrl]));
+
+  const lignes: LigneSlate[] = crushs.map((c, i) => {
+    const siens = votes.filter((v) => v.cinecrush_id === c.id);
+    const parPays = new Map<string, number>();
+    for (const v of siens) {
+      const code = v.profil?.country?.trim().toUpperCase();
+      if (code) parPays.set(code, (parPays.get(code) ?? 0) + 1);
+    }
+    const chemin = c.project!.files.find((f) => f.kind === "vignette")?.storage_path;
+    const film = c.film
+      ? [
+          c.film.titre_affiche || c.film.titre,
+          [prenomAvantNom(c.film.realisateur), c.film.annee_sortie ?? c.film.annee_agrement].filter(Boolean).join(" · "),
+        ]
+          .filter(Boolean)
+          .join(", ")
+      : null;
+    return {
+      id: c.id,
+      semaine: c.semaine,
+      projetId: c.project!.id,
+      auteurId: c.project!.owner_id,
+      titre: c.project!.title,
+      prenom: prenomDe.get(c.project!.owner_id) ?? null,
+      vignette: chemin ? (urlDe.get(chemin) ?? null) : null,
+      note: siens.length ? siens.reduce((s, v) => s + v.note, 0) / siens.length : null,
+      votes: siens.length,
+      avis: avis[i].count ?? 0,
+      pays: [...parPays]
+        .map(([code, n]) => ({ nom: nomDuPays(code) ?? code, votes: n }))
+        .sort((x, y) => y.votes - x.votes || x.nom.localeCompare(y.nom, "fr")),
+      film,
+    };
+  });
+  // Le classement : la meilleure note d'abord ; à note égale, le plus de
+  // votes ; un projet que personne n'a noté vient en dernier.
+  lignes.sort((x, y) => (y.note ?? -1) - (x.note ?? -1) || y.votes - x.votes || x.semaine.localeCompare(y.semaine));
+  return { mois: choisi, lignes, moisFinis: finis };
+}
+
+/** Un Slate fictif, pour que l'administration voie le rendu avant le lancement. */
+export const SLATE_EXEMPLE: Slate = {
+  mois: "2027-01",
+  moisFinis: ["2026-12", "2027-01"],
+  lignes: [
+    { note: 4.3, votes: 128, avis: 61, pays: [["France", 84], ["Belgique", 21], ["Canada", 12], ["Suisse", 6], ["Maroc", 5]] },
+    { note: 4.0, votes: 104, avis: 49, pays: [["France", 70], ["Suisse", 15], ["Belgique", 11], ["Sénégal", 8]] },
+    { note: 3.4, votes: 97, avis: 42, pays: [["France", 81], ["Canada", 16]] },
+    { note: 3.1, votes: 83, avis: 35, pays: [["France", 83]] },
+  ].map((l, i) => ({
+    id: `exemple-${i}`,
+    semaine: `2027-01-${String(3 + 7 * i).padStart(2, "0")}`,
+    projetId: "",
+    auteurId: "",
+    titre: `Projet ${i + 1}`,
+    prenom: "Prénom",
+    vignette: null,
+    note: l.note,
+    votes: l.votes,
+    avis: l.avis,
+    pays: (l.pays as [string, number][]).map(([nom, votes]) => ({ nom, votes })),
+    film: "Titre du film, Réalisateur · 2015",
+  })),
+};
