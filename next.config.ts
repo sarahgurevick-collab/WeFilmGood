@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "25mb",
     },
+    // src/proxy.ts passe avant chaque page et coupait tout envoi à 10 Mo (sa
+    // limite par défaut) : le formulaire arrivait tronqué et rien n'était
+    // enregistré (27/12, projet « Pardonner »). Un peu plus que 25 Mo, pour
+    // que ce soit la limite du dessus qui refuse, pas une coupure.
+    proxyClientMaxBodySize: "26mb",
   },
   // Les adresses de WFG 1 mènent à leur page ici (13/12/2026).
   async redirects() {

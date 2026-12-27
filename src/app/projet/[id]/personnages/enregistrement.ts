@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { enregistrerUnPersonnage } from "./actions";
 import { contenu } from "./contenu";
 
@@ -32,7 +33,18 @@ export async function enregistrerLesModifies(exclure?: HTMLFormElement): Promise
     if (!f.reportValidity()) return "Le nom du personnage est obligatoire.";
   }
   for (const f of aEnvoyer) {
-    const { erreur } = await enregistrerUnPersonnage(new FormData(f));
+    let erreur: string | undefined;
+    try {
+      ({ erreur } = await enregistrerUnPersonnage(new FormData(f)));
+    } catch (e) {
+      // L'envoi lui-même a échoué (photo trop lourde, connexion coupée) : sans
+      // ceci, le bouton restait sur « Enregistrement… » sans rien dire (27/12).
+      unstable_rethrow(e);
+      const photo = f.querySelector<HTMLInputElement>('input[type="file"][name="photo"]')?.files?.length;
+      erreur = photo
+        ? "Le portrait n'a pas pu être enregistré. Réessaie, ou écris-nous."
+        : "Le personnage n'a pas pu être enregistré. Réessaie, ou écris-nous.";
+    }
     if (erreur) {
       f.scrollIntoView({ behavior: "smooth", block: "start" });
       const nom = f.querySelector<HTMLInputElement>('input[name="name"]')?.value.trim();
