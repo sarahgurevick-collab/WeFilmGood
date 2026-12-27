@@ -105,6 +105,16 @@ export default async function SuiviPage() {
     ["Messages envoyés", s.semaine.messages],
   ];
   const aRetrouver = s.refusees.filter((r) => !r.retrouve_le).length;
+  // La part des nouveaux face aux revenants de WFG 1, parmi les personnes
+  // connectées (27/12, Sarah) : depuis l'ouverture, puis sur 30 jours.
+  const part = (liste: Suivi["nouvelles"]) => {
+    const nouveaux = liste.filter((p) => !p.wfg1).length;
+    const pourcent = liste.length ? Math.round((nouveaux / liste.length) * 100) : 0;
+    return { nouveaux, wfg1: liste.length - nouveaux, pourcent };
+  };
+  const ilYA30Jours = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const partTotale = part(s.nouvelles);
+  const part30 = part(s.nouvelles.filter((p) => new Date(p.premiere).getTime() >= ilYA30Jours));
 
   return (
     <PageShell nav="admin" avantTitre={<NavAdmin />} title="Suivi" theme="clair">
@@ -120,6 +130,14 @@ export default async function SuiviPage() {
       <h2 style={titreBloc}>Nouvelles personnes connectées</h2>
       <p style={precision}>
         {nombre(s.nouvelles.length)} depuis l&apos;ouverture · {nombre(s.nouvelles_30)} depuis 30 jours
+      </p>
+      <p style={precision}>
+        Depuis l&apos;ouverture : {partTotale.pourcent} % nouveaux ({nombre(partTotale.nouveaux)}) ·{" "}
+        {100 - partTotale.pourcent} % WFG 1 ({nombre(partTotale.wfg1)})
+      </p>
+      <p style={precision}>
+        Depuis 30 jours : {part30.pourcent} % nouveaux ({nombre(part30.nouveaux)}) · {100 - part30.pourcent} % WFG 1 (
+        {nombre(part30.wfg1)})
       </p>
       <table className={styles.table}>
         <thead>
