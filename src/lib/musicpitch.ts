@@ -69,7 +69,10 @@ export async function peutDeposerMusicPitch(
     .eq("profile_id", userId)
     .eq("project_id", projet.id)
     .maybeSingle();
-  return ouverture ? { projet } : null;
+  if (ouverture) return { projet };
+  // Les sélections ouvertes à tous les talents (27/12, 0512).
+  const { data: ouvertATous } = await supabase.rpc("projet_ouvert_a_tous", { p_project_id: projet.id });
+  return ouvertATous === true ? { projet } : null;
 }
 
 /** Le dernier dépôt de cette personne pour ce projet (le plus récent d'abord). */

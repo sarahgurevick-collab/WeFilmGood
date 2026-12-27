@@ -122,12 +122,14 @@ export async function peutDeposerComedyPitch(
   const { cinecrush, accepte } = await projetAccepte(admin, projet);
   if (!accepte || !assezDecrit(personnage.biography, cinecrush)) return null;
 
-  const [comedien, { data: ouverture }] = await Promise.all([
+  // « ouvertATous » : les sélections ouvertes à tous les talents (27/12, 0512).
+  const [comedien, { data: ouverture }, { data: ouvertATous }] = await Promise.all([
     aCocheLeMetier(admin, userId, "comedien"),
     supabase.from("gravity_ouvertures").select("project_id").eq("profile_id", userId).eq("project_id", projet.id).maybeSingle(),
+    supabase.rpc("projet_ouvert_a_tous", { p_project_id: projet.id }),
   ]);
   if (!comedien) return null;
-  return cinecrush || ouverture ? acces : null;
+  return cinecrush || ouverture || ouvertATous === true ? acces : null;
 }
 
 /**

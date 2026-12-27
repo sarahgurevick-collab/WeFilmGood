@@ -797,7 +797,11 @@ export default function TambourProjet({
         </div>
       ))}
       <div className={styles.voile} />
-      {!sansTitre && <Bandeau valeur={bandeau ?? null} grand />}
+      {!sansTitre && (
+        <div className={styles.coin}>
+          <Bandeau valeur={bandeau ?? null} />
+        </div>
+      )}
 
       <div className={styles.vue} style={{ "--ech": echelle } as CSSProperties}>
           {mood && moodboard.length > 1 && (

@@ -402,8 +402,16 @@ export default async function FicheProjet({
     user && adherent === true && !chezSoi && !ouverture
       ? await supabase.rpc("match_ouvert_pour_moi", { p_project_id: id })
       : { data: false };
-  const restreint = !chezSoi && !ouverture && !(reglesComedy.cinecrush && adherent === true) && matchOuvert !== true;
-  if (!chezSoi && !ouverture && adherent !== true && !reglesComedy.cinecrush && !pourCinecrush) {
+  // Les sélections ouvertes (27/12, Sarah : PCDV 2027 et Clermont 2027,
+  // « tout est ouvert, la messagerie aussi ») : comme un projet ouvert avec
+  // un soleil, pour tous les talents. La liste est en base
+  // (selections_ouvertes, 0512), qui applique la même règle.
+  const { data: ouvertATousBrut } = user
+    ? await supabase.rpc("projet_ouvert_a_tous", { p_project_id: id })
+    : { data: false };
+  const ouvertATous = ouvertATousBrut === true;
+  const restreint = !chezSoi && !ouverture && !ouvertATous && !(reglesComedy.cinecrush && adherent === true) && matchOuvert !== true;
+  if (!chezSoi && !ouverture && adherent !== true && !reglesComedy.cinecrush && !pourCinecrush && !ouvertATous) {
     return <FicheFermee supabase={supabase} projetId={project.id} />;
   }
   // Sur la page CinéCrush, l'équipe n'est pas voilée (27/12) : nom, photo et
@@ -415,7 +423,8 @@ export default async function FicheProjet({
   let nbSoleils = 0;
   if (user && !chezSoi) {
     if (ouverture) gravity = { etat: "ouvert", le: ouverture.ouvert_le };
-    else {
+    // Ouvert à tous : pas de bouton, un soleil y serait dépensé pour rien.
+    else if (!ouvertATous) {
       // Le soleil du jour d'abord (adhérent), puis le Pack Soleils (16/11).
       const [{ data: dispo }, { data: restants }] = await Promise.all([
         adherent === true ? supabase.rpc("gravity_du_jour_disponible") : Promise.resolve({ data: false }),
@@ -476,7 +485,7 @@ export default async function FicheProjet({
   const comedyDuProjet = voitComedyPitchs && user ? await comedypitchsDuProjet(project.id, user.id) : [];
   const comedyEnLigne = comedyFermeSansAdhesion ? [] : comedyDuProjet;
   let comedienPeutDeposer = false;
-  if (user && service && reglesComedy.accepte && (ouverture || reglesComedy.cinecrush)) {
+  if (user && service && reglesComedy.accepte && (ouverture || ouvertATous || reglesComedy.cinecrush)) {
     // Seulement qui a coché le métier « Comédien » (règle rétablie le 24/11, Sarah).
     comedienPeutDeposer = await aCocheLeMetier(service, user.id, "comedien");
   }
@@ -635,7 +644,7 @@ export default async function FicheProjet({
   // aux membres adhérents, au porteur et à l'administration — la base fait
   // respecter la règle (0321).
   const { data: filmsProchesBruts } =
-    isOwner || estAdmin === true || adherent === true
+    isOwner || estAdmin === true || adherent === true || ouvertATous
       ? await supabase.rpc("films_proches_de_la_fiche", { p_project: id })
       : { data: null };
   let filmsSansAffiche = (filmsProchesBruts ?? []) as { titre: string; annee: number | null; realisateur: string | null }[];

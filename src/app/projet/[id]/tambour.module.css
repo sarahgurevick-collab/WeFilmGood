@@ -109,6 +109,24 @@
   opacity: 0.3;
 }
 
+/* Le coin du ruban (27/12, Sarah : « un souci avec l'affichage ») : sous la
+   barre du site, qui coupait « Sélectionné » en deux. Le ruban y est à la
+   taille des cartes : le grand passerait sur le texte. */
+.coin {
+  position: absolute;
+  z-index: 3;
+  top: 60px;
+  left: 0;
+  width: 160px;
+  height: 160px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.coin > span {
+  letter-spacing: 0.18em;
+}
+
 /* ---------- Le titre, ce qui arrive au-dessus du rouleau, le rouleau ---------- */
 .vue {
   position: absolute;
@@ -1173,6 +1191,11 @@
     --haut: 30px;
     --bas: calc(70px + env(safe-area-inset-bottom));
     margin: calc(-40px - var(--haut-bandeau, 0px)) -16px 32px;
+  }
+
+  /* Sur téléphone, la barre est en bas : le ruban remonte dans le coin. */
+  .coin {
+    top: 0;
   }
 
   .reperes {

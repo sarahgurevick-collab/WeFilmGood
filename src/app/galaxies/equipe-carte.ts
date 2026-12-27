@@ -57,11 +57,14 @@ export async function lectureRestreinte(
   userId: string | null | undefined,
 ): Promise<(projetId: string) => boolean> {
   if (!userId) return () => true;
-  const [{ data: admin }, { data: ouverts }] = await Promise.all([
+  const [{ data: admin }, { data: ouverts }, { data: aTous }] = await Promise.all([
     supabase.rpc("is_admin"),
     supabase.from("gravity_ouvertures").select("project_id").eq("profile_id", userId),
+    // Les sélections ouvertes à tous les talents (27/12, 0512).
+    supabase.rpc("projets_ouverts_a_tous"),
   ]);
   if (admin === true) return () => false;
   const ids = new Set(((ouverts ?? []) as { project_id: string }[]).map((o) => o.project_id));
+  for (const id of (aTous ?? []) as string[]) ids.add(id);
   return (projetId) => !ids.has(projetId);
 }
