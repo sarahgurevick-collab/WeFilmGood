@@ -417,8 +417,11 @@ export default async function Tableau({
             <p className={styles.coupBadge}>Coup de cœur du mois · Rang #1 (vote du public)</p>
           )}
           {premier.etat === "encours" ? (
-            <Link href="/cinecrush/semaine" aria-hidden="true" tabIndex={-1}>
+            // Le projet de la semaine s'ouvre comme une vidéo (29/12, Sarah : « je
+            // devrais voir un bouton play et les étoiles ») : la page de vote.
+            <Link href="/cinecrush/semaine" className={styles.coupEcran} aria-hidden="true" tabIndex={-1}>
               {image(premier, styles.coupImage)}
+              <span className={styles.coupPlay}>▶</span>
             </Link>
           ) : (
             image(premier, styles.coupImage)
@@ -436,6 +439,11 @@ export default async function Tableau({
             </p>
           )}
           {vivant && membre && enCoursDit(premier) && <p className={styles.pastille}>{enCoursDit(premier)}</p>}
+          {premier.etat === "encours" && (
+            <Link href="/cinecrush/semaine" className={styles.coupEtoiles} aria-label="Donner ma note">
+              ☆☆☆☆☆
+            </Link>
+          )}
           {premier.etat === "encours" && (
             <Link href="/cinecrush/semaine" className={styles.voter}>
               {premier.aFilm ? "Valide ton vote & découvre le film surprise" : "Valide ton vote"}
