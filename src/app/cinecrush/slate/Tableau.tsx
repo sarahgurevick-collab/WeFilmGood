@@ -423,8 +423,9 @@ export default async function Tableau({
           {premier.note !== null && (
             <p className={styles.pastille}>
               <Etoiles note={premier.note} /> {noteDite(premier.note)} / 5
-              {membre && ` · ${votesDits(premier.votes)}`}
-              {membre && premier.pays.length > 0 && ` · ${premier.pays.length} pays`}
+              {/* Le mois terminé, le nombre de votes et de pays se montre à tous (29/12, Sarah : « Montre-les dès le premier palmarès »). */}
+              {` · ${votesDits(premier.votes)}`}
+              {premier.pays.length > 0 && ` · ${premier.pays.length} pays`}
             </p>
           )}
           {vivant && membre && enCoursDit(premier) && <p className={styles.pastille}>{enCoursDit(premier)}</p>}
@@ -470,7 +471,8 @@ export default async function Tableau({
                 <p className={styles.rang}>
                   #{i + 2}
                   {l.note !== null && ` · ${noteDite(l.note)} ★`}
-                  {membre && ` · ${votesDits(l.votes)}`}
+                  {` · ${votesDits(l.votes)}`}
+                  {!membre && l.pays.length > 0 && ` · ${l.pays.length} pays`}
                 </p>
               )}
               <div className={styles.carteCorps}>
