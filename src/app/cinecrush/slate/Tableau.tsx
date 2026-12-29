@@ -230,6 +230,12 @@ export default async function Tableau({
   } = await supabase.auth.getUser();
   const { data: administre } = user ? await supabase.rpc("is_admin") : { data: false };
   const estAdmin = administre === true;
+  // Un CinéFan n'écrit pas à l'auteur depuis le tableau (29/12, Sarah : « Oui,
+  // retire-le ») : il donne son avis en public, sous le CinéCrush.
+  const { data: moi } = user
+    ? await clientProfils(supabase).from("profiles").select("category").eq("id", user.id).maybeSingle<{ category: string | null }>()
+    : { data: null };
+  const cinefan = moi?.category === "cinephile";
 
   // Avant le lancement : le palmarès d'un mois fini est à l'administration
   // seule ; le mois en cours se montre à tous, avec le seul faux projet d'essai
@@ -308,7 +314,7 @@ export default async function Tableau({
     return src ? <img src={src} alt="" className={className} /> : <span className={className} aria-hidden="true" />;
   };
   const contacter = (l: LigneSlate, large = false) => {
-    if (l.etat === "avenir") return null;
+    if (l.etat === "avenir" || cinefan) return null;
     const classe = `${styles.contacter} ${large ? styles.contacterLarge : ""}`;
     if (fictif) return <span className={classe}>Contacter l&apos;auteur</span>;
     if (l.auteurId === user?.id) return null;
