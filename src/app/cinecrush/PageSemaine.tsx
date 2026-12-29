@@ -7,6 +7,7 @@ import {
   CINECRUSH_VISIBLE,
   PREMIER_MOIS_SLATE,
   PROJET_ESSAI_CINECRUSH,
+  IMAGES_STORYPITCH_ESSAI,
 } from "@/lib/cinecrush-ouvert";
 import Frise, { type EtapeFrise } from "@/components/Frise";
 import CaseEmailAvion from "@/components/CaseEmailAvion";
@@ -339,6 +340,12 @@ export default async function CineCrushPage({
           .maybeSingle<{ avatar_url: string | null }>(),
       ])
     : [{ data: null }, { data: null }];
+  // Un faux projet d'essai sans vidéo montre une image dans l'écran (29/12, Sarah).
+  const cheminImage =
+    enCours && !videopitch?.videopitch_fr && !videopitch?.videopitch_en ? IMAGES_STORYPITCH_ESSAI[enCours.project!.id] : undefined;
+  const imageStoryPitch = cheminImage
+    ? ((await createAdminClient()?.storage.from("project-media").createSignedUrl(cheminImage, 60 * 60))?.data?.signedUrl ?? null)
+    : null;
 
   const { data: avisBruts } = enCours
     ? await supabase
@@ -506,6 +513,7 @@ export default async function CineCrushPage({
           <Chrono finMs={finMs} />
           {/* Un seul lecteur, la note sur 5, le film offert (27/12, maquette de Sarah). */}
           <SemaineCinecrush
+            image={imageStoryPitch}
             cinecrushId={enCours.id}
             titre={enCours.project!.title}
             storypitch={{ fr: videopitch?.videopitch_fr ?? null, en: videopitch?.videopitch_en ?? null }}

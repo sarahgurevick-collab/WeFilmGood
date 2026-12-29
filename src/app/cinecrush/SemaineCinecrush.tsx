@@ -39,7 +39,10 @@ export default function SemaineCinecrush({
   peutVoter,
   debloque,
   film,
+  image = null,
 }: {
+  /** Faux projet d'essai sans vidéo : l'image qui tient lieu de StoryPitch dans l'écran. */
+  image?: string | null;
   cinecrushId: string;
   titre: string;
   storypitch: { fr: string | null; en: string | null };
@@ -123,6 +126,22 @@ export default function SemaineCinecrush({
 
   return (
     <div className={styles.semaine}>
+      {!adresse && image && (
+        <div className={styles.ecran}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image} alt="" className={styles.ecranFlou} />
+          <span className={styles.surEcran}>StoryPitch de l&apos;auteur (2 min)</span>
+          {auteur.nom && (
+            <span className={styles.auteur}>
+              {auteur.photo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={auteur.photo} alt="" />
+              )}
+              <b>{auteur.nom}</b>
+            </span>
+          )}
+        </div>
+      )}
       {adresse && (
         <div className={styles.ecran}>
           <iframe
