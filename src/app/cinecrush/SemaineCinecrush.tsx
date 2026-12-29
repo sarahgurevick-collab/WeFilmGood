@@ -110,7 +110,10 @@ export default function SemaineCinecrush({
 
   const adresse =
     ecran === "film" && film?.vimeo
-      ? `${VIMEO}/video/${film.vimeo}`
+      ? // Le film d'essai peut être sur YouTube (0515, « yt: » + son numéro).
+        film.vimeo.startsWith("yt:")
+        ? `https://www.youtube-nocookie.com/embed/${film.vimeo.slice(3)}?rel=0`
+        : `${VIMEO}/video/${film.vimeo}`
       : ecran === "bandeAnnonce" && film?.bandeAnnonce
         ? film.bandeAnnonce
         : idStoryPitch

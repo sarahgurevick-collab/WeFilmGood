@@ -212,7 +212,13 @@ export default async function CineCrushAdminPage({
                         <input
                           type="text"
                           name="vimeo"
-                          defaultValue={s.film.video_vimeo ? `https://vimeo.com/${s.film.video_vimeo.replace("?h=", "/")}` : ""}
+                          defaultValue={
+                            !s.film.video_vimeo
+                              ? ""
+                              : s.film.video_vimeo.startsWith("yt:")
+                                ? `https://www.youtube.com/watch?v=${s.film.video_vimeo.slice(3)}`
+                                : `https://vimeo.com/${s.film.video_vimeo.replace("?h=", "/")}`
+                          }
                           placeholder="Lien Vimeo du film"
                           aria-label="Lien Vimeo du film"
                         />
