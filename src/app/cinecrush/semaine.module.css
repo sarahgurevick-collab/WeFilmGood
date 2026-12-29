@@ -398,15 +398,37 @@ a.carte:hover {
   object-fit: cover;
 }
 
-.rejoindre {
+.panneau {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(86%, 380px);
+  padding: 22px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 18px;
+  background: rgba(40, 40, 44, 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  text-align: center;
+}
+
+.panneau p {
+  margin: 0;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.rejoindre {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: 0 26px;
+  min-height: 44px;
+  padding: 0 24px;
   border-radius: 999px;
   background: #f2c230;
   color: #2b2000;
@@ -436,18 +458,115 @@ a.carte:hover {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-left: auto;
   padding: 0 22px;
   border-radius: 999px;
   background: #f2c230;
   color: #2b2000;
   font-weight: 800;
   text-decoration: none;
+  text-align: center;
 }
 
-@media (max-width: 720px) {
-  .validerVitrine {
-    margin-left: 0;
+.validerVitrine:hover {
+  background: #ffd75a;
+}
+
+/* La barre au liseré doré : film surprise, étoiles, vote. */
+.barreVitrine {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 18px 32px;
+  padding: 18px 20px;
+  border: 1px solid rgba(242, 194, 48, 0.6);
+  border-radius: 18px;
+  background: #15151a;
+}
+
+.barreSansFilm {
+  grid-template-columns: 1fr auto;
+}
+
+.surprise {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.surpriseAffiche {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 52px;
+  height: 76px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 60%, #6b3d12, #1b1b20 75%);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.surpriseTexte {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.surpriseTexte b {
+  font-size: 18px;
+}
+
+.surpriseTexte span {
+  color: #a9a9b2;
+  font-size: 15px;
+}
+
+.barreNote {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.barreVote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.barreVote .noteSous {
+  margin: 0;
+}
+
+@media (max-width: 820px) {
+  .barreVitrine,
+  .barreSansFilm {
+    grid-template-columns: 1fr;
+  }
+
+  .barreVote {
+    align-items: stretch;
+  }
+
+  .barreVote .validerVitrine {
+    justify-content: center;
+  }
+
+  .barreVote .noteSous {
+    text-align: center;
+  }
+
+  .panneau {
+    gap: 8px;
+    padding: 14px 14px;
+  }
+
+  .panneau p {
+    font-size: 15px;
   }
 }
 

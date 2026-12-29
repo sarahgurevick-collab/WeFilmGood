@@ -11,7 +11,12 @@ import styles from "./semaine.module.css";
  * membre, mais l'écran du StoryPitch et les visages des personnages sont
  * floutés, les étoiles et le film offert sont fermés, les avis se lisent sans
  * pouvoir en écrire. Tout ce qui se clique mène à la case d'inscription.
- * Aucun libellé nouveau : ce sont ceux de la page des membres.
+ *
+ * Image fournie par Sarah le 29/12 (« Voici une amélioration que j'aimerais ») :
+ * un panneau au cadenas sur l'écran flouté (« Connecte-toi pour découvrir cette
+ * histoire », « Se connecter ») et une seule barre au liseré doré qui réunit le
+ * film (« Film surprise · Offert après ton vote », affiche et titre cachés),
+ * les étoiles et le bouton du vote. Ces libellés viennent de son image.
  */
 
 const dateCourte = (iso: string) =>
@@ -78,42 +83,44 @@ export default function VitrineCinecrush({
               <b>{vitrine.prenomAuteur}</b>
             </span>
           )}
-          <a href={rejoindre} className={styles.rejoindre}>
-            {libelle}
-          </a>
+          <div className={styles.panneau}>
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#f2c230" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+              <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+              <path d="M12 14.5v2.2" />
+            </svg>
+            <p>Connecte-toi pour découvrir cette histoire</p>
+            <a href={rejoindre} className={styles.rejoindre}>
+              {libelle}
+            </a>
+          </div>
         </div>
 
-        <div className={styles.note}>
-          <div className={styles.noteLigne}>
+        <div className={`${styles.barreVitrine} ${vitrine.film ? "" : styles.barreSansFilm}`}>
+          {vitrine.film && (
+            <a href={rejoindre} className={styles.surprise}>
+              <span className={styles.surpriseAffiche} aria-hidden="true">
+                ?
+              </span>
+              <span className={styles.surpriseTexte}>
+                <b>Film surprise</b>
+                <span>Offert après ton vote</span>
+              </span>
+            </a>
+          )}
+          <div className={styles.barreNote}>
             <span className={styles.noteQuestion}>Ton avis sur ce projet :</span>
             <a href={rejoindre} className={styles.etoilesVitrine} aria-label={libelle}>
               ★★★★★
             </a>
+          </div>
+          <div className={styles.barreVote}>
             <a href={rejoindre} className={styles.validerVitrine}>
               {vitrine.film ? "Valider mon vote & débloquer le film" : "Valider mon vote"}
             </a>
+            <p className={styles.noteSous}>Révélation des votes en fin de mois · Par équité</p>
           </div>
-          <p className={styles.noteSous}>Révélation des votes en fin de mois · Par équité</p>
         </div>
-
-        {vitrine.film && (
-          <div className={styles.film}>
-            <div className={styles.filmLigne}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${images}?quoi=film`} alt="" className={styles.filmAffiche} />
-              <div className={styles.filmTexte}>
-                <b>{vitrine.film.titre}</b>
-                <span>{[prenomAvantNom(vitrine.film.realisateur), vitrine.film.annee].filter(Boolean).join(" · ")}</span>
-              </div>
-              <div className={styles.filmBoutons}>
-                <a href={rejoindre} className={styles.verrou}>
-                  Film offert (Débloqué après ton vote)
-                </a>
-              </div>
-            </div>
-            <p className={styles.filmSous}>Long métrage complet · Cadeau aux votants</p>
-          </div>
-        )}
       </div>
 
       {vitrine.personnages.length > 0 && (

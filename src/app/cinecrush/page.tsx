@@ -136,7 +136,7 @@ export default async function CineCrushPage({
           {/* La page unique (27/12, Sarah) : les arcs du récapitulatif et la
               case « Rejoins les CinéFans » sont ce que le visiteur voit. */}
           {avecArcs && <Recapitulatif avantLancement exemple={apercuLancement && exemple === "1"} />}
-          {vitrine && <VitrineCinecrush vitrine={vitrine} rejoindre="#rejoindre" libelle="Rejoins les CinéFans" />}
+          {vitrine && <VitrineCinecrush vitrine={vitrine} rejoindre="#rejoindre" libelle="Se connecter" />}
           {/* Un visiteur laisse son adresse ici aussi (17/12, Sarah), comme
               côté CinéFan de l'accueil. L'administration la voit avec ?apercu=1. */}
           {!avecArcs && (!user || apercu === "1") && <span id="rejoindre" />}
@@ -177,7 +177,7 @@ export default async function CineCrushPage({
         {await (async () => {
           const vitrine = await vitrineDeLaSemaine();
           return vitrine ? (
-            <VitrineCinecrush vitrine={vitrine} rejoindre="/connexion?next=/cinecrush" libelle="Rejoins les CinéFans" />
+            <VitrineCinecrush vitrine={vitrine} rejoindre="/connexion?next=/cinecrush" libelle="Se connecter" />
           ) : null;
         })()}
         <p className={formStyles.hint}>
