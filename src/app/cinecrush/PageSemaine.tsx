@@ -227,7 +227,7 @@ export default async function CineCrushPage({
         </p>
         {exemple === "mois" ? (
           <p className={styles.slate}>
-            <Link href="/cinecrush/slate?exemple=1">CinéCrush Slate</Link>
+            <Link href="/cinecrush/slate?exemple=1">CinéCrush Line-up</Link>
           </p>
         ) : (
           <section>
@@ -446,14 +446,14 @@ export default async function CineCrushPage({
     }
   }
 
-  // Le dernier mois fini : son classement est sur le CinéCrush Slate (27/12,
+  // Le dernier mois fini : son classement est sur le CinéCrush Line-up (27/12,
   // Sarah), où les notes se dévoilent. Ici, seulement le lien. Les mois
   // d'essai d'avant le premier Slate restent à l'administration.
   const dernierMois = liste.map((c) => moisDe(c.semaine)).find((m) => moisFini(m, dimancheEnCours));
   const blocResultats =
     dernierMois && (estAdmin === true || (CINECRUSH_OUVERT && dernierMois >= PREMIER_MOIS_SLATE)) ? (
       <p className={styles.slate}>
-        <Link href={`/cinecrush?mois=${dernierMois}`}>CinéCrush Slate — {nomDuMois(dernierMois)}</Link>
+        <Link href={`/cinecrush?mois=${dernierMois}`}>CinéCrush Line-up — {nomDuMois(dernierMois)}</Link>
       </p>
     ) : null;
 

@@ -16,7 +16,7 @@ import styles from "./slate.module.css";
 
 
 /**
- * Le CinéCrush Slate (27/12/2026, maquette et décisions de Sarah) : la page
+ * Le CinéCrush Line-up (27/12/2026, maquette et décisions de Sarah) : la page
  * de fin de mois. Les quatre projets du mois classés par note moyenne, un
  * mois par page, une fois la quatrième semaine finie.
  *
@@ -374,7 +374,7 @@ export default async function Tableau({
       )}
       <div className={styles.barre}>
         <span className={styles.marque}>
-          <i>Slate · Sélection officielle</i>
+          <i>Line-up · Sélection officielle</i>
         </span>
         <span className={styles.lesMois}>
           {avant && !fictif && (
@@ -389,7 +389,7 @@ export default async function Tableau({
             </Link>
           )}
         </span>
-        <Partager chemin={ici} titre={`CinéCrush Slate — ${nomDuMois(slate.mois)}`} />
+        <Partager chemin={ici} titre={`CinéCrush Line-up — ${nomDuMois(slate.mois)}`} />
       </div>
 
       {premier && (
