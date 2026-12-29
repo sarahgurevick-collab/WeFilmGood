@@ -71,7 +71,7 @@ export const CINECRUSH_MESSAGE_ATTENTE = [
  */
 export const PROJETS_VITRINE = [
   "52e620b7-7629-4101-be6d-07ff68bffe71", // COMING SOON! (Nicolas)
-  "25945b16-8c74-4b99-a40b-476bd40246fd", // CANEVAS (Sarah)
+  "25945b16-8c74-4b99-a40b-476bd40246fd", // CANEVAS (Nicolas, nicolas@swellfilms.fr depuis le 29/12)
   "51b28faa-8971-484c-aac9-a58461533a9f", // FACTICE (Sarah)
 ];
 
