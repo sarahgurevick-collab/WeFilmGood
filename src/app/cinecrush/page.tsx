@@ -390,13 +390,15 @@ export default async function CineCrushPage({
   // Le film cadeau (27/12, Sarah : « Il faut avoir vu le storypitch ET avoir
   // voté pour débloquer le film ») : c'est le serveur qui décide, la vidéo du
   // film ne part pas vers la page avant. Un projet sans StoryPitch ne peut
-  // pas l'exiger ; l'auteur du projet et l'administration voient le film.
+  // pas l'exiger ; l'auteur du projet, qui ne vote pas pour lui-même, voit le
+  // film. L'administration vote comme tout le monde (29/12/2026, Sarah :
+  // « Oui, comme tous ») : elle voit ainsi la page d'un membre.
   const { data: storypitchVu } = enCours
     ? await supabase.from("cinecrush_storypitch_vus").select("vu_le").eq("cinecrush_id", enCours.id).maybeSingle()
     : { data: null };
   const aStoryPitch = Boolean(videopitch?.videopitch_fr || videopitch?.videopitch_en);
   const filmDebloque =
-    estAdmin === true || estLeMien === true || (!!monVote && (!!storypitchVu || !aStoryPitch));
+    estLeMien === true || (!!monVote && (!!storypitchVu || !aStoryPitch));
 
   // Les quatre du mois en cours, sans nombre. Ce qui vient reste une surprise.
   const casesDuMois: CaseDuMois[] = [];
