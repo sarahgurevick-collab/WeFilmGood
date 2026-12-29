@@ -32,7 +32,7 @@ export type LigneSlate = {
   votes: number;
   avis: number;
   /** Les votes par pays, du plus nombreux au moins nombreux. */
-  pays: { nom: string; votes: number }[];
+  pays: { nom: string; votes: number; /** Le code à deux lettres, pour le drapeau. */ code: string | null; /** La note moyenne donnée depuis ce pays. */ note: number }[];
   film: string | null;
 };
 
@@ -151,10 +151,12 @@ export async function slateDuMois(mois: string | undefined): Promise<Slate | nul
 
   const lignes: LigneSlate[] = crushs.map((c, i) => {
     const siens = votes.filter((v) => v.cinecrush_id === c.id);
-    const parPays = new Map<string, number>();
+    const parPays = new Map<string, { votes: number; somme: number }>();
     for (const v of siens) {
       const code = v.profil?.country?.trim().toUpperCase();
-      if (code) parPays.set(code, (parPays.get(code) ?? 0) + 1);
+      if (!code) continue;
+      const d = parPays.get(code) ?? { votes: 0, somme: 0 };
+      parPays.set(code, { votes: d.votes + 1, somme: d.somme + v.note });
     }
     const chemin = c.project!.files.find((f) => f.kind === "vignette")?.storage_path;
     const film = c.film
@@ -177,7 +179,7 @@ export async function slateDuMois(mois: string | undefined): Promise<Slate | nul
       votes: siens.length,
       avis: avis[i].count ?? 0,
       pays: [...parPays]
-        .map(([code, n]) => ({ nom: nomDuPays(code) ?? code, votes: n }))
+        .map(([code, d]) => ({ nom: nomDuPays(code) ?? code, votes: d.votes, code: code.length === 2 ? code : null, note: d.somme / d.votes }))
         .sort((x, y) => y.votes - x.votes || x.nom.localeCompare(y.nom, "fr")),
       film,
     };
@@ -193,10 +195,10 @@ export const SLATE_EXEMPLE: Slate = {
   mois: "2027-01",
   moisFinis: ["2026-12", "2027-01"],
   lignes: [
-    { note: 4.3, votes: 128, avis: 61, pays: [["France", 84], ["Belgique", 21], ["Canada", 12], ["Suisse", 6], ["Maroc", 5]] },
-    { note: 4.0, votes: 104, avis: 49, pays: [["France", 70], ["Suisse", 15], ["Belgique", 11], ["Sénégal", 8]] },
-    { note: 3.4, votes: 97, avis: 42, pays: [["France", 81], ["Canada", 16]] },
-    { note: 3.1, votes: 83, avis: 35, pays: [["France", 83]] },
+    { note: 4.3, votes: 128, avis: 61, pays: [["FR", 84, 4.4], ["BE", 21, 4.1], ["CA", 12, 4.2], ["CH", 6, 3.9], ["MA", 5, 4.0]] },
+    { note: 4.0, votes: 104, avis: 49, pays: [["FR", 70, 4.0], ["CH", 15, 4.1], ["BE", 11, 3.8], ["SN", 8, 4.2]] },
+    { note: 3.4, votes: 97, avis: 42, pays: [["FR", 81, 3.4], ["CA", 16, 3.5]] },
+    { note: 3.1, votes: 83, avis: 35, pays: [["FR", 83, 3.1]] },
   ].map((l, i) => ({
     id: `exemple-${i}`,
     semaine: `2027-01-${String(3 + 7 * i).padStart(2, "0")}`,
@@ -208,7 +210,7 @@ export const SLATE_EXEMPLE: Slate = {
     note: l.note,
     votes: l.votes,
     avis: l.avis,
-    pays: (l.pays as [string, number][]).map(([nom, votes]) => ({ nom, votes })),
+    pays: (l.pays as [string, number, number][]).map(([code, votes, note]) => ({ nom: nomDuPays(code) ?? code, votes, code, note })),
     film: "Titre du film, Réalisateur · 2015",
   })),
 };

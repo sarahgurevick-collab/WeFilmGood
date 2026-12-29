@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { filmsCitesReconnus } from "@/lib/affiches-films";
+import { moisDe, moisFini } from "@/lib/cinecrush-mois";
 import { CINECRUSH_OUVERT, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
 import { cheminDeLaPhoto, lirePhoto } from "@/lib/photo";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -292,4 +293,30 @@ export async function auteurFloute(): Promise<Buffer | null> {
 export async function reperesDeLaSemaine(): Promise<{ projet: string; film: number | null } | null> {
   const trouve = await ligneDeLaSemaine();
   return trouve ? { projet: trouve.ligne.project_id, film: trouve.ligne.film_id } : null;
+}
+
+/**
+ * L'image d'un projet du CinéCrush Slate, floutée pour le visiteur sans compte
+ * (29/12/2026, Sarah : « Pour un talent qui n'est pas connecté, les 4 images
+ * sont floutées »). Seulement pour un CinéCrush dont le mois est fini : le
+ * Slate ne montre rien d'autre. Rend aussi le mois, que la route contrôle.
+ */
+export async function imageDuSlateFloutee(cinecrushId: string): Promise<{ image: Buffer; mois: string } | null> {
+  const admin = createAdminClient();
+  if (!admin) return null;
+  const [{ data: dimanche }, { data: ligne }] = await Promise.all([
+    admin.rpc("dimanche_de_la_semaine"),
+    admin.from("cinecrush").select("semaine, project_id").eq("id", cinecrushId).maybeSingle<{ semaine: string; project_id: string }>(),
+  ]);
+  if (typeof dimanche !== "string" || !ligne) return null;
+  const mois = moisDe(ligne.semaine);
+  if (!moisFini(mois, dimanche)) return null;
+  const { data: fichiers } = await admin.from("project_files").select("storage_path").eq("project_id", ligne.project_id).eq("kind", "vignette").limit(1);
+  const chemin = (fichiers?.[0] as { storage_path: string } | undefined)?.storage_path;
+  if (!chemin) return null;
+  const image = await gardee(`slate1:${chemin}`, async () => {
+    const { data } = await admin.storage.from("project-media").download(chemin);
+    return data ? flouter(Buffer.from(await data.arrayBuffer()), 640, 360, 40) : null;
+  });
+  return image ? { image, mois } : null;
 }

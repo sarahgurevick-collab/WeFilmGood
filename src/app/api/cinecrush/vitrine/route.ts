@@ -1,6 +1,8 @@
 import { afficheDuFilm, filmsCitesReconnus } from "@/lib/affiches-films";
-import { auteurFloute, ecranFloute, personnageFloute, reperesDeLaSemaine } from "@/lib/cinecrush-visiteur";
+import { CINECRUSH_OUVERT, PREMIER_MOIS_SLATE } from "@/lib/cinecrush-ouvert";
+import { auteurFloute, ecranFloute, imageDuSlateFloutee, personnageFloute, reperesDeLaSemaine } from "@/lib/cinecrush-visiteur";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 /**
  * Les images de la page CinéCrush du visiteur sans compte (29/12/2026,
@@ -19,6 +21,20 @@ export async function GET(request: Request) {
   else if (quoi === "perso") {
     const id = params.get("id") ?? "";
     if (/^[0-9a-f-]{36}$/i.test(id)) image = await personnageFloute(id);
+  } else if (quoi === "slate") {
+    // L'image floutée d'un projet du Slate : comme la page, ouverte à tous
+    // après le lancement et à partir du premier mois, sinon à l'administration.
+    const id = params.get("id") ?? "";
+    const trouvee = /^[0-9a-f-]{36}$/i.test(id) ? await imageDuSlateFloutee(id) : null;
+    if (trouvee) {
+      let permis = CINECRUSH_OUVERT && trouvee.mois >= PREMIER_MOIS_SLATE;
+      if (!permis) {
+        const supabase = await createClient();
+        const { data: administre } = await supabase.rpc("is_admin");
+        permis = administre === true;
+      }
+      if (permis) image = trouvee.image;
+    }
   } else if (quoi === "film" || quoi === "inspiration") {
     const admin = createAdminClient();
     const reperes = admin ? await reperesDeLaSemaine() : null;

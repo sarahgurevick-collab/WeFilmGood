@@ -5,9 +5,9 @@ import AvatarMembre from "@/components/AvatarMembre";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import { nomDuMois } from "@/lib/cinecrush-mois";
-import { CINECRUSH_OUVERT, PREMIER_MOIS_SLATE } from "@/lib/cinecrush-ouvert";
+import { CINECRUSH_OUVERT, PREMIER_MOIS_SLATE, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
 import { SLATE_EXEMPLE, slateDuMois, type LigneSlate } from "@/lib/cinecrush-slate";
-import { clientProfils } from "@/lib/supabase/admin";
+import { clientProfils, createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { avatarsDe, type AvatarDe } from "../../mes-messages/avatars";
 import avisStyles from "../cinecrush.module.css";
@@ -32,14 +32,28 @@ export const metadata: Metadata = { title: "CinéCrush Slate — WeFilmGood" };
  *
  * Avant le lancement, la page n'existe que pour l'administration ;
  * /cinecrush/slate?exemple=1 lui montre le rendu avec des projets fictifs.
+ *
+ * Maquette de Sarah du 29/12/2026 (« Je voudrais vraiment que cela ressemble
+ * à cette maquette ») : le premier du mois dans une grande carte au liseré
+ * doré à gauche (« Coup de cœur du mois », « Audience & Territoires »), les
+ * suivants en cartes à droite, la barre du haut avec les mois et le partage.
+ * « Pour un talent qui n'est pas connecté, les 4 images sont floutées » : le
+ * serveur fabrique le flou, la page du visiteur ne reçoit jamais l'original.
+ * L'administration voit cette vue par ?apercu=1.
+ * Laissés de côté, faute d'exister : l'accès Pro payant, les filtres par
+ * genre, la vidéo dans la carte. Nom complet, votes et pays restent aux
+ * membres (décisions du 27/12).
  */
+
+/** Le drapeau d'un pays, à partir de son code à deux lettres. */
+const drapeau = (code: string | null) =>
+  code && /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "";
+
 
 const dateCourte = (iso: string) =>
   new Date(iso + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 const quand = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-const moisSeul = (mois: string) =>
-  new Date(`${mois}-15T12:00:00Z`).toLocaleDateString("fr-FR", { month: "long" });
 const noteDite = (note: number) => note.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** Le nombre d'avis montrés à la fois, comme sur la page de la semaine. */
@@ -185,9 +199,9 @@ async function AvisPasses({
 export default async function SlatePage({
   searchParams,
 }: {
-  searchParams: Promise<{ mois?: string; exemple?: string; avis?: string; voir?: string }>;
+  searchParams: Promise<{ mois?: string; exemple?: string; avis?: string; voir?: string; apercu?: string }>;
 }) {
-  const { mois, exemple, avis: avisOuverts, voir } = await searchParams;
+  const { mois, exemple, avis: avisOuverts, voir, apercu } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -207,136 +221,175 @@ export default async function SlatePage({
   const montrable = (m: string) => estAdmin || m >= PREMIER_MOIS_SLATE;
   if (!montrable(slate.mois)) notFound();
 
-  const membre = !!user;
+  // ?apercu=1 : l'administration voit la page comme un visiteur sans compte.
+  const commeVisiteur = estAdmin && apercu === "1";
+  const membre = !!user && !commeVisiteur;
   const place = slate.moisFinis.indexOf(slate.mois);
   const avant = place > 0 && montrable(slate.moisFinis[place - 1]) ? slate.moisFinis[place - 1] : null;
   const apres = place >= 0 && place < slate.moisFinis.length - 1 ? slate.moisFinis[place + 1] : null;
   const ici = `/cinecrush/slate?mois=${slate.mois}`;
   const combien = Math.min(Math.max(Number.parseInt(voir ?? "", 10) || PAQUET_AVIS, PAQUET_AVIS), 2000);
 
-  const totalVotes = slate.lignes.reduce((s, l) => s + l.votes, 0);
-  const totalAvis = slate.lignes.reduce((s, l) => s + l.avis, 0);
-  const paysDuMois = new Set(slate.lignes.flatMap((l) => l.pays.map((p) => p.nom))).size;
-  const meilleure = Math.max(...slate.lignes.map((l) => l.note ?? 0));
+  // L'exemple fictif emprunte l'image du faux projet d'essai, pour que la
+  // page se voie avec ses images : nette pour un membre, floutée sinon.
+  let imageExemple: string | null = null;
+  if (fictif) {
+    if (!membre) imageExemple = "/api/cinecrush/vitrine?quoi=ecran";
+    else {
+      const admin = createAdminClient();
+      const { data: fichiers } = admin
+        ? await admin.from("project_files").select("storage_path").eq("project_id", PROJET_ESSAI_CINECRUSH).eq("kind", "vignette").limit(1)
+        : { data: null };
+      const chemin = (fichiers?.[0] as { storage_path: string } | undefined)?.storage_path;
+      if (admin && chemin) imageExemple = (await admin.storage.from("project-media").createSignedUrl(chemin, 60 * 60)).data?.signedUrl ?? null;
+    }
+  }
+  const imageDe = (l: LigneSlate) =>
+    fictif ? imageExemple : membre ? l.vignette : l.vignette ? `/api/cinecrush/vitrine?quoi=slate&id=${l.id}` : null;
+
+  const image = (l: LigneSlate, className: string) => {
+    const src = imageDe(l);
+    // eslint-disable-next-line @next/next/no-img-element
+    return src ? <img src={src} alt="" className={className} /> : <span className={className} aria-hidden="true" />;
+  };
+  const contacter = (l: LigneSlate, large = false) => {
+    const classe = `${styles.contacter} ${large ? styles.contacterLarge : ""}`;
+    if (fictif) return <span className={classe}>Contacter l&apos;auteur</span>;
+    if (l.auteurId === user?.id) return null;
+    return (
+      <Link href={membre ? `/mes-messages/nouveau?projet=${l.projetId}` : `/connexion?next=${encodeURIComponent(ici)}`} className={classe}>
+        Contacter l&apos;auteur
+      </Link>
+    );
+  };
+  const titre = (l: LigneSlate) => (
+    <>
+      {membre && !fictif ? <Link href={`/projet/${l.projetId}`}>{l.titre}</Link> : l.titre}
+      {l.prenom ? ` — ${l.prenom}` : ""}
+    </>
+  );
+  const lireAvis = (l: LigneSlate) =>
+    membre && l.avis > 0 && !(avisOuverts === l.id && !fictif) ? (
+      <p className={styles.avis}>
+        {fictif ? (
+          <u>Lire les {l.avis} avis</u>
+        ) : (
+          <Link href={`${ici}&avis=${l.id}#avis-${l.id}`} scroll={false}>
+            Lire {l.avis > 1 ? `les ${l.avis} avis` : "l'avis"}
+          </Link>
+        )}
+      </p>
+    ) : null;
+  const votesDits = (n: number) => `${n.toLocaleString("fr-FR")} vote${n > 1 ? "s" : ""}`;
+
+  const [premier, ...suivants] = slate.lignes;
+  const ouvert = (l: LigneSlate) => membre && !fictif && avisOuverts === l.id && l.avis > 0;
+  const plusDeVotes = Math.max(1, ...premier.pays.map((p) => p.votes));
 
   return (
-    <PageShell title="CinéCrush Slate" enTeteAnime connecte={membre}>
+    <PageShell title="CinéCrush Slate" enTeteAnime connecte={!!user}>
       {fictif && (
         <p className={formStyles.hint}>
           Exemple : ces projets sont fictifs, toi seule les vois. Rien n&apos;est enregistré.
         </p>
       )}
-      <div className={styles.entete}>
-        <div>
+      <div className={styles.barre}>
+        <span className={styles.marque}>
+          <b>CinéCrush</b>
+          <i>Slate · Sélection officielle</i>
+        </span>
+        <span className={styles.lesMois}>
           {avant && !fictif && (
-            <Link href={`/cinecrush/slate?mois=${avant}`} className={styles.bouton} aria-label={nomDuMois(avant)}>
-              ‹ {moisSeul(avant)}
+            <Link href={`/cinecrush/slate?mois=${avant}`} aria-label={nomDuMois(avant)}>
+              ‹ {nomDuMois(avant)}
             </Link>
           )}
-        </div>
-        <div>
-          <p className={styles.nom}>CinéCrush Slate</p>
-          <h2 className={styles.mois}>{nomDuMois(slate.mois)}</h2>
-        </div>
-        <div>
+          <b>{nomDuMois(slate.mois)}</b>
           {apres && !fictif && (
-            <Link href={`/cinecrush/slate?mois=${apres}`} className={styles.bouton} aria-label={nomDuMois(apres)}>
-              {moisSeul(apres)} ›
+            <Link href={`/cinecrush/slate?mois=${apres}`} aria-label={nomDuMois(apres)}>
+              {nomDuMois(apres)} ›
             </Link>
           )}
-        </div>
+        </span>
+        <Partager chemin={ici} titre={`CinéCrush Slate — ${nomDuMois(slate.mois)}`} />
       </div>
 
-      {membre && (
-        <ul className={styles.chiffres}>
-          <li>
-            <span>Votes du mois</span>
-            <b>{totalVotes.toLocaleString("fr-FR")}</b>
-          </li>
-          <li>
-            <span>Avis écrits</span>
-            <b>{totalAvis.toLocaleString("fr-FR")}</b>
-          </li>
-          <li>
-            <span>Pays représentés</span>
-            <b>{paysDuMois}</b>
-          </li>
-        </ul>
-      )}
+      <div className={styles.planche}>
+        <article className={styles.coup}>
+          <p className={styles.coupBadge}>Coup de cœur du mois · Rang #1 (vote du public)</p>
+          {image(premier, styles.coupImage)}
+          <h2 className={styles.coupTitre}>
+            {titre(premier)}
+          </h2>
+          <p className={styles.sous}>semaine du {dateCourte(premier.semaine)}</p>
+          {premier.note !== null && (
+            <p className={styles.pastille}>
+              <Etoiles note={premier.note} /> {noteDite(premier.note)} / 5
+              {membre && ` · ${votesDits(premier.votes)}`}
+              {membre && premier.pays.length > 0 && ` · ${premier.pays.length} pays`}
+            </p>
+          )}
+          {membre && premier.pays.length > 0 && (
+            <div className={styles.territoires}>
+              <h3>Audience &amp; Territoires · {premier.pays.length} pays</h3>
+              <ul>
+                {premier.pays.slice(0, 4).map((p) => (
+                  <li key={p.nom}>
+                    <span>
+                      {drapeau(p.code)} {p.nom} : {votesDits(p.votes)}
+                    </span>
+                    <span className={styles.jauge}>
+                      <i style={{ width: `${Math.round((p.votes / plusDeVotes) * 100)}%` }} />
+                    </span>
+                    <span className={styles.notePays}>{noteDite(p.note)} ★</span>
+                  </li>
+                ))}
+              </ul>
+              {premier.pays.length > 4 && <p>+ {premier.pays.length - 4} pays</p>}
+            </div>
+          )}
+          {membre && premier.film && <p className={styles.film}>Avec le long métrage : {premier.film}</p>}
+          {lireAvis(premier)}
+          {contacter(premier, true)}
+          {ouvert(premier) && <AvisPasses ligne={premier} adresse={`${ici}&avis=${premier.id}`} voir={combien} />}
+        </article>
 
-      <ol className={styles.classement}>
-        {slate.lignes.map((l, i) => {
-          const premier = l.note !== null && l.note === meilleure;
-          const ouverts = membre && !fictif && avisOuverts === l.id && l.avis > 0;
-          return (
-            <li key={l.id} className={`${styles.ligne} ${premier ? styles.premier : ""}`}>
-              <span className={styles.rang}>{i + 1}</span>
-              {l.vignette ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={l.vignette} alt="" className={styles.image} />
-              ) : (
-                <span className={styles.image} aria-hidden="true" />
-              )}
-              <div>
-                <h3 className={styles.titre}>
-                  {membre && !fictif ? <Link href={`/projet/${l.projetId}`}>{l.titre}</Link> : l.titre}
-                </h3>
-                <p className={styles.sous}>
-                  {l.prenom ? `${l.prenom} · ` : ""}semaine du {dateCourte(l.semaine)}
-                </p>
-                {l.note !== null && (
-                  <p className={styles.note}>
-                    <Etoiles note={l.note} /> {noteDite(l.note)} / 5
-                    {membre && ` · ${l.votes.toLocaleString("fr-FR")} vote${l.votes > 1 ? "s" : ""}`}
-                  </p>
-                )}
-                {membre && l.pays.length > 0 && (
-                  <ul className={styles.pays}>
-                    {l.pays.slice(0, 3).map((p) => (
-                      <li key={p.nom}>
-                        {p.nom} {p.votes}
-                      </li>
-                    ))}
-                    {l.pays.length > 3 && <li>+ {l.pays.length - 3} pays</li>}
-                  </ul>
-                )}
-                {membre && l.film && <p className={styles.sous}>Avec le long métrage : {l.film}</p>}
-                {membre && l.avis > 0 && !ouverts && (
-                  <p className={styles.sous}>
-                    {fictif ? (
-                      <u>Lire les {l.avis} avis</u>
-                    ) : (
-                      <Link href={`${ici}&avis=${l.id}#avis-${l.id}`} scroll={false}>
-                        Lire {l.avis > 1 ? `les ${l.avis} avis` : "l'avis"}
-                      </Link>
-                    )}
-                  </p>
-                )}
+        <ol className={styles.suivants} start={2}>
+          {suivants.map((l, i) => (
+            <li key={l.id} className={styles.carte}>
+              <p className={styles.rang}>
+                #{i + 2}
+                {l.note !== null && ` · ${noteDite(l.note)} ★`}
+                {membre && ` · ${votesDits(l.votes)}`}
+              </p>
+              <div className={styles.carteCorps}>
+                {image(l, styles.carteImage)}
+                <div>
+                  <h3 className={styles.carteTitre}>
+                    {titre(l)}
+                  </h3>
+                  <p className={styles.sous}>semaine du {dateCourte(l.semaine)}</p>
+                  {membre && l.pays.length > 0 && (
+                    <ul className={styles.pays}>
+                      {l.pays.slice(0, 3).map((p) => (
+                        <li key={p.nom}>
+                          {drapeau(p.code)} {p.nom} {p.votes}
+                        </li>
+                      ))}
+                      {l.pays.length > 3 && <li>+ {l.pays.length - 3} pays</li>}
+                    </ul>
+                  )}
+                  {lireAvis(l)}
+                </div>
               </div>
-              {fictif ? (
-                <span className={styles.bouton}>Contacter l&apos;auteur</span>
-              ) : (
-                l.auteurId !== user?.id && (
-                  <Link
-                    href={
-                      membre
-                        ? `/mes-messages/nouveau?projet=${l.projetId}`
-                        : `/connexion?next=${encodeURIComponent(ici)}`
-                    }
-                    className={styles.bouton}
-                  >
-                    Contacter l&apos;auteur
-                  </Link>
-                )
-              )}
-              {ouverts && <AvisPasses ligne={l} adresse={`${ici}&avis=${l.id}`} voir={combien} />}
+              <div className={styles.cartePied}>
+                <span className={styles.film}>{membre && l.film ? `Avec le long métrage : ${l.film}` : ""}</span>
+                {contacter(l)}
+              </div>
+              {ouvert(l) && <AvisPasses ligne={l} adresse={`${ici}&avis=${l.id}`} voir={combien} />}
             </li>
-          );
-        })}
-      </ol>
-
-      <div className={styles.pied}>
-        <Partager chemin={ici} titre={`CinéCrush Slate — ${nomDuMois(slate.mois)}`} />
+          ))}
+        </ol>
       </div>
     </PageShell>
   );
