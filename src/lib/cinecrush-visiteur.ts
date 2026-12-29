@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { filmsCitesReconnus } from "@/lib/affiches-films";
 import { moisDe, moisFini } from "@/lib/cinecrush-mois";
 import { CINECRUSH_OUVERT, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
+import { PROCHAINS_VISIBLES } from "@/lib/cinecrush-slate";
 import { cheminDeLaPhoto, lirePhoto } from "@/lib/photo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ordonnerPersonnages } from "@/app/projet/[id]/ordre-personnages";
@@ -301,7 +302,7 @@ export async function reperesDeLaSemaine(): Promise<{ projet: string; film: numb
  * sont floutées »). Seulement pour un CinéCrush dont le mois est fini : le
  * Slate ne montre rien d'autre. Rend aussi le mois, que la route contrôle.
  */
-export async function imageDuSlateFloutee(cinecrushId: string): Promise<{ image: Buffer; mois: string } | null> {
+export async function imageDuSlateFloutee(cinecrushId: string): Promise<{ image: Buffer; mois: string; projet: string } | null> {
   const admin = createAdminClient();
   if (!admin) return null;
   const [{ data: dimanche }, { data: ligne }] = await Promise.all([
@@ -310,7 +311,10 @@ export async function imageDuSlateFloutee(cinecrushId: string): Promise<{ image:
   ]);
   if (typeof dimanche !== "string" || !ligne) return null;
   const mois = moisDe(ligne.semaine);
-  if (!moisFini(mois, dimanche)) return null;
+  // Un mois fini, ou le mois en cours jusqu'à la semaine en cours (les
+  // prochains aussi si la page les montre) : jamais un mois à venir.
+  const montre = moisFini(mois, dimanche) || (mois === moisDe(dimanche) && (PROCHAINS_VISIBLES || ligne.semaine <= dimanche));
+  if (!montre) return null;
   const { data: fichiers } = await admin.from("project_files").select("storage_path").eq("project_id", ligne.project_id).eq("kind", "vignette").limit(1);
   const chemin = (fichiers?.[0] as { storage_path: string } | undefined)?.storage_path;
   if (!chemin) return null;
@@ -318,5 +322,5 @@ export async function imageDuSlateFloutee(cinecrushId: string): Promise<{ image:
     const { data } = await admin.storage.from("project-media").download(chemin);
     return data ? flouter(Buffer.from(await data.arrayBuffer()), 640, 360, 40) : null;
   });
-  return image ? { image, mois } : null;
+  return image ? { image, mois, projet: ligne.project_id } : null;
 }

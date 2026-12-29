@@ -188,11 +188,11 @@ export default function Commentaires({
           {/* Le tri de YouTube (26/12, Sarah). Libellés proposés par moi. */}
           <p className={styles.tri}>
             Trier par{" "}
-            <Link href="/cinecrush#commentaires" aria-current={tri === "apprecies" ? "true" : undefined} scroll={false}>
+            <Link href="/cinecrush/semaine#commentaires" aria-current={tri === "apprecies" ? "true" : undefined} scroll={false}>
               Les plus appréciés
             </Link>
             <Link
-              href="/cinecrush?tri=recents#commentaires"
+              href="/cinecrush/semaine?tri=recents#commentaires"
               aria-current={tri === "recents" ? "true" : undefined}
               scroll={false}
             >
@@ -207,7 +207,7 @@ export default function Commentaires({
           {reste > 0 && (
             <p className={styles.suite}>
               <Link
-                href={`/cinecrush?${tri === "recents" ? "tri=recents&" : ""}voir=${montres + 20}#commentaires`}
+                href={`/cinecrush/semaine?${tri === "recents" ? "tri=recents&" : ""}voir=${montres + 20}#commentaires`}
                 scroll={false}
               >
                 Afficher plus d&apos;avis

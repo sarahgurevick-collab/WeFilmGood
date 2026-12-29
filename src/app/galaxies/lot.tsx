@@ -209,7 +209,7 @@ export async function lotDeCartes(
       <>
         {/* L'effet d'eau au survol est retiré (12/11, Sarah) : il marchait
             moins bien sur de grandes images. */}
-        <Link href={estCrush ? "/cinecrush" : `/projet/${p.id}`} className={`${styles.carte} ${styles.eau} ${duo.carte}`}>
+        <Link href={estCrush ? "/cinecrush/semaine" : `/projet/${p.id}`} className={`${styles.carte} ${styles.eau} ${duo.carte}`}>
           {/* Le CinéCrush dans son cadre, choisi à la programmation (24/11,
               Sarah) : le fronton de cinéma et ses ampoules en vague, le cadre
               de tableau blanc et droit, ou le cadre fleuri.

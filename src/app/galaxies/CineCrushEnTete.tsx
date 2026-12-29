@@ -46,7 +46,7 @@ export default async function CineCrushEnTete({ supabase }: { supabase: Supabase
   return (
     <section className={styles.crush}>
       {signe?.signedUrl && (
-        <Link href="/cinecrush" className={styles.crushImage} aria-hidden="true" tabIndex={-1}>
+        <Link href="/cinecrush/semaine" className={styles.crushImage} aria-hidden="true" tabIndex={-1}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={signe.signedUrl} alt="" />
         </Link>
@@ -56,7 +56,7 @@ export default async function CineCrushEnTete({ supabase }: { supabase: Supabase
           CinéCrush <span>· Semaine du {dateCourte(crush.semaine)}</span>
         </p>
         <h2 className={styles.crushTitre}>
-          <Link href="/cinecrush">{crush.project.title}</Link>
+          <Link href="/cinecrush/semaine">{crush.project.title}</Link>
         </h2>
         {crush.project.tagline && <p className={styles.crushTagline}>{crush.project.tagline}</p>}
         <Chrono finMs={finMs} />

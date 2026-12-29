@@ -113,8 +113,8 @@ export default async function CineCrushAdminPage({
         surprise. L&apos;auteur, lui, reçoit un e-mail quand tu le programmes. Quatre projets par
         mois : un cinquième dimanche reste libre. Les votes sont masqués pour les membres jusqu&apos;à
         la fin de la quatrième semaine ; toi, tu les vois ici. Voir un exemple :{" "}
-        <Link href="/cinecrush?exemple=semaine">pendant la semaine</Link>,{" "}
-        <Link href="/cinecrush?exemple=mois">à la fin du mois</Link>.
+        <Link href="/cinecrush/semaine?exemple=semaine">pendant la semaine</Link>,{" "}
+        <Link href="/cinecrush/semaine?exemple=mois">à la fin du mois</Link>.
       </p>
 
       <h2 className={adminStyles.subhead}>Programmer une semaine</h2>

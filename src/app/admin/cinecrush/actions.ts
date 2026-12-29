@@ -30,6 +30,7 @@ const retour = (message?: string): never =>
 function rafraichir() {
   revalidatePath("/admin/cinecrush");
   revalidatePath("/cinecrush");
+  revalidatePath("/cinecrush/semaine");
   revalidatePath("/galaxies");
 }
 

@@ -19,12 +19,12 @@ export async function commenterCineCrush(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/connexion?next=/cinecrush");
+  if (!user) redirect("/connexion?next=/cinecrush/semaine");
 
   const cinecrushId = ((formData.get("cinecrush_id") as string) ?? "").trim();
   const parentId = ((formData.get("parent_id") as string) ?? "").trim() || null;
   const contenu = ((formData.get("contenu") as string) ?? "").trim().slice(0, 2000);
-  if (!cinecrushId || !contenu) redirect("/cinecrush?erreur=vide#commentaires");
+  if (!cinecrushId || !contenu) redirect("/cinecrush/semaine?erreur=vide#commentaires");
 
   // Le filtre : allumé par défaut, l'administration peut l'éteindre.
   const admin = createAdminClient();
@@ -45,11 +45,11 @@ export async function commenterCineCrush(formData: FormData) {
     statut: verdict.ok ? "publie" : "en_attente",
     motif_ia: verdict.ok ? null : verdict.motif,
   });
-  if (error) redirect("/cinecrush?erreur=semaine#commentaires");
+  if (error) redirect("/cinecrush/semaine?erreur=semaine#commentaires");
 
-  revalidatePath("/cinecrush");
+  revalidatePath("/cinecrush/semaine");
   revalidatePath("/admin/cinecrush");
-  redirect(verdict.ok ? "/cinecrush#commentaires" : "/cinecrush?attente=1#commentaires");
+  redirect(verdict.ok ? "/cinecrush/semaine#commentaires" : "/cinecrush/semaine?attente=1#commentaires");
 }
 
 /**
@@ -61,7 +61,7 @@ export async function basculerPouce(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/connexion?next=/cinecrush");
+  if (!user) redirect("/connexion?next=/cinecrush/semaine");
   const id = ((formData.get("id") as string) ?? "").trim();
   if (id) {
     const { data: repris } = await supabase
@@ -74,8 +74,8 @@ export async function basculerPouce(formData: FormData) {
       await supabase.from("cinecrush_pouces").insert({ commentaire_id: id, profile_id: user.id });
     }
   }
-  revalidatePath("/cinecrush");
-  redirect("/cinecrush#commentaires");
+  revalidatePath("/cinecrush/semaine");
+  redirect("/cinecrush/semaine#commentaires");
 }
 
 /**
@@ -154,13 +154,13 @@ export async function retirerMonCommentaire(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/connexion?next=/cinecrush");
+  if (!user) redirect("/connexion?next=/cinecrush/semaine");
   const id = ((formData.get("id") as string) ?? "").trim();
   if (id) {
     await supabase.from("cinecrush_commentaires").update({ statut: "retire" }).eq("id", id).eq("auteur_id", user.id);
   }
-  revalidatePath("/cinecrush");
-  redirect("/cinecrush#commentaires");
+  revalidatePath("/cinecrush/semaine");
+  redirect("/cinecrush/semaine#commentaires");
 }
 
 /**
@@ -171,11 +171,11 @@ export async function retirerMonCommentaire(formData: FormData) {
 export async function choisirCadre(formData: FormData) {
   const supabase = await createClient();
   const { data: estAdmin } = await supabase.rpc("is_admin");
-  if (estAdmin !== true) redirect("/cinecrush");
+  if (estAdmin !== true) redirect("/cinecrush/semaine");
   const id = ((formData.get("cinecrush_id") as string) ?? "").trim();
   const admin = createAdminClient();
   if (id && admin) await admin.from("cinecrush").update({ cadre: cadreValide(formData.get("cadre")) }).eq("id", id);
-  revalidatePath("/cinecrush");
+  revalidatePath("/cinecrush/semaine");
   revalidatePath("/galaxies");
-  redirect("/cinecrush");
+  redirect("/cinecrush/semaine");
 }

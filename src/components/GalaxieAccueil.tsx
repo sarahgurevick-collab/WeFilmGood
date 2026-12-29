@@ -253,7 +253,7 @@ export default function GalaxieAccueil({
               <circle cx="350" cy="350" r={RAYON_EQUIPE} className={styles.cercleEquipe} />
             </svg>
 
-            <Link href={projet.cinecrush ? "/cinecrush" : `/projet/${projet.id}`} className={`${styles.centre} ${styles.face}`}>
+            <Link href={projet.cinecrush ? "/cinecrush/semaine" : `/projet/${projet.id}`} className={`${styles.centre} ${styles.face}`}>
               <span className={styles.centreGenre}>
                 {projet.cinecrush ? (
                   <>

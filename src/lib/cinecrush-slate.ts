@@ -34,6 +34,10 @@ export type LigneSlate = {
   /** Les votes par pays, du plus nombreux au moins nombreux. */
   pays: { nom: string; votes: number; /** Le code à deux lettres, pour le drapeau. */ code: string | null; /** La note moyenne donnée depuis ce pays. */ note: number }[];
   film: string | null;
+  /** Un long métrage est offert cette semaine-là (son titre reste caché pendant le mois). */
+  aFilm: boolean;
+  /** Pendant le mois en cours : la semaine est passée, en cours ou à venir. null : mois fini. */
+  etat: "passee" | "encours" | "avenir" | null;
 };
 
 export type Slate = {
@@ -41,7 +45,24 @@ export type Slate = {
   lignes: LigneSlate[];
   /** Les mois finis qui ont un palmarès, du plus ancien au plus récent. */
   moisFinis: string[];
+  /**
+   * Le mois n'est pas fini (29/12/2026, Sarah : « mode En direct / Semaine en
+   * cours ») : les lignes sont dans l'ordre des semaines, sans note, sans
+   * nombre de votes et sans titre de film — seuls le nombre d'avis et les
+   * pays se montrent avant la fin du mois.
+   */
+  enDirect: boolean;
+  /** Le mois en cours, s'il n'est pas fini : la page qui s'ouvre par le Menu. */
+  moisEnCours: string | null;
 };
+
+/**
+ * Pendant le mois, les projets des semaines à venir se montrent déjà, par
+ * leur titre et leur image seulement (29/12/2026, Sarah : « Un titre et une
+ * image, cela ne dit rien du film. Cela reste une surprise car on ne sait pas
+ * de quoi parle le projet »). false : leur carte ne porterait que la date.
+ */
+export const PROCHAINS_VISIBLES = true;
 
 type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
 
@@ -72,14 +93,26 @@ async function moisFinis(admin: Admin, dimanche: string): Promise<string[]> {
  * Le Slate d'un mois « AAAA-MM », ou du dernier mois fini si `mois` est vide.
  * null : pas de mois fini, mois inconnu, ou mois pas encore fini.
  */
-export async function slateDuMois(mois: string | undefined): Promise<Slate | null> {
+export async function slateDuMois(
+  mois: string | undefined,
+  options: {
+    /** Sans mois demandé, ouvrir le mois en cours plutôt que le dernier mois fini. */
+    enDirect?: boolean;
+    /** Avant le lancement, pour qui n'est pas de l'administration : ce seul projet. */
+    seulementProjet?: string;
+  } = {},
+): Promise<Slate | null> {
   const admin = createAdminClient();
   if (!admin) return null;
   const dimanche = await dimancheEnCours(admin);
   if (!dimanche) return null;
   const finis = await moisFinis(admin, dimanche);
-  const choisi = mois ?? finis[finis.length - 1];
-  if (!choisi || !/^\d{4}-\d{2}$/.test(choisi) || !finis.includes(choisi)) return null;
+  const courant = moisDe(dimanche);
+  const moisEnCours = finis.includes(courant) ? null : courant;
+  const choisi = mois ?? (options.enDirect ? courant : finis[finis.length - 1]);
+  if (!choisi || !/^\d{4}-\d{2}$/.test(choisi)) return null;
+  const enDirect = choisi === moisEnCours;
+  if (!enDirect && !finis.includes(choisi)) return null;
 
   type Crush = {
     id: string;
@@ -107,8 +140,10 @@ export async function slateDuMois(mois: string | undefined): Promise<Slate | nul
     .lte("semaine", `${choisi}-28`)
     .order("semaine", { ascending: true })
     .returns<Crush[]>();
-  const crushs = (crushsBruts ?? []).filter((c) => c.project);
-  if (crushs.length === 0) return null;
+  const crushs = (crushsBruts ?? []).filter(
+    (c) => c.project && (!options.seulementProjet || c.project.id === options.seulementProjet),
+  );
+  if (crushs.length === 0) return enDirect ? { mois: choisi, lignes: [], moisFinis: finis, enDirect, moisEnCours } : null;
   const ids = crushs.map((c) => c.id);
 
   const [votes, avis, { data: auteurs }, { data: signes }] = await Promise.all([
@@ -182,18 +217,40 @@ export async function slateDuMois(mois: string | undefined): Promise<Slate | nul
         .map(([code, d]) => ({ nom: nomDuPays(code) ?? code, votes: d.votes, code: code.length === 2 ? code : null, note: d.somme / d.votes }))
         .sort((x, y) => y.votes - x.votes || x.nom.localeCompare(y.nom, "fr")),
       film,
+      aFilm: !!c.film,
+      etat: null,
     };
   });
+  if (enDirect) {
+    // Pendant le mois : l'ordre des semaines, et rien de ce qui se révèle à
+    // la fin (note, nombre de votes, votes par pays, titre du film).
+    lignes.sort((x, y) => x.semaine.localeCompare(y.semaine));
+    for (const l of lignes) {
+      l.etat = l.semaine < dimanche ? "passee" : l.semaine === dimanche ? "encours" : "avenir";
+      l.note = null;
+      l.votes = 0;
+      l.film = null;
+      l.pays = l.pays.map((p) => ({ ...p, votes: 0, note: 0 }));
+      // À venir : le titre et l'image, rien d'autre (ni auteur, ni lien vers la fiche).
+      if (l.etat === "avenir") {
+        Object.assign(l, { projetId: "", auteurId: "", prenom: null, avis: 0, pays: [], aFilm: false });
+        if (!PROCHAINS_VISIBLES) Object.assign(l, { titre: "", vignette: null });
+      }
+    }
+    return { mois: choisi, lignes, moisFinis: finis, enDirect, moisEnCours };
+  }
   // Le classement : la meilleure note d'abord ; à note égale, le plus de
   // votes ; un projet que personne n'a noté vient en dernier.
   lignes.sort((x, y) => (y.note ?? -1) - (x.note ?? -1) || y.votes - x.votes || x.semaine.localeCompare(y.semaine));
-  return { mois: choisi, lignes, moisFinis: finis };
+  return { mois: choisi, lignes, moisFinis: finis, enDirect: false, moisEnCours };
 }
 
 /** Un Slate fictif, pour que l'administration voie le rendu avant le lancement. */
 export const SLATE_EXEMPLE: Slate = {
   mois: "2027-01",
   moisFinis: ["2026-12", "2027-01"],
+  enDirect: false,
+  moisEnCours: null,
   lignes: [
     { note: 4.3, votes: 128, avis: 61, pays: [["FR", 84, 4.4], ["BE", 21, 4.1], ["CA", 12, 4.2], ["CH", 6, 3.9], ["MA", 5, 4.0]] },
     { note: 4.0, votes: 104, avis: 49, pays: [["FR", 70, 4.0], ["CH", 15, 4.1], ["BE", 11, 3.8], ["SN", 8, 4.2]] },
@@ -212,5 +269,7 @@ export const SLATE_EXEMPLE: Slate = {
     avis: l.avis,
     pays: (l.pays as [string, number, number][]).map(([code, votes, note]) => ({ nom: nomDuPays(code) ?? code, votes, code, note })),
     film: "Titre du film, Réalisateur · 2015",
+    aFilm: true,
+    etat: null,
   })),
 };

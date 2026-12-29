@@ -255,6 +255,34 @@
   border-color: var(--fg);
 }
 
+.voter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #f2c230;
+  color: #2b2000;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.voter:hover {
+  background: #ffd75a;
+}
+
+.rangSemaine {
+  color: var(--dim);
+  font-weight: 600;
+}
+
+.rangSemaine::first-letter {
+  text-transform: uppercase;
+}
+
 .contacterLarge {
   min-height: 48px;
   font-size: 16px;
