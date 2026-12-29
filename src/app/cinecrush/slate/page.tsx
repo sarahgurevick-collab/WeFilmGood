@@ -197,8 +197,11 @@ export default async function SlatePage({
 
   // Avant le lancement : l'administration seule.
   if (!CINECRUSH_OUVERT && !estAdmin) notFound();
-  const fictif = estAdmin && exemple === "1";
-  const slate = fictif ? SLATE_EXEMPLE : await slateDuMois(mois);
+  // Tant qu'aucun mois n'est fini (29/12, Sarah : « J'ai erreur 404 »),
+  // l'administration voit l'exemple fictif plutôt qu'une page introuvable.
+  const reel = estAdmin && exemple === "1" ? null : await slateDuMois(mois);
+  const fictif = estAdmin && !reel;
+  const slate = reel ?? (fictif ? SLATE_EXEMPLE : null);
   if (!slate) notFound();
   // Les mois d'essai, d'avant le premier Slate, restent à l'administration.
   const montrable = (m: string) => estAdmin || m >= PREMIER_MOIS_SLATE;
