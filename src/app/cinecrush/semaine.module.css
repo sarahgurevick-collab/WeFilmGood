@@ -361,4 +361,30 @@ a.carte:hover {
 /* Les étoiles restent fermées tant que le StoryPitch n'est pas vu jusqu'au bout. */
 .etoiles button:disabled {
   cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Le vote vient de s'ouvrir (29/12/2026, Sarah : « rien ne se débloque » —
+   les étoiles ouvertes ressemblaient aux étoiles fermées) : contour doré qui
+   bat doucement tant qu'aucune note n'est choisie. */
+.aVoter button {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #f2c230;
+  animation: aVoter 1.6s ease-in-out infinite;
+}
+
+.aVoter button:hover {
+  color: #f2c230;
+}
+
+@keyframes aVoter {
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aVoter button {
+    animation: none;
+  }
 }

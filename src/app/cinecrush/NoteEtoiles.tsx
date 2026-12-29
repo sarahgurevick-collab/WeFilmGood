@@ -51,7 +51,7 @@ export default function NoteEtoiles({
     <div className={styles.note}>
       <div className={styles.noteLigne}>
         <span className={styles.noteQuestion}>Ton avis sur ce projet :</span>
-        <span className={styles.etoiles} role="radiogroup" aria-label="Ton avis sur ce projet">
+        <span className={`${styles.etoiles} ${!verrouille && note === 0 ? styles.aVoter : ""}`} role="radiogroup" aria-label="Ton avis sur ce projet">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
               key={n}
