@@ -239,7 +239,11 @@ export default async function Tableau({
   const reel =
     estAdmin && exemple === "1"
       ? null
-      : await slateDuMois(mois, { enDirect: direct, seulementProjet: essaiSeul ? PROJET_ESSAI_CINECRUSH : undefined });
+      : await slateDuMois(mois, {
+          enDirect: direct,
+          seulementProjet: essaiSeul ? PROJET_ESSAI_CINECRUSH : undefined,
+          aVenir: estAdmin,
+        });
   const fictif = estAdmin && !reel && !direct;
   const slate = reel ?? (fictif ? SLATE_EXEMPLE : null);
   if (!slate) notFound();
@@ -254,9 +258,24 @@ export default async function Tableau({
   const membre = !!user && !commeVisiteur;
   const finis = slate.moisFinis.filter(montrable);
   const place = vivant ? finis.length : finis.indexOf(slate.mois);
-  const avant = !essaiSeul && place > 0 ? finis[place - 1] : null;
+  // L'administration passe du mois en cours au mois suivant, pour voir ce qui est programmé.
+  const suivant = (m: string) => {
+    const d = new Date(`${m}-15T12:00:00Z`);
+    d.setUTCMonth(d.getUTCMonth() + 1);
+    return d.toISOString().slice(0, 7);
+  };
+  const moisAVenir = vivant && slate.mois !== slate.moisEnCours;
+  const avant = moisAVenir ? slate.moisEnCours : !essaiSeul && place > 0 ? finis[place - 1] : null;
   // Après le dernier palmarès vient le mois en cours, celui qu'ouvre le Menu.
-  const apres = vivant || place < 0 ? null : place < finis.length - 1 ? finis[place + 1] : slate.moisEnCours;
+  const apres = vivant
+    ? estAdmin && !moisAVenir
+      ? suivant(slate.mois)
+      : null
+    : place < 0
+      ? null
+      : place < finis.length - 1
+        ? finis[place + 1]
+        : slate.moisEnCours;
   const versMois = (m: string) => (m === slate.moisEnCours ? "/cinecrush" : `/cinecrush?mois=${m}`);
   const ici = `/cinecrush?mois=${slate.mois}`;
   const combien = Math.min(Math.max(Number.parseInt(voir ?? "", 10) || PAQUET_AVIS, PAQUET_AVIS), 2000);

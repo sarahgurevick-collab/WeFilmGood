@@ -91,9 +91,12 @@ async function suivreLaSemaine(adminId: string) {
   if (deja) return;
   const { data: ligne } = await admin
     .from("cinecrush")
-    .select("id")
+    .select("id, semaine")
     .eq("project_id", PROJET_ESSAI_CINECRUSH)
-    .maybeSingle<{ id: string }>();
+    .maybeSingle<{ id: string; semaine: string }>();
+  // Programmé sur une semaine à venir (29/12, Sarah : les quatre faux projets
+  // en janvier) : il y reste, on ne le ramène pas à la semaine en cours.
+  if (ligne && ligne.semaine > dimanche) return;
   if (ligne) await admin.from("cinecrush").update({ semaine: dimanche }).eq("id", ligne.id);
   else await admin.from("cinecrush").insert({ project_id: PROJET_ESSAI_CINECRUSH, semaine: dimanche, cree_par: adminId });
 }

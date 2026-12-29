@@ -100,6 +100,8 @@ export async function slateDuMois(
     enDirect?: boolean;
     /** Avant le lancement, pour qui n'est pas de l'administration : ce seul projet. */
     seulementProjet?: string;
+    /** L'administration peut ouvrir un mois à venir, pour voir sa programmation. */
+    aVenir?: boolean;
   } = {},
 ): Promise<Slate | null> {
   const admin = createAdminClient();
@@ -111,7 +113,7 @@ export async function slateDuMois(
   const moisEnCours = finis.includes(courant) ? null : courant;
   const choisi = mois ?? (options.enDirect ? courant : finis[finis.length - 1]);
   if (!choisi || !/^\d{4}-\d{2}$/.test(choisi)) return null;
-  const enDirect = choisi === moisEnCours;
+  const enDirect = choisi === moisEnCours || (options.aVenir === true && choisi > courant);
   if (!enDirect && !finis.includes(choisi)) return null;
 
   type Crush = {

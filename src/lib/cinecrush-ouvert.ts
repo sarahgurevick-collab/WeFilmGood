@@ -96,7 +96,8 @@ export const PROJET_ESSAI_CINECRUSH = PROJETS_VITRINE[0];
  * avec de vrais projets dont les auteurs ne savent rien. À corriger si le
  * lancement glisse.
  */
-export const PREMIER_MOIS_SLATE = "2027-01";
+// Février (29/12/2026, Sarah : « Je commencerai en février ») : janvier est le mois des quatre faux projets.
+export const PREMIER_MOIS_SLATE = "2027-02";
 
 /**
  * L'image de StoryPitch d'un faux projet d'essai qui n'a pas de vidéo
