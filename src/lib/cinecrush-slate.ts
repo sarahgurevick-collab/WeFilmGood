@@ -1,6 +1,5 @@
 import "server-only";
 import { moisDe, moisFini } from "@/lib/cinecrush-mois";
-import { IMAGES_STORYPITCH_ESSAI } from "@/lib/cinecrush-ouvert";
 import { prenomAvantNom } from "@/lib/nom-realisateur";
 import { nomDuPays } from "@/lib/pays";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -172,7 +171,7 @@ export async function slateDuMois(
       .in("id", crushs.map((c) => c.project!.owner_id)),
     admin.storage.from("project-media").createSignedUrls(
       crushs
-        .map((c) => IMAGES_STORYPITCH_ESSAI[c.project!.id] ?? c.project!.files.find((f) => f.kind === "vignette")?.storage_path)
+        .map((c) => c.project!.files.find((f) => f.kind === "vignette")?.storage_path)
         .filter((c): c is string => !!c),
       60 * 60,
     ),
@@ -194,7 +193,7 @@ export async function slateDuMois(
       const d = parPays.get(code) ?? { votes: 0, somme: 0 };
       parPays.set(code, { votes: d.votes + 1, somme: d.somme + v.note });
     }
-    const chemin = IMAGES_STORYPITCH_ESSAI[c.project!.id] ?? c.project!.files.find((f) => f.kind === "vignette")?.storage_path;
+    const chemin = c.project!.files.find((f) => f.kind === "vignette")?.storage_path;
     const film = c.film
       ? [
           c.film.titre_affiche || c.film.titre,

@@ -97,16 +97,3 @@ export const PROJET_ESSAI_CINECRUSH = PROJETS_VITRINE[0];
  * lancement glisse.
  */
 export const PREMIER_MOIS_SLATE = "2027-01";
-
-/**
- * L'image de StoryPitch d'un faux projet d'essai qui n'a pas de vidéo
- * (29/12/2026, Sarah : « Voici la photo pour le StoryPitch de Maxime Azerty »,
- * « Sur sa carte du tableau ») : elle s'affiche sur la carte du projet dans le
- * tableau du mois, à la place de l'image du projet ; la fiche projet garde la
- * sienne. Le fichier est dans le stockage fermé « project-media ». À retirer
- * avec les faux projets, avant l'ouverture au public.
- */
-export const IMAGES_STORYPITCH_ESSAI: Record<string, string> = {
-  // STAY TUNED (Maxime Azerty)
-  "626d77e3-6140-4664-975f-2c99717d576e": "cinecrush-essai/626d77e3-6140-4664-975f-2c99717d576e-storypitch.webp",
-};
