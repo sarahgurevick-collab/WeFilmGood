@@ -54,6 +54,8 @@ export type Slate = {
   enDirect: boolean;
   /** Le mois en cours, s'il n'est pas fini : la page qui s'ouvre par le Menu. */
   moisEnCours: string | null;
+  /** Le mois en cours n'a aucun projet : c'est le prochain mois programmé qui se montre à sa place. */
+  enAvance?: boolean;
 };
 
 /**
@@ -90,6 +92,23 @@ async function moisFinis(admin: Admin, dimanche: string): Promise<string[]> {
 }
 
 /**
+ * Tant que le mois en cours n'a aucun projet, le Menu ouvre le prochain mois
+ * programmé (29/12/2026, Sarah : « Pourrais-tu afficher la présentation de
+ * janvier ») : ce mois-là, ou null si le mois en cours a déjà un projet.
+ */
+export async function moisEnAvance(admin: Admin, dimanche: string): Promise<string | null> {
+  const courant = moisDe(dimanche);
+  const { data } = await admin
+    .from("cinecrush")
+    .select("semaine")
+    .gte("semaine", `${courant}-01`)
+    .order("semaine", { ascending: true })
+    .limit(1);
+  const premiere = (data?.[0] as { semaine: string } | undefined)?.semaine;
+  return premiere && moisDe(premiere) > courant ? moisDe(premiere) : null;
+}
+
+/**
  * Le Slate d'un mois « AAAA-MM », ou du dernier mois fini si `mois` est vide.
  * null : pas de mois fini, mois inconnu, ou mois pas encore fini.
  */
@@ -100,6 +119,8 @@ export async function slateDuMois(
     enDirect?: boolean;
     /** Avant le lancement, pour qui n'est pas de l'administration : ce seul projet. */
     seulementProjet?: string;
+    /** … sauf pour un mois d'avant celui-ci (les mois d'essai), montré en entier. */
+    toutAvant?: string;
     /** L'administration peut ouvrir un mois à venir, pour voir sa programmation. */
     aVenir?: boolean;
   } = {},
@@ -111,9 +132,12 @@ export async function slateDuMois(
   const finis = await moisFinis(admin, dimanche);
   const courant = moisDe(dimanche);
   const moisEnCours = finis.includes(courant) ? null : courant;
-  const choisi = mois ?? (options.enDirect ? courant : finis[finis.length - 1]);
+  const avance = options.enDirect ? await moisEnAvance(admin, dimanche) : null;
+  const choisi = mois ?? (options.enDirect ? (avance ?? courant) : finis[finis.length - 1]);
   if (!choisi || !/^\d{4}-\d{2}$/.test(choisi)) return null;
-  const enDirect = choisi === moisEnCours || (options.aVenir === true && choisi > courant);
+  const enAvance = choisi === avance;
+  const enDirect = choisi === moisEnCours || enAvance || (options.aVenir === true && choisi > courant);
+  const seulement = options.toutAvant && choisi < options.toutAvant ? undefined : options.seulementProjet;
   if (!enDirect && !finis.includes(choisi)) return null;
 
   type Crush = {
@@ -143,9 +167,9 @@ export async function slateDuMois(
     .order("semaine", { ascending: true })
     .returns<Crush[]>();
   const crushs = (crushsBruts ?? []).filter(
-    (c) => c.project && (!options.seulementProjet || c.project.id === options.seulementProjet),
+    (c) => c.project && (!seulement || c.project.id === seulement),
   );
-  if (crushs.length === 0) return enDirect ? { mois: choisi, lignes: [], moisFinis: finis, enDirect, moisEnCours } : null;
+  if (crushs.length === 0) return enDirect ? { mois: choisi, lignes: [], moisFinis: finis, enDirect, moisEnCours, enAvance } : null;
   const ids = crushs.map((c) => c.id);
 
   const [votes, avis, { data: auteurs }, { data: signes }] = await Promise.all([
@@ -239,7 +263,7 @@ export async function slateDuMois(
         if (!PROCHAINS_VISIBLES) Object.assign(l, { titre: "", vignette: null });
       }
     }
-    return { mois: choisi, lignes, moisFinis: finis, enDirect, moisEnCours };
+    return { mois: choisi, lignes, moisFinis: finis, enDirect, moisEnCours, enAvance };
   }
   // Le classement : la meilleure note d'abord ; à note égale, le plus de
   // votes ; un projet que personne n'a noté vient en dernier.

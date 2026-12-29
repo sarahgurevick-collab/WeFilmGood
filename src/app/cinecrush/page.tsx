@@ -29,17 +29,18 @@ export default async function CineCrushPage({ searchParams }: { searchParams: Pr
       params={params}
       enDirect
       titre="CinéCrush"
+      titreCentre={attente}
       haut={
         attente &&
         CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
-          <p key={paragraphe} className={styles.intro}>
+          <p key={paragraphe} className={`${styles.intro} ${styles.introCentre}`}>
             {paragraphe}
           </p>
         ))
       }
       bas={
         attente && (
-          <>
+          <div className={styles.caseCentre}>
             <span id="rejoindre" />
             <CaseEmailAvion
               label={
@@ -58,7 +59,7 @@ export default async function CineCrushPage({ searchParams }: { searchParams: Pr
               fete
               aGauche
             />
-          </>
+          </div>
         )
       }
     />

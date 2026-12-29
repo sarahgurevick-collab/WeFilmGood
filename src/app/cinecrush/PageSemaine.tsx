@@ -132,9 +132,9 @@ export default async function CineCrushPage({
       // Sarah) ; l'administration la retrouve par ?apercu=1.
       const vitrine = !user || apercu === "1" ? await vitrineDeLaSemaine() : null;
       return (
-        <PageShell title="CinéCrush" enTeteAnime connecte={!!user}>
+        <PageShell title="CinéCrush" titreCentre enTeteAnime connecte={!!user}>
           {CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
-            <p key={paragraphe} className={styles.intro}>
+            <p key={paragraphe} className={`${styles.intro} ${styles.introCentre}`}>
               {paragraphe}
             </p>
           ))}
@@ -146,6 +146,7 @@ export default async function CineCrushPage({
               côté CinéFan de l'accueil. L'administration la voit avec ?apercu=1. */}
           {!avecArcs && (!user || apercu === "1") && <span id="rejoindre" />}
           {!avecArcs && (!user || apercu === "1") && (
+            <div className={styles.caseCentre}>
             <CaseEmailAvion
               label={
                 <>
@@ -163,6 +164,7 @@ export default async function CineCrushPage({
               fete
               aGauche
             />
+            </div>
           )}
         </PageShell>
       );

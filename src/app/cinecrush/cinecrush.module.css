@@ -8,6 +8,18 @@
   color: var(--fg);
 }
 
+/* La page d'attente du visiteur (29/12, Sarah : « Il faudrait centrer le
+   texte et le titre ») : les paragraphes et la case au milieu. */
+.introCentre {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.caseCentre form {
+  justify-content: center;
+}
+
 .vide {
   margin: 24px 0 48px;
   padding: 24px;

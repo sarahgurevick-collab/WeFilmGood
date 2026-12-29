@@ -28,7 +28,9 @@ export async function GET(request: Request) {
     const trouvee = /^[0-9a-f-]{36}$/i.test(id) ? await imageDuSlateFloutee(id) : null;
     if (trouvee) {
       // Avant le lancement, le faux projet d'essai se montre à tous, comme sur la page de la semaine.
-      let permis = (CINECRUSH_OUVERT && trouvee.mois >= PREMIER_MOIS_SLATE) || trouvee.projet === PROJET_ESSAI_CINECRUSH;
+      let permis = (CINECRUSH_OUVERT && trouvee.mois >= PREMIER_MOIS_SLATE) || trouvee.projet === PROJET_ESSAI_CINECRUSH ||
+        // … comme les faux projets des mois d'essai, que le tableau montre à tous.
+        (!CINECRUSH_OUVERT && trouvee.mois < PREMIER_MOIS_SLATE);
       if (!permis) {
         const supabase = await createClient();
         const { data: administre } = await supabase.rpc("is_admin");

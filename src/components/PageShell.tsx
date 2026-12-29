@@ -16,6 +16,7 @@ export default async function PageShell({
   connecte,
   enTeteAnime = false,
   barreSombre = false,
+  titreCentre = false,
   children,
 }: {
   /** Sur une page claire : la barre du haut garde ses couleurs sombres (04/12, Sarah : « le Menu doit rester noir »). */
@@ -33,6 +34,8 @@ export default async function PageShell({
   connecte?: boolean;
   /** true pour les pages du menu déroulant : bande blanche animée pour les visiteurs ; un membre connecté garde la barre noire. */
   enTeteAnime?: boolean;
+  /** Le titre au milieu de la page (29/12, Sarah : la page d'attente du CinéCrush). */
+  titreCentre?: boolean;
   children: ReactNode;
 }) {
   const incarne = await incarnationEnCours();
@@ -69,7 +72,7 @@ export default async function PageShell({
         {avantTitre}
         {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
         {title && (
-          <h1 className={styles.title}>
+          <h1 className={styles.title} style={titreCentre ? { textAlign: "center" } : undefined}>
             {title}
             {apresTitre}
           </h1>

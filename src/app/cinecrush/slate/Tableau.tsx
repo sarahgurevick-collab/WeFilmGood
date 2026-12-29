@@ -210,6 +210,7 @@ export default async function Tableau({
   params,
   enDirect = false,
   titre: titreDePage,
+  titreCentre = false,
   haut,
   bas,
 }: {
@@ -217,6 +218,7 @@ export default async function Tableau({
   /** Sans mois demandé : le mois en cours (le Menu) plutôt que le dernier palmarès. */
   enDirect?: boolean;
   titre: string;
+  titreCentre?: boolean;
   /** Ce que la page ajoute pour le visiteur sans compte : au-dessus et au-dessous du tableau. */
   haut?: ReactNode;
   bas?: ReactNode;
@@ -230,7 +232,9 @@ export default async function Tableau({
   const estAdmin = administre === true;
 
   // Avant le lancement : le palmarès d'un mois fini est à l'administration
-  // seule ; le mois en cours se montre à tous, avec le seul faux projet d'essai.
+  // seule ; le mois en cours se montre à tous, avec le seul faux projet d'essai
+  // — ou, tant qu'on est avant le premier vrai mois, avec tous ses faux projets
+  // (29/12, Sarah : « afficher la présentation de janvier »).
   const direct = enDirect && exemple !== "1";
   const essaiSeul = !CINECRUSH_OUVERT && !estAdmin;
   if (essaiSeul && !(direct && CINECRUSH_VISIBLE)) notFound();
@@ -242,6 +246,7 @@ export default async function Tableau({
       : await slateDuMois(mois, {
           enDirect: direct,
           seulementProjet: essaiSeul ? PROJET_ESSAI_CINECRUSH : undefined,
+          toutAvant: PREMIER_MOIS_SLATE,
           aVenir: estAdmin,
         });
   const fictif = estAdmin && !reel && !direct;
@@ -265,7 +270,7 @@ export default async function Tableau({
     return d.toISOString().slice(0, 7);
   };
   const moisAVenir = vivant && slate.mois !== slate.moisEnCours;
-  const avant = moisAVenir ? slate.moisEnCours : !essaiSeul && place > 0 ? finis[place - 1] : null;
+  const avant = moisAVenir ? (slate.enAvance ? null : slate.moisEnCours) : !essaiSeul && place > 0 ? finis[place - 1] : null;
   // Après le dernier palmarès vient le mois en cours, celui qu'ouvre le Menu.
   const apres = vivant
     ? estAdmin && !moisAVenir
@@ -354,7 +359,7 @@ export default async function Tableau({
     [l.avis > 0 ? `${l.avis} avis` : "", l.pays.length > 0 ? `${l.pays.length} pays` : ""].filter(Boolean).join(" · ");
 
   return (
-    <PageShell title={titreDePage} enTeteAnime connecte={!!user}>
+    <PageShell title={titreDePage} titreCentre={titreCentre} enTeteAnime connecte={!!user}>
       {haut}
       {fictif && (
         <p className={formStyles.hint}>

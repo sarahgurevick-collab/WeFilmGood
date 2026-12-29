@@ -7,7 +7,7 @@ import sharp from "sharp";
 import { filmsCitesReconnus } from "@/lib/affiches-films";
 import { moisDe, moisFini } from "@/lib/cinecrush-mois";
 import { CINECRUSH_OUVERT, IMAGES_STORYPITCH_ESSAI, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
-import { PROCHAINS_VISIBLES } from "@/lib/cinecrush-slate";
+import { PROCHAINS_VISIBLES, moisEnAvance } from "@/lib/cinecrush-slate";
 import { cheminDeLaPhoto, lirePhoto } from "@/lib/photo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ordonnerPersonnages } from "@/app/projet/[id]/ordre-personnages";
@@ -314,7 +314,11 @@ export async function imageDuSlateFloutee(cinecrushId: string): Promise<{ image:
   const mois = moisDe(ligne.semaine);
   // Un mois fini, ou le mois en cours jusqu'à la semaine en cours (les
   // prochains aussi si la page les montre) : jamais un mois à venir.
-  const montre = moisFini(mois, dimanche) || (mois === moisDe(dimanche) && (PROCHAINS_VISIBLES || ligne.semaine <= dimanche));
+  // … sauf le prochain mois programmé, quand le mois en cours est vide.
+  const montre =
+    moisFini(mois, dimanche) ||
+    (mois === moisDe(dimanche) && (PROCHAINS_VISIBLES || ligne.semaine <= dimanche)) ||
+    (PROCHAINS_VISIBLES && mois === (await moisEnAvance(admin, dimanche)));
   if (!montre) return null;
   const { data: fichiers } = await admin.from("project_files").select("storage_path").eq("project_id", ligne.project_id).eq("kind", "vignette").limit(1);
   const chemin = (fichiers?.[0] as { storage_path: string } | undefined)?.storage_path;
