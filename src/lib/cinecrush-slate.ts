@@ -121,6 +121,8 @@ export async function slateDuMois(
     seulementProjet?: string;
     /** … sauf pour un mois d'avant celui-ci (les mois d'essai), montré en entier. */
     toutAvant?: string;
+    /** Pour le palmarès d'essai : les lignes entières, sans rien masquer du mois en cours. */
+    sansVoile?: boolean;
     /** L'administration peut ouvrir un mois à venir, pour voir sa programmation. */
     aVenir?: boolean;
   } = {},
@@ -247,6 +249,7 @@ export async function slateDuMois(
       etat: null,
     };
   });
+  if (options.sansVoile) return { mois: choisi, lignes, moisFinis: finis, enDirect, moisEnCours, enAvance };
   if (enDirect) {
     // Pendant le mois : l'ordre des semaines, et rien de ce qui se révèle à
     // la fin (note, nombre de votes, votes par pays, titre du film).
@@ -299,3 +302,48 @@ export const SLATE_EXEMPLE: Slate = {
     etat: null,
   })),
 };
+
+/** Le mois du palmarès d'essai : décembre 2026, d'avant les premiers vrais projets. */
+const MOIS_ESSAI = "2026-12";
+
+/**
+ * Le palmarès d'essai (29/12/2026, Sarah : « doubler cette page avec la
+ * version de décembre comme si c'était terminé, avec des avis, des votes par
+ * pays fictifs ») : les faux projets programmés, présentés comme un mois fini.
+ * Leurs titres, images et prénoms sont ceux de la base ; notes, votes, avis et
+ * pays viennent de SLATE_EXEMPLE — rien n'est écrit nulle part. Pour
+ * l'administration seule. null : pas de faux projets programmés.
+ */
+export async function palmaresDEssai(enTete: string[] = []): Promise<Slate | null> {
+  const admin = createAdminClient();
+  if (!admin) return null;
+  const dimanche = await dimancheEnCours(admin);
+  if (!dimanche) return null;
+  const montre = (await moisEnAvance(admin, dimanche)) ?? moisDe(dimanche);
+  const source = await slateDuMois(montre, { enDirect: true, aVenir: true, sansVoile: true });
+  if (!source || source.lignes.length === 0) return null;
+  // Les projets nommés d'abord (ceux de la maquette), puis l'ordre des semaines.
+  const rang = (l: LigneSlate) => (enTete.includes(l.projetId) ? enTete.indexOf(l.projetId) : enTete.length);
+  const lignes = [...source.lignes].sort((x, y) => rang(x) - rang(y) || x.semaine.localeCompare(y.semaine)).slice(0, SLATE_EXEMPLE.lignes.length);
+  return {
+    mois: MOIS_ESSAI,
+    moisFinis: [MOIS_ESSAI],
+    enDirect: false,
+    // Le mois que montre le Menu : la flèche de droite y ramène.
+    moisEnCours: montre,
+    lignes: lignes.map((l, i) => {
+      const exemple = SLATE_EXEMPLE.lignes[i];
+      return {
+        ...l,
+        semaine: `${MOIS_ESSAI}-${String(6 + 7 * i).padStart(2, "0")}`,
+        note: exemple.note,
+        votes: exemple.votes,
+        avis: exemple.avis,
+        pays: exemple.pays,
+        film: l.film ?? exemple.film,
+        aFilm: true,
+        etat: null,
+      };
+    }),
+  };
+}

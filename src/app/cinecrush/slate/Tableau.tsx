@@ -5,8 +5,8 @@ import AvatarMembre from "@/components/AvatarMembre";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import { nomDuMois } from "@/lib/cinecrush-mois";
-import { CINECRUSH_OUVERT, CINECRUSH_VISIBLE, PREMIER_MOIS_SLATE, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
-import { SLATE_EXEMPLE, slateDuMois, type LigneSlate } from "@/lib/cinecrush-slate";
+import { CINECRUSH_OUVERT, CINECRUSH_VISIBLE, PREMIER_MOIS_SLATE, PROJET_ESSAI_CINECRUSH, PROJETS_VITRINE } from "@/lib/cinecrush-ouvert";
+import { SLATE_EXEMPLE, palmaresDEssai, slateDuMois, type LigneSlate } from "@/lib/cinecrush-slate";
 import { clientProfils, createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { avatarsDe, type AvatarDe } from "../../mes-messages/avatars";
@@ -255,7 +255,10 @@ export default async function Tableau({
           aVenir: estAdmin,
         });
   const fictif = estAdmin && !reel && !direct;
-  const slate = reel ?? (fictif ? SLATE_EXEMPLE : null);
+  // L'exemple : les faux projets programmés, en palmarès de décembre terminé
+  // (29/12, Sarah) ; à défaut, quatre projets sans nom.
+  const essai = fictif ? await palmaresDEssai(PROJETS_VITRINE) : null;
+  const slate = reel ?? essai ?? (fictif ? SLATE_EXEMPLE : null);
   if (!slate) notFound();
   // Les mois d'essai, d'avant le premier Slate, restent à l'administration.
   const montrable = (m: string) => estAdmin || m >= PREMIER_MOIS_SLATE;
@@ -293,7 +296,7 @@ export default async function Tableau({
   // L'exemple fictif emprunte l'image du faux projet d'essai, pour que la
   // page se voie avec ses images : nette pour un membre, floutée sinon.
   let imageExemple: string | null = null;
-  if (fictif) {
+  if (fictif && !essai) {
     if (!membre) imageExemple = "/api/cinecrush/vitrine?quoi=ecran";
     else {
       const admin = createAdminClient();
@@ -305,7 +308,7 @@ export default async function Tableau({
     }
   }
   const imageDe = (l: LigneSlate) =>
-    fictif ? imageExemple : membre ? l.vignette : l.vignette ? `/api/cinecrush/vitrine?quoi=slate&id=${l.id}` : null;
+    fictif && !essai ? imageExemple : membre ? l.vignette : l.vignette ? `/api/cinecrush/vitrine?quoi=slate&id=${l.id}` : null;
 
   const image = (l: LigneSlate, className: string) => {
     const src = imageDe(l);
@@ -376,7 +379,7 @@ export default async function Tableau({
             pour le visiteur, la présentation rangée derrière un « ? ». */}
         <div className={styles.marque}>
           <h1>{titreDePage.replace(/ Line-up$/, "")}</h1>
-          <i>Line-up · Sélection officielle</i>
+          <i>Line-up</i>
           {aide && (
             <details className={styles.aide}>
               <summary aria-label="Qu'est-ce que le CinéCrush ?">?</summary>
@@ -390,8 +393,12 @@ export default async function Tableau({
               ‹ {nomDuMois(avant)}
             </Link>
           )}
+          {/* L'administration rejoint d'ici le palmarès d'essai de décembre. */}
+          {vivant && !avant && estAdmin && !commeVisiteur && (
+            <Link href="/cinecrush?exemple=1">‹ {nomDuMois("2026-12")}</Link>
+          )}
           <b>{nomDuMois(slate.mois)}</b>
-          {apres && !fictif && (
+          {apres && (!fictif || essai) && (
             <Link href={versMois(apres)} aria-label={nomDuMois(apres)}>
               {nomDuMois(apres)} ›
             </Link>
