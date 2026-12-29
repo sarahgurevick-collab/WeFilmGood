@@ -24,6 +24,7 @@ import { invitantsDe } from "@/lib/recommandations";
 import { choisirCadre } from "./actions";
 import { CADRES } from "@/lib/cinecrush-cadres";
 import styles from "./cinecrush.module.css";
+import semaine from "./semaine.module.css";
 import NoteEtoiles from "./NoteEtoiles";
 import SemaineCinecrush from "./SemaineCinecrush";
 import { photoMiniature } from "@/lib/photo";
@@ -225,7 +226,9 @@ export default async function CineCrushPage({
         ) : (
           <section>
             <h2 className={styles.titre}>Projet 3</h2>
-            <NoteEtoiles cinecrushId={null} depart={null} avecFilm={false} />
+            <div className={`${semaine.barreVitrine} ${semaine.barreSansFilm}`}>
+              <NoteEtoiles cinecrushId={null} depart={null} avecFilm={false} />
+            </div>
             <QuatreDuMois
               cases={[
                 { id: "e1", titre: "Projet 1", etat: "masque" },

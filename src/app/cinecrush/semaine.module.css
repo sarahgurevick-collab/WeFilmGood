@@ -542,6 +542,25 @@ a.carte:hover {
   margin: 0;
 }
 
+.barreVote .valider {
+  margin-left: 0;
+}
+
+.barreEtoiles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Sous la barre, une fois le film débloqué : ses boutons. */
+.barreSuite {
+  grid-column: 1 / -1;
+}
+
+.barreSuite .filmBoutons {
+  justify-content: flex-end;
+}
+
 @media (max-width: 820px) {
   .barreVitrine,
   .barreSansFilm {

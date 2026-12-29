@@ -47,39 +47,45 @@ export default function NoteEtoiles({
     });
   };
 
+  // Deux cases de la barre au liseré doré (image de Sarah, 29/12/2026) :
+  // la question et ses étoiles, puis le bouton du vote et sa phrase.
   return (
-    <div className={styles.note}>
-      <div className={styles.noteLigne}>
+    <>
+      <div className={styles.barreNote}>
         <span className={styles.noteQuestion}>Ton avis sur ce projet :</span>
-        <span className={`${styles.etoiles} ${!verrouille && note === 0 ? styles.aVoter : ""}`} role="radiogroup" aria-label="Ton avis sur ce projet">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              type="button"
-              role="radio"
-              aria-checked={note === n}
-              aria-label={`${n}/5`}
-              className={n <= note ? styles.etoilePleine : styles.etoileVide}
-              disabled={verrouille}
-              onClick={() => setNote(n)}
-            >
-              ★
-            </button>
-          ))}
+        <span className={styles.barreEtoiles}>
+          <span className={`${styles.etoiles} ${!verrouille && note === 0 ? styles.aVoter : ""}`} role="radiogroup" aria-label="Ton avis sur ce projet">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={note === n}
+                aria-label={`${n}/5`}
+                className={n <= note ? styles.etoilePleine : styles.etoileVide}
+                disabled={verrouille}
+                onClick={() => setNote(n)}
+              >
+                ★
+              </button>
+            ))}
+          </span>
+          {note > 0 && <span className={styles.noteNombre}>{note}/5</span>}
         </span>
-        {note > 0 && <span className={styles.noteNombre}>{note}/5</span>}
+      </div>
+      <div className={styles.barreVote}>
         <button type="button" className={styles.valider} disabled={verrouille || enCours || note < 1 || note === validee} onClick={valider}>
           {validee !== null && note === validee ? "A voté" : avecFilm ? "Valider mon vote & débloquer le film" : "Valider mon vote"}
         </button>
-      </div>
-      <p className={styles.noteSous}>
-        {verrouille ? "Regarde le StoryPitch jusqu’au bout pour voter." : "Révélation des votes en fin de mois · Par équité"}
-      </p>
-      {rate && (
-        <p className={styles.rate} role="alert">
-          Ton vote n’a pas été enregistré. Réessaie.
+        <p className={styles.noteSous}>
+          {verrouille ? "Regarde le StoryPitch jusqu’au bout pour voter." : "Révélation des votes en fin de mois · Par équité"}
         </p>
-      )}
-    </div>
+        {rate && (
+          <p className={styles.rate} role="alert">
+            Ton vote n’a pas été enregistré. Réessaie.
+          </p>
+        )}
+      </div>
+    </>
   );
 }

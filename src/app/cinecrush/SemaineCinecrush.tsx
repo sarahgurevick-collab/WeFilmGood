@@ -164,67 +164,82 @@ export default function SemaineCinecrush({
         </div>
       )}
 
-      {peutVoter && (
-        <NoteEtoiles
-          cinecrushId={cinecrushId}
-          depart={noteDepart}
-          avecFilm={film !== null}
-          verrouille={!vu && !!(storypitch.fr || storypitch.en)}
-          apresVote={() => {
-            setAVote(true);
-            routeur.refresh();
-          }}
-        />
-      )}
+      {/* Une seule barre au liseré doré (image de Sarah, 29/12/2026 ; « Oui, la
+          même barre » pour les membres) : le film, les étoiles, le vote. Tant
+          que le film n'est pas débloqué, il reste une surprise. */}
+      {(peutVoter || film) && (
+        <div className={`${styles.barreVitrine} ${peutVoter && film ? "" : styles.barreSansFilm}`}>
+          {film &&
+            (debloque ? (
+              <div className={styles.surprise}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={film.portrait ?? film.affiche} alt="" className={film.portrait ? styles.filmPortrait : styles.filmAffiche} />
+                <div className={styles.filmTexte}>
+                  <b>{film.portrait && film.realisateur ? film.realisateur : film.titre}</b>
+                  <span>
+                    {film.portrait && film.realisateur ? film.titre : film.infos}
+                    {film.bio && (
+                      <>
+                        {" · "}
+                        <button type="button" className={styles.voirBio} aria-expanded={bioOuverte} onClick={() => setBioOuverte(!bioOuverte)}>
+                          Voir la bio
+                        </button>
+                      </>
+                    )}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className={styles.surprise}>
+                <span className={styles.surpriseAffiche} aria-hidden="true">
+                  ?
+                </span>
+                <span className={styles.surpriseTexte}>
+                  <b>Film surprise</b>
+                  <span>Offert après ton vote</span>
+                </span>
+              </div>
+            ))}
 
-      {film && (
-        <div className={styles.film}>
-          <div className={styles.filmLigne}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={film.portrait ?? film.affiche} alt="" className={film.portrait ? styles.filmPortrait : styles.filmAffiche} />
-            <div className={styles.filmTexte}>
-              <b>{film.portrait && film.realisateur ? film.realisateur : film.titre}</b>
-              <span>
-                {film.portrait && film.realisateur ? film.titre : film.infos}
-                {film.bio && (
-                  <>
-                    {" · "}
-                    <button type="button" className={styles.voirBio} aria-expanded={bioOuverte} onClick={() => setBioOuverte(!bioOuverte)}>
-                      Voir la bio
-                    </button>
-                  </>
+          {peutVoter && (
+            <NoteEtoiles
+              cinecrushId={cinecrushId}
+              depart={noteDepart}
+              avecFilm={film !== null}
+              verrouille={!vu && !!(storypitch.fr || storypitch.en)}
+              apresVote={() => {
+                setAVote(true);
+                routeur.refresh();
+              }}
+            />
+          )}
+
+          {film && debloque && (
+            <div className={styles.barreSuite}>
+              {bioOuverte && film.bio && <p className={styles.bio}>{film.bio}</p>}
+              <div className={styles.filmBoutons}>
+                {ecran !== "storypitch" && idStoryPitch && (
+                  <button type="button" className={styles.rond} onClick={() => montrer("storypitch")}>
+                    StoryPitch
+                  </button>
                 )}
-              </span>
-            </div>
-            <div className={styles.filmBoutons}>
-              {ecran !== "storypitch" && idStoryPitch && (
-                <button type="button" className={styles.rond} onClick={() => montrer("storypitch")}>
-                  StoryPitch
-                </button>
-              )}
-              {film.bandeAnnonce && ecran !== "bandeAnnonce" && (
-                <button type="button" className={styles.rond} onClick={() => montrer("bandeAnnonce")}>
-                  ▶ Voir le trailer
-                </button>
-              )}
-              {debloque ? (
-                film.vimeo &&
-                ecran !== "film" && (
+                {film.bandeAnnonce && ecran !== "bandeAnnonce" && (
+                  <button type="button" className={styles.rond} onClick={() => montrer("bandeAnnonce")}>
+                    ▶ Voir le trailer
+                  </button>
+                )}
+                {film.vimeo && ecran !== "film" && (
                   <button type="button" className={styles.offert} onClick={() => montrer("film")}>
                     ▶ Film offert
                   </button>
-                )
-              ) : (
-                <span className={styles.verrou}>Film offert (Débloqué après ton vote)</span>
-              )}
+                )}
+              </div>
+              <p className={styles.filmSous}>Long métrage complet · Cadeau aux votants</p>
             </div>
-          </div>
-          {bioOuverte && film.bio && <p className={styles.bio}>{film.bio}</p>}
-          <p className={styles.filmSous}>
-            {!debloque && aVote && !vu
-              ? "Regarde le StoryPitch jusqu’au bout pour débloquer le film."
-              : "Long métrage complet · Cadeau aux votants"}
-          </p>
+          )}
+          {film && !debloque && aVote && !vu && (
+            <p className={`${styles.filmSous} ${styles.barreSuite}`}>Regarde le StoryPitch jusqu’au bout pour débloquer le film.</p>
+          )}
         </div>
       )}
     </div>
