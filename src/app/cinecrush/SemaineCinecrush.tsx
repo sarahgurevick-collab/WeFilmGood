@@ -74,7 +74,7 @@ export default function SemaineCinecrush({
   const abonner = useCallback(() => {
     const fenetre = cadre.current?.contentWindow;
     if (!fenetre) return;
-    for (const value of ["play", "ended", "timeupdate"]) {
+    for (const value of ["play", "ended", "timeupdate", "finish", "playProgress"]) {
       fenetre.postMessage(JSON.stringify({ method: "addEventListener", value }), VIMEO);
     }
   }, []);
@@ -93,8 +93,10 @@ export default function SemaineCinecrush({
       const m = d as { event?: string; data?: { percent?: number } } | null;
       if (m?.event === "ready") abonner();
       else if (m?.event === "play") setJoue(true);
-      else if (m?.event === "ended") fini();
-      else if (m?.event === "timeupdate" && (m.data?.percent ?? 0) >= 0.98) fini();
+      // Vimeo répond avec ses anciens noms, « finish » et « playProgress »
+      // (constaté le 29/12 dans Chrome) ; les nouveaux sont gardés au cas où.
+      else if (m?.event === "ended" || m?.event === "finish") fini();
+      else if ((m?.event === "timeupdate" || m?.event === "playProgress") && (m.data?.percent ?? 0) >= 0.98) fini();
     };
     window.addEventListener("message", recu);
     abonner();
