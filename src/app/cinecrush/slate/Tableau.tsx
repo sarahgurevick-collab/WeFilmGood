@@ -210,17 +210,16 @@ export default async function Tableau({
   params,
   enDirect = false,
   titre: titreDePage,
-  titreCentre = false,
-  haut,
+  aide,
   bas,
 }: {
   params: ParamsTableau;
   /** Sans mois demandé : le mois en cours (le Menu) plutôt que le dernier palmarès. */
   enDirect?: boolean;
   titre: string;
-  titreCentre?: boolean;
-  /** Ce que la page ajoute pour le visiteur sans compte : au-dessus et au-dessous du tableau. */
-  haut?: ReactNode;
+  /** Pour le visiteur sans compte : la présentation, derrière le « ? » du titre. */
+  aide?: ReactNode;
+  /** … et ce qui vient sous le tableau. */
   bas?: ReactNode;
 }) {
   const { mois, exemple, avis: avisOuverts, voir, apercu } = params;
@@ -365,17 +364,26 @@ export default async function Tableau({
     [l.avis > 0 ? `${l.avis} avis` : "", l.pays.length > 0 ? `${l.pays.length} pays` : ""].filter(Boolean).join(" · ");
 
   return (
-    <PageShell title={titreDePage} titreCentre={titreCentre} enTeteAnime connecte={!!user}>
-      {haut}
+    <PageShell enTeteAnime connecte={!!user}>
       {fictif && (
         <p className={formStyles.hint}>
           Exemple : ces projets sont fictifs, toi seule les vois. Rien n&apos;est enregistré.
         </p>
       )}
       <div className={styles.barre}>
-        <span className={styles.marque}>
+        {/* Comme sur la maquette (29/12, Sarah : « Line-up en petit à côté du
+            mot CinéCrush et "?" avec le texte ») : le titre, son étiquette et,
+            pour le visiteur, la présentation rangée derrière un « ? ». */}
+        <div className={styles.marque}>
+          <h1>{titreDePage.replace(/ Line-up$/, "")}</h1>
           <i>Line-up · Sélection officielle</i>
-        </span>
+          {aide && (
+            <details className={styles.aide}>
+              <summary aria-label="Qu'est-ce que le CinéCrush ?">?</summary>
+              <div>{aide}</div>
+            </details>
+          )}
+        </div>
         <span className={styles.lesMois}>
           {avant && !fictif && (
             <Link href={versMois(avant)} aria-label={nomDuMois(avant)}>
@@ -396,7 +404,8 @@ export default async function Tableau({
       <div className={styles.planche}>
         <article className={styles.coup}>
           {vivant ? (
-            premier.etat === "encours" && <p className={styles.coupBadge}>Projet de la semaine · Votes ouverts</p>
+            // « Coup de cœur du mois » n'apparaît qu'une fois le mois terminé (29/12, Sarah).
+            <p className={styles.coupBadge}>Projet de la semaine{premier.etat === "encours" ? " · Votes ouverts" : ""}</p>
           ) : (
             <p className={styles.coupBadge}>Coup de cœur du mois · Rang #1 (vote du public)</p>
           )}

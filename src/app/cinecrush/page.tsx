@@ -29,14 +29,9 @@ export default async function CineCrushPage({ searchParams }: { searchParams: Pr
       params={params}
       enDirect
       titre="CinéCrush"
-      titreCentre={attente}
-      haut={
+      aide={
         attente &&
-        CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
-          <p key={paragraphe} className={`${styles.intro} ${styles.introCentre}`}>
-            {paragraphe}
-          </p>
-        ))
+        CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => <p key={paragraphe}>{paragraphe}</p>)
       }
       bas={
         attente && (
