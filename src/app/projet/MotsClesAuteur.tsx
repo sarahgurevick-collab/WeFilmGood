@@ -205,6 +205,16 @@ export default function MotsClesAuteur({
     choisis[cle].filter((m) => attente.has(cleDe(m))).map((mot) => ({ cle, mot })),
   );
   const premierManquant: CleNuage = THEMES.find(({ cle }) => poses(cle).length < SEUIL_MATCH)?.cle ?? "styles";
+  // La ligne à remplir monte juste sous la barre où l'on tape (29/12/2026, Sarah : « On ne
+  // comprend pas que le champ pour remplir concerne la ligne 2… l'ordre devrait changer pour
+  // remplir le mot-clé juste au-dessus, sinon la ligne intermédiaire gêne ») : le thème dont
+  // le nuage est ouvert, sinon le premier thème qui n'a pas ses trois mots ; elle est cerclée
+  // de noir. Les trois thèmes complets, l'ordre d'origine revient.
+  const aRemplir: CleNuage | null =
+    ouvert ?? THEMES.find(({ cle }) => poses(cle).length < SEUIL_MATCH)?.cle ?? null;
+  const themesDansLOrdre = aRemplir
+    ? [...THEMES.filter((t) => t.cle === aRemplir), ...THEMES.filter((t) => t.cle !== aRemplir)]
+    : THEMES;
 
   // Les suggestions pendant la frappe, à partir de deux lettres.
   useEffect(() => {
@@ -416,12 +426,14 @@ export default function MotsClesAuteur({
       {/* Les lignes des thèmes : le titre, les ronds à remplir (trois mots par thème dévoilent
           le match), puis les mots rangés là par le site. Un clic sur la ligne ouvre son nuage. */}
       <div className={styles.lignes}>
-        {THEMES.map(({ cle, titre, titreEn }) => {
+        {themesDansLOrdre.map(({ cle, titre, titreEn }) => {
           const rangés = poses(cle);
           return (
             <Fragment key={cle}>
-              <div
-                className={`${styles.ligne} ${ouvert === cle ? styles.ligneOuverte : ""}`}
+              <motion.div
+                layout={sansMouvement ? false : "position"}
+                transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                className={`${styles.ligne} ${ouvert === cle || aRemplir === cle ? styles.ligneOuverte : ""}`}
                 data-theme={cle}
                 onClick={() => setOuvert((o) => (o === cle ? null : cle))}
               >
@@ -476,7 +488,7 @@ export default function MotsClesAuteur({
                     <path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z" />
                   </svg>
                 </button>
-              </div>
+              </motion.div>
               {/* Le nuage du thème, celui du Finder, juste sous sa ligne. */}
               {ouvert === cle && (
                 <div id="mots-cles-auteur-nuage" className={styles.nuage} data-theme={cle}>
