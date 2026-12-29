@@ -2,7 +2,6 @@
 import Link from "next/link";
 import {
   ARCS_VISITEUR,
-  CINECRUSH_MESSAGE_ATTENTE,
   CINECRUSH_OUVERT,
   CINECRUSH_VISIBLE,
   PREMIER_MOIS_SLATE,
@@ -11,6 +10,7 @@ import {
 } from "@/lib/cinecrush-ouvert";
 import Frise, { type EtapeFrise } from "@/components/Frise";
 import CaseEmailAvion from "@/components/CaseEmailAvion";
+import TitreCinecrush from "./TitreCinecrush";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
@@ -132,12 +132,8 @@ export default async function CineCrushPage({
       // Sarah) ; l'administration la retrouve par ?apercu=1.
       const vitrine = !user || apercu === "1" ? await vitrineDeLaSemaine() : null;
       return (
-        <PageShell title="CinéCrush" titreCentre enTeteAnime connecte={!!user}>
-          {CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
-            <p key={paragraphe} className={`${styles.intro} ${styles.introCentre}`}>
-              {paragraphe}
-            </p>
-          ))}
+        <PageShell enTeteAnime connecte={!!user}>
+          <TitreCinecrush />
           {/* La page unique (27/12, Sarah) : les arcs du récapitulatif et la
               case « Rejoins les CinéFans » sont ce que le visiteur voit. */}
           {avecArcs && <Recapitulatif avantLancement exemple={apercuLancement && exemple === "1"} />}
@@ -481,18 +477,10 @@ export default async function CineCrushPage({
   const annees = [...new Set(liste.map((c) => c.semaine.slice(0, 4)))].sort();
 
   return (
-    <PageShell title="CinéCrush" titreCentre enTeteAnime connecte>
-      {/* Avant le lancement, le membre lit le texte de Sarah du 26/12 au-dessus
-          du faux projet (« Je ne vois pas mon texte pour le CinéCrush »). */}
-      {CINECRUSH_OUVERT ? (
-        <p className={styles.intro}>{ACCROCHE}</p>
-      ) : (
-        CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
-          <p key={paragraphe} className={styles.intro}>
-            {paragraphe}
-          </p>
-        ))
-      )}
+    <PageShell title={CINECRUSH_OUVERT ? "CinéCrush" : undefined} titreCentre enTeteAnime connecte>
+      {/* Avant le lancement, le texte de Sarah du 26/12 se lit derrière le « ? »
+          du titre (29/12 : « il est trop moche » étalé sur la page). */}
+      {CINECRUSH_OUVERT ? <p className={styles.intro}>{ACCROCHE}</p> : <TitreCinecrush />}
 
       {!enCours && blocResultats}
       {!enCours && !(blocResultats && sansProjet(dimancheEnCours)) && (

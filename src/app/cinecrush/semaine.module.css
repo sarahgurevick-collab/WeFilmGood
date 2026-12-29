@@ -597,3 +597,18 @@ a.carte:hover {
 a.verrou {
   text-decoration: none;
 }
+
+/* Les personnages et les films au milieu (29/12, Sarah). */
+.blocTitre {
+  text-align: center;
+}
+
+.cartes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.cartes > li {
+  flex: 0 1 280px;
+}
