@@ -176,7 +176,7 @@ export default async function CineCrushPage({
 
   if (!user) {
     return (
-      <PageShell title="CinéCrush" enTeteAnime connecte={false}>
+      <PageShell title="CinéCrush" titreCentre enTeteAnime connecte={false}>
         <p className={styles.intro}>{ACCROCHE}</p>
         {/* La page unique (27/12, Sarah) : le visiteur voit les arcs du
             récapitulatif et s'inscrit par la case « Rejoins les CinéFans ». */}
@@ -218,7 +218,7 @@ export default async function CineCrushPage({
   // Le vote avec des projets fictifs, pour l'administration seule.
   if (estAdmin === true && (exemple === "semaine" || exemple === "mois")) {
     return (
-      <PageShell title="CinéCrush" enTeteAnime connecte>
+      <PageShell title="CinéCrush" titreCentre enTeteAnime connecte>
         <p className={formStyles.hint}>
           Exemple : ces projets sont fictifs, toi seule les vois. Rien n&apos;est enregistré.{" "}
           <Link href={`/cinecrush/semaine?exemple=${exemple === "mois" ? "semaine" : "mois"}`}>
@@ -481,7 +481,7 @@ export default async function CineCrushPage({
   const annees = [...new Set(liste.map((c) => c.semaine.slice(0, 4)))].sort();
 
   return (
-    <PageShell title="CinéCrush" enTeteAnime connecte>
+    <PageShell title="CinéCrush" titreCentre enTeteAnime connecte>
       {/* Avant le lancement, le membre lit le texte de Sarah du 26/12 au-dessus
           du faux projet (« Je ne vois pas mon texte pour le CinéCrush »). */}
       {CINECRUSH_OUVERT ? (
