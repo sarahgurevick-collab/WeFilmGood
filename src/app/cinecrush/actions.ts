@@ -91,6 +91,10 @@ export async function noterCineCrush(cinecrushId: string, note: number): Promise
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return false;
+  // Pas de note sans avoir regardé le StoryPitch jusqu'au bout (29/12/2026,
+  // Sarah : « normalement ce n'est pas possible si je n'ai pas vu le
+  // storypitch en entier »). Un projet sans StoryPitch se note librement.
+  if (!(await storypitchVuOuAbsent(cinecrushId, user.id))) return false;
   // D'abord changer la note déjà donnée ; sinon en poser une. (La base ne
   // laisse modifier que la colonne « note » : pas d'upsert ici.)
   const { data: changee, error: erreurChange } = await supabase
@@ -105,6 +109,27 @@ export async function noterCineCrush(cinecrushId: string, note: number): Promise
     .from("cinecrush_votes")
     .insert({ cinecrush_id: cinecrushId, profile_id: user.id, note });
   return !error;
+}
+
+/** Le membre a-t-il vu le StoryPitch jusqu'au bout — ou le projet n'en a-t-il pas ? */
+async function storypitchVuOuAbsent(cinecrushId: string, profileId: string): Promise<boolean> {
+  const admin = createAdminClient();
+  if (!admin) return false;
+  const { data: crush } = await admin.from("cinecrush").select("project_id").eq("id", cinecrushId).maybeSingle<{ project_id: string }>();
+  if (!crush) return false;
+  const { data: pitch } = await admin
+    .from("project_videopitchs")
+    .select("videopitch_fr, videopitch_en")
+    .eq("project_id", crush.project_id)
+    .maybeSingle<{ videopitch_fr: string | null; videopitch_en: string | null }>();
+  if (!pitch?.videopitch_fr && !pitch?.videopitch_en) return true;
+  const { data: vu } = await admin
+    .from("cinecrush_storypitch_vus")
+    .select("cinecrush_id")
+    .eq("cinecrush_id", cinecrushId)
+    .eq("profile_id", profileId)
+    .maybeSingle();
+  return !!vu;
 }
 
 /**

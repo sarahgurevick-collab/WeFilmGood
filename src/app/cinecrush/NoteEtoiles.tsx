@@ -13,6 +13,7 @@ export default function NoteEtoiles({
   cinecrushId,
   depart,
   avecFilm,
+  verrouille = false,
   apresVote,
 }: {
   /** null : l'exemple de l'administration, rien n'est enregistré. */
@@ -21,6 +22,8 @@ export default function NoteEtoiles({
   depart: number | null;
   /** Un long métrage est offert cette semaine : le bouton le dit. */
   avecFilm: boolean;
+  /** Le StoryPitch n'a pas encore été vu jusqu'au bout : pas de note (29/12/2026, Sarah). */
+  verrouille?: boolean;
   apresVote?: () => void;
 }) {
   const [note, setNote] = useState(depart ?? 0);
@@ -29,7 +32,7 @@ export default function NoteEtoiles({
   const [enCours, lancer] = useTransition();
 
   const valider = () => {
-    if (note < 1) return;
+    if (note < 1 || verrouille) return;
     setRate(false);
     if (!cinecrushId) {
       setValidee(note);
@@ -57,6 +60,7 @@ export default function NoteEtoiles({
               aria-checked={note === n}
               aria-label={`${n}/5`}
               className={n <= note ? styles.etoilePleine : styles.etoileVide}
+              disabled={verrouille}
               onClick={() => setNote(n)}
             >
               ★
@@ -64,11 +68,13 @@ export default function NoteEtoiles({
           ))}
         </span>
         {note > 0 && <span className={styles.noteNombre}>{note}/5</span>}
-        <button type="button" className={styles.valider} disabled={enCours || note < 1 || note === validee} onClick={valider}>
+        <button type="button" className={styles.valider} disabled={verrouille || enCours || note < 1 || note === validee} onClick={valider}>
           {validee !== null && note === validee ? "A voté" : avecFilm ? "Valider mon vote & débloquer le film" : "Valider mon vote"}
         </button>
       </div>
-      <p className={styles.noteSous}>Révélation des votes en fin de mois · Par équité</p>
+      <p className={styles.noteSous}>
+        {verrouille ? "Regarde le StoryPitch jusqu’au bout pour voter." : "Révélation des votes en fin de mois · Par équité"}
+      </p>
       {rate && (
         <p className={styles.rate} role="alert">
           Ton vote n’a pas été enregistré. Réessaie.

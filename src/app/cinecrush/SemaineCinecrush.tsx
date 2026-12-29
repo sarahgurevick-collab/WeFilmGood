@@ -164,6 +164,7 @@ export default function SemaineCinecrush({
           cinecrushId={cinecrushId}
           depart={noteDepart}
           avecFilm={film !== null}
+          verrouille={!vu && !!(storypitch.fr || storypitch.en)}
           apresVote={() => {
             setAVote(true);
             routeur.refresh();

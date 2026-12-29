@@ -357,3 +357,8 @@ a.carte:hover {
     scroll-snap-align: start;
   }
 }
+
+/* Les étoiles restent fermées tant que le StoryPitch n'est pas vu jusqu'au bout. */
+.etoiles button:disabled {
+  cursor: not-allowed;
+}
