@@ -15,6 +15,8 @@ import formStyles from "@/components/form.module.css";
 import { createClient } from "@/lib/supabase/server";
 import Chrono from "./Chrono";
 import Recapitulatif from "./Recapitulatif";
+import VitrineCinecrush from "./VitrineCinecrush";
+import { vitrineDeLaSemaine } from "@/lib/cinecrush-visiteur";
 import FicheProjet from "../projet/[id]/FicheProjet";
 import Commentaires, { type Avis } from "./Commentaires";
 import { avatarsDe } from "../mes-messages/avatars";
@@ -121,6 +123,9 @@ export default async function CineCrushPage({
     const apercuLancement = administre === true && apercu === "lancement";
     if (!voitLaPage || apercu === "1" || apercuLancement) {
       const avecArcs = (!user && ARCS_VISITEUR) || apercuLancement;
+      // Le visiteur sans compte voit la page de la semaine, floutée (29/12,
+      // Sarah) ; l'administration la retrouve par ?apercu=1.
+      const vitrine = !user || apercu === "1" ? await vitrineDeLaSemaine() : null;
       return (
         <PageShell title="CinéCrush" enTeteAnime connecte={!!user}>
           {CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
@@ -131,8 +136,10 @@ export default async function CineCrushPage({
           {/* La page unique (27/12, Sarah) : les arcs du récapitulatif et la
               case « Rejoins les CinéFans » sont ce que le visiteur voit. */}
           {avecArcs && <Recapitulatif avantLancement exemple={apercuLancement && exemple === "1"} />}
+          {vitrine && <VitrineCinecrush vitrine={vitrine} rejoindre="#rejoindre" libelle="Rejoins les CinéFans" />}
           {/* Un visiteur laisse son adresse ici aussi (17/12, Sarah), comme
               côté CinéFan de l'accueil. L'administration la voit avec ?apercu=1. */}
+          {!avecArcs && (!user || apercu === "1") && <span id="rejoindre" />}
           {!avecArcs && (!user || apercu === "1") && (
             <CaseEmailAvion
               label={
@@ -167,6 +174,12 @@ export default async function CineCrushPage({
         {/* La page unique (27/12, Sarah) : le visiteur voit les arcs du
             récapitulatif et s'inscrit par la case « Rejoins les CinéFans ». */}
         <Recapitulatif avantLancement={false} />
+        {await (async () => {
+          const vitrine = await vitrineDeLaSemaine();
+          return vitrine ? (
+            <VitrineCinecrush vitrine={vitrine} rejoindre="/connexion?next=/cinecrush" libelle="Rejoins les CinéFans" />
+          ) : null;
+        })()}
         <p className={formStyles.hint}>
           <Link href="/connexion?next=/cinecrush">Connecte-toi</Link> pour découvrir le CinéCrush de la
           semaine.

@@ -3,6 +3,7 @@ import CartesProjet from "../../cinecrush/CartesProjet";
 import CarteMatch from "../CarteMatch";
 import { chargerMatch } from "../match";
 import BandeauEnregistre from "@/components/BandeauEnregistre";
+import { PERSONNAGE_LISIBLE } from "@/lib/personnage-lisible";
 import { ordonnerPersonnages } from "./ordre-personnages";
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
@@ -88,17 +89,7 @@ const BUDGET_LISIBLE = Object.fromEntries(BUDGETS.map((b) => [b.value, b.label])
 const AUDIENCE_LISIBLE = Object.fromEntries(AUDIENCES.map((a) => [a.value, a.label]));
 
 
-const PERSONNAGE_LISIBLE: Record<string, string> = {
-  principal: "Personnage principal",
-  secondaire: "Personnage secondaire",
-  homme: "Homme",
-  femme: "Femme",
-  autre: "Autre",
-  enfant: "Enfant",
-  adolescent: "Adolescent",
-  adulte: "Adulte",
-  senior: "Senior",
-};
+
 
 /**
  * La fiche projet (la page /projet/[id] ne fait que l'appeler).
