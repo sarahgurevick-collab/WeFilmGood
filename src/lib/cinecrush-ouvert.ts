@@ -59,7 +59,7 @@ export const ARCS_VISITEUR = CINECRUSH_OUVERT || ARCS_AVANT_LANCEMENT;
 export const CINECRUSH_MESSAGE_ATTENTE = [
   "Le CinéCrush reprend le principe du vote du public pour le film qu'il aimerait voir porté à l'écran testé lors des dernières éditions du Festival des Cinémas du Monde.",
   "Chaque semaine tu découvres un projet en développement sur WeFilmGood. On te propose aussi un long métrage qui reprend des thématiques proches.",
-  "Tu écoutes un StoryPitch de 2 minutes max, tu donnes ton avis sur l'histoire, tu échanges directement avec l'auteur, tu votes pour le film que tu aimerais voir réalisé. Première édition prévue mi-janvier.",
+  "Tu écoutes un StoryPitch de 2 minutes max, tu donnes ton avis sur l'histoire, tu échanges directement avec l'auteur, tu votes pour le film que tu aimerais voir réalisé. Première édition prévue en février.",
   "Pour garantir l’équité entre tous les films diffusés au fil du mois, les votes du public restent confidentiels jusqu’au bilan mensuel.",
 ];
 
