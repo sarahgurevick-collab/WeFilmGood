@@ -6,7 +6,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { filmsCitesReconnus } from "@/lib/affiches-films";
 import { moisDe, moisFini } from "@/lib/cinecrush-mois";
-import { CINECRUSH_OUVERT, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
+import { CINECRUSH_OUVERT, IMAGES_STORYPITCH_ESSAI, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
 import { PROCHAINS_VISIBLES } from "@/lib/cinecrush-slate";
 import { cheminDeLaPhoto, lirePhoto } from "@/lib/photo";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -316,7 +316,7 @@ export async function imageDuSlateFloutee(cinecrushId: string): Promise<{ image:
   const montre = moisFini(mois, dimanche) || (mois === moisDe(dimanche) && (PROCHAINS_VISIBLES || ligne.semaine <= dimanche));
   if (!montre) return null;
   const { data: fichiers } = await admin.from("project_files").select("storage_path").eq("project_id", ligne.project_id).eq("kind", "vignette").limit(1);
-  const chemin = (fichiers?.[0] as { storage_path: string } | undefined)?.storage_path;
+  const chemin = IMAGES_STORYPITCH_ESSAI[ligne.project_id] ?? (fichiers?.[0] as { storage_path: string } | undefined)?.storage_path;
   if (!chemin) return null;
   const image = await gardee(`slate1:${chemin}`, async () => {
     const { data } = await admin.storage.from("project-media").download(chemin);
