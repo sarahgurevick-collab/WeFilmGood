@@ -71,6 +71,10 @@ export default function VitrineCinecrush({
           <span className={styles.surEcran}>StoryPitch de l&apos;auteur (2 min)</span>
           {vitrine.prenomAuteur && (
             <span className={styles.auteur}>
+              {vitrine.photoAuteur && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`${images}?quoi=auteur`} alt="" />
+              )}
               <b>{vitrine.prenomAuteur}</b>
             </span>
           )}
@@ -85,7 +89,11 @@ export default function VitrineCinecrush({
             <a href={rejoindre} className={styles.etoilesVitrine} aria-label={libelle}>
               ★★★★★
             </a>
+            <a href={rejoindre} className={styles.validerVitrine}>
+              {vitrine.film ? "Valider mon vote & débloquer le film" : "Valider mon vote"}
+            </a>
           </div>
+          <p className={styles.noteSous}>Révélation des votes en fin de mois · Par équité</p>
         </div>
 
         {vitrine.film && (

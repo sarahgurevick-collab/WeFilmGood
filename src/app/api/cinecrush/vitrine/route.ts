@@ -1,5 +1,5 @@
 import { afficheDuFilm, filmsCitesReconnus } from "@/lib/affiches-films";
-import { ecranFloute, personnageFloute, reperesDeLaSemaine } from "@/lib/cinecrush-visiteur";
+import { auteurFloute, ecranFloute, personnageFloute, reperesDeLaSemaine } from "@/lib/cinecrush-visiteur";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -15,6 +15,7 @@ export async function GET(request: Request) {
   let image: Buffer | null = null;
 
   if (quoi === "ecran") image = await ecranFloute();
+  else if (quoi === "auteur") image = await auteurFloute();
   else if (quoi === "perso") {
     const id = params.get("id") ?? "";
     if (/^[0-9a-f-]{36}$/i.test(id)) image = await personnageFloute(id);

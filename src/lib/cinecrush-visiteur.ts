@@ -6,6 +6,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { filmsCitesReconnus } from "@/lib/affiches-films";
 import { CINECRUSH_OUVERT, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
+import { cheminDeLaPhoto, lirePhoto } from "@/lib/photo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ordonnerPersonnages } from "@/app/projet/[id]/ordre-personnages";
 
@@ -31,6 +32,8 @@ export type VitrineCinecrush = {
   titre: string;
   tagline: string | null;
   prenomAuteur: string | null;
+  /** L'auteur a une photo : elle se montre floutée. */
+  photoAuteur: boolean;
   film: { titre: string; realisateur: string | null; annee: number | null } | null;
   personnages: { id: string; nom: string; type: string | null; genre: string | null; age: string | null; photo: boolean; cadrage: string }[];
   films: { titre: string; annee: number | null; realisateur: string | null; n: number | null }[];
@@ -142,8 +145,8 @@ export async function vitrineDeLaSemaine(): Promise<VitrineCinecrush | null> {
 
   // Le pro comme le CinéFan : on ne voit que le prénom (27/12, Sarah).
   const ids = [...new Set([projet.owner_id, ...racines.map((a) => a.auteur_id), ...reponses.map((a) => a.auteur_id)])];
-  const { data: profils } = await admin.from("profiles").select("id, first_name, full_name").in("id", ids);
-  const profilDe = new Map(((profils ?? []) as { id: string; first_name: string | null; full_name: string | null }[]).map((p) => [p.id, p]));
+  const { data: profils } = await admin.from("profiles").select("id, first_name, full_name, avatar_url").in("id", ids);
+  const profilDe = new Map(((profils ?? []) as { id: string; first_name: string | null; full_name: string | null; avatar_url: string | null }[]).map((p) => [p.id, p]));
   const enAvis = (a: (typeof tous)[number]): AvisVitrine => ({
     id: a.id,
     prenom: prenomDe(profilDe.get(a.auteur_id)),
@@ -160,6 +163,7 @@ export async function vitrineDeLaSemaine(): Promise<VitrineCinecrush | null> {
     titre: projet.title,
     tagline: projet.tagline,
     prenomAuteur: prenomDe(profilDe.get(projet.owner_id)),
+    photoAuteur: Boolean(cheminDeLaPhoto(profilDe.get(projet.owner_id)?.avatar_url)),
     film: film
       ? { titre: film.titre_affiche || film.titre, realisateur: film.realisateur, annee: film.annee_sortie ?? film.annee_agrement }
       : null,
@@ -265,6 +269,22 @@ export async function personnageFloute(personnageId: string): Promise<Buffer | n
   return gardee(`perso3:${chemin}`, async () => {
     const { data } = await admin.storage.from("project-media").download(chemin);
     return data ? flouter(Buffer.from(await data.arrayBuffer()), 320, 320, 22) : null;
+  });
+}
+
+/** Le portrait de l'auteur du projet de la semaine, flouté. */
+export async function auteurFloute(): Promise<Buffer | null> {
+  const trouve = await ligneDeLaSemaine();
+  const admin = createAdminClient();
+  if (!trouve || !admin) return null;
+  const { data: projet } = await admin.from("projects").select("owner_id").eq("id", trouve.ligne.project_id).maybeSingle<{ owner_id: string }>();
+  if (!projet) return null;
+  const { data: profil } = await admin.from("profiles").select("avatar_url").eq("id", projet.owner_id).maybeSingle<{ avatar_url: string | null }>();
+  const chemin = cheminDeLaPhoto(profil?.avatar_url);
+  if (!chemin) return null;
+  return gardee(`auteur3:${chemin}`, async () => {
+    const origine = await lirePhoto(chemin);
+    return origine ? flouter(Buffer.from(origine.donnees), 160, 160, 16) : null;
   });
 }
 

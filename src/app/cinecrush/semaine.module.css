@@ -423,9 +423,32 @@ a.carte:hover {
   font-size: 30px;
   letter-spacing: 8px;
   line-height: 44px;
-  color: #4a4a4a;
-  opacity: 0.6;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #f2c230;
   text-decoration: none;
+}
+
+.etoilesVitrine:hover {
+  color: #f2c230;
+}
+
+.validerVitrine {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #f2c230;
+  color: #2b2000;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+@media (max-width: 720px) {
+  .validerVitrine {
+    margin-left: 0;
+  }
 }
 
 a.verrou {
