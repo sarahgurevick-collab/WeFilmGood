@@ -29,10 +29,11 @@ export default async function CineCrushPage({ searchParams }: { searchParams: Pr
       params={params}
       enDirect
       titre="CinéCrush"
-      aide={
-        attente &&
-        CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => <p key={paragraphe}>{paragraphe}</p>)
-      }
+      // Le « ? » reste pour tous, connectés compris (29/12, Sarah : « comme ce
+      // CinéCrush est nouveau »).
+      aide={CINECRUSH_MESSAGE_ATTENTE.map((paragraphe) => (
+        <p key={paragraphe}>{paragraphe}</p>
+      ))}
       bas={
         attente && (
           <div className={styles.caseCentre}>
