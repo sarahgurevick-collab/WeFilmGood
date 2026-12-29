@@ -557,8 +557,13 @@ a.carte:hover {
   grid-column: 1 / -1;
 }
 
-.barreSuite .filmBoutons {
+.barreSuite .filmBoutons,
+.barreSuiteEnLigne .filmBoutons {
   justify-content: flex-end;
+}
+
+.barreSuite.bio {
+  margin: 0;
 }
 
 @media (max-width: 820px) {

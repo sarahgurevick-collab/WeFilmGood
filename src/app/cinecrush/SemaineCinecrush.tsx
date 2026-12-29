@@ -215,8 +215,8 @@ export default function SemaineCinecrush({
           )}
 
           {film && debloque && (
-            <div className={styles.barreSuite}>
-              {bioOuverte && film.bio && <p className={styles.bio}>{film.bio}</p>}
+            // Sans les étoiles (l'auteur du projet), les boutons tiennent sur la ligne du film.
+            <div className={peutVoter ? styles.barreSuite : styles.barreSuiteEnLigne}>
               <div className={styles.filmBoutons}>
                 {ecran !== "storypitch" && idStoryPitch && (
                   <button type="button" className={styles.rond} onClick={() => montrer("storypitch")}>
@@ -237,6 +237,7 @@ export default function SemaineCinecrush({
               <p className={styles.filmSous}>Long métrage complet · Cadeau aux votants</p>
             </div>
           )}
+          {film && debloque && bioOuverte && film.bio && <p className={`${styles.bio} ${styles.barreSuite}`}>{film.bio}</p>}
           {film && !debloque && aVote && !vu && (
             <p className={`${styles.filmSous} ${styles.barreSuite}`}>Regarde le StoryPitch jusqu’au bout pour débloquer le film.</p>
           )}
