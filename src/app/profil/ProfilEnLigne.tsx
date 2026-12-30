@@ -423,9 +423,15 @@ export default function ProfilEnLigne({
     <div className={s.fiche}>
       {/* ------------------------------------------------ Le chapeau */}
       <section className={`${s.chapeau} ${p.chapeau}`} aria-label="Ton profil">
+        {/* 30/12 (Sarah, d'après sa maquette) : la photo à gauche, le nom et
+            les informations à droite, le lien d'invitation dessous sur toute
+            la largeur. Avant, tout au centre : étiquette
+            profil-avant-cadre-photo-a-gauche. */}
+        <div className={p.tete}>
         <div className={p.photo}>{photo}</div>
 
-        <div className={s.rang}>
+        <div className={p.corps}>
+        <div className={`${s.rang} ${p.rang}`}>
           <div className={p.noms}>
             <input
               className={`${s.titre} ${p.nom}`}
@@ -475,16 +481,30 @@ export default function ProfilEnLigne({
           {/* La ligne « Autre talent · Scénariste, … » retirée (23/12/2026, Sarah :
               « n'a plus lieu d'être ») : « Je suis… » le dit juste dessous.
               « CinéFan » retiré aussi, à sa demande le même jour. */}
-          {lieu && <p className={profilStyles.afficheLigne}>{lieu}</p>}
           {donnees.validation_status === "en_attente" && (
-            <p className={profilStyles.afficheAttente}>
+            <p className={p.attente}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
               En attente de validation par l&apos;équipe de la Maison des Scénaristes/WeFilmGood
+            </p>
+          )}
+          {lieu && (
+            <p className={`${profilStyles.afficheLigne} ${p.lieu}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21Z" />
+                <circle cx="12" cy="9.500" r="2.500" />
+              </svg>
+              {lieu}
             </p>
           )}
           {replique}
           {matchDuJour}
-          {invitation}
         </div>
+        </div>
+        </div>
+        {invitation}
       </section>
 
       {/* ------------------------------------------------ Les lignes */}

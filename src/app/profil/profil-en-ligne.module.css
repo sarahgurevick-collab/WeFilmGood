@@ -2,19 +2,33 @@
    reprennent ceux de « Mes projets » (mes-projets/fiche.module.css) ; ici,
    seulement ce qui est propre au profil. */
 
-.chapeau {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
+.chapeau.chapeau {
+  padding: 30px 32px;
+  box-shadow: 0 10px 34px rgba(15, 23, 42, 0.06);
+  text-align: left;
 }
 
-/* La photo ronde, au milieu. */
+/* 30/12 (Sarah, d'après sa maquette) : la photo à gauche, le nom et les
+   informations à droite ; sur téléphone, l'un sous l'autre, au centre. */
+.tete {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.corps {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .photo {
+  flex: none;
   display: flex;
   justify-content: center;
-  width: 100%;
+  width: 210px;
 }
 
 .photo > div {
@@ -27,23 +41,28 @@
   text-align: center;
 }
 
-/* La photo en rond, de taille fixe, centrée (06/12, Sarah : « La photo
-   devrait s'afficher en rond »). */
+/* La photo en rond, de taille fixe (06/12, Sarah : « La photo devrait
+   s'afficher en rond »). */
 .photo form {
-  width: 150px;
+  width: 170px;
   align-items: center;
 }
 
 .photo form > div:first-of-type {
-  width: 150px;
+  width: 170px;
   border-radius: 50%;
+}
+
+.rang.rang {
+  justify-content: flex-start;
+  align-items: center;
 }
 
 /* Le prénom et le nom, écrits dans le chapeau comme le titre d'un projet. */
 .noms {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 4px 10px;
   flex: 1;
   min-width: 0;
@@ -53,17 +72,87 @@
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
+  text-align: left;
 }
 
 .infos {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .infos > * {
-  text-align: center;
+  text-align: left;
+}
+
+/* « En attente de validation » : une pastille ambre avec une horloge. */
+.attente {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fdf3d7;
+  color: #8a5a00;
+  font-size: 13px;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.lieu {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.attente svg,
+.lieu svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 640px) {
+  .chapeau.chapeau {
+    padding: 22px 18px;
+  }
+
+  .tete {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .corps,
+  .infos {
+    align-items: center;
+  }
+
+  .rang.rang,
+  .noms {
+    justify-content: center;
+  }
+
+  .noms .nom,
+  .infos > * {
+    text-align: center;
+  }
+
+  .photo {
+    width: 100%;
+  }
+
+  .photo form,
+  .photo form > div:first-of-type {
+    width: 150px;
+  }
 }
 
 .gris {
