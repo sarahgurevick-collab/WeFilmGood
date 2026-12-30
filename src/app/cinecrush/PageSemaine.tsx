@@ -22,8 +22,6 @@ import FicheProjet from "../projet/[id]/FicheProjet";
 import Commentaires, { type Avis } from "./Commentaires";
 import { avatarsDe } from "../mes-messages/avatars";
 import { invitantsDe } from "@/lib/recommandations";
-import { choisirCadre } from "./actions";
-import { CADRES } from "@/lib/cinecrush-cadres";
 import styles from "./cinecrush.module.css";
 import semaine from "./semaine.module.css";
 import NoteEtoiles from "./NoteEtoiles";
@@ -535,21 +533,6 @@ export default async function CineCrushPage({
                 : null
             }
           />
-
-          {/* La collection de cadres (26/12, Sarah) : l'administration choisit ici
-              celui de la carte des Galaxies pour la semaine. */}
-          {estAdmin === true && (
-            <form action={choisirCadre} className={styles.cadres}>
-              <input type="hidden" name="cinecrush_id" value={enCours.id} />
-              <span>Cadre dans les Galaxies</span>
-              {CADRES.map((c) => (
-                <button key={c.value} type="submit" name="cadre" value={c.value} aria-pressed={enCours.cadre === c.value}>
-                  {c.label}
-                </button>
-              ))}
-              <Link href="/galaxies">Voir dans les Galaxies</Link>
-            </form>
-          )}
 
           {/* Les personnages et les films d'inspiration, en cartes. */}
           <FicheProjet
