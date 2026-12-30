@@ -18,3 +18,25 @@
   padding: 12px;
   outline: none;
 }
+
+/* « Copier le lien » en blanc (30/12/2026, capture de Sarah) : sur le profil,
+   un bouton clair au liseré gris, les deux feuilles devant le texte. */
+.copierClair {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border: 1px solid #d5d5d5;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  color: #1c1c1c;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.copierClair:hover {
+  border-color: #a8a8a8;
+}

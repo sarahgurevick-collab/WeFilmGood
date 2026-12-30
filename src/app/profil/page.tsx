@@ -209,7 +209,7 @@ export default async function ProfilPage({
                 Envoie ce lien aux personnes que tu veux inviter sur WeFilmGood. Celles qui s&apos;inscrivent avec lui
                 gardent la mention « Invité par » suivie de ton prénom.
               </p>
-              <PartageProjet url={lienInvitation} />
+              <PartageProjet url={lienInvitation} clair />
             </div>
           ) : null
         }

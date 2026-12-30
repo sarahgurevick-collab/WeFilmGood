@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Explication from "@/components/Explication";
 import { noterCineCrush } from "./actions";
 import styles from "./semaine.module.css";
 
@@ -82,9 +83,16 @@ export default function NoteEtoiles({
             {avecFilm && validee === null ? "Valide ton vote pour voir le film surprise" : "Valide ton vote"}
           </button>
         )}
-        <p className={styles.noteSous}>
-          {verrouille ? "Regarde le StoryPitch jusqu’au bout pour voter." : "Révélation des votes en fin de mois · Par équité"}
-        </p>
+        {verrouille ? (
+          <p className={styles.noteSous}>Regarde le StoryPitch jusqu’au bout pour voter.</p>
+        ) : (
+          // Le « ? » dit qu'une note changée remplace la précédente (30/12/2026, Sarah : « Peut-être mentionner cela dans "?" »).
+          <div className={styles.noteAide}>
+            <Explication repliee devant="Révélation des votes en fin de mois · Par équité">
+              <p>Seule la dernière note compte, il n’y a jamais deux votes pour un même membre.</p>
+            </Explication>
+          </div>
+        )}
         {rate && (
           <p className={styles.rate} role="alert">
             Ton vote n’a pas été enregistré. Réessaie.

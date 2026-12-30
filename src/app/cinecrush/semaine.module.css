@@ -797,3 +797,21 @@ a.verrou {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
+
+/* Le « ? » sous le bouton du vote (30/12/2026) : la phrase grise garde sa
+   taille, l'explication s'ouvre dessous. */
+.noteAide {
+  color: var(--dim);
+}
+
+.noteAide summary {
+  font-size: 13px !important;
+}
+
+.noteAide p {
+  margin: 6px 0 0;
+  max-width: 340px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #b8b8b8;
+}
