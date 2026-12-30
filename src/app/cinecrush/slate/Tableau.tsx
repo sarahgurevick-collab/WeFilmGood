@@ -28,7 +28,9 @@ import styles from "./slate.module.css";
  *   - Membre connecté : en plus, le nombre de votes, les votes par pays, le
  *     long métrage de la semaine (son titre seulement : « sa semaine
  *     seulement »), les avis à relire sans pouvoir en écrire (« Oui, les
- *     relire ») et « Contacter l'auteur » — la messagerie applique ses règles.
+ *     relire ») et « Contacter l'auteur » — la messagerie applique ses règles ;
+ *     depuis le 30/12, le bouton ne se montre que la semaine où le projet est
+ *     à l'affiche.
  *
  * Avant le lancement, la page n'existe que pour l'administration ;
  * /cinecrush/slate?exemple=1 lui montre le rendu avec des projets fictifs.
@@ -353,8 +355,14 @@ export default async function Tableau({
     return null;
   };
 
+  // 30/12 (Sarah) : « Contacter l'auteur » seulement pendant la semaine où le
+  // projet est à l'affiche (« Ce n'est possible gratuitement QUE pendant sa
+  // semaine à l'affiche »), sur le mois en cours comme sur un mois fini. C'est
+  // déjà la règle de la messagerie (peut_ecrire_sur_projet : le premier
+  // message à l'auteur du CinéCrush de la semaine) ; avant, le bouton restait
+  // sur les semaines finies et menait à un message refusé.
   const contacter = (l: LigneSlate, large = false) => {
-    if (l.etat === "avenir" || cinefan) return null;
+    if (l.etat !== "encours" || cinefan) return null;
     const classe = `${styles.contacter} ${large ? styles.contacterLarge : ""}`;
     if (fictif) return <span className={classe}>Contacter l&apos;auteur</span>;
     if (l.auteurId === user?.id) return null;
@@ -548,10 +556,12 @@ export default async function Tableau({
                   {lireAvis(l)}
                 </div>
               </div>
-              <div className={styles.cartePied}>
-                {filmDe(l) ?? <span />}
-                {contacter(l)}
-              </div>
+              {(filmDe(l) || contacter(l)) && (
+                <div className={styles.cartePied}>
+                  {filmDe(l) ?? <span />}
+                  {contacter(l)}
+                </div>
+              )}
               {ouvert(l) && <AvisPasses ligne={l} adresse={`${ici}&avis=${l.id}`} voir={combien} />}
             </li>
           ))}
