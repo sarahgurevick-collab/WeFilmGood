@@ -113,7 +113,7 @@ export default function VitrineCinecrush({
             </div>
             <div className={styles.barreVote}>
               <a href={rejoindre} className={styles.validerVitrine}>
-                {vitrine.film ? "Valide ton vote pour voir le film surprise" : "Valider mon vote"}
+                {vitrine.film ? "Valide ton vote pour voir le film surprise" : "Valide ton vote"}
               </a>
               <p className={styles.noteSous}>Révélation des votes en fin de mois · Par équité</p>
             </div>
