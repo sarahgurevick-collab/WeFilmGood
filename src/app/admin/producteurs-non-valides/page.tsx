@@ -28,6 +28,11 @@ type Ligne = {
   inscrit_le: string | null;
   bio: string | null;
   photo: boolean;
+  trace_url: string | null;
+  trace_metier: string | null;
+  trace_films: string | null;
+  trace_sure: boolean;
+  trace_homonymes: number | null;
   autre_profil: boolean;
 };
 
@@ -49,15 +54,21 @@ export default async function ProducteursNonValidesPage() {
 
   const { data } = await supabase.rpc("producteurs_non_valides");
   const lignes = (data ?? []) as Ligne[];
-  const de = (m: string) => lignes.filter((l) => l.metier === m);
+  // Le tri (30/12, Sarah : « un tri de ceux que tu trouves facilement sur
+  // internet ») : d'abord ceux dont TMDB a une fiche au même nom et au même
+  // métier, puis ceux dont la fiche est à regarder, puis le reste par métier.
+  const sansTrace = lignes.filter((l) => !l.trace_url);
+  const de = (m: string) => sansTrace.filter((l) => l.metier === m);
   const connus = ["producer", "director", "actor", "composer"];
   const groupes = [
-    { titre: "Producteurs avec une société", lignes: de("producer").filter((l) => l.societe) },
-    { titre: "Producteurs sans société", lignes: de("producer").filter((l) => !l.societe) },
-    { titre: "Réalisateurs", lignes: de("director") },
-    { titre: "Comédiens", lignes: de("actor") },
-    { titre: "Compositeurs", lignes: de("composer") },
-    { titre: "Autres talents", lignes: lignes.filter((l) => !connus.includes(l.metier)) },
+    { titre: "Trouvés sur internet : même nom, même métier", lignes: lignes.filter((l) => l.trace_url && l.trace_sure) },
+    { titre: "À regarder : même nom, autre métier ou plusieurs personnes", lignes: lignes.filter((l) => l.trace_url && !l.trace_sure) },
+    { titre: "Sans trace · Producteurs avec une société", lignes: de("producer").filter((l) => l.societe) },
+    { titre: "Sans trace · Producteurs sans société", lignes: de("producer").filter((l) => !l.societe) },
+    { titre: "Sans trace · Réalisateurs", lignes: de("director") },
+    { titre: "Sans trace · Comédiens", lignes: de("actor") },
+    { titre: "Sans trace · Compositeurs", lignes: de("composer") },
+    { titre: "Sans trace · Autres talents", lignes: sansTrace.filter((l) => !connus.includes(l.metier)) },
   ];
 
   return (
@@ -71,6 +82,7 @@ export default async function ProducteursNonValidesPage() {
                 <th>Société</th>
                 <th>Lieu</th>
                 <th>Inscrit sur WFG 1</th>
+                <th>Sur internet</th>
                 <th>Bio</th>
                 <th></th>
               </tr>
@@ -114,6 +126,20 @@ export default async function ProducteursNonValidesPage() {
                     </td>
                     <td style={{ fontSize: 13, whiteSpace: "nowrap" }}>
                       {l.inscrit_le ? new Date(l.inscrit_le).toLocaleDateString("fr-FR") : ""}
+                    </td>
+                    <td style={{ fontSize: 13, maxWidth: 260 }}>
+                      {l.trace_url && (
+                        <>
+                          <a href={l.trace_url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
+                            Fiche TMDB
+                          </a>
+                          {l.trace_metier && ` · ${l.trace_metier}`}
+                          {l.trace_films && <div style={{ fontSize: 12, opacity: 0.75 }}>{l.trace_films}</div>}
+                          {(l.trace_homonymes ?? 1) > 1 && (
+                            <div style={{ fontSize: 12, color: "#DA2C25" }}>{l.trace_homonymes} personnes portent ce nom</div>
+                          )}
+                        </>
+                      )}
                     </td>
                     <td style={{ fontSize: 13, maxWidth: 360, opacity: 0.8 }}>
                       {l.bio ? (l.bio.length > 280 ? `${l.bio.slice(0, 280)}…` : l.bio) : ""}
