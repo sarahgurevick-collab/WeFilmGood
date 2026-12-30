@@ -53,7 +53,8 @@ export default function CartesProjet({
       {films.length > 0 && (
         <section className={styles.bloc}>
           <h3 className={styles.blocTitre}>
-            {films.length} {films.length > 1 ? "films" : "film"} d&apos;inspiration
+            {/* 30/12 (Sarah) : « Sources d'inspiration », sans le nombre (avant : « 3 films d'inspiration »). */}
+            Sources d&apos;inspiration
           </h3>
           <ul className={styles.cartes}>
             {films.map((f) => (
