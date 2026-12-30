@@ -913,3 +913,20 @@ a.manque:hover {
   line-height: 1.5;
   color: var(--dim);
 }
+
+/* Le lien d'invitation dans le cadre du haut du profil (30/12, Sarah). */
+.invitation {
+  width: 100%;
+  max-width: 560px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bordure-douce);
+}
+
+.invitation .noteInvitation {
+  margin: 0 auto;
+}
+
+.invitation .surtitre {
+  margin-bottom: 6px;
+}

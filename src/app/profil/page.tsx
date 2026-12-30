@@ -195,6 +195,24 @@ export default async function ProfilPage({
             </p>
           ) : null
         }
+        // Le lien personnel (25/12, Sarah : « comment voir qui recommande
+        // qui ») : qui s'inscrit par ce lien garde « Invité par Prénom ».
+        // Dans le cadre du haut depuis le 30/12 (Sarah : « tout en bas n'est
+        // pas visible ») ; avant : étiquette profil-avant-lien-invitation-en-haut.
+        invitation={
+          lienInvitation ? (
+            <div className={styles.invitation}>
+              <p className={styles.surtitre}>Ton lien d&apos;invitation</p>
+              {/* Phrase de moi, à la demande de Sarah (26/12 : « Pour l'instant
+                  met une phrase à toi »), en attendant la sienne. */}
+              <p className={styles.noteInvitation}>
+                Envoie ce lien aux personnes que tu veux inviter sur WeFilmGood. Celles qui s&apos;inscrivent avec lui
+                gardent la mention « Invité par » suivie de ton prénom.
+              </p>
+              <PartageProjet url={lienInvitation} />
+            </div>
+          ) : null
+        }
         matchDuJour={
           cinematch.match ? (
             <Link href="/cinevibe" className={styles.matchDuJour}>
@@ -215,21 +233,6 @@ export default async function ProfilPage({
           ) : null
         }
       />
-
-      {/* Le lien personnel (25/12, Sarah : « comment voir qui recommande
-          qui ») : qui s'inscrit par ce lien garde « Invité par Prénom ». */}
-      {lienInvitation && (
-        <div className={styles.compte}>
-          <p className={styles.surtitre}>Ton lien d&apos;invitation</p>
-          {/* Phrase de moi, à la demande de Sarah (26/12 : « Pour l'instant
-              met une phrase à toi »), en attendant la sienne. */}
-          <p className={styles.noteInvitation}>
-            Envoie ce lien aux personnes que tu veux inviter sur WeFilmGood. Celles qui s&apos;inscrivent avec lui
-            gardent la mention « Invité par » suivie de ton prénom.
-          </p>
-          <PartageProjet url={lienInvitation} />
-        </div>
-      )}
 
       {/* Se déconnecter et quitter la plateforme sont rangés à part : on
           reste connecté avec le lien magique, un gros bouton faisait

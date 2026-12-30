@@ -99,6 +99,7 @@ export default function ProfilEnLigne({
   photo,
   replique,
   matchDuJour,
+  invitation,
   rempli,
   ligneOuverte = null,
   choixPropose = null,
@@ -113,6 +114,8 @@ export default function ProfilEnLigne({
   /** Une réplique du portrait chinois, et le match du jour : rendus par la page. */
   replique: ReactNode;
   matchDuJour: ReactNode;
+  /** Le lien d'invitation, dans le chapeau (30/12, Sarah : tout en bas, on ne le voyait pas). */
+  invitation?: ReactNode;
   /** Bloc rempli : les phrases grises se rangent derrière un « ? » (24/11). */
   rempli: { identite: boolean; parcours: boolean };
   ligneOuverte?: string | null;
@@ -480,6 +483,7 @@ export default function ProfilEnLigne({
           )}
           {replique}
           {matchDuJour}
+          {invitation}
         </div>
       </section>
 
