@@ -17,7 +17,6 @@ export type FilmCadeau = {
   portrait: string | null;
   bio: string | null;
   /** L'adresse du lecteur de la bande-annonce, visible avant le vote. */
-  bandeAnnonce: string | null;
   /** La vidéo du film : le serveur ne la donne qu'une fois le film débloqué. */
   vimeo: string | null;
 };
@@ -57,7 +56,7 @@ export default function SemaineCinecrush({
   const routeur = useRouter();
   const cadre = useRef<HTMLIFrameElement>(null);
   const [langue, setLangue] = useState<"fr" | "en">(storypitch.fr ? "fr" : "en");
-  const [ecran, setEcran] = useState<"storypitch" | "bandeAnnonce" | "film">("storypitch");
+  const [ecran, setEcran] = useState<"storypitch" | "film">("storypitch");
   const [joue, setJoue] = useState(false);
   const [vu, setVu] = useState(vuDepart);
   const [aVote, setAVote] = useState(noteDepart !== null);
@@ -117,12 +116,10 @@ export default function SemaineCinecrush({
         film.vimeo.startsWith("yt:")
         ? `https://www.youtube-nocookie.com/embed/${film.vimeo.slice(3)}?rel=0`
         : `${VIMEO}/video/${film.vimeo}`
-      : ecran === "bandeAnnonce" && film?.bandeAnnonce
-        ? film.bandeAnnonce
-        : idStoryPitch
-          ? `${VIMEO}/video/${idStoryPitch}`
-          : null;
-  const surStoryPitch = adresse !== null && !(ecran === "film" && film?.vimeo) && !(ecran === "bandeAnnonce" && film?.bandeAnnonce);
+      : idStoryPitch
+        ? `${VIMEO}/video/${idStoryPitch}`
+        : null;
+  const surStoryPitch = adresse !== null && !(ecran === "film" && film?.vimeo);
 
   // Sur la vidéo (maquette de Sarah, 30/12/2026) : l'étiquette, puis le titre
   // du projet et le PRÉNOM de l'auteur (« d'accord pour les trois points »).
@@ -163,7 +160,7 @@ export default function SemaineCinecrush({
             onLoad={surStoryPitch ? abonner : undefined}
             allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
             allowFullScreen
-            title={`${surStoryPitch ? "StoryPitch" : ecran === "film" ? "Long métrage" : "Bande-annonce"} — ${surStoryPitch ? titre : (film?.titre ?? titre)}`}
+            title={`${surStoryPitch ? "StoryPitch" : "Long métrage"} — ${surStoryPitch ? titre : (film?.titre ?? titre)}`}
           />
           {surStoryPitch && !joue && (
             <>
@@ -198,8 +195,8 @@ export default function SemaineCinecrush({
       {/* La barre au liseré doré, en deux moitiés (maquettes de Sarah du
           30/12/2026, avant et après le vote) : à gauche l'avis, les étoiles et
           le vote ; à droite le film, surprise tant qu'il n'est pas débloqué.
-          Le trailer n'a plus de bouton ici (Sarah : « je ne me souviens plus
-          où je voulais le mettre »). */}
+          Pas de trailer : il n'a plus sa place avec un film surprise (Sarah,
+          30/12). */}
       {(peutVoter || film) && (
         <div className={`${styles.barreVitrine} ${styles.barreDeux} ${peutVoter && film ? "" : styles.barreSansFilm}`}>
           {peutVoter && (

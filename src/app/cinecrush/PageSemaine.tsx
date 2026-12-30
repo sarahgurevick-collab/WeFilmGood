@@ -27,9 +27,8 @@ import semaine from "./semaine.module.css";
 import NoteEtoiles from "./NoteEtoiles";
 import SemaineCinecrush from "./SemaineCinecrush";
 import { photoMiniature } from "@/lib/photo";
-import { lecteurBandeAnnonce } from "@/lib/videopitch";
 import { prenomAvantNom } from "@/lib/nom-realisateur";
-import { QuatreDuMois, type CaseDuMois } from "./QuatreDuMois";
+import { QuatreDuMois } from "./QuatreDuMois";
 import { moisDe, moisFini, nomDuMois, rangDansLeMois, sansProjet } from "@/lib/cinecrush-mois";
 import { clientCartes, clientProfils, createAdminClient } from "@/lib/supabase/admin";
 
@@ -422,24 +421,6 @@ export default async function CineCrushPage({
   const filmDebloque =
     estLeMien === true || (!!monVote && (!!storypitchVu || !aStoryPitch));
 
-  // Les quatre du mois en cours, sans nombre. Ce qui vient reste une surprise.
-  const casesDuMois: CaseDuMois[] = [];
-  if (enCours && !sansProjet(dimancheEnCours)) {
-    const rangEnCours = rangDansLeMois(dimancheEnCours);
-    for (let rang = 1; rang <= 4; rang++) {
-      const c = liste.find((x) => moisDe(x.semaine) === moisDe(dimancheEnCours) && rangDansLeMois(x.semaine) === rang);
-      if (rang > rangEnCours) casesDuMois.push({ id: `rang-${rang}`, titre: null, etat: "avenir" });
-      else if (c)
-        casesDuMois.push({
-          id: c.id,
-          titre: c.project!.title,
-          lien: `/projet/${c.project!.id}`,
-          vignette: vignetteDe(c),
-          etat: rang === rangEnCours ? "encours" : "masque",
-        });
-    }
-  }
-
   // Le dernier mois fini : son classement est sur le CinéCrush Line-up (27/12,
   // Sarah), où les notes se dévoilent. Ici, seulement le lien. Les mois
   // d'essai d'avant le premier Slate restent à l'administration.
@@ -529,7 +510,6 @@ export default async function CineCrushPage({
                     affiche: `/api/films/affiche-cinecrush?id=${enCours.id}`,
                     portrait: filmProche.realisateur_portrait ? `/api/films/realisateur-cinecrush?id=${enCours.id}` : null,
                     bio: filmProche.realisateur_bio,
-                    bandeAnnonce: lecteurBandeAnnonce(filmProche.bande_annonce),
                     vimeo: filmDebloque ? filmProche.video_vimeo : null,
                   }
                 : null
@@ -542,7 +522,7 @@ export default async function CineCrushPage({
             searchParams={Promise.resolve({})}
             pourCinecrush
           />
-          <QuatreDuMois cases={casesDuMois} />
+          {/* Les quatre du mois ne sont plus ici : ils sont sur le Line-up (Sarah, 30/12). */}
 
           <Commentaires
             cinecrushId={enCours.id}
