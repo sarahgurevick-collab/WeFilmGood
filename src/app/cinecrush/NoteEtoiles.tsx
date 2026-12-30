@@ -78,7 +78,8 @@ export default function NoteEtoiles({
           <span className={styles.aVotePastille}>✓ A voté</span>
         ) : (
           <button type="button" className={styles.valider} disabled={verrouille || enCours || note < 1} onClick={valider}>
-            {avecFilm ? "Valide ton vote pour voir le film surprise" : "Valide ton vote"}
+            {/* Une note déjà validée a déjà ouvert le film : la changer ne le promet plus (30/12/2026, Sarah). */}
+            {avecFilm && validee === null ? "Valide ton vote pour voir le film surprise" : "Valide ton vote"}
           </button>
         )}
         <p className={styles.noteSous}>
