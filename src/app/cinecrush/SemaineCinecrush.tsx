@@ -176,13 +176,11 @@ export default function SemaineCinecrush({
               )}
             </>
           )}
-          {/* Le film à l'écran : son étiquette et le retour au StoryPitch
-              dans l'écran même (maquette de Sarah, 30/12/2026). */}
+          {/* Le film à l'écran : le retour au StoryPitch dans l'écran même
+              (maquette de Sarah, 30/12/2026). Pas d'étiquette : la barre dit
+              déjà le film (« Inutile d'avoir les 2 en même temps »). */}
           {!surStoryPitch && film && (
             <>
-              <span className={styles.surEcran}>
-                <i>Film offert · {film.titre} (Long métrage)</i>
-              </span>
               {idStoryPitch && (
                 <button type="button" className={styles.bascule} onClick={() => montrer("storypitch")}>
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
