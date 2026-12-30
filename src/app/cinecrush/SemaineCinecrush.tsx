@@ -46,7 +46,7 @@ export default function SemaineCinecrush({
   cinecrushId: string;
   titre: string;
   storypitch: { fr: string | null; en: string | null };
-  auteur: { nom: string | null; photo: string | null };
+  auteur: { nom: string | null; prenom?: string | null; photo: string | null };
   vuDepart: boolean;
   noteDepart: number | null;
   /** L'auteur ne note pas son propre projet. */
@@ -124,13 +124,25 @@ export default function SemaineCinecrush({
           : null;
   const surStoryPitch = adresse !== null && !(ecran === "film" && film?.vimeo) && !(ecran === "bandeAnnonce" && film?.bandeAnnonce);
 
+  // Sur la vidéo (maquette de Sarah, 30/12/2026) : l'étiquette, puis le titre
+  // du projet et le PRÉNOM de l'auteur (« d'accord pour les trois points »).
+  const surLEcran = (
+    <span className={styles.surEcran}>
+      <i>StoryPitch de l&apos;auteur · 2 min</i>
+      <b>
+        {titre}
+        {auteur.prenom ? ` — ${auteur.prenom}` : ""}
+      </b>
+    </span>
+  );
+
   return (
     <div className={styles.semaine}>
       {!adresse && image && (
         <div className={styles.ecran}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={image} alt="" className={styles.ecranFlou} />
-          <span className={styles.surEcran}>StoryPitch de l&apos;auteur (2 min)</span>
+          {surLEcran}
           {auteur.nom && (
             <span className={styles.auteur}>
               {auteur.photo && (
@@ -155,7 +167,7 @@ export default function SemaineCinecrush({
           />
           {surStoryPitch && !joue && (
             <>
-              <span className={styles.surEcran}>StoryPitch de l&apos;auteur (2 min)</span>
+              {surLEcran}
               {auteur.nom && (
                 <span className={styles.auteur}>
                   {auteur.photo && (
@@ -183,20 +195,37 @@ export default function SemaineCinecrush({
         </div>
       )}
 
-      {/* Une seule barre au liseré doré (image de Sarah, 29/12/2026 ; « Oui, la
-          même barre » pour les membres) : le film, les étoiles, le vote. Tant
-          que le film n'est pas débloqué, il reste une surprise. */}
+      {/* La barre au liseré doré, en deux moitiés (maquettes de Sarah du
+          30/12/2026, avant et après le vote) : à gauche l'avis, les étoiles et
+          le vote ; à droite le film, surprise tant qu'il n'est pas débloqué.
+          Le trailer n'a plus de bouton ici (Sarah : « je ne me souviens plus
+          où je voulais le mettre »). */}
       {(peutVoter || film) && (
-        <div className={`${styles.barreVitrine} ${peutVoter && film ? "" : styles.barreSansFilm}`}>
+        <div className={`${styles.barreVitrine} ${styles.barreDeux} ${peutVoter && film ? "" : styles.barreSansFilm}`}>
+          {peutVoter && (
+            <div className={styles.coteVote}>
+              <NoteEtoiles
+                cinecrushId={cinecrushId}
+                depart={noteDepart}
+                avecFilm={film !== null}
+                verrouille={!vu && !!(storypitch.fr || storypitch.en)}
+                apresVote={() => {
+                  setAVote(true);
+                  routeur.refresh();
+                }}
+              />
+            </div>
+          )}
+
           {film &&
             (debloque ? (
-              <div className={styles.surprise}>
+              <div className={`${styles.coteFilm} ${peutVoter ? "" : styles.coteSeul}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={film.portrait ?? film.affiche} alt="" className={film.portrait ? styles.filmPortrait : styles.filmAffiche} />
-                <div className={styles.filmTexte}>
-                  <b>{film.portrait && film.realisateur ? film.realisateur : film.titre}</b>
+                <img src={film.affiche} alt="" className={styles.coteAffiche} />
+                <div className={styles.coteTexte}>
+                  <b>{film.titre}</b>
                   <span>
-                    {film.portrait && film.realisateur ? film.titre : film.infos}
+                    {film.infos}
                     {film.bio && (
                       <>
                         {" · "}
@@ -206,56 +235,39 @@ export default function SemaineCinecrush({
                       </>
                     )}
                   </span>
+                  {film.vimeo && ecran !== "film" && (
+                    <button type="button" className={styles.offert} onClick={() => montrer("film")}>
+                      ▶ Découvrir le film
+                    </button>
+                  )}
+                  {ecran !== "storypitch" && idStoryPitch && (
+                    <button type="button" className={styles.rond} onClick={() => montrer("storypitch")}>
+                      StoryPitch
+                    </button>
+                  )}
+                  <small>Long métrage complet · Cadeau aux votants</small>
                 </div>
               </div>
             ) : (
-              <div className={styles.surprise}>
-                <span className={styles.surpriseAffiche} aria-hidden="true">
+              <div className={`${styles.coteFilm} ${peutVoter ? "" : styles.coteSeul}`}>
+                <span className={`${styles.surpriseAffiche} ${styles.coteAffiche}`} aria-hidden="true">
                   ?
                 </span>
-                <span className={styles.surpriseTexte}>
+                <div className={styles.coteTexte}>
                   <b>Film surprise</b>
                   <span>Offert après ton vote</span>
-                </span>
+                  <span className={styles.cadenas}>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+                      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+                    </svg>
+                    Débloqué après ton vote
+                  </span>
+                  <small>Long métrage complet · Cadeau aux votants</small>
+                </div>
               </div>
             ))}
 
-          {peutVoter && (
-            <NoteEtoiles
-              cinecrushId={cinecrushId}
-              depart={noteDepart}
-              avecFilm={film !== null}
-              verrouille={!vu && !!(storypitch.fr || storypitch.en)}
-              apresVote={() => {
-                setAVote(true);
-                routeur.refresh();
-              }}
-            />
-          )}
-
-          {film && debloque && (
-            // Sans les étoiles (l'auteur du projet), les boutons tiennent sur la ligne du film.
-            <div className={peutVoter ? styles.barreSuite : styles.barreSuiteEnLigne}>
-              <div className={styles.filmBoutons}>
-                {ecran !== "storypitch" && idStoryPitch && (
-                  <button type="button" className={styles.rond} onClick={() => montrer("storypitch")}>
-                    StoryPitch
-                  </button>
-                )}
-                {film.bandeAnnonce && ecran !== "bandeAnnonce" && (
-                  <button type="button" className={styles.rond} onClick={() => montrer("bandeAnnonce")}>
-                    ▶ Voir le trailer
-                  </button>
-                )}
-                {film.vimeo && ecran !== "film" && (
-                  <button type="button" className={styles.offert} onClick={() => montrer("film")}>
-                    ▶ Film offert
-                  </button>
-                )}
-              </div>
-              <p className={styles.filmSous}>Long métrage complet · Cadeau aux votants</p>
-            </div>
-          )}
           {film && debloque && bioOuverte && film.bio && <p className={`${styles.bio} ${styles.barreSuite}`}>{film.bio}</p>}
           {film && !debloque && aVote && !vu && (
             <p className={`${styles.filmSous} ${styles.barreSuite}`}>Regarde le StoryPitch jusqu’au bout pour débloquer le film.</p>

@@ -74,9 +74,13 @@ export default function NoteEtoiles({
         </span>
       </div>
       <div className={styles.barreVote}>
-        <button type="button" className={styles.valider} disabled={verrouille || enCours || note < 1 || note === validee} onClick={valider}>
-          {validee !== null && note === validee ? "A voté" : avecFilm ? "Valider mon vote & voir le film surprise" : "Valider mon vote"}
-        </button>
+        {validee !== null && note === validee ? (
+          <span className={styles.aVotePastille}>✓ A voté</span>
+        ) : (
+          <button type="button" className={styles.valider} disabled={verrouille || enCours || note < 1} onClick={valider}>
+            {avecFilm ? "Valider mon vote & voir le film surprise" : "Valider mon vote"}
+          </button>
+        )}
         <p className={styles.noteSous}>
           {verrouille ? "Regarde le StoryPitch jusqu’au bout pour voter." : "Révélation des votes en fin de mois · Par équité"}
         </p>

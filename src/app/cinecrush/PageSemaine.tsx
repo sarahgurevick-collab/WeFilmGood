@@ -61,7 +61,7 @@ type Crush = {
     title: string;
     tagline: string | null;
     owner_id: string;
-    owner: { full_name: string | null } | null;
+    owner: { full_name: string | null; first_name?: string | null } | null;
     files: { storage_path: string; kind: string }[];
   } | null;
 };
@@ -195,7 +195,7 @@ export default async function CineCrushPage({
     clientCartes(supabase)
       .from("cinecrush")
       .select(
-        "id, semaine, cadre, project:projects(id, title, tagline, owner_id, owner:profiles!projects_owner_id_fkey(full_name), files:project_files(storage_path, kind))",
+        "id, semaine, cadre, project:projects(id, title, tagline, owner_id, owner:profiles!projects_owner_id_fkey(full_name, first_name), files:project_files(storage_path, kind))",
       )
       .order("semaine", { ascending: true })
       .returns<Crush[]>(),
@@ -510,6 +510,8 @@ export default async function CineCrushPage({
             storypitch={{ fr: videopitch?.videopitch_fr ?? null, en: videopitch?.videopitch_en ?? null }}
             auteur={{
               nom: enCours.project!.owner?.full_name ?? null,
+              prenom:
+                enCours.project!.owner?.first_name?.trim() || enCours.project!.owner?.full_name?.trim().split(/\s+/)[0] || null,
               photo: porteur?.avatar_url ? photoMiniature(porteur.avatar_url) : null,
             }}
             vuDepart={!!storypitchVu}

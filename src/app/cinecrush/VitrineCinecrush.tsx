@@ -73,7 +73,13 @@ export default function VitrineCinecrush({
         <div className={styles.ecran}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${images}?quoi=ecran`} alt="" className={styles.ecranFlou} />
-          <span className={styles.surEcran}>StoryPitch de l&apos;auteur (2 min)</span>
+          <span className={styles.surEcran}>
+            <i>StoryPitch de l&apos;auteur · 2 min</i>
+            <b>
+              {vitrine.titre}
+              {vitrine.prenomAuteur ? ` — ${vitrine.prenomAuteur}` : ""}
+            </b>
+          </span>
           {vitrine.prenomAuteur && (
             <span className={styles.auteur}>
               {vitrine.photoAuteur && (
@@ -96,30 +102,41 @@ export default function VitrineCinecrush({
           </div>
         </div>
 
-        <div className={`${styles.barreVitrine} ${vitrine.film ? "" : styles.barreSansFilm}`}>
+        {/* La même barre en deux moitiés que pour les membres (maquette du 30/12). */}
+        <div className={`${styles.barreVitrine} ${styles.barreDeux} ${vitrine.film ? "" : styles.barreSansFilm}`}>
+          <div className={styles.coteVote}>
+            <div className={styles.barreNote}>
+              <span className={styles.noteQuestion}>Ton avis sur ce projet :</span>
+              <a href={rejoindre} className={styles.etoilesVitrine} aria-label={libelle}>
+                ★★★★★
+              </a>
+            </div>
+            <div className={styles.barreVote}>
+              <a href={rejoindre} className={styles.validerVitrine}>
+                {vitrine.film ? "Valider mon vote & voir le film surprise" : "Valider mon vote"}
+              </a>
+              <p className={styles.noteSous}>Révélation des votes en fin de mois · Par équité</p>
+            </div>
+          </div>
           {vitrine.film && (
-            <a href={rejoindre} className={styles.surprise}>
-              <span className={styles.surpriseAffiche} aria-hidden="true">
+            <a href={rejoindre} className={styles.coteFilm}>
+              <span className={`${styles.surpriseAffiche} ${styles.coteAffiche}`} aria-hidden="true">
                 ?
               </span>
-              <span className={styles.surpriseTexte}>
+              <span className={styles.coteTexte}>
                 <b>Film surprise</b>
                 <span>Offert après ton vote</span>
+                <span className={styles.cadenas}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+                    <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+                  </svg>
+                  Débloqué après ton vote
+                </span>
+                <small>Long métrage complet · Cadeau aux votants</small>
               </span>
             </a>
           )}
-          <div className={styles.barreNote}>
-            <span className={styles.noteQuestion}>Ton avis sur ce projet :</span>
-            <a href={rejoindre} className={styles.etoilesVitrine} aria-label={libelle}>
-              ★★★★★
-            </a>
-          </div>
-          <div className={styles.barreVote}>
-            <a href={rejoindre} className={styles.validerVitrine}>
-              {vitrine.film ? "Valider mon vote & voir le film surprise" : "Valider mon vote"}
-            </a>
-            <p className={styles.noteSous}>Révélation des votes en fin de mois · Par équité</p>
-          </div>
         </div>
       </div>
 
