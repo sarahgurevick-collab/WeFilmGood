@@ -1079,7 +1079,7 @@ export default async function FicheProjet({
 
           {project.share_code && (
             <>
-              <PartageProjet url={`${origine}/p/${project.share_code}`} />
+              <PartageProjet url={`${origine}/p/${project.share_code}`} clair />
               {/* La carte postale (03/12, Sarah) : envoyer le lien par email sans sortir du site. */}
               <CartePostale
                 projectId={project.id}
