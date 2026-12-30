@@ -54,7 +54,10 @@ export default async function ProducteursNonValidesPage() {
   const { data: admin } = await supabase.rpc("is_admin");
   if (admin !== true) redirect("/");
 
-  const { data } = await supabase.rpc("producteurs_non_valides");
+  const { data, error } = await supabase.rpc("producteurs_non_valides");
+  // Une liste qui échoue ne doit pas passer pour une liste vide (30/12 : la
+  // page montrait « (0) » partout alors que la base avait coupé la demande).
+  if (error) console.error("Professionnels non validés : la liste a échoué", error.message);
   const lignes = (data ?? []) as Ligne[];
   // Le tri (30/12, Sarah : « un tri de ceux que tu trouves facilement sur
   // internet ») : d'abord ceux dont TMDB a une fiche au même nom et au même
@@ -75,6 +78,11 @@ export default async function ProducteursNonValidesPage() {
 
   return (
     <PageShell nav="admin" avantTitre={<NavAdmin />} title="Professionnels non validés" theme="clair">
+      {error && (
+        <p role="alert" style={{ color: "#DA2C25", fontWeight: 600, marginBottom: 24 }}>
+          La liste n’a pas pu être chargée. Recharge la page.
+        </p>
+      )}
       {groupes.map((g, i) => {
         const contenu = (
           <table className={styles.table}>
