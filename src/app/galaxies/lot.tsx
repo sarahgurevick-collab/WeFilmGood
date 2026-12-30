@@ -224,27 +224,11 @@ export async function lotDeCartes(
               de la semaine
             </span>
           )}
-          {!estCrush ? (
-            image
-          ) : crushCadre === "tableau" ? (
-            <div className={duo.tableau}>{image}</div>
-          ) : crushCadre === "glace" ? (
-            <div className={duo.glace}>{image}</div>
-          ) : crushCadre === "corde" ? (
-            <div className={duo.corde}>{image}</div>
-          ) : crushCadre === "fleuri" ? (
-            <div className={duo.fleuri}>
-              <span className={duo.fleurs} aria-hidden="true" />
-              {image}
-            </div>
-          ) : (
-            <div className={duo.fronton}>
-              <span className={duo.ampoules} aria-hidden="true" />
-              <span className={duo.ampoules} aria-hidden="true" />
-              <span className={duo.ampoules} aria-hidden="true" />
-              {image}
-            </div>
-          )}
+          {/* Plus de cadre autour du CinéCrush (30/12, Sarah : « trop
+              excentrique ») : son image comme celle des autres cartes, sous
+              « CinéCrush de la semaine ». Les cadres restent dans le code
+              (étiquettes duo.fronton, tableau, glace, corde, fleuri). */}
+          {image}
           {/* Le texte sous la photo, toujours visible (12/11, Sarah ; le volet
               blanc au survol façon WFG 1 a été essayé puis retiré). */}
           <div className={duo.legende}>{texte}</div>
