@@ -270,7 +270,6 @@ export default function SemaineCinecrush({
                     </svg>
                     Débloqué après ton vote
                   </span>
-                  <small>Long métrage complet · Cadeau aux votants</small>
                 </div>
               </div>
             ))}
