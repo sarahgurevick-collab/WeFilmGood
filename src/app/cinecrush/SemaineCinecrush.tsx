@@ -176,6 +176,24 @@ export default function SemaineCinecrush({
               )}
             </>
           )}
+          {/* Le film à l'écran : son étiquette et le retour au StoryPitch
+              dans l'écran même (maquette de Sarah, 30/12/2026). */}
+          {!surStoryPitch && film && (
+            <>
+              <span className={styles.surEcran}>
+                <i>Film offert · {film.titre} (Long métrage)</i>
+              </span>
+              {idStoryPitch && (
+                <button type="button" className={styles.bascule} onClick={() => montrer("storypitch")}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M9 14 4 9l5-5" />
+                    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+                  </svg>
+                  Revoir le StoryPitch
+                </button>
+              )}
+            </>
+          )}
           {surStoryPitch && storypitch.fr && storypitch.en && (
             <button
               type="button"
@@ -237,12 +255,15 @@ export default function SemaineCinecrush({
                       ▶ Découvrir le film
                     </button>
                   )}
-                  {ecran !== "storypitch" && idStoryPitch && (
-                    <button type="button" className={styles.rond} onClick={() => montrer("storypitch")}>
-                      StoryPitch
-                    </button>
-                  )}
-                  <small>Long métrage complet · Cadeau aux votants</small>
+                  <small>
+                    Long métrage complet · Cadeau aux votants
+                    {peutVoter && (
+                      <>
+                        <br />
+                        Débloqué après ton vote
+                      </>
+                    )}
+                  </small>
                 </div>
               </div>
             ) : (
