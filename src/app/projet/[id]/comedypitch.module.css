@@ -242,8 +242,21 @@
   background: #15151a;
 }
 
-.depots > p {
-  margin: 10px 0 0;
-  font-size: 13px;
+/* La ligne « Selon ton profil talent… » et son « ? » (30/12). */
+.depots > details {
+  margin: 10px auto 0;
+  max-width: 460px;
   color: #8a8a8a;
+}
+
+.depots > details > summary {
+  font-size: 13px !important;
+  justify-content: center !important;
+}
+
+.depots > details > p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #b8b8b8;
 }

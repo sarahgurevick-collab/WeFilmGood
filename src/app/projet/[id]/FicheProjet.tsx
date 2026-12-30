@@ -45,6 +45,7 @@ import { clientCartes, clientProfils, createAdminClient } from "@/lib/supabase/a
 import { assezDecrit, aCocheLeMetier, comedypitchsDuProjet, projetAccepte } from "@/lib/comedypitch";
 import { musicpitchsDuProjet, peutDeposerMusicPitch } from "@/lib/musicpitch";
 import BlocMusicPitch from "./BlocMusicPitch";
+import Explication from "@/components/Explication";
 import comedyStyles from "./comedypitch.module.css";
 import { lienPdfAuLieuDe } from "@/lib/coffre";
 
@@ -783,7 +784,14 @@ export default async function FicheProjet({
                     </Link>
                   )}
                 </div>
-                <p>Selon ton profil talent · Comédien et/ou compositeur</p>
+                {/* Le « ? » dit qui voit le dépôt (30/12, phrase validée par
+                    Sarah : « Oui, pose-les ») — fermé aux CinéFans. */}
+                <Explication repliee devant="Selon ton profil talent · Comédien et/ou compositeur">
+                  <p>
+                    Ton ComedyPitch ou ton MusicPitch est vu par les talents de WeFilmGood : auteurs, réalisateurs,
+                    producteurs, comédiens, compositeurs. Les CinéFans ne le voient pas.
+                  </p>
+                </Explication>
               </div>
             )
           }

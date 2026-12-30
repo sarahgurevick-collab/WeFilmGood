@@ -160,6 +160,7 @@ ComedyPitch (sur la fiche d'un projet, carte d'un personnage)
 - Une fois en ligne, elle paraît sous la description du personnage, signée du prénom du comédien, et sur le profil du comédien.
 - Ceux qui la regardent peuvent « Envoyer une étoile » : une seule par personne ; le nombre d'étoiles reçues s'affiche au centre de l'étoile.
 - L'auteur est prévenu sur sa fiche projet, avec un lien « Le regarder ».
+- Les ComedyPitchs sont vus par les talents de WeFilmGood. Les CinéFans ne les voient pas.
 
 MusicPitch (sur la fiche d'un projet, sous le cadre)
 - Un compositeur dépose un fichier son (un thème ou une chanson) pour un projet. Il faut que son profil indique le métier « Compositeur ».
@@ -169,6 +170,7 @@ MusicPitch (sur la fiche d'un projet, sous le cadre)
 - L'équipe écoute les MusicPitchs chaque soir : un fichier déposé dans la journée est en ligne le lendemain au plus tard. S'il n'est pas retenu, un e-mail explique pourquoi, et on peut en envoyer un autre.
 - Une fois en ligne, il s'écoute sur la fiche du projet, signé du prénom, et sur le profil de celui qui l'a déposé. Ceux qui l'écoutent peuvent « Envoyer une étoile ».
 - L'auteur est prévenu sur sa fiche projet.
+- Les MusicPitchs sont vus par les talents de WeFilmGood. Les CinéFans ne les voient pas.
 
 CinéVibe (dans le Menu, et ligne « CinéVibe » de « Mon profil »)
 - Un portrait chinois en vingt questions « si j'étais… », qui tournent comme un tambour : une question à la fois, on la fait glisser vers le haut pour passer à la suivante (ou les petites flèches en bas). Pour chaque question, on choisit dans la liste (le tambour tourne alors tout seul) ou on écrit autre chose ; en écrivant, les réponses déjà données par d'autres membres sont proposées. Pour un membre connecté, chaque réponse s'enregistre toute seule, dans le Menu comme dans « Mon profil » : une coche verte le montre, et « Clap de fin ! C'est dans la boîte, bravo ! » s'affiche quand les vingt réponses sont enregistrées. Un visiteur sans compte termine par « Enregistrer ».
