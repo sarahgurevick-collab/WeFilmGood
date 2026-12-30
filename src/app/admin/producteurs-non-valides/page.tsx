@@ -33,6 +33,8 @@ type Ligne = {
   trace_films: string | null;
   trace_sure: boolean;
   trace_homonymes: number | null;
+  trace_source: string | null;
+  trace_preuve: string | null;
   autre_profil: boolean;
 };
 
@@ -61,8 +63,8 @@ export default async function ProducteursNonValidesPage() {
   const de = (m: string) => sansTrace.filter((l) => l.metier === m);
   const connus = ["producer", "director", "actor", "composer"];
   const groupes = [
-    { titre: "Trouvés sur internet : même nom, même métier", lignes: lignes.filter((l) => l.trace_url && l.trace_sure) },
-    { titre: "À regarder : même nom, autre métier ou plusieurs personnes", lignes: lignes.filter((l) => l.trace_url && !l.trace_sure) },
+    { titre: "Trouvés sur internet", lignes: lignes.filter((l) => l.trace_url && l.trace_sure) },
+    { titre: "À regarder : autre métier, plusieurs personnes ou identité incertaine", lignes: lignes.filter((l) => l.trace_url && !l.trace_sure) },
     { titre: "Sans trace · Producteurs avec une société", lignes: de("producer").filter((l) => l.societe) },
     { titre: "Sans trace · Producteurs sans société", lignes: de("producer").filter((l) => !l.societe) },
     { titre: "Sans trace · Réalisateurs", lignes: de("director") },
@@ -131,9 +133,10 @@ export default async function ProducteursNonValidesPage() {
                       {l.trace_url && (
                         <>
                           <a href={l.trace_url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
-                            Fiche TMDB
+                            {l.trace_source === "web" ? "Source" : "Fiche TMDB"}
                           </a>
                           {l.trace_metier && ` · ${l.trace_metier}`}
+                          {l.trace_preuve && <div style={{ fontSize: 12, opacity: 0.85 }}>{l.trace_preuve}</div>}
                           {l.trace_films && <div style={{ fontSize: 12, opacity: 0.75 }}>{l.trace_films}</div>}
                           {(l.trace_homonymes ?? 1) > 1 && (
                             <div style={{ fontSize: 12, color: "#DA2C25" }}>{l.trace_homonymes} personnes portent ce nom</div>
