@@ -13,7 +13,8 @@ export const ELEMENTS_MENU: { label: string; href: string; special?: boolean }[]
   { label: "Adhésion", href: "/adhesion" },
   { label: "Nos appels à projets", href: "/appels-a-projets" },
   { label: "ScenarioLabs", href: "/scenariolab" },
-  { label: "Maison des Scénaristes", href: "/association" },
+  // « Maison des Scénaristes » (/association) est masquée du Menu (30/12/2026,
+  // Sarah) ; la page existe toujours à son adresse.
   { label: "Masterclass", href: "/masterclass" },
   { label: "Ils parlent de nous", href: "/presse" },
   { label: "Notre histoire", href: "/notre-histoire" },
