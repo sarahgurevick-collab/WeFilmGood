@@ -446,7 +446,7 @@ export default async function Tableau({
           )}
           {premier.etat === "encours" && (
             <Link href="/cinecrush/semaine" className={styles.voter}>
-              {premier.aFilm ? "Valide ton vote & découvre le film surprise" : "Valide ton vote"}
+              {premier.aFilm ? "Valider mon vote & voir le film surprise" : "Valider mon vote"}
             </Link>
           )}
           {!vivant && membre && premier.pays.length > 0 && (
