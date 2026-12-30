@@ -216,8 +216,10 @@ export default function GalaxieAccueil({
           </span>
         </h1>
         <p className={styles.phrase}>
-          La plateforme de rencontres Auteurs, Producteurs, Talents fête ses
-          10&nbsp;ans&nbsp;!
+          {/* 30/12 (Sarah) : « de la Maison des Scénaristes » ajouté (avant :
+              étiquette accueil-avant-maison-dans-la-phrase). */}
+          La plateforme de rencontres Auteurs, Producteurs, Talents de la
+          Maison des Scénaristes fête ses 10&nbsp;ans&nbsp;!
         </p>
         </FeuArtificeAuPassage>
         {projet && (
