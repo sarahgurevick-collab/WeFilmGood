@@ -466,7 +466,15 @@ export default async function FicheProjet({
 
   // Le ComedyPitch (13/11) : quels personnages en attendent un, qui peut en
   // déposer, qui les regarde — règles dans src/lib/comedypitch.ts.
-  const voitComedyPitchs = !!user && (!restreint || reglesComedy.cinecrush);
+  // Fermés aux CinéFans (30/12/2026, Sarah : « on garde fermé aux cinéfans »,
+  // « J'ai une réserve. Peut-être plus tard ») : un comédien ou un compositeur
+  // dépose pour être vu des professionnels, pas du public qui vote. Avant, le
+  // CinéCrush de la semaine les montrait à tout membre connecté.
+  const { data: quiRegarde } = user
+    ? await supabase.from("profiles").select("category").eq("id", user.id).maybeSingle<{ category: string | null }>()
+    : { data: null };
+  const cinefanQuiRegarde = quiRegarde?.category === "cinephile" && estAdmin !== true && !isOwner && !dansEquipe;
+  const voitComedyPitchs = !!user && !cinefanQuiRegarde && (!restreint || reglesComedy.cinecrush);
   // L'auteur et son équipe ne regardent les ComedyPitchs qu'avec une adhésion
   // active (21/12, Sarah : tous les personnages en reçoivent, « c'est l'auteur
   // non adhérent qui ne pourrait pas le voir »). Sans elle, l'auteur lit

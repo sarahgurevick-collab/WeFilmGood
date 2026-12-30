@@ -347,9 +347,16 @@ export default async function ProfilMembrePage({
   // Les ComedyPitchs du comédien (Sarah, 12/11 : « aussi sur le profil du
   // comédien »). Tant que les profils sont masqués aux autres membres (nom
   // caché, photo floutée), ils ne paraissent que pour lui et l'administration.
-  const comedypitchs = masque ? [] : await comedypitchsDuComedien(membre.id, user.id);
+  // Fermés aux CinéFans (30/12/2026, Sarah : « on garde fermé aux cinéfans ») :
+  // un CinéFan qui regarde la fiche d'un autre n'y voit ni vidéo ni musique.
+  const { data: quiRegarde } =
+    estAdmin || membre.id === user.id
+      ? { data: null }
+      : await supabase.from("profiles").select("category").eq("id", user.id).maybeSingle<{ category: string | null }>();
+  const pitchsFermes = masque || quiRegarde?.category === "cinephile";
+  const comedypitchs = pitchsFermes ? [] : await comedypitchsDuComedien(membre.id, user.id);
   // Pareil pour les MusicPitchs du compositeur (« MusicPitch sur le profil du compositeur : confirmé », 12/11).
-  const musicpitchs = masque ? [] : await musicpitchsDuCompositeur(membre.id, user.id);
+  const musicpitchs = pitchsFermes ? [] : await musicpitchsDuCompositeur(membre.id, user.id);
 
   return (
     // Fond noir (06/12, Sarah : « Un essai sur fond noir », « Oui, en noir »).

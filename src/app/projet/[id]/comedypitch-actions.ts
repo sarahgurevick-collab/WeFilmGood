@@ -40,6 +40,11 @@ export async function envoyerEtoileFilante(depotId: string): Promise<boolean> {
     supabase.rpc("projet_ouvert_a_tous", { p_project_id: depot.project_id }),
   ]);
   if (!(estAdmin === true || ouverture || projet?.owner_id === user.id || equipier || cinecrush || ouvertATous === true)) return false;
+  // Fermés aux CinéFans (30/12, Sarah) : ni vus ni étoilés par le public qui vote.
+  if (estAdmin !== true && projet?.owner_id !== user.id && !equipier) {
+    const { data: moi } = await admin.from("profiles").select("category").eq("id", user.id).maybeSingle<{ category: string | null }>();
+    if (moi?.category === "cinephile") return false;
+  }
   // L'auteur et son équipe ne regardent un ComedyPitch qu'avec une adhésion
   // active (21/12, Sarah) ; le MusicPitch n'a pas changé.
   if (depot.genre === "comedypitch" && !(estAdmin === true || ouverture || cinecrush)) {
