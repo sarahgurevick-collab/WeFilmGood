@@ -15,7 +15,7 @@ import styles from "./semaine.module.css";
  * Image fournie par Sarah le 29/12 (« Voici une amélioration que j'aimerais ») :
  * un panneau au cadenas sur l'écran flouté (« Connecte-toi pour découvrir cette
  * histoire », « Se connecter ») et une seule barre au liseré doré qui réunit le
- * film (« Film surprise · Offert après ton vote », affiche et titre cachés),
+ * film (« Film surprise », affiche et titre cachés),
  * les étoiles et le bouton du vote. Ces libellés viennent de son image.
  */
 
@@ -125,7 +125,6 @@ export default function VitrineCinecrush({
               </span>
               <span className={styles.coteTexte}>
                 <b>Film surprise</b>
-                <span>Offert après ton vote</span>
                 <span className={styles.cadenas}>
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />

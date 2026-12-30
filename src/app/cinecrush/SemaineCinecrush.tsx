@@ -271,7 +271,6 @@ export default function SemaineCinecrush({
                 </span>
                 <div className={styles.coteTexte}>
                   <b>Film surprise</b>
-                  <span>Offert après ton vote</span>
                   <span className={styles.cadenas}>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
