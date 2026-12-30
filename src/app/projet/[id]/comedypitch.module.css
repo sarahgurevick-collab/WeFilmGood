@@ -223,3 +223,27 @@
   margin: 28px auto 0;
   max-width: 620px;
 }
+
+/* Page CinéCrush, sous les personnages : les deux boutons de dépôt dans un
+   cadre (maquette de Sarah, 30/12/2026). */
+.depots {
+  margin: 24px auto 0;
+  text-align: center;
+}
+
+.depots > div {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: #15151a;
+}
+
+.depots > p {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #8a8a8a;
+}

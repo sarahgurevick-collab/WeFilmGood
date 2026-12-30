@@ -3,6 +3,7 @@ import { moisDe, moisFini } from "@/lib/cinecrush-mois";
 import { prenomAvantNom } from "@/lib/nom-realisateur";
 import { nomDuPays } from "@/lib/pays";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { lecteurBandeAnnonce } from "@/lib/videopitch";
 
 /**
  * Le CinéCrush Slate (27/12/2026, Sarah) : la page de fin de mois. Les quatre
@@ -34,6 +35,8 @@ export type LigneSlate = {
   /** Les votes par pays, du plus nombreux au moins nombreux. */
   pays: { nom: string; votes: number; /** Le code à deux lettres, pour le drapeau. */ code: string | null; /** La note moyenne donnée depuis ce pays. */ note: number }[];
   film: string | null;
+  /** Pour mémoire sur le Line-up, une fois la semaine finie (30/12/2026, Sarah) : titre, réalisateur · année, lecteur du trailer. */
+  filmDetail?: { titre: string; infos: string; trailer: string | null } | null;
   /** Un long métrage est offert cette semaine-là (son titre reste caché pendant le mois). */
   aFilm: boolean;
   /** Pendant le mois en cours : la semaine est passée, en cours ou à venir. null : mois fini. */
@@ -157,12 +160,13 @@ export async function slateDuMois(
       realisateur: string | null;
       annee_sortie: number | null;
       annee_agrement: number | null;
+      bande_annonce: string | null;
     } | null;
   };
   const { data: crushsBruts } = await admin
     .from("cinecrush")
     .select(
-      "id, semaine, project:projects(id, title, owner_id, files:project_files(storage_path, kind)), film:films_cnc(titre, titre_affiche, realisateur, annee_sortie, annee_agrement)",
+      "id, semaine, project:projects(id, title, owner_id, files:project_files(storage_path, kind)), film:films_cnc(titre, titre_affiche, realisateur, annee_sortie, annee_agrement, bande_annonce)",
     )
     .gte("semaine", `${choisi}-01`)
     .lte("semaine", `${choisi}-28`)
@@ -245,6 +249,13 @@ export async function slateDuMois(
         .map(([code, d]) => ({ nom: nomDuPays(code) ?? code, votes: d.votes, code: code.length === 2 ? code : null, note: d.somme / d.votes }))
         .sort((x, y) => y.votes - x.votes || x.nom.localeCompare(y.nom, "fr")),
       film,
+      filmDetail: c.film
+        ? {
+            titre: c.film.titre_affiche || c.film.titre,
+            infos: [prenomAvantNom(c.film.realisateur), c.film.annee_sortie ?? c.film.annee_agrement].filter(Boolean).join(" · "),
+            trailer: lecteurBandeAnnonce(c.film.bande_annonce),
+          }
+        : null,
       aFilm: !!c.film,
       etat: null,
     };
@@ -259,6 +270,9 @@ export async function slateDuMois(
       l.note = null;
       l.votes = 0;
       l.film = null;
+      // Le film se dit pour mémoire dès que sa semaine est finie (30/12/2026,
+      // Sarah) ; avant, il reste une surprise.
+      if (l.etat !== "passee") l.filmDetail = null;
       l.pays = l.pays.map((p) => ({ ...p, votes: 0, note: 0 }));
       // À venir : le titre et l'image, rien d'autre (ni auteur, ni lien vers la fiche).
       if (l.etat === "avenir") {

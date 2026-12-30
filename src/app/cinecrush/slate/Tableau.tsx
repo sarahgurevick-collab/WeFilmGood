@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { avatarsDe, type AvatarDe } from "../../mes-messages/avatars";
 import avisStyles from "../cinecrush.module.css";
 import Partager from "./Partager";
+import TrailerFilm from "./TrailerFilm";
 import styles from "./slate.module.css";
 
 
@@ -315,6 +316,43 @@ export default async function Tableau({
     // eslint-disable-next-line @next/next/no-img-element
     return src ? <img src={src} alt="" className={className} /> : <span className={className} aria-hidden="true" />;
   };
+  // Le film de la semaine, pour mémoire (30/12/2026, Sarah) : son titre, son
+  // réalisateur et son trailer une fois la semaine finie — jamais le film
+  // lui-même, visible la seule semaine du vote. Pendant la semaine, « Film
+  // surprise » seul, pour que chacun sache qu'il y en a un.
+  const filmDe = (l: LigneSlate) => {
+    if (membre && l.filmDetail) {
+      return (
+        <div className={styles.filmMemo}>
+          <span
+            className={styles.filmAffiche}
+            style={/^[0-9a-f-]{36}$/i.test(l.id) ? { backgroundImage: `url(/api/films/affiche-cinecrush?id=${l.id})` } : undefined}
+            aria-hidden="true"
+          />
+          <span className={styles.filmTexte}>
+            <i>Film surprise</i>
+            <b>{l.filmDetail.titre}</b>
+            {l.filmDetail.infos && <span>{l.filmDetail.infos}</span>}
+          </span>
+          {l.filmDetail.trailer && <TrailerFilm adresse={l.filmDetail.trailer} titre={l.filmDetail.titre} />}
+        </div>
+      );
+    }
+    if (l.etat === "encours" && l.aFilm) {
+      return (
+        <div className={styles.filmMemo}>
+          <span className={styles.filmAffiche} aria-hidden="true">
+            ?
+          </span>
+          <span className={styles.filmTexte}>
+            <i>Film surprise</i>
+          </span>
+        </div>
+      );
+    }
+    return null;
+  };
+
   const contacter = (l: LigneSlate, large = false) => {
     if (l.etat === "avenir" || cinefan) return null;
     const classe = `${styles.contacter} ${large ? styles.contacterLarge : ""}`;
@@ -468,7 +506,7 @@ export default async function Tableau({
               {premier.pays.length > 4 && <p>+ {premier.pays.length - 4} pays</p>}
             </div>
           )}
-          {membre && premier.film && <p className={styles.film}>Avec le long métrage : {premier.film}</p>}
+          {filmDe(premier)}
           {lireAvis(premier)}
           {contacter(premier, true)}
           {ouvert(premier) && <AvisPasses ligne={premier} adresse={`${ici}&avis=${premier.id}`} voir={combien} />}
@@ -511,7 +549,7 @@ export default async function Tableau({
                 </div>
               </div>
               <div className={styles.cartePied}>
-                <span className={styles.film}>{membre && l.film ? `Avec le long métrage : ${l.film}` : ""}</span>
+                {filmDe(l) ?? <span />}
                 {contacter(l)}
               </div>
               {ouvert(l) && <AvisPasses ligne={l} adresse={`${ici}&avis=${l.id}`} voir={combien} />}

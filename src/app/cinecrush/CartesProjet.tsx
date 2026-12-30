@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { prenomAvantNom } from "@/lib/nom-realisateur";
 import styles from "./semaine.module.css";
@@ -15,10 +16,13 @@ export default function CartesProjet({
   projetId,
   personnages,
   films,
+  sousPersonnages,
 }: {
   projetId: string;
   personnages: CartePersonnage[];
   films: CarteFilm[];
+  /** Sous les cartes des personnages : les boutons de dépôt (maquette de Sarah, 30/12/2026). */
+  sousPersonnages?: ReactNode;
 }) {
   return (
     <>
@@ -43,6 +47,7 @@ export default function CartesProjet({
               </li>
             ))}
           </ul>
+          {sousPersonnages}
         </section>
       )}
       {films.length > 0 && (

@@ -743,10 +743,44 @@ export default async function FicheProjet({
 
   // Pour la page CinéCrush : les cartes des personnages et des films d'inspiration.
   if (pourCinecrush) {
+    // Les deux boutons de dépôt sous les personnages (maquette de Sarah,
+    // 30/12/2026). Le ComedyPitch se dépose pour UN personnage : avec un seul
+    // personnage qui en attend, le bouton y mène tout droit ; avec plusieurs,
+    // il ouvre la fiche du projet sur le premier, où l'on choisit.
+    const attendent = personnagesTambour.filter((x) => x.comedypitch?.deposer);
+    const deposerComedyPitch =
+      attendent.length === 1
+        ? attendent[0].comedypitch!.deposer
+        : attendent.length > 1
+          ? `/projet/${project.id}?personnage=${attendent[0].id}`
+          : null;
     return (
       <>
-        <CartesProjet projetId={project.id} personnages={personnagesTambour} films={filmsProches} />
-        {(musicEnLigne.length > 0 || deposerMusicPitch) && (
+        <CartesProjet
+          projetId={project.id}
+          personnages={personnagesTambour}
+          films={filmsProches}
+          sousPersonnages={
+            (deposerComedyPitch || deposerMusicPitch) && (
+              <div className={comedyStyles.depots}>
+                <div>
+                  {deposerComedyPitch && (
+                    <Link href={deposerComedyPitch} className={comedyStyles.deposer}>
+                      Déposer mon ComedyPitch
+                    </Link>
+                  )}
+                  {deposerMusicPitch && (
+                    <Link href={deposerMusicPitch} className={comedyStyles.deposer}>
+                      Déposer mon MusicPitch
+                    </Link>
+                  )}
+                </div>
+                <p>Selon ton profil talent · Comédien et/ou compositeur</p>
+              </div>
+            )
+          }
+        />
+        {musicEnLigne.length > 0 && (
           <div id="musicpitch" className={comedyStyles.musicpitch}>
             <BlocMusicPitch
               sons={musicEnLigne.map((m) => ({
@@ -760,7 +794,7 @@ export default async function FicheProjet({
                 donnee: m.donnee,
                 peutEtoiler: m.compositeurId !== user?.id,
               }))}
-              deposer={deposerMusicPitch}
+              deposer={null}
               tournant
             />
           </div>
