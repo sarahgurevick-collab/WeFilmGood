@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { passerProducteur } from "./actions";
 
 /** Le bouton de la ligne : la ligne reste en place, marquée, pour ne pas sauter sous les yeux. */
-export default function PasserProducteur({ profileId }: { profileId: string }) {
+export default function PasserProducteur({ profileId, libelle }: { profileId: string; libelle: string }) {
   const [fait, setFait] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
@@ -36,7 +36,7 @@ export default function PasserProducteur({ profileId }: { profileId: string }) {
           cursor: enCours || fait ? "default" : "pointer",
         }}
       >
-        {fait ? "✓ Producteur" : "Producteur"}
+        {fait ? `✓ ${libelle}` : libelle}
       </button>
       {erreur && <span style={{ fontSize: 12, color: "#DA2C25" }}>{erreur}</span>}
     </span>

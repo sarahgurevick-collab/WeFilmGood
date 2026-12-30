@@ -12,11 +12,13 @@ import PasserProducteur from "./PasserProducteur";
  * n'est pas du tout cinefan mais producteur », « sors-moi la liste des 100
  * avec société »). La règle du 08/10 a placé en CinéFan les producteurs de
  * WFG 1 jamais validés et sans projet ; elle tranche ici, un par un. Ceux qui
- * ont une société d'abord. Liste : 0518.
+ * ont une société d'abord. Liste : 0518. Le même jour, les autres métiers
+ * (« Regarde aussi les réalisateurs, comédiens et compositeurs ») : 0519.
  */
 
 type Ligne = {
   profile_id: string;
+  metier: string;
   nom: string | null;
   email: string | null;
   societe: string | null;
@@ -25,7 +27,19 @@ type Ligne = {
   pays: string | null;
   inscrit_le: string | null;
   bio: string | null;
+  photo: boolean;
   autre_profil: boolean;
+};
+
+const METIERS: Record<string, string> = {
+  producer: "Producteur",
+  director: "Réalisateur",
+  actor: "Comédien",
+  composer: "Compositeur",
+  editor: "Monteur",
+  photodirector: "Directeur photo",
+  animator2d3d: "Animateur 2D/3D",
+  soundengineer: "Sound designer",
 };
 
 export default async function ProducteursNonValidesPage() {
@@ -35,13 +49,19 @@ export default async function ProducteursNonValidesPage() {
 
   const { data } = await supabase.rpc("producteurs_non_valides");
   const lignes = (data ?? []) as Ligne[];
+  const de = (m: string) => lignes.filter((l) => l.metier === m);
+  const connus = ["producer", "director", "actor", "composer"];
   const groupes = [
-    { titre: "Avec une société", lignes: lignes.filter((l) => l.societe) },
-    { titre: "Sans société", lignes: lignes.filter((l) => !l.societe) },
+    { titre: "Producteurs avec une société", lignes: de("producer").filter((l) => l.societe) },
+    { titre: "Producteurs sans société", lignes: de("producer").filter((l) => !l.societe) },
+    { titre: "Réalisateurs", lignes: de("director") },
+    { titre: "Comédiens", lignes: de("actor") },
+    { titre: "Compositeurs", lignes: de("composer") },
+    { titre: "Autres talents", lignes: lignes.filter((l) => !connus.includes(l.metier)) },
   ];
 
   return (
-    <PageShell nav="admin" avantTitre={<NavAdmin />} title="Producteurs non validés" theme="clair">
+    <PageShell nav="admin" avantTitre={<NavAdmin />} title="Professionnels non validés" theme="clair">
       {groupes.map((g, i) => {
         const contenu = (
           <table className={styles.table}>
@@ -71,6 +91,7 @@ export default async function ProducteursNonValidesPage() {
                         {nom || "Sans nom"}
                       </Link>
                       {l.email && <div style={{ fontSize: 12, opacity: 0.75 }}>{l.email}</div>}
+                      {l.photo && <div style={{ fontSize: 12, opacity: 0.75 }}>A une photo</div>}
                       {l.autre_profil && <div style={{ fontSize: 12, color: "#DA2C25" }}>A un autre profil au même nom</div>}
                       {recherche && (
                         <div>
@@ -98,7 +119,7 @@ export default async function ProducteursNonValidesPage() {
                       {l.bio ? (l.bio.length > 280 ? `${l.bio.slice(0, 280)}…` : l.bio) : ""}
                     </td>
                     <td>
-                      <PasserProducteur profileId={l.profile_id} />
+                      <PasserProducteur profileId={l.profile_id} libelle={METIERS[l.metier] ?? "Talent"} />
                     </td>
                   </tr>
                 );
