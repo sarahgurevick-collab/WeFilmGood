@@ -253,15 +253,7 @@ export default function SemaineCinecrush({
                       ▶ Découvrir le film
                     </button>
                   )}
-                  <small>
-                    Long métrage complet · Cadeau aux votants
-                    {peutVoter && (
-                      <>
-                        <br />
-                        Débloqué après ton vote
-                      </>
-                    )}
-                  </small>
+                  <small>Long métrage complet proposé après ton vote</small>
                 </div>
               </div>
             ) : (
