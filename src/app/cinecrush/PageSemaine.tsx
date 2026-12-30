@@ -443,7 +443,6 @@ export default async function CineCrushPage({
       detail: (
         <span>
           <Link href={`/projet/${c.project!.id}`}>{c.project!.title}</Link>
-          {c.project!.owner?.full_name ? <> — {c.project!.owner.full_name}</> : null}
         </span>
       ),
       passe,
