@@ -115,7 +115,7 @@ function composer(d, lien, adresse) {
   return `
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px; font-size: 15px; line-height: 1.5;">
       <p>${d.prenom ? `Bonjour ${echapper(d.prenom)},` : "Bonjour,"}</p>
-      <p>Ton inscription comme ${metier} sur WeFilmGood n'a jamais été validée. Ce n'était pas un refus : sur l'ancienne plateforme, certaines demandes ne nous parvenaient pas, et la tienne en faisait partie. Nous en sommes sincèrement désolés.</p>
+      <p>Avec la nouvelle version de WeFilmGood, on a remarqué que plusieurs profils n'ont pas été détectés. Ton inscription comme ${metier} n'a donc pas été prise en compte. Ce n'était pas un refus : sur l'ancienne plateforme, certaines demandes ne nous parvenaient pas, et la tienne en faisait partie. Nous en sommes sincèrement désolés.</p>
       <p>C'est réparé : ton profil est aujourd'hui validé.</p>
       <p>Entre-temps, WeFilmGood a beaucoup changé. La plateforme fête ses 10 ans avec une nouvelle version, et nous serions heureux de t'y retrouver.</p>
       <p>Pour que les autres membres te trouvent, prends quelques minutes pour bien remplir ton profil : une photo, ta bio et ton CinéVibe.</p>
