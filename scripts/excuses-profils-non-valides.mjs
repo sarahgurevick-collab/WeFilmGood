@@ -62,6 +62,14 @@ const METIERS = {
 };
 
 // Inscriptions fantaisistes, écartées (30/12) : ni validées ni contactées.
+// Le même message en anglais (31/12) : pour ceux qui avaient choisi l'anglais
+// sur WFG 1 ou qui vivent hors d'un pays francophone (option --anglais).
+const METIERS_EN = {
+  producer: "a producer", director: "a director", actor: "an actor", composer: "a composer", editor: "an editor",
+  photodirector: "a director of photography", animator2d3d: "a 2D/3D animator", soundengineer: "a sound designer",
+};
+const ANGLAIS = process.argv.includes("--anglais");
+
 const FANTAISISTES = ["ab bc", "vcvc ffff", "billy billy", "aan deje", "stanlili ironhackers", "universite de paris"];
 
 const args = process.argv.slice(2);
@@ -89,8 +97,8 @@ function destinataires() {
         left join wfg1.user_status s on s.user_id = a.user_id
        where p.category::text = 'cinephile'
          and a.role in (${Object.keys(METIERS).map((m) => `'${m}'`).join(", ")})
-         and coalesce(s.language, 'fr') = 'fr'
-         and (p.country is null or p.country in (${PAYS_FRANCOPHONES.map((c) => `'${c}'`).join(", ")}))
+         and ${ANGLAIS ? "not" : ""} (coalesce(s.language, 'fr') = 'fr'
+         and (p.country is null or p.country in (${PAYS_FRANCOPHONES.map((c) => `'${c}'`).join(", ")})))
          and u.email not like '%@sans-adresse.invalid'
          and lower(trim(regexp_replace(p.full_name, '\\s+', ' ', 'g'))) <> all (array[${FANTAISISTES.map((n) => `'${n}'`).join(", ")}])
          and coalesce(lower(trim(p.societe)), '') <> 'fake'
@@ -112,6 +120,20 @@ function valider(d) {
 }
 
 function composer(d, lien, adresse) {
+  if (ANGLAIS) return `
+    <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px; font-size: 15px; line-height: 1.5;">
+      <p>${d.prenom ? `Hello ${echapper(d.prenom)},` : "Hello,"}</p>
+      <p>With the new version of WeFilmGood, we noticed that a number of profiles had gone undetected. Your registration as ${METIERS_EN[d.metier]} was therefore never taken into account. It was not a rejection: on the old platform, some requests never reached us, and yours was one of them. We are truly sorry.</p>
+      <p>This has now been fixed: your profile is approved.</p>
+      <p>In the meantime, WeFilmGood has changed a lot. The platform is celebrating its 10th anniversary with a new version, and we would be delighted to see you there.</p>
+      <p>So that other members can find you, please take a few minutes to complete your profile: a photo, your bio and your CinéVibe.</p>
+      <p style="margin: 28px 0;">
+        <a href="${lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Complete my profile</a>
+      </p>
+      <p>This link is valid for 24 hours. After that, sign in at <a href="${SITE}/connexion" style="color: #DA2C25;">wefilmgood.com</a> with this address: <strong>${echapper(adresse)}</strong>.</p>
+      <p>See you soon,<br>Sarah<br>La Maison des Scénaristes / WeFilmGood</p>
+      <p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/label-wfg.png" alt="WeFilmGood" width="110" style="display: block; width: 110px; height: auto; border: 0;"></a></p>
+    </div>`;
   const metier = METIERS[d.metier][1];
   return `
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px; font-size: 15px; line-height: 1.5;">
@@ -129,7 +151,9 @@ function composer(d, lien, adresse) {
     </div>`;
 }
 
-const OBJET = "Ton profil WeFilmGood est enfin validé — avec nos excuses";
+const OBJET = ANGLAIS
+  ? "Your WeFilmGood profile is now approved — with our apologies"
+  : "Ton profil WeFilmGood est enfin validé — avec nos excuses";
 
 /** Le lien magique du compte de cette adresse (le compte doit exister). */
 async function lienPour(email) {
