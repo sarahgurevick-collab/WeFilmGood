@@ -131,7 +131,7 @@ function composer(d, lien, adresse) {
       <p>Avec le lancement de la nouvelle version de WeFilmGood pour nos 10 ans, nous avons remarqué qu'un bug technique sur l'ancienne plateforme avait bloqué plusieurs inscriptions. Ton dossier n'avait donc pas pu être traité, et nous en sommes sincèrement désolés !<br>Bonne nouvelle : c'est désormais réparé et ton compte est officiellement activé.</p>
       <p>Tu fais dès maintenant partie des CinéFans : ceux qui découvrent chaque semaine un nouveau projet de film et votent pour leur CinéCrush (les projets que tu aimerais voir portés à l'écran).</p>
       <p>Et si le cinéma est ton métier, réponds simplement à ce message avec un lien vers ton travail (site, fiche IMDb, bande démo…) : nous validerons ton profil professionnel.</p>
-      <p>En attendant, prends deux petites minutes pour personnaliser ton profil (une photo, ta bio et ton CinéVibe) afin que la communauté puisse te découvrir :</p>
+      <p>En attendant, prends deux petites minutes pour personnaliser ton profil (une photo et ton CinéVibe) afin que la communauté puisse te découvrir :</p>
       <p style="margin: 28px 0;">
         <a href="${lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Compléter mon profil</a>
       </p>
