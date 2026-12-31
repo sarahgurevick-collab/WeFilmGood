@@ -69,6 +69,9 @@ const METIERS_EN = {
   photodirector: "a director of photography", animator2d3d: "a 2D/3D animator", soundengineer: "a sound designer",
 };
 const ANGLAIS = process.argv.includes("--anglais");
+// Ceux qu'on n'a retrouvés nulle part sur internet (31/12, texte de Sarah) : ils
+// restent CinéFans, ne sont PAS validés, et sont invités à répondre s'ils sont du métier.
+const CINEFAN = process.argv.includes("--cinefan");
 
 const FANTAISISTES = ["ab bc", "vcvc ffff", "billy billy", "aan deje", "stanlili ironhackers", "universite de paris"];
 
@@ -103,6 +106,7 @@ function destinataires() {
          and lower(trim(regexp_replace(p.full_name, '\\s+', ' ', 'g'))) <> all (array[${FANTAISISTES.map((n) => `'${n}'`).join(", ")}])
          and coalesce(lower(trim(p.societe)), '') <> 'fake'
          ${args.includes("--retrouves") ? "and exists (select 1 from public.professionnels_traces_web t where t.profile_id = p.id and t.sure)" : ""}
+         ${CINEFAN ? "and not exists (select 1 from public.professionnels_traces_web t where t.profile_id = p.id)" : ""}
          ${args.includes("--a-regarder") ? "and exists (select 1 from public.professionnels_traces_web t where t.profile_id = p.id and not t.sure)" : ""}
     ) t`),
   );
@@ -121,6 +125,20 @@ function valider(d) {
 }
 
 function composer(d, lien, adresse) {
+  if (CINEFAN) return `
+    <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px; font-size: 15px; line-height: 1.5;">
+      <p>${d.prenom ? `Bonjour ${echapper(d.prenom)},` : "Bonjour,"}</p>
+      <p>Avec le lancement de la nouvelle version de WeFilmGood pour nos 10 ans, nous avons remarqué qu'un bug technique sur l'ancienne plateforme avait bloqué plusieurs inscriptions. Ton dossier n'avait donc pas pu être traité, et nous en sommes sincèrement désolés !<br>Bonne nouvelle : c'est désormais réparé et ton compte est officiellement activé.</p>
+      <p>Tu fais dès maintenant partie des CinéFans : ceux qui découvrent chaque semaine un nouveau projet de film et votent pour leur CinéCrush (les projets que tu aimerais voir portés à l'écran).</p>
+      <p>Et si le cinéma est ton métier, réponds simplement à ce message avec un lien vers ton travail (site, fiche IMDb, bande démo…) : nous validerons ton profil professionnel.</p>
+      <p>En attendant, prends deux petites minutes pour personnaliser ton profil (une photo, ta bio et ton CinéVibe) afin que la communauté puisse te découvrir :</p>
+      <p style="margin: 28px 0;">
+        <a href="${lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Compléter mon profil</a>
+      </p>
+      <p>(Ce lien est valable 24 h. Passé ce délai, tu peux te connecter directement sur <a href="${SITE}/connexion" style="color: #DA2C25;">wefilmgood.com</a> avec ton adresse : <strong>${echapper(adresse)}</strong>).</p>
+      <p>À très vite sur WeFilmGood !<br>L'équipe de la Maison des Scénaristes</p>
+      <p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/label-wfg.png" alt="WeFilmGood" width="110" style="display: block; width: 110px; height: auto; border: 0;"></a></p>
+    </div>`;
   if (ANGLAIS) return `
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px; font-size: 15px; line-height: 1.5;">
       <p>${d.prenom ? `Hello ${echapper(d.prenom)},` : "Hello,"}</p>
@@ -154,7 +172,9 @@ function composer(d, lien, adresse) {
     </div>`;
 }
 
-const OBJET = ANGLAIS
+const OBJET = CINEFAN
+  ? "Ton profil WeFilmGood est activé ! 🎬"
+  : ANGLAIS
   ? "Your WeFilmGood profile is now approved — with our apologies"
   : "Ton profil WeFilmGood est enfin validé — avec nos excuses";
 
@@ -222,8 +242,10 @@ if (args.includes("--liste")) {
   let valides = 0;
   for (const d of tous.slice(0, max)) {
     try {
-      valider(d);
-      valides++;
+      if (!CINEFAN) {
+        valider(d);
+        valides++;
+      }
       if (d.desinscrit || dejaPartis.has(d.id)) continue;
       await envoyer(d.email, OBJET, composer(d, await lienPour(d.email), d.email));
       appendFileSync(JOURNAL, `${new Date().toISOString()}\t${d.id}\t${d.email}\n`);
