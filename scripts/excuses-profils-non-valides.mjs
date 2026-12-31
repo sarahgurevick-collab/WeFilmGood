@@ -17,7 +17,7 @@
 //   node scripts/excuses-profils-non-valides.mjs --essai adresse@exemple.fr
 //       un exemple à cette adresse ; personne n'est validé, le lien est
 //       celui du compte de cette adresse
-//   node scripts/excuses-profils-non-valides.mjs --envoyer [--max 50]
+//   node scripts/excuses-profils-non-valides.mjs --envoyer [--max 50] [--retrouves]  (--retrouves : seulement ceux retrouvés sur internet dans leur métier)
 //       valide puis écrit ; chaque email parti est noté dans le journal,
 //       personne ne le reçoit deux fois
 //
@@ -94,6 +94,7 @@ function destinataires() {
          and u.email not like '%@sans-adresse.invalid'
          and lower(trim(regexp_replace(p.full_name, '\\s+', ' ', 'g'))) <> all (array[${FANTAISISTES.map((n) => `'${n}'`).join(", ")}])
          and coalesce(lower(trim(p.societe)), '') <> 'fake'
+         ${args.includes("--retrouves") ? "and exists (select 1 from public.professionnels_traces_web t where t.profile_id = p.id and t.sure)" : ""}
     ) t`),
   );
 }
