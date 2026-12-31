@@ -42,9 +42,10 @@ const SITE = "https://www.wefilmgood.com";
 const DOSSIER = `${homedir()}/imports/excuses-non-valides`;
 const JOURNAL = `${DOSSIER}/envoyes.tsv`;
 
-// Les pays où l'on écrit en français (la liste des listes Brevo, 24/12).
+// Les pays où l'on écrit en français (la liste des listes Brevo, 24/12 ; Canada ajouté le 31/12
+// pour les Québécois inscrits en français).
 const PAYS_FRANCOPHONES = [
-  "FR", "BE", "CH", "LU", "MC", "DZ", "MA", "TN", "MR",
+  "FR", "BE", "CH", "LU", "MC", "CA", "DZ", "MA", "TN", "MR",
   "SN", "CI", "CM", "CD", "CG", "BJ", "GA", "TG", "BF", "GN", "ML", "NE", "TD", "CF", "DJ", "BI", "KM", "MG", "MU",
   "HT", "RE", "GP", "MQ", "GF", "YT", "NC", "PF", "PM", "WF", "BL", "MF",
 ];
@@ -164,8 +165,7 @@ function composer(d, lien, adresse) {
         <a href="${lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Complete my profile</a>
       </p>
       <p>This link is valid for 24 hours. After that, sign in at <a href="${SITE}/connexion" style="color: #DA2C25;">wefilmgood.com</a> with this address: <strong>${echapper(adresse)}</strong>.</p>
-      <p>With our best wishes for the New Year.</p>
-      <p>See you soon,<br>Sarah<br>La Maison des Scénaristes / WeFilmGood</p>
+      <p>See you soon on WeFilmGood, and happy holidays!<br>Sarah<br>La Maison des Scénaristes / WeFilmGood</p>
       <p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/label-wfg.png" alt="WeFilmGood" width="110" style="display: block; width: 110px; height: auto; border: 0;"></a></p>
     </div>`;
   const metier = METIERS[d.metier][1];
