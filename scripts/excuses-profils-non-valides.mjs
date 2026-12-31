@@ -103,6 +103,7 @@ function destinataires() {
          and lower(trim(regexp_replace(p.full_name, '\\s+', ' ', 'g'))) <> all (array[${FANTAISISTES.map((n) => `'${n}'`).join(", ")}])
          and coalesce(lower(trim(p.societe)), '') <> 'fake'
          ${args.includes("--retrouves") ? "and exists (select 1 from public.professionnels_traces_web t where t.profile_id = p.id and t.sure)" : ""}
+         ${args.includes("--a-regarder") ? "and exists (select 1 from public.professionnels_traces_web t where t.profile_id = p.id and not t.sure)" : ""}
     ) t`),
   );
 }
@@ -131,6 +132,7 @@ function composer(d, lien, adresse) {
         <a href="${lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Complete my profile</a>
       </p>
       <p>This link is valid for 24 hours. After that, sign in at <a href="${SITE}/connexion" style="color: #DA2C25;">wefilmgood.com</a> with this address: <strong>${echapper(adresse)}</strong>.</p>
+      <p>With our best wishes for the New Year.</p>
       <p>See you soon,<br>Sarah<br>La Maison des Scénaristes / WeFilmGood</p>
       <p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/label-wfg.png" alt="WeFilmGood" width="110" style="display: block; width: 110px; height: auto; border: 0;"></a></p>
     </div>`;
@@ -146,6 +148,7 @@ function composer(d, lien, adresse) {
         <a href="${lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Compléter mon profil</a>
       </p>
       <p>Ce lien est valable 24 h. Passé ce délai, connecte-toi sur <a href="${SITE}/connexion" style="color: #DA2C25;">wefilmgood.com</a> avec cette adresse : <strong>${echapper(adresse)}</strong>.</p>
+      <p>Tous nos vœux pour la nouvelle année.</p>
       <p>À très vite,<br>Sarah<br>La Maison des Scénaristes / WeFilmGood</p>
       <p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/label-wfg.png" alt="WeFilmGood" width="110" style="display: block; width: 110px; height: auto; border: 0;"></a></p>
     </div>`;
