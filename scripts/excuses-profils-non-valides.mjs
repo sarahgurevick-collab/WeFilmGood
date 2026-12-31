@@ -179,6 +179,15 @@ if (args.includes("--liste")) {
   const d = tous.find((x) => x.prenom && x.metier === (option("--metier") || "producer"));
   await envoyer(adresse, `[Essai] ${OBJET}`, composer(d, await lienPour(adresse), adresse));
   console.log(`Essai envoyé (métier : ${METIERS[d.metier][1]}).`);
+} else if (option("--renvoyer")) {
+  // Un profil déjà validé dont l'adresse a été corrigée : le message repart vers l'adresse actuelle.
+  const d = JSON.parse(
+    sql(`select json_build_object('id', p.id, 'email', u.email, 'metier', a.role, 'prenom', nullif(trim(p.first_name), ''))
+           from public.profiles p join auth.users u on u.id = p.id join wfg1.accounts a on a.user_id = p.legacy_user_id
+          where p.id = '${option("--renvoyer").replace(/[^0-9a-f-]/g, "")}'`),
+  );
+  await envoyer(d.email, OBJET, composer(d, await lienPour(d.email), d.email));
+  console.log(`Message renvoyé à ${d.email} (métier : ${METIERS[d.metier][1]}).`);
 } else if (args.includes("--envoyer")) {
   const max = Number(option("--max")) || tous.length;
   mkdirSync(DOSSIER, { recursive: true });
