@@ -125,6 +125,20 @@ function valider(d) {
 }
 
 function composer(d, lien, adresse) {
+  if (CINEFAN && ANGLAIS) return `
+    <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px; font-size: 15px; line-height: 1.5;">
+      <p>${d.prenom ? `Hello ${echapper(d.prenom)},` : "Hello,"}</p>
+      <p>With the launch of the new version of WeFilmGood for our 10th anniversary, we noticed that a technical bug on the old platform had blocked a number of registrations. Your application could therefore not be processed, and we are truly sorry!<br>Good news: this has now been fixed and your account is officially activated.</p>
+      <p>You are now one of the CinéFans: those who will soon discover a new film project every week and vote for their CinéCrush (the projects you would love to see on screen).</p>
+      <p>And if cinema is your profession, simply reply to this message with a link to your work (website, IMDb page, showreel…): we will approve your professional profile.</p>
+      <p>In the meantime, take a couple of minutes to personalise your profile (a photo and your CinéVibe) so that the community can get to know you:</p>
+      <p style="margin: 28px 0;">
+        <a href="${lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Complete my profile</a>
+      </p>
+      <p>(This link is valid for 24 hours. After that, you can sign in directly at <a href="${SITE}/connexion" style="color: #DA2C25;">wefilmgood.com</a> with your address: <strong>${echapper(adresse)}</strong>.)</p>
+      <p>See you soon on WeFilmGood, and happy holidays!<br>The Maison des Scénaristes team</p>
+      <p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/label-wfg.png" alt="WeFilmGood" width="110" style="display: block; width: 110px; height: auto; border: 0;"></a></p>
+    </div>`;
   if (CINEFAN) return `
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px; font-size: 15px; line-height: 1.5;">
       <p>${d.prenom ? `Bonjour ${echapper(d.prenom)},` : "Bonjour,"}</p>
@@ -173,7 +187,7 @@ function composer(d, lien, adresse) {
 }
 
 const OBJET = CINEFAN
-  ? "Ton profil WeFilmGood est activé ! 🎬"
+  ? ANGLAIS ? "Your WeFilmGood profile is activated! 🎬" : "Ton profil WeFilmGood est activé ! 🎬"
   : ANGLAIS
   ? "Your WeFilmGood profile is now approved — with our apologies"
   : "Ton profil WeFilmGood est enfin validé — avec nos excuses";
