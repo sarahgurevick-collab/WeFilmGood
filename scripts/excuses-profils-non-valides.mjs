@@ -180,8 +180,7 @@ function composer(d, lien, adresse) {
         <a href="${lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Compléter mon profil</a>
       </p>
       <p>Ce lien est valable 24 h. Passé ce délai, connecte-toi sur <a href="${SITE}/connexion" style="color: #DA2C25;">wefilmgood.com</a> avec cette adresse : <strong>${echapper(adresse)}</strong>.</p>
-      <p>Tous nos vœux pour la nouvelle année.</p>
-      <p>À très vite,<br>Sarah<br>La Maison des Scénaristes / WeFilmGood</p>
+      <p>À très vite sur WeFilmGood et joyeuses fêtes de fin d'année !<br>Sarah<br>La Maison des Scénaristes / WeFilmGood</p>
       <p style="margin-top: 28px;"><a href="${SITE}"><img src="${SITE}/label-wfg.png" alt="WeFilmGood" width="110" style="display: block; width: 110px; height: auto; border: 0;"></a></p>
     </div>`;
 }
