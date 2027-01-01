@@ -13,6 +13,8 @@ import SelecteurProjet from "./SelecteurProjet";
 import FicheEnLigne from "./FicheEnLigne";
 import MotsClesEnLigne from "./MotsClesEnLigne";
 import DecorsLieux from "./DecorsLieux";
+import SuggestionsDecors from "./SuggestionsDecors";
+import { propositionsDuProjet } from "@/lib/lieux";
 import ScenarioEnLigne from "./ScenarioEnLigne";
 import FilmsProchesEnLigne from "./FilmsProchesEnLigne";
 import StoryPitchEnLigne from "./StoryPitchEnLigne";
@@ -249,6 +251,7 @@ export default async function MesProjetsPage({
   ]);
   // Les décors et lieux ne sont plus des mots-clés (01/01/2027) : l'outil des mots-clés ne les reçoit pas.
   const sesMots = (tousSesMots ?? []).filter((m) => m.theme_auteur !== "lieux");
+  const suggestionsDecors = await propositionsDuProjet(supabase, courant.id, ["propose", "valide"]);
   const decorsCourant = (sesDecors ?? []).flatMap((d) =>
     d.keyword ? [{ mot: d.keyword.label_fr, motEn: d.keyword.label_en }] : [],
   );
@@ -401,7 +404,16 @@ export default async function MesProjetsPage({
                 techniques={p.techniques ?? []}
               />
             }
-            decors={<DecorsLieux projectId={p.id} initiaux={decorsCourant} recherche={p.decors_recherche ?? []} />}
+            decors={
+              <>
+                <DecorsLieux projectId={p.id} initiaux={decorsCourant} recherche={p.decors_recherche ?? []} />
+                <SuggestionsDecors
+                  key={p.id}
+                  projectId={p.id}
+                  initiales={suggestionsDecors}
+                />
+              </>
+            }
             moodboard={
               <>
                 {/* Texte de Sarah du 20/12 (remplace les trois phrases des 22-23/11). */}

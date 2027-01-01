@@ -420,6 +420,8 @@ export default function TambourProjet({
   inspirations,
   decors = [],
   decorsAupres = [],
+  lieux = [],
+  proposerDecor = null,
   autresProjets = [],
   admin,
   image,
@@ -471,6 +473,10 @@ export default function TambourProjet({
   decors?: string[];
   /** Auprès de qui l'auteur cherche ses décors. */
   decorsAupres?: string[];
+  /** Les lieux proposés que l'auteur a validés (« l'auteur doit la valider »). */
+  lieux?: { id: string; nom: string; ville: string; badge: string; origine: string; photo: string | null }[];
+  /** Où proposer un de ses lieux à ce projet ; rien pour l'auteur lui-même. */
+  proposerDecor?: string | null;
   autresProjets?: AutreProjet[];
   admin?: { projetId: string } | null;
 }) {
@@ -483,7 +489,7 @@ export default function TambourProjet({
     equipe: equipe.length > 0,
     moodboard: moodboard.length > 0,
     inspirations: inspirations.length > 0,
-    decors: decors.length > 0,
+    decors: decors.length > 0 || lieux.length > 0 || decorsAupres.length > 0,
     autresProjets: autresProjets.length > 0,
   });
   const n = lignes.length;
@@ -761,7 +767,7 @@ export default function TambourProjet({
     }
     if (ligne === "Moodboard") return pluriel(moodboard.length, "photo", "photos");
     if (ligne === "Inspirations") return pluriel(inspirations.length, "film", "films");
-    if (ligne === "Décors & lieux") return pluriel(decors.length, "lieu", "lieux");
+    if (ligne === "Décors & lieux") return decors.length + lieux.length > 0 ? pluriel(decors.length + lieux.length, "lieu", "lieux") : "";
     if (ligne === "Mes autres projets") return pluriel(autresProjets.length, "projet", "projets");
     return "";
   })();
@@ -917,12 +923,34 @@ export default function TambourProjet({
                     décors sur la fiche vue par les autres membres »). */}
                 {ligne === "Décors & lieux" && (
                   <div className={styles.decors} data-libre>
-                    <ul>
-                      {decors.map((d) => (
-                        <li key={d}>{d}</li>
-                      ))}
-                    </ul>
+                    {decors.length > 0 && (
+                      <ul>
+                        {decors.map((d) => (
+                          <li key={d}>{d}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {lieux.length > 0 && (
+                      <div className={styles.lieux}>
+                        {lieux.map((l) => (
+                          <Link key={l.id} href={`/lieux/${l.id}`} className={styles.lieu}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            {l.photo ? <img src={l.photo} alt="" draggable={false} /> : <span />}
+                            <strong>{l.nom}</strong>
+                            <small>
+                              {l.ville} · {l.badge}
+                            </small>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                    {lieux.length > 0 && <p>Ces décors ont été validés par l&apos;auteur pour le projet.</p>}
                     {decorsAupres.length > 0 && <p>Je cherche des décors auprès de : {decorsAupres.join(" · ")}</p>}
+                    {proposerDecor && (
+                      <Link href={proposerDecor} className={styles.proposerDecor}>
+                        Proposer un décor
+                      </Link>
+                    )}
                   </div>
                 )}
                 {ligne === "Mes autres projets" && (

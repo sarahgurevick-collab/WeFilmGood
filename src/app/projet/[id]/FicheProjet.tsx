@@ -23,6 +23,7 @@ import TambourProjet from "./TambourProjet";
 import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
 import LibelleSelection, { LignePartenariats, estPartenaire } from "../LibelleSelection";
 import Surligne from "@/components/Surligne";
+import { propositionsDuProjet } from "@/lib/lieux";
 import { motsDeRecherche } from "@/app/galaxies/mot-trouve";
 import EtatDeLecture, { type Etat } from "@/components/EtatDeLecture";
 import { createClient } from "@/lib/supabase/server";
@@ -646,6 +647,8 @@ export default async function FicheProjet({
     .sort((a, b) => a.localeCompare(b, "fr"));
   const AUPRES: Record<string, string> = { partenaires: "Partenaires privés", regions: "Régions", cinefans: "CinéFans" };
   const decorsAupres = (project.decors_recherche ?? []).map((v) => AUPRES[v]).filter(Boolean);
+  // Les lieux proposés et validés par l'auteur (« Pour que la proposition s'affiche, l'auteur doit la valider »).
+  const lieuxValides = (await propositionsDuProjet(supabase, id, ["valide"])).map((p) => p.lieu);
 
   // Le match du projet (23/11). L'auteur l'a sous les yeux : la pastille s'éteint.
   const match = isOwner || estAdmin ? await chargerMatch(supabase, id) : null;
@@ -851,6 +854,8 @@ export default async function FicheProjet({
         inspirations={filmsProches}
         decors={decorsTambour}
         decorsAupres={decorsAupres}
+        lieux={lieuxValides}
+        proposerDecor={user && !isOwner ? `/lieux?projet=${project.id}` : null}
         autresProjets={await autresProjetsDuPorteur(clientCartes(supabase), project.owner_id, project.id)}
         image={urlVignette}
         titre={<Surligne texte={project.title} mots={motsCherches} />}
