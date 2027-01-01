@@ -5,7 +5,8 @@
 // voeux pour cette nouvelle année" »).
 //
 // Le 30/10/2026, un profil a été créé sur WFG 2 pour les adhérents retrouvés
-// dans l'ancienne boîte de la Maison (imported_from = 'boite_cm') ; personne
+// dans les anciennes boîtes de la Maison (imported_from = 'boite_cm', puis
+// 'boite_lm' le même jour : « envoie aussi aux 294 de l'autre boîte ») ; personne
 // n'a été prévenu. Le message leur dit d'où vient ce profil et les invite à
 // le compléter. Texte : deuxième et troisième paragraphes de Sarah (01/01),
 // le reste proposé puis gardé par elle (« Le reste ne change pas »).
@@ -64,7 +65,7 @@ function destinataires() {
              exists (select 1 from public.mailing_desinscriptions d where d.profile_id = p.id) as desinscrit
         from public.profiles p
         join auth.users u on u.id = p.id
-       where u.raw_user_meta_data->>'imported_from' = 'boite_cm'
+       where u.raw_user_meta_data->>'imported_from' in ('boite_cm', 'boite_lm')
          and p.anonymized_at is null and p.departed_at is null
          and u.email not like '%@sans-adresse.invalid'
     ) t`),
