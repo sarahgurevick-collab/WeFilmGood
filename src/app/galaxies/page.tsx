@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/server";
 import RechercheAvancee from "./RechercheAvancee";
 import { crushARappeler } from "./rappel-cinecrush";
 import { adresse, lireFiltres, nombreDeFiltres } from "./filtres";
-import { AUDIENCES, BUDGETS, FORMATS } from "@/app/projet/ChampsFiche";
+import { FORMATS } from "@/app/projet/ChampsFiche";
 import type { Tag } from "./tags";
 import RechercheAvanceePersonnages from "./RechercheAvanceePersonnages";
 import { AUCUN_PERSONNAGE, adressePersonnages, lireFiltresPersonnages, nombreDeFiltresPersonnages } from "./filtres-personnages";
@@ -146,8 +146,7 @@ export default async function ProjetsPage({
   const tags: Tag[] = [
     ...FORMATS.map((f) => ({ famille: "format" as const, valeur: f.value, libelle: f.label })),
     ...(genres ?? []).map((g) => ({ famille: "genre" as const, valeur: g.slug, libelle: g.label_fr })),
-    ...AUDIENCES.map((a) => ({ famille: "audience" as const, valeur: a.value, libelle: a.label })),
-    ...BUDGETS.map((b) => ({ famille: "budget" as const, valeur: b.value, libelle: b.label })),
+    // « Public visé » et « Budget » retirés du menu le 01/01/2027 (Sarah).
   ];
 
   // Le CinéCrush de la semaine sort du Finder avec les autres tant que le

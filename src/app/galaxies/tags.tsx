@@ -13,7 +13,9 @@ import styles from "./projets.module.css";
  */
 export type Famille = "format" | "genre" | "audience" | "budget";
 
-export const FAMILLES: Famille[] = ["format", "genre", "audience", "budget"];
+/** Les lignes du menu. « Public visé » (audience) et « Budget » en sont sortis le
+ *  01/01/2027 (Sarah) ; ces deux filtres restent lisibles dans l'adresse (?budget=…). */
+export const FAMILLES: Famille[] = ["format", "genre"];
 
 /** Format en bleu, genre en rouge, audience en jaune, budget en vert. */
 export const COULEUR: Record<Famille, string> = {
