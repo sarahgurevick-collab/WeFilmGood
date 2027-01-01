@@ -47,6 +47,7 @@ import { assezDecrit, aCocheLeMetier, comedypitchsDuProjet, projetAccepte } from
 import { musicpitchsDuProjet, peutDeposerMusicPitch } from "@/lib/musicpitch";
 import BlocMusicPitch from "./BlocMusicPitch";
 import Explication from "@/components/Explication";
+import PlafondAtteint, { PourquoiLePlafond, type EtatOuvertures } from "./PlafondAtteint";
 import comedyStyles from "./comedypitch.module.css";
 import { lienPdfAuLieuDe } from "@/lib/coffre";
 
@@ -155,6 +156,16 @@ export default async function FicheProjet({
   }
 
   const isOwner = user?.id === project.owner_id;
+
+  // Le plafond d'ouvertures (01/01/2027, Sarah : « 10 ouvertures par jour », contre
+  // l'aspiration des fiches personnages par un robot ou une IA) : la base compte
+  // chaque nouvelle fiche, et ne rend les personnages que d'une fiche ouverte (0531).
+  // Ses projets, son équipe, un projet ouvert avec un soleil et le CinéCrush ne comptent pas.
+  const { data: ouvertureBrute } = isOwner ? { data: null } : await supabase.rpc("ouvrir_fiche", { p_project: id });
+  const ouvertureFiche = (ouvertureBrute ?? null) as EtatOuvertures | null;
+  if (ouvertureFiche && !ouvertureFiche.ouverte && ouvertureFiche.motif === "plafond") {
+    return pourCinecrush ? null : <PlafondAtteint etat={ouvertureFiche} projetId={id} />;
+  }
 
   // Le StoryPitch réservé à certains métiers (27/09) : un porteur adhérent
   // peut le cacher aux autres. La fiche, elle, reste visible de tous.
@@ -879,6 +890,12 @@ export default async function FicheProjet({
               <>
                 {/* Un projet renommé garde son titre d'origine (01/11, Sarah). */}
                 {project.ancien_titre && <p className={couvStyles.sous}>Ancien titre : {project.ancien_titre}</p>}
+                {ouvertureFiche?.comptee && typeof ouvertureFiche.jour === "number" && (
+                  <div className={couvStyles.sous}>
+                    {ouvertureFiche.jour} / {ouvertureFiche.limite_jour} nouvelles fiches ouvertes aujourd&apos;hui
+                    <PourquoiLePlafond />
+                  </div>
+                )}
                 {typeof nbVues === "number" && (
                   <p className={couvStyles.sous}>
                     {nbVues} vue{nbVues > 1 ? "s" : ""}
