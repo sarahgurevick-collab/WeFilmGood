@@ -15,8 +15,7 @@ import {
 import styles from "./projets.module.css";
 
 /**
- * Les filtres des talents (01/01/2027, Sarah : « Métier | Région / Pays |
- * Langues ») : les mêmes menus déroulants que les projets et les
+ * Les filtres des talents (01/01/2027, Sarah : « Métier | Pays | Langues ») : les mêmes menus déroulants que les projets et les
  * personnages, un seul choix par menu, une couleur par famille.
  */
 const COULEUR: Record<FamilleTalent, string> = {
@@ -25,10 +24,11 @@ const COULEUR: Record<FamilleTalent, string> = {
   langue: styles.tagJaune,
 };
 
-// Les mots de Sarah (01/01/2027).
+// Les mots de Sarah (01/01/2027). « Pays » et non « Région / Pays » : la base
+// ne connaît que le pays de résidence (« Oui, renomme le menu Pays »).
 const NOM: Record<FamilleTalent, string> = {
   metier: "Métier",
-  pays: "Région / Pays",
+  pays: "Pays",
   langue: "Langues",
 };
 
