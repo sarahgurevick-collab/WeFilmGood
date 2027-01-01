@@ -321,6 +321,13 @@ export const SLATE_EXEMPLE: Slate = {
 const MOIS_ESSAI = "2026-12";
 
 /**
+ * Les titres du palmarès d'essai de décembre (01/01/2027, Sarah : « Voilà les
+ * titres pour la page des projets de décembre »), pour qu'il ne répète pas les
+ * quatre faux projets de janvier. Dans l'ordre du classement.
+ */
+const TITRES_ESSAI = ["PROTOTYPE", "MAQUETTE", "ESSAI", "SPÉCIMEN"];
+
+/**
  * Le palmarès d'essai (29/12/2026, Sarah : « doubler cette page avec la
  * version de décembre comme si c'était terminé, avec des avis, des votes par
  * pays fictifs ») : les faux projets programmés, présentés comme un mois fini.
@@ -349,6 +356,7 @@ export async function palmaresDEssai(enTete: string[] = []): Promise<Slate | nul
       const exemple = SLATE_EXEMPLE.lignes[i];
       return {
         ...l,
+        titre: TITRES_ESSAI[i] ?? l.titre,
         semaine: `${MOIS_ESSAI}-${String(6 + 7 * i).padStart(2, "0")}`,
         note: exemple.note,
         votes: exemple.votes,
