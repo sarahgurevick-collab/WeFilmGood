@@ -153,7 +153,7 @@ CinéCrush
 
 ComedyPitch (sur la fiche d'un projet, carte d'un personnage)
 - Un comédien se filme en jouant un personnage. Il faut que son profil indique le métier « Comédien ».
-- Sur la fiche d'un projet, une pastille verte signale les personnages qui attendent un ComedyPitch. On clique sur le personnage, puis sur « Déposer mon ComedyPitch ».
+- Sur la fiche d'un projet, une pastille verte signale les personnages qui ont déjà un ComedyPitch. Pour en déposer un, on clique sur un personnage, puis sur « Déposer mon ComedyPitch » ; si le personnage n'est pas encore assez détaillé, le site le dit et le dépôt n'est pas possible.
 - Il faut avoir ouvert le projet avec un soleil.
 - Les projets d'animation ne reçoivent pas de ComedyPitch.
 - La page « Ton ComedyPitch pour [personnage] » : « Choisir la vidéo », puis « Envoyer la vidéo ». La vidéo s'envoie telle quelle, sans la compresser (MP4, MOV, AVI, MKV ou WEBM, jusqu'à 2 Go). Un e-mail confirme qu'elle est bien arrivée.

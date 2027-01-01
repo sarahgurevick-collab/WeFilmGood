@@ -8,8 +8,14 @@ import { envoyerEtoileFilante } from "./comedypitch-actions";
 import styles from "./comedypitch.module.css";
 
 export type ComedyPitchCadre = {
-  /** La pastille verte : ce personnage attend son ComedyPitch. */
+  /** Ce personnage est assez détaillé pour recevoir un ComedyPitch. */
   attend: boolean;
+  /**
+   * Pour un comédien qui pourrait déposer : le personnage n'est pas assez détaillé,
+   * on le lui dit au lieu de cacher le bouton (01/01/2027, Sarah : « On l'empêcherait
+   * et on lui dirait pourquoi »).
+   */
+  pasAssez?: boolean;
   /** L'adresse du dépôt, si la personne connectée peut en déposer un. */
   deposer: string | null;
   videos: { id: string; prenom: string; vimeoId: string; etoiles: number; donnee: boolean; peutEtoiler: boolean }[];
@@ -57,7 +63,7 @@ export function Etoiles({ video, metier }: { metier: "comedien" | "compositeur";
  * le bouton de dépôt pour qui peut en déposer un.
  */
 export default function BlocComedyPitch({ comedypitch }: { comedypitch: ComedyPitchCadre }) {
-  if (comedypitch.videos.length === 0 && !comedypitch.deposer) return null;
+  if (comedypitch.videos.length === 0 && !comedypitch.deposer && !comedypitch.pasAssez) return null;
   return (
     <div className={styles.bloc}>
       {comedypitch.videos.map((v) => (
@@ -75,6 +81,9 @@ export default function BlocComedyPitch({ comedypitch }: { comedypitch: ComedyPi
           <Etoiles video={v} metier="comedien" />
         </div>
       ))}
+      {comedypitch.pasAssez && !comedypitch.deposer && (
+        <p className={styles.pasAssez}>Ce personnage n&apos;est pas encore assez détaillé pour recevoir un ComedyPitch.</p>
+      )}
       {comedypitch.deposer && (
         <Link href={comedypitch.deposer} className={styles.deposer}>
           Déposer mon ComedyPitch

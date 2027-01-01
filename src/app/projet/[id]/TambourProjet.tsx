@@ -161,7 +161,7 @@ function OrbitePersonnages({
               <span className={styles.lettre}>{initiale(a.p.nom)}</span>
             )}
           </span>
-          {a.p.comedypitch?.attend && <span className={`${comedy.pastille} ${styles.pastilleAstre}`} aria-hidden="true" />}
+          {(a.p.comedypitch?.videos.length ?? 0) > 0 && <span className={`${comedy.pastille} ${styles.pastilleAstre}`} aria-hidden="true" />}
           <span className={`${styles.bulle} ${i === 0 || i === vedette ? styles.bulleVue : ""}`}>{a.p.nom}</span>
         </button>
       ))}

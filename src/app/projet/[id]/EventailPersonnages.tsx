@@ -145,8 +145,8 @@ export default function EventailPersonnages({
 
   const contenuCarte = (c: PersonnageCadre) => (
     <>
-      {c.comedypitch?.attend && (
-        <span className={comedy.pastille} role="img" aria-label="Ce personnage attend son ComedyPitch" title="Ce personnage attend son ComedyPitch" />
+      {(c.comedypitch?.videos.length ?? 0) > 0 && (
+        <span className={comedy.pastille} role="img" aria-label="Ce personnage a un ComedyPitch" title="Ce personnage a un ComedyPitch" />
       )}
       <span className={styles.portrait} aria-hidden="true">
         {c.portrait ? (

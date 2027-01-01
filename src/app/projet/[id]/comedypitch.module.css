@@ -74,7 +74,15 @@
   background: #17803f;
 }
 
-/* La pastille verte sur la carte : « Ce personnage attend son ComedyPitch ». */
+.pasAssez {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+/* La pastille verte sur la carte : ce personnage a un ComedyPitch (01/01/2027, Sarah :
+   « le garder pour un personnage qui a un comedy pitch » ; avant : celui qui en attendait un). */
 .pastille {
   position: absolute;
   top: 6px;

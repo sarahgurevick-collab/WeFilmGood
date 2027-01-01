@@ -703,6 +703,7 @@ export default async function FicheProjet({
             const attend = reglesComedy.accepte && assezDecrit(c.biography, reglesComedy.cinecrush);
             return {
               attend,
+              pasAssez: comedienPeutDeposer && reglesComedy.accepte && !attend,
               deposer: estAdmin === true || (comedienPeutDeposer && attend) ? `/projet/${project.id}/comedypitch/${c.id}` : null,
               videos: comedyEnLigne
                 .filter((v) => v.personnageId === c.id)
