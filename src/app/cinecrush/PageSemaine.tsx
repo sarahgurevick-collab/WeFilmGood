@@ -104,9 +104,9 @@ const PAQUET_AVIS = 20;
 export default async function CineCrushPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erreur?: string; attente?: string; apercu?: string; exemple?: string; tri?: string; voir?: string; projet?: string }>;
+  searchParams: Promise<{ erreur?: string; attente?: string; apercu?: string; exemple?: string; tri?: string; voir?: string }>;
 }) {
-  const { erreur, attente, apercu, exemple, tri, voir, projet } = await searchParams;
+  const { erreur, attente, apercu, exemple, tri, voir } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -275,19 +275,7 @@ export default async function CineCrushPage({
   const liste = (crushs ?? [])
     .filter((c) => c.project && c.semaine <= dimancheEnCours)
     .sort((a, b) => (a.semaine < b.semaine ? 1 : -1));
-  // Avant le lancement, un faux projet d'une autre semaine s'ouvre aussi, par
-  // le Line-up (01/01/2027, Sarah : « laisse les 4 projets visibles.
-  // Déverrouille », « Juste s'ouvrir ») : sa page, sans vote, sans film et
-  // sans avis, qui restent à la semaine du projet. Pour l'administration
-  // seule : la base ne donne la fiche et le StoryPitch d'un projet aux autres
-  // membres que la semaine de son CinéCrush.
-  const ouvert =
-    !CINECRUSH_OUVERT && estAdmin === true && projet
-      ? ((tousLesCrushs ?? []).find(
-          (c) => c.project?.id === projet && c.semaine !== dimancheEnCours && moisDe(c.semaine) < PREMIER_MOIS_SLATE,
-        ) ?? null)
-      : null;
-  const enCours = ouvert ?? liste.find((c) => c.semaine === dimancheEnCours) ?? null;
+  const enCours = liste.find((c) => c.semaine === dimancheEnCours) ?? null;
 
   // Le long métrage proposé avec le projet de la semaine (26/12, Sarah ;
   // 0506). La base de films est fermée aux membres : le serveur lit, la page
@@ -311,10 +299,10 @@ export default async function CineCrushPage({
           } | null;
         }>()
     : { data: null };
-  const filmProche = ouvert ? null : (crushFilm?.film ?? null);
+  const filmProche = crushFilm?.film ?? null;
   // Le talent a vu le CinéCrush de la semaine : le rappel en fenêtre des
   // Galaxies ne s'affiche plus pour lui (24/11, Sarah, migration 0326).
-  if (enCours && !ouvert) {
+  if (enCours) {
     await createAdminClient()
       ?.from("cinecrush_visites")
       .upsert({ profile_id: user.id, semaine: dimancheEnCours }, { onConflict: "profile_id,semaine", ignoreDuplicates: true });
@@ -431,7 +419,7 @@ export default async function CineCrushPage({
     : { data: null };
   const aStoryPitch = Boolean(videopitch?.videopitch_fr || videopitch?.videopitch_en);
   const filmDebloque =
-    !ouvert && (estLeMien === true || (!!monVote && (!!storypitchVu || !aStoryPitch)));
+    estLeMien === true || (!!monVote && (!!storypitchVu || !aStoryPitch));
 
   // Le dernier mois fini : son classement est sur le CinéCrush Line-up (27/12,
   // Sarah), où les notes se dévoilent. Ici, seulement le lien. Les mois
@@ -493,7 +481,7 @@ export default async function CineCrushPage({
             <Link href={`/projet/${enCours.project!.id}`}>{enCours.project!.title}</Link>
           </h2>
           {enCours.project!.tagline && <p className={styles.tagline}>{enCours.project!.tagline}</p>}
-          {!ouvert && <Chrono finMs={finMs} />}
+          <Chrono finMs={finMs} />
           {/* Un seul lecteur, la note sur 5, le film offert (27/12, maquette de Sarah). */}
           <SemaineCinecrush
             image={imageStoryPitch}
@@ -508,7 +496,7 @@ export default async function CineCrushPage({
             }}
             vuDepart={!!storypitchVu}
             noteDepart={monVote?.note ?? null}
-            peutVoter={!ouvert && estLeMien !== true}
+            peutVoter={estLeMien !== true}
             debloque={filmDebloque}
             film={
               filmProche
@@ -535,8 +523,7 @@ export default async function CineCrushPage({
           />
           {/* Les quatre du mois ne sont plus ici : ils sont sur le Line-up (Sarah, 30/12). */}
 
-{!ouvert && (
-                    <Commentaires
+          <Commentaires
             cinecrushId={enCours.id}
             auteurProjetId={enCours.project!.owner_id}
             moi={user.id}
@@ -548,7 +535,6 @@ export default async function CineCrushPage({
             erreur={erreur}
             attente={attente === "1"}
           />
-          )}
         </section>
       )}
 

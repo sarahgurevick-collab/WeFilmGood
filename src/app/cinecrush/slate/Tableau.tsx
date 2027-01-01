@@ -313,24 +313,10 @@ export default async function Tableau({
   const imageDe = (l: LigneSlate) =>
     fictif && !essai ? imageExemple : membre ? l.vignette : l.vignette ? `/api/cinecrush/vitrine?quoi=slate&id=${l.id}` : null;
 
-  // Avant le lancement, les faux projets du mois s'ouvrent tous, pas seulement
-  // celui de la semaine (01/01/2027, Sarah : « laisse les 4 projets visibles.
-  // Déverrouille », « Juste s'ouvrir ») : la page du projet, sans le vote.
-  // Pour l'administration seule : la base ne donne la fiche et le StoryPitch
-  // d'un projet aux autres membres que la semaine de son CinéCrush.
-  const ouvreSaPage = (l: LigneSlate) =>
-    !CINECRUSH_OUVERT && estAdmin === true && vivant && membre && !!l.projetId && l.etat !== "encours" && slate.mois < PREMIER_MOIS_SLATE;
   const image = (l: LigneSlate, className: string) => {
     const src = imageDe(l);
     // eslint-disable-next-line @next/next/no-img-element
-    const vue = src ? <img src={src} alt="" className={className} /> : <span className={className} aria-hidden="true" />;
-    return ouvreSaPage(l) ? (
-      <Link href={`/cinecrush/semaine?projet=${l.projetId}`} aria-hidden="true" tabIndex={-1}>
-        {vue}
-      </Link>
-    ) : (
-      vue
-    );
+    return src ? <img src={src} alt="" className={className} /> : <span className={className} aria-hidden="true" />;
   };
   // Le film de la semaine, pour mémoire (30/12/2026, Sarah) : son titre, son
   // réalisateur et son trailer une fois la semaine finie — jamais le film
@@ -390,8 +376,6 @@ export default async function Tableau({
     <>
       {l.etat === "encours" ? (
         <Link href="/cinecrush/semaine">{l.titre}</Link>
-      ) : ouvreSaPage(l) ? (
-        <Link href={`/cinecrush/semaine?projet=${l.projetId}`}>{l.titre}</Link>
       ) : membre && !fictif && l.projetId ? (
         <Link href={`/projet/${l.projetId}`}>{l.titre}</Link>
       ) : (
