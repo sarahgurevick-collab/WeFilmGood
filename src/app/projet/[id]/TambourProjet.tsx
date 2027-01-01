@@ -418,6 +418,8 @@ export default function TambourProjet({
   porteur,
   moodboard,
   inspirations,
+  decors = [],
+  decorsAupres = [],
   autresProjets = [],
   admin,
   image,
@@ -465,6 +467,10 @@ export default function TambourProjet({
   porteur: string;
   moodboard: string[];
   inspirations: Film[];
+  /** Les pays, villes et décors choisis par l'auteur (01/01/2027, Sarah). */
+  decors?: string[];
+  /** Auprès de qui l'auteur cherche ses décors. */
+  decorsAupres?: string[];
   autresProjets?: AutreProjet[];
   admin?: { projetId: string } | null;
 }) {
@@ -477,6 +483,7 @@ export default function TambourProjet({
     equipe: equipe.length > 0,
     moodboard: moodboard.length > 0,
     inspirations: inspirations.length > 0,
+    decors: decors.length > 0,
     autresProjets: autresProjets.length > 0,
   });
   const n = lignes.length;
@@ -754,6 +761,7 @@ export default function TambourProjet({
     }
     if (ligne === "Moodboard") return pluriel(moodboard.length, "photo", "photos");
     if (ligne === "Inspirations") return pluriel(inspirations.length, "film", "films");
+    if (ligne === "Décors & lieux") return pluriel(decors.length, "lieu", "lieux");
     if (ligne === "Mes autres projets") return pluriel(autresProjets.length, "projet", "projets");
     return "";
   })();
@@ -903,6 +911,18 @@ export default function TambourProjet({
                       arret={dessus}
                       ouvrir={(f, el) => ouvrirFiche({ genre: "film", f, ...depuis(el) }, el)}
                     />
+                  </div>
+                )}
+                {/* Les décors et lieux de l'auteur (01/01/2027, Sarah : « Affiche les
+                    décors sur la fiche vue par les autres membres »). */}
+                {ligne === "Décors & lieux" && (
+                  <div className={styles.decors} data-libre>
+                    <ul>
+                      {decors.map((d) => (
+                        <li key={d}>{d}</li>
+                      ))}
+                    </ul>
+                    {decorsAupres.length > 0 && <p>Je cherche des décors auprès de : {decorsAupres.join(" · ")}</p>}
                   </div>
                 )}
                 {ligne === "Mes autres projets" && (

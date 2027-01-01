@@ -62,6 +62,7 @@ type Project = {
   id: string;
   title: string;
   ancien_titre: string | null;
+  decors_recherche: string[] | null;
   tagline: string | null;
   logline: string | null;
   synopsis: string | null;
@@ -133,7 +134,7 @@ export default async function FicheProjet({
   const { data: project } = await supabase
     .from("projects")
     .select(
-      "id, title, ancien_titre, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, progress_stage, language, country, status, bandeau, trailer_url, visible_pour, owner_id, share_code, legacy_id, has_awards, awards_detail, genre:genres(label_fr)",
+      "id, title, ancien_titre, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, progress_stage, language, country, status, bandeau, trailer_url, visible_pour, owner_id, share_code, legacy_id, has_awards, awards_detail, decors_recherche, genre:genres(label_fr)",
     )
     .eq("id", id)
     .maybeSingle<Project>();
@@ -632,11 +633,19 @@ export default async function FicheProjet({
     .returns<{ sous_genre: { label_fr: string } | null }[]>();
   const { data: motsCles } = await supabase
     .from("project_keywords")
-    .select("source, keyword:keywords(label_fr, label_en)")
+    .select("source, decor, keyword:keywords(label_fr, label_en)")
     .eq("project_id", id)
-    .returns<{ source: string | null; keyword: { label_fr: string; label_en: string | null } | null }[]>();
+    .returns<{ source: string | null; decor: boolean | null; keyword: { label_fr: string; label_en: string | null } | null }[]>();
   // Globe sur l'anglais : les mots-clés traduits s'écrivent en anglais (08/11).
   const enAnglais = langueDuCookie((await cookies()).get("googtrans")?.value) === "en";
+
+  // Les décors et lieux choisis par l'auteur (01/01/2027, Sarah).
+  const decorsTambour = (motsCles ?? [])
+    .filter((m) => m.decor && m.keyword)
+    .map((m) => (enAnglais && m.keyword!.label_en) || m.keyword!.label_fr)
+    .sort((a, b) => a.localeCompare(b, "fr"));
+  const AUPRES: Record<string, string> = { partenaires: "Partenaires privés", regions: "Régions", cinefans: "CinéFans" };
+  const decorsAupres = (project.decors_recherche ?? []).map((v) => AUPRES[v]).filter(Boolean);
 
   // Le match du projet (23/11). L'auteur l'a sous les yeux : la pastille s'éteint.
   const match = isOwner || estAdmin ? await chargerMatch(supabase, id) : null;
@@ -840,6 +849,8 @@ export default async function FicheProjet({
         porteur={project.owner_id}
         moodboard={moodboardTambour}
         inspirations={filmsProches}
+        decors={decorsTambour}
+        decorsAupres={decorsAupres}
         autresProjets={await autresProjetsDuPorteur(clientCartes(supabase), project.owner_id, project.id)}
         image={urlVignette}
         titre={<Surligne texte={project.title} mots={motsCherches} />}

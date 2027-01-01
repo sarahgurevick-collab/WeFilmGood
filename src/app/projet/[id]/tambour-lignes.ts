@@ -3,7 +3,7 @@
  * l'ordre. Une ligne sans contenu n'apparaît pas (Inspirations : « si
  * l'auteur n'en cite aucun, la ligne ne paraît pas »).
  */
-export const LIGNES_TAMBOUR = ["Logline", "Avis WeFilmGood", "StoryPitch", "Personnages", "Mon équipe", "Moodboard", "Inspirations", "Mes autres projets"] as const;
+export const LIGNES_TAMBOUR = ["Logline", "Avis WeFilmGood", "StoryPitch", "Personnages", "Mon équipe", "Moodboard", "Inspirations", "Décors & lieux", "Mes autres projets"] as const;
 export type LigneTambour = (typeof LIGNES_TAMBOUR)[number];
 
 export function lignesDuTambour(c: {
@@ -14,6 +14,7 @@ export function lignesDuTambour(c: {
   equipe: boolean;
   moodboard: boolean;
   inspirations: boolean;
+  decors: boolean;
   autresProjets: boolean;
 }): LigneTambour[] {
   const presente: Record<LigneTambour, boolean> = {
@@ -24,6 +25,7 @@ export function lignesDuTambour(c: {
     "Mon équipe": c.equipe,
     Moodboard: c.moodboard,
     Inspirations: c.inspirations,
+    "Décors & lieux": c.decors,
     "Mes autres projets": c.autresProjets,
   };
   return LIGNES_TAMBOUR.filter((l) => presente[l]);
