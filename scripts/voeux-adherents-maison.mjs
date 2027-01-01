@@ -11,9 +11,9 @@
 // le compléter. Texte : deuxième et troisième paragraphes de Sarah (01/01),
 // le reste proposé puis gardé par elle (« Le reste ne change pas »).
 //
-// Ne reçoivent rien : les désinscrits, ceux dont on ne connaît pas l'année
-// d'adhésion (la phrase serait fausse) et ceux dont le profil a déjà une bio
-// et une photo (« presque vide » serait faux).
+// Ne reçoivent rien : les désinscrits et ceux dont le profil a déjà une bio
+// et une photo (« presque vide » serait faux). Année d'adhésion inconnue : la
+// phrase part sans l'année (01/01, Sarah : « Oui, sans l'année »).
 //
 //   node scripts/voeux-adherents-maison.mjs --liste
 //   node scripts/voeux-adherents-maison.mjs --essai <adresse>
@@ -77,7 +77,7 @@ function composer(d, lien, adresse) {
     <div style="font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; max-width: 520px; font-size: 15px; line-height: 1.5;">
       <p>${d.prenom ? `Bonjour ${echapper(d.prenom)},` : "Bonjour,"}</p>
       <p>Tous nos vœux pour cette nouvelle année !</p>
-      <p>Tu as adhéré à la Maison des Scénaristes en ${d.annee}. Depuis, le site de la Maison des Scénaristes et WeFilmGood ne font plus qu'un : pour nos 10 ans, nous avons lancé une nouvelle version de la plateforme, avec plein de nouveautés et l'ambition de développer une véritable communauté afin de faciliter le développement et la mise en production des projets.</p>
+      <p>Tu as adhéré à la Maison des Scénaristes${d.annee ? ` en ${d.annee}` : ""}. Depuis, le site de la Maison des Scénaristes et WeFilmGood ne font plus qu'un : pour nos 10 ans, nous avons lancé une nouvelle version de la plateforme, avec plein de nouveautés et l'ambition de développer une véritable communauté afin de faciliter le développement et la mise en production des projets.</p>
       <p>Ton profil est encore presque vide. Prends quelques minutes pour le compléter (ta photo, ton parcours, ta ville et ton pays) afin que la communauté puisse te découvrir :</p>
       <p style="margin: 28px 0;">
         <a href="${lien}" style="background: #DA2C25; color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600;">Compléter mon profil</a>
@@ -125,7 +125,7 @@ const dejaPartis = new Set(
     ? readFileSync(JOURNAL, "utf8").split("\n").filter(Boolean).map((l) => l.split("\t")[1])
     : [],
 );
-const aEcrire = tous.filter((d) => !d.desinscrit && d.annee && !d.complet && !dejaPartis.has(d.id));
+const aEcrire = tous.filter((d) => !d.desinscrit && !d.complet && !dejaPartis.has(d.id));
 
 if (args.includes("--liste")) {
   console.log(

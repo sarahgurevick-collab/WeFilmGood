@@ -37,6 +37,8 @@ const PAGES = [
   { href: "/admin/sans-pays", libelle: "Profils sans pays" },
   // Les producteurs de WFG 1 jamais validés, classés CinéFan le 08/10 : Sarah tranche (30/12).
   { href: "/admin/producteurs-non-valides", libelle: "Professionnels non validés" },
+  // Le suivi de l'email de vœux aux anciens adhérents de la Maison (01/01/2027, Sarah).
+  { href: "/admin/voeux-adherents", libelle: "Email de vœux" },
   // Les adresses que la relance des talents d'équipe n'a pas pu joindre (20/12, Sarah).
   { href: "/admin/talents-injoignables", libelle: "Talents injoignables" },
   // Les CinéFans : l'écran des membres déjà filtré, les plus récents en haut (09/12, Sarah).
