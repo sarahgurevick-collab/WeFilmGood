@@ -24,6 +24,7 @@ import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
 import LibelleSelection, { LignePartenariats, estPartenaire } from "../LibelleSelection";
 import Surligne from "@/components/Surligne";
 import { propositionsDuProjet } from "@/lib/lieux";
+import { niveauDuPersonnage } from "@/lib/niveau-personnage";
 import { motsDeRecherche } from "@/app/galaxies/mot-trouve";
 import EtatDeLecture, { type Etat } from "@/components/EtatDeLecture";
 import { createClient } from "@/lib/supabase/server";
@@ -203,7 +204,7 @@ export default async function FicheProjet({
 
   const { data: characters } = await supabase
     .from("characters")
-    .select("id, name, actor_name, photo_path, photo_x, photo_y, photo_proposee, character_type, gender, age_range, biography, legacy_id, created_at")
+    .select("id, name, actor_name, photo_path, photo_x, photo_y, photo_proposee, character_type, gender, age_range, biography, legacy_id, created_at, age_tranche, taille, corpulence, cheveux_couleur, yeux, allure, origine")
     .eq("project_id", id)
     // L'ordre est fait ensuite par ordonnerPersonnages (principaux, comédien
     // associé, femmes / photo et description, ordre de WFG 1).
@@ -222,6 +223,13 @@ export default async function FicheProjet({
         gender: string | null;
         age_range: string | null;
         biography: string | null;
+        age_tranche: string | null;
+        taille: string | null;
+        corpulence: string | null;
+        cheveux_couleur: string | null;
+        yeux: string | null;
+        allure: string | null;
+        origine: string | null;
       }[]
     >();
 
@@ -714,6 +722,7 @@ export default async function FicheProjet({
             .filter(Boolean)
             .join(" · "),
           bio: c.biography,
+          niveau: niveauDuPersonnage(c),
           comedypitch: (() => {
             const attend = reglesComedy.accepte && assezDecrit(c.biography, reglesComedy.cinecrush);
             return {

@@ -55,6 +55,8 @@ export type PersonnageCadre = {
   /** Le portrait a été posé par WeFilmGood. */
   proposee?: boolean;
   infos: string;
+  /** Le curseur de la fiche personnage, de 0 à 5 (01/01/2027). */
+  niveau?: number;
   /** Personnage principal (l'orbite du tambour, 06/12). */
   principal?: boolean;
   bio: string | null;

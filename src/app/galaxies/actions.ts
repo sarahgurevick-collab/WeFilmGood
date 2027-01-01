@@ -10,6 +10,7 @@ import { SELECTION_PERSONNAGES, cheminsPortraits, personnagesDeLaCarte, type Per
 import { photoNette } from "@/lib/photo";
 import { clientCartes, clientProfils } from "@/lib/supabase/admin";
 import { accesAuxFiches, sexeEtAge } from "@/lib/acces-fiches";
+import { COLONNES_NIVEAU, niveauDuPersonnage, type PersonnagePourNiveau } from "@/lib/niveau-personnage";
 import type { ReactNode } from "react";
 import { PERSONNAGES_PAR_PAGE, cartesPersonnages, lotDeCartes } from "./lot";
 import { lireFiltresPersonnages, parametresRpcPersonnages, type FiltresPersonnages } from "./filtres-personnages";
@@ -483,6 +484,8 @@ export type PersonnageTrouve = {
   projetId: string;
   /** « Femme · Adulte » (12/11, Sarah : ce dont un comédien a besoin ; le titre du projet n'est plus envoyé). */
   sexeEtAge: string;
+  /** Le curseur de la fiche personnage, de 0 à 5. */
+  niveau?: number;
 };
 
 /** Les personnages des projets de la Carte des étoiles (29/09). */
@@ -527,11 +530,11 @@ async function fichesPersonnages(
 
   const { data: fiches } = await clientCartes(supabase)
     .from("characters")
-    .select("id, name, photo_path, photo_x, photo_y, actor_name, gender, age_range, project:projects!inner(id, is_public)")
+    .select(`id, name, photo_x, photo_y, actor_name, ${COLONNES_NIVEAU}, project:projects!inner(id, is_public)`)
     .eq("project.is_public", true)
     .in("id", lignes.map((l) => l.id))
     .returns<
-      {
+      ({
         id: string;
         name: string;
         photo_path: string | null;
@@ -541,7 +544,7 @@ async function fichesPersonnages(
         gender: string | null;
         age_range: string | null;
         project: { id: string } | null;
-      }[]
+      } & PersonnagePourNiveau)[]
     >();
 
   const chemins = (fiches ?? []).map((f) => f.photo_path).filter((c): c is string => Boolean(c));
@@ -562,6 +565,8 @@ async function fichesPersonnages(
       comedien: f.actor_name,
       projetId: f.project.id,
       sexeEtAge: sexeEtAge(f.gender, f.age_range),
+      // Le curseur : seul le niveau sort du serveur, jamais la biographie.
+      niveau: niveauDuPersonnage(f),
     }];
   });
   return { personnages, total: Number(lignes[0]?.total ?? 0) };

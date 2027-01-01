@@ -1,5 +1,6 @@
 "use client";
 
+import CurseurPersonnage from "@/components/CurseurPersonnage";
 import LigneMetiers from "@/components/LigneMetiers";
 import Link from "next/link";
 import Pagination from "./Pagination";
@@ -602,6 +603,7 @@ export function CartePersonnage({ c }: { c: PersonnageTrouve }) {
       </span>
       <strong>{c.nom}</strong>
       {c.sexeEtAge && <span className={styles.detail}>{c.sexeEtAge}</span>}
+      {typeof c.niveau === "number" && <CurseurPersonnage niveau={c.niveau} />}
       {c.comedien && <span className={styles.detail}>{c.comedien}</span>}
     </Link>
   );

@@ -1,0 +1,66 @@
+.curseur {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.plein,
+.vide {
+  width: 18px;
+  height: 5px;
+  border-radius: 3px;
+}
+
+.plein {
+  background: #1f9d55;
+}
+
+.vide {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.clair .vide {
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.chiffre {
+  margin-left: 4px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.liste {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+.liste p {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.liste ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.liste li[data-rempli="true"]::before {
+  content: "✓ ";
+  color: #1f9d55;
+  font-weight: 700;
+}
+
+.liste li[data-rempli="false"] {
+  opacity: 0.6;
+}
+
+.liste li[data-rempli="false"]::before {
+  content: "○ ";
+}

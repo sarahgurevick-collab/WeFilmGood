@@ -10,6 +10,7 @@ import Surligne from "@/components/Surligne";
 import VideopitchLecteur from "@/components/VideopitchLecteur";
 import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
 import BlocComedyPitch from "./BlocComedyPitch";
+import CurseurPersonnage from "@/components/CurseurPersonnage";
 import { LignesMembre, type MembreEquipe, type PersonnageCadre } from "./CadreEquipe";
 import ContactEnveloppe from "./ContactEnveloppe";
 import type { AutreProjet } from "./autres-projets";
@@ -1102,6 +1103,11 @@ export default function TambourProjet({
                 )}
                 <h2 className={styles.nomPlein}>{fiche.p.nom}</h2>
                 {fiche.p.infos && <p className={styles.typePlein}>{fiche.p.infos}</p>}
+                {typeof fiche.p.niveau === "number" && (
+                  <p className={styles.typePlein}>
+                    <CurseurPersonnage niveau={fiche.p.niveau} />
+                  </p>
+                )}
               </div>
               <div className={styles.textePlein}>
                 {ferme && (

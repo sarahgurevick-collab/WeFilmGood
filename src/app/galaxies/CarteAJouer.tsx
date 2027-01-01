@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { PersonnageTrouve } from "./actions";
 import styles from "./duo.module.css";
+import CurseurPersonnage from "@/components/CurseurPersonnage";
 
 /**
  * Un personnage en carte à jouer (essai du 12/11/2026, Sarah) : le
@@ -26,6 +27,7 @@ export default function CarteAJouer({ c }: { c: PersonnageTrouve }) {
       <span className={styles.bas}>
         <strong>{c.nom}</strong>
         {c.sexeEtAge && <span>{c.sexeEtAge}</span>}
+        {typeof c.niveau === "number" && <CurseurPersonnage niveau={c.niveau} />}
         {c.comedien && <span>{c.comedien}</span>}
       </span>
     </Link>

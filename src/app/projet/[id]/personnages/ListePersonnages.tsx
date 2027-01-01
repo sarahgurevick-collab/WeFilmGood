@@ -12,6 +12,9 @@ import CasePortrait from "./CasePortrait";
 import ChercheurPortrait from "./ChercheurPortrait";
 import { signerImages } from "../fichiers";
 import { enregistrerPersonnage } from "./actions";
+import CurseurPersonnage from "@/components/CurseurPersonnage";
+import curseurStyles from "@/components/CurseurPersonnage.module.css";
+import { criteresDuPersonnage, niveauDuPersonnage } from "@/lib/niveau-personnage";
 import {
   AGES_TRANCHES,
   CHEVEUX_COULEURS,
@@ -193,6 +196,21 @@ function FormulairePersonnage({
           nomInitial={personnage?.actor_name ?? ""}
         />
 
+        {/* Le curseur de la fiche (01/01/2027, Sarah) : ce qui est rempli, ce qui manque. */}
+        {personnage && (
+          <div className={curseurStyles.liste}>
+            <p>
+              Fiche détaillée <CurseurPersonnage niveau={niveauDuPersonnage(personnage)} clair />
+            </p>
+            <ul>
+              {criteresDuPersonnage(personnage).map((c) => (
+                <li key={c.libelle} data-rempli={c.rempli}>
+                  {c.libelle}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className={profilStyles.row}>
           <label className={formStyles.field}>
             <span>Rôle</span>
