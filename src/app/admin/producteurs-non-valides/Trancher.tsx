@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import formStyles from "@/components/form.module.css";
-import { trancherCinefan, type Choix } from "./actions";
+import { trancherProfessionnel, type Choix } from "./actions";
 
 const BOUTONS: { choix: Choix; libelle: string }[] = [
   { choix: "producteur", libelle: "Producteur" },
@@ -11,7 +10,10 @@ const BOUTONS: { choix: Choix; libelle: string }[] = [
   { choix: "cinephile", libelle: "CinéFan" },
 ];
 
-/** Les quatre boutons d'une ligne ; le choix fait est en rouge. */
+/**
+ * Les quatre choix d'une ligne ; le choix fait est en rouge, coché. La ligne
+ * reste en place, pour ne pas sauter sous les yeux, et Sarah peut changer d'avis.
+ */
 export default function Trancher({ profileId }: { profileId: string }) {
   const [choisi, setChoisi] = useState<Choix | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -19,7 +21,7 @@ export default function Trancher({ profileId }: { profileId: string }) {
 
   const trancher = (choix: Choix) =>
     demarrer(async () => {
-      const r = await trancherCinefan(profileId, choix);
+      const r = await trancherProfessionnel(profileId, choix);
       if ("ok" in r) {
         setChoisi(choix);
         setErreur(null);
@@ -27,7 +29,7 @@ export default function Trancher({ profileId }: { profileId: string }) {
     });
 
   return (
-    <span style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+    <span style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
       {BOUTONS.map((b) => {
         const actif = choisi === b.choix;
         return (
@@ -41,6 +43,7 @@ export default function Trancher({ profileId }: { profileId: string }) {
               padding: "5px 12px",
               fontSize: 12,
               borderRadius: 999,
+              whiteSpace: "nowrap",
               cursor: enCours ? "default" : "pointer",
               border: `1px solid ${actif ? "#DA2C25" : "currentColor"}`,
               background: actif ? "#DA2C25" : "none",
@@ -48,11 +51,11 @@ export default function Trancher({ profileId }: { profileId: string }) {
               fontWeight: actif ? 600 : 400,
             }}
           >
-            {b.libelle}
+            {actif ? `✓ ${b.libelle}` : b.libelle}
           </button>
         );
       })}
-      {erreur && <span className={formStyles.error} style={{ fontSize: 12 }}>{erreur}</span>}
+      {erreur && <span style={{ fontSize: 12, color: "#DA2C25" }}>{erreur}</span>}
     </span>
   );
 }

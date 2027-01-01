@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { nomDuPays } from "@/lib/pays";
 import NavAdmin from "../NavAdmin";
 import styles from "../admin.module.css";
-import PasserProducteur from "./PasserProducteur";
+import Trancher from "./Trancher";
 
 /**
  * Producteurs de WFG 1 classés CinéFan (30/12/2026, Sarah : « Alby James. Il
@@ -14,6 +14,11 @@ import PasserProducteur from "./PasserProducteur";
  * WFG 1 jamais validés et sans projet ; elle tranche ici, un par un. Ceux qui
  * ont une société d'abord. Liste : 0518. Le même jour, les autres métiers
  * (« Regarde aussi les réalisateurs, comédiens et compositeurs ») : 0519.
+ *
+ * 01/01/2027 : l'onglet « CinéFans avec un métier » montrait les mêmes
+ * personnes à cinq près ; Sarah : « Elle me semble redondante », « Oui,
+ * réunis-les ». Il est retiré ; cette page reçoit ses quatre choix, le site,
+ * les équipes, et la bio entière (« je ne peux pas lire sa bio en entier ») : 0525.
  */
 
 type Ligne = {
@@ -36,6 +41,8 @@ type Ligne = {
   trace_source: string | null;
   trace_preuve: string | null;
   autre_profil: boolean;
+  site: string | null;
+  equipes: string | null;
 };
 
 const METIERS: Record<string, string> = {
@@ -47,6 +54,8 @@ const METIERS: Record<string, string> = {
   photodirector: "Directeur photo",
   animator2d3d: "Animateur 2D/3D",
   soundengineer: "Sound designer",
+  hdecorator: "Chef décorateur",
+  sfxcreator: "SFX",
 };
 
 export default async function ProducteursNonValidesPage() {
@@ -89,6 +98,7 @@ export default async function ProducteursNonValidesPage() {
             <thead>
               <tr>
                 <th>Nom</th>
+                <th>Métier sur WFG 1</th>
                 <th>Société</th>
                 <th>Lieu</th>
                 <th>Inscrit sur WFG 1</th>
@@ -128,8 +138,11 @@ export default async function ProducteursNonValidesPage() {
                         </div>
                       )}
                     </td>
-                    <td style={{ fontSize: 13 }}>
+                    <td style={{ fontSize: 13 }}>{METIERS[l.metier] ?? ""}</td>
+                    <td style={{ fontSize: 13, maxWidth: 220, overflowWrap: "anywhere" }}>
                       {l.societe ?? ""}
+                      {l.equipes && <div style={{ fontSize: 12, opacity: 0.75 }}>Équipe : {l.equipes}</div>}
+                      {l.site && <div style={{ fontSize: 12, opacity: 0.75 }}>{l.site}</div>}
                     </td>
                     <td style={{ fontSize: 13 }}>
                       {[l.ville, l.pays ? (nomDuPays(l.pays) ?? l.pays) : null].filter(Boolean).join(", ")}
@@ -152,11 +165,18 @@ export default async function ProducteursNonValidesPage() {
                         </>
                       )}
                     </td>
-                    <td style={{ fontSize: 13, maxWidth: 360, opacity: 0.8 }}>
-                      {l.bio ? (l.bio.length > 280 ? `${l.bio.slice(0, 280)}…` : l.bio) : ""}
+                    <td style={{ fontSize: 13, maxWidth: 360, opacity: 0.8, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
+                      {l.bio && l.bio.length > 280 ? (
+                        <details>
+                          <summary style={{ cursor: "pointer" }}>{l.bio.slice(0, 280)}… <u>lire la suite</u></summary>
+                          {l.bio.slice(280)}
+                        </details>
+                      ) : (
+                        (l.bio ?? "")
+                      )}
                     </td>
                     <td>
-                      <PasserProducteur profileId={l.profile_id} libelle={METIERS[l.metier] ?? "Talent"} />
+                      <Trancher profileId={l.profile_id} />
                     </td>
                   </tr>
                 );
