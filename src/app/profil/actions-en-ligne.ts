@@ -133,6 +133,13 @@ export async function enregistrerChampProfil(champ: ChampProfil, valeur: string)
         maj = { website: avecHttps(v || null) };
         break;
       }
+      // Le CinéFan dont le cinéma est le métier (01/01/2027, Sarah : « Il n'y a
+      // pas la case bio, ni la case métier », « Ajoute les cases pro ») : sa
+      // référence va sur son profil, là où l'administration la lit pour le valider.
+      if (profil?.category === "cinephile") {
+        maj = { website: avecHttps(v || null) };
+        break;
+      }
       if (profil?.category !== "producteur" && profil?.category !== "talent") return { ok: false };
       const url = avecHttps(v || null);
       const { error } = url

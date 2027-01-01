@@ -141,7 +141,7 @@ export default function ProfilEnLigne({
     // Auteur : son site (profiles.website). Producteur ou autre talent : le
     // site donné dans « Ton parcours » — la référence de « Je suis… » est un
     // lien lié à la personne (IMDb), pas le site (08/12, Sarah).
-    site: donnees.category === "auteur" ? (donnees.website ?? "") : (donnees.site_pro ?? ""),
+    site: donnees.category === "auteur" || donnees.category === "cinephile" ? (donnees.website ?? "") : (donnees.site_pro ?? ""),
     linkedin: donnees.linkedin ?? "",
     imdb: donnees.category === "auteur" ? (donnees.imdb ?? "") : "",
     annee_naissance: donnees.annee_naissance ? String(donnees.annee_naissance) : "",
@@ -735,6 +735,40 @@ export default function ProfilEnLigne({
             surClic={() => basculer("films")}
           >
             <FilmsPreferes depart={donnees.films_preferes ?? []} />
+          </Ligne>
+        )}
+
+        {/* Le CinéFan inscrit sur WFG 1 avec un métier du cinéma (01/01/2027,
+            Sarah : « ces profils, qui sont certainement des profils pro,
+            maintenant qu'ils sont cinéphanes, ne peuvent pas être remplis
+            correctement. Il n'y a pas la case bio, ni la case métier »,
+            « Ajoute les cases pro »). Son parcours et sa référence, avec les
+            mots du profil pro ; le titre est la phrase de son email du 31/12.
+            L'administration le voit alors en tête de « Professionnels non
+            validés ». Hors de la jauge. */}
+        {cinefan && donnees.metiers.length > 0 && (
+          <Ligne
+            titre="Si le cinéma est ton métier"
+            resume={metiersRanges.map((m) => libellesMetiers[m]).filter(Boolean).join(", ")}
+            fait={!!textes.biofilmo.trim() && !!textes.site.trim()}
+            ouverte={ouverte === "metier"}
+            surClic={() => basculer("metier")}
+            marque={ouverte === "metier" ? null : (marque("biofilmo") ?? marque("site"))}
+          >
+            <label className={s.sousChamp}>
+              <span>Ton parcours</span>
+              <textarea className={s.champ} rows={6} {...champTexte("biofilmo")} />
+              {marque("biofilmo")}
+            </label>
+            <label className={s.sousChamp}>
+              <span>Page IMDb ou site internet</span>
+              <input className={s.champ} type="text" inputMode="url" placeholder="https://" {...champTexte("site")} />
+              {marque("site")}
+            </label>
+            <p className={p.gris}>
+              Ta page IMDb, AlloCiné, Unifrance ou site perso — de quoi montrer au moins une expérience sur un film, un court
+              métrage ou un clip. C&apos;est sur cette référence que l&apos;administration valide ton profil.
+            </p>
           </Ligne>
         )}
 
