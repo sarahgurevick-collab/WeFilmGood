@@ -492,3 +492,194 @@
 .zoneSens .grille {
   margin-top: 14px;
 }
+
+/* Les filtres en menus déroulants (01/01/2027, maquette de Sarah) : un bouton
+   rond par famille ; choisi, il prend la couleur de sa famille. */
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filtreZone {
+  position: relative;
+}
+
+.filtre {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px 9px 18px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filtre:hover,
+.filtre[aria-expanded="true"] {
+  border-color: var(--tag);
+}
+
+.filtreChoisi {
+  border-color: var(--tag);
+  background: var(--tag);
+  color: var(--tag-texte);
+  font-weight: 600;
+}
+
+.filtreFleche {
+  width: 14px;
+  height: 14px;
+}
+
+.filtreVoile {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.filtreMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  min-width: 230px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+/* Le titre et sa croix ne servent qu'au téléphone. */
+.filtreTitre {
+  display: none;
+}
+
+.filtreOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filtreOption:hover,
+.filtreOption:focus-visible {
+  background: color-mix(in srgb, var(--tag) 22%, transparent);
+}
+
+.filtreOptionChoisie {
+  font-weight: 700;
+}
+
+.filtreEffacer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.filtreEffacer:hover {
+  color: var(--fg);
+}
+
+/* Au téléphone : les boutons glissent au doigt sur une ligne, et le menu
+   monte depuis le bas de l'écran, à portée de pouce. */
+@media (max-width: 720px) {
+  .filtres {
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .filtreZone {
+    position: static;
+    flex: none;
+  }
+
+  .filtreVoile {
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .filtreMenu {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 70vh;
+    padding: 8px 12px calc(16px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+    animation: filtreMonte 0.22s ease-out;
+  }
+
+  .filtreTitre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px 10px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .filtreFermer {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--bordure-forte);
+    border-radius: 999px;
+    background: none;
+    color: var(--fg);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .filtreOption {
+    padding: 13px 14px;
+    font-size: 16px;
+  }
+}
+
+@keyframes filtreMonte {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filtreMenu {
+    animation: none;
+  }
+}

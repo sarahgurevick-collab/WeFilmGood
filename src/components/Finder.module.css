@@ -490,3 +490,64 @@
 .champModesInput:focus {
   outline: none;
 }
+
+/* Les trois galaxies en onglets, l'active en rouge (01/01/2027, maquette de Sarah). */
+.onglets {
+  flex: none;
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 999px;
+}
+
+.onglet {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.onglet:hover {
+  background: color-mix(in srgb, var(--rouge-wfg) 18%, transparent);
+}
+
+.ongletActif,
+.ongletActif:hover {
+  background: var(--rouge-wfg);
+  color: #fff;
+  font-weight: 600;
+}
+
+.loupe {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: 12px;
+  color: #777;
+}
+
+/* Au téléphone : les onglets sur une ligne, la barre en pleine largeur dessous. */
+@media (max-width: 720px) {
+  .onglets {
+    display: flex;
+    flex: 1 1 100%;
+  }
+
+  .onglet {
+    flex: 1 1 0;
+    padding: 8px 6px;
+    font-size: 14px;
+  }
+
+  .champModes {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+}

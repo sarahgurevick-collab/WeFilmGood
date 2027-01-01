@@ -5,7 +5,6 @@ import Link from "next/link";
 import Pagination from "./Pagination";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   motsClesProches,
   type Categorie,
@@ -15,7 +14,7 @@ import {
   type TalentTrouve,
 } from "@/app/galaxies/actions";
 import { AUCUN, CLES, adresse, type Filtres } from "@/app/galaxies/filtres";
-import { FiltresContexte, TagsChoisis, type Famille, type Tag } from "@/app/galaxies/tags";
+import { FiltresContexte, type Famille, type Tag } from "@/app/galaxies/tags";
 import Bandeau from "./Bandeau";
 import LogoComplet from "./LogoComplet";
 import MarqueDejaOuvert from "./MarqueDejaOuvert";
@@ -232,23 +231,12 @@ export default function Finder({
     setChoisie(cle);
     setPageRecherche(1);
   };
-  // Un clic sur le mot passe à la galaxie suivante. Sans mot cherché, la page
-  // elle-même change (02/10) : on attend que les clics s'arrêtent pour ne
-  // recharger qu'une fois.
-  const minuteurMode = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Un clic sur un onglet ouvre sa galaxie. Sans mot cherché, la page elle-même change (02/10).
   const langue = useLangueDuGlobe();
-  const categorieChoisie = CATEGORIES.find((c) => c.cle === choisie) ?? CATEGORIES[0];
-  const titreChoisi = langue === "en" ? categorieChoisie.pastilleEn : categorieChoisie.pastille;
-  const modeSuivant = () => {
-    const i = CATEGORIES.findIndex((c) => c.cle === choisie);
-    const suivante = CATEGORIES[(i + 1) % CATEGORIES.length].cle;
-    choisir(suivante);
-    if (!requete.trim()) {
-      if (minuteurMode.current) clearTimeout(minuteurMode.current);
-      minuteurMode.current = setTimeout(() => {
-        router.push(suivante === "projets" ? adresse(filtres) : `/galaxies?voir=${suivante}`);
-      }, 700);
-    }
+  const allerA = (cle: Categorie) => {
+    if (cle === choisie) return;
+    choisir(cle);
+    if (!requete.trim()) router.push(cle === "projets" ? adresse(filtres) : `/galaxies?voir=${cle}`);
   };
   const changerDePage = (n: number) => {
     setPageRecherche(n);
@@ -268,41 +256,27 @@ export default function Finder({
     <FiltresContexte.Provider value={contexte}>
     <div className={styles.zone}>
       <div className={styles.barre} data-finder-barre>
-        <TagsChoisis />
-        {/* Les trois galaxies dans le champ lui-même (04/11, Sarah, modèle « morphing
-            input » de 21st.dev) : un clic sur le mot à gauche passe à la suivante. */}
+        {/* Les trois galaxies en onglets, l'active en rouge (01/01/2027, maquette de
+            Sarah) ; avant : un seul mot dans le champ, qui changeait à chaque clic. */}
+        <div className={`${styles.onglets} notranslate`} translate="no" role="tablist" aria-label="J'explore mes galaxies">
+          {CATEGORIES.map((c) => (
+            <button
+              key={c.cle}
+              type="button"
+              role="tab"
+              aria-selected={c.cle === choisie}
+              className={`${styles.onglet} ${c.cle === choisie ? styles.ongletActif : ""}`}
+              onClick={() => allerA(c.cle)}
+            >
+              {langue === "en" ? c.pastilleEn : c.pastille}
+            </button>
+          ))}
+        </div>
         <span className={`${styles.champZone} ${styles.champModes}`}>
-          <motion.button
-            type="button"
-            layout
-            transition={{ layout: { type: "spring", damping: 22, stiffness: 260 } }}
-            className={`${styles.mode} notranslate`}
-            translate="no"
-            data-categorie={choisie}
-            onClick={modeSuivant}
-            aria-label={`J'explore mes galaxies : ${titreChoisi}. Cliquer pour changer`}
-            title="J'explore mes galaxies…"
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={choisie} className={styles.modeMot}>
-                {titreChoisi.split("").map((lettre, i) => (
-                  <motion.span
-                    key={`${choisie}-${i}`}
-                    className={styles.modeLettre}
-                    initial={{ opacity: 0, rotateX: 80, y: 8, filter: "blur(3px)" }}
-                    animate={{ opacity: 1, rotateX: 0, y: 0, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, rotateX: -80, y: -8, filter: "blur(3px)" }}
-                    transition={{ delay: 0.02 * i, type: "spring", damping: 16, stiffness: 240, mass: 1.2 }}
-                  >
-                    {lettre}
-                  </motion.span>
-                ))}
-              </motion.span>
-            </AnimatePresence>
-            <svg className={styles.modeFleches} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M7 9l5-5 5 5M7 15l5 5 5-5" />
-            </svg>
-          </motion.button>
+          <svg className={styles.loupe} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
           <input
             type="search"
             className={styles.champModesInput}
