@@ -43,7 +43,49 @@ type Ligne = {
   autre_profil: boolean;
   site: string | null;
   equipes: string | null;
+  bio_profil: boolean;
+  venu_le: string | null;
 };
+
+// L'email du 31/12 (scripts/excuses-profils-non-valides.mjs) : son état est lu
+// chez Brevo à chaque ouverture, par l'étiquette de l'envoi ; rien n'est gardé
+// en base (01/01/2027, Sarah : « J'ai besoin de savoir si l'email est parti,
+// s'il a été ouvert ou si l'email n'existe plus »). Du plus parlant au moins parlant.
+const ETIQUETTE = "excuses-non-valides-wfg1";
+const ETATS: { evenements: string[]; libelle: string; alerte?: boolean }[] = [
+  { evenements: ["clicks"], libelle: "Ouvert, bouton cliqué" },
+  { evenements: ["opened", "loadedByProxy"], libelle: "Ouvert" },
+  { evenements: ["delivered"], libelle: "Arrivé, pas ouvert" },
+  { evenements: ["hardBounces", "invalid"], libelle: "Adresse qui n’existe plus", alerte: true },
+  { evenements: ["blocked", "spam", "error"], libelle: "Adresse bloquée", alerte: true },
+  { evenements: ["softBounces", "deferred"], libelle: "Refusé (boîte pleine, domaine disparu…)", alerte: true },
+  { evenements: ["requests"], libelle: "Parti" },
+];
+
+/** Pour chaque adresse, ce que Brevo sait de l'email ; null si Brevo ne répond pas. */
+async function etatsDesEmails(): Promise<Map<string, Set<string>> | null> {
+  const cle = process.env.BREVO_API_KEY;
+  if (!cle) return null;
+  const parAdresse = new Map<string, Set<string>>();
+  for (let offset = 0; offset < 50000; offset += 5000) {
+    const r = await fetch(
+      `https://api.brevo.com/v3/smtp/statistics/events?tags=${ETIQUETTE}&limit=5000&offset=${offset}&sort=desc`,
+      { headers: { "api-key": cle, Accept: "application/json" }, cache: "no-store" },
+    ).catch(() => null);
+    if (!r || !r.ok) return null;
+    const lot = ((await r.json()) as { events?: { email: string; event: string; subject?: string }[] }).events ?? [];
+    for (const e of lot) {
+      if (e.subject?.startsWith("[Essai]")) continue;
+      const email = e.email.toLowerCase();
+      if (!parAdresse.has(email)) parAdresse.set(email, new Set());
+      parAdresse.get(email)!.add(e.event);
+    }
+    if (lot.length < 5000) break;
+  }
+  return parAdresse;
+}
+
+export const dynamic = "force-dynamic";
 
 const METIERS: Record<string, string> = {
   producer: "Producteur",
@@ -63,7 +105,13 @@ export default async function ProducteursNonValidesPage() {
   const { data: admin } = await supabase.rpc("is_admin");
   if (admin !== true) redirect("/");
 
-  const { data, error } = await supabase.rpc("producteurs_non_valides");
+  const [{ data, error }, emails] = await Promise.all([supabase.rpc("producteurs_non_valides"), etatsDesEmails()]);
+  const etatDe = (l: Ligne) => {
+    if (!emails) return null;
+    const vus = l.email ? emails.get(l.email.toLowerCase()) : undefined;
+    if (!vus) return { libelle: "Pas d’email envoyé", alerte: false };
+    return ETATS.find((e) => e.evenements.some((x) => vus.has(x))) ?? { libelle: "Parti", alerte: false };
+  };
   // Une liste qui échoue ne doit pas passer pour une liste vide (30/12 : la
   // page montrait « (0) » partout alors que la base avait coupé la demande).
   if (error) console.error("Professionnels non validés : la liste a échoué", error.message);
@@ -71,12 +119,19 @@ export default async function ProducteursNonValidesPage() {
   // Le tri (30/12, Sarah : « un tri de ceux que tu trouves facilement sur
   // internet ») : d'abord ceux dont TMDB a une fiche au même nom et au même
   // métier, puis ceux dont la fiche est à regarder, puis le reste par métier.
-  const sansTrace = lignes.filter((l) => !l.trace_url);
+  // En tête, ceux qui ont rempli les deux cases de la règle (01/01, Sarah :
+  // « Si j'ai une réponse et qu'il remplit correctement = ok », « Oui, ces deux
+  // cases » : une bio et une référence professionnelle).
+  const complet = (l: Ligne) => l.bio_profil && Boolean(l.site);
+  const remplis = lignes.filter(complet);
+  const aTrancher = lignes.filter((l) => !complet(l));
+  const sansTrace = aTrancher.filter((l) => !l.trace_url);
   const de = (m: string) => sansTrace.filter((l) => l.metier === m);
   const connus = ["producer", "director", "actor", "composer"];
   const groupes = [
-    { titre: "Trouvés sur internet", lignes: lignes.filter((l) => l.trace_url && l.trace_sure) },
-    { titre: "À regarder : autre métier, plusieurs personnes ou identité incertaine", lignes: lignes.filter((l) => l.trace_url && !l.trace_sure) },
+    { titre: "Ont rempli leur bio et leur référence professionnelle", lignes: remplis },
+    { titre: "Trouvés sur internet", lignes: aTrancher.filter((l) => l.trace_url && l.trace_sure) },
+    { titre: "À regarder : autre métier, plusieurs personnes ou identité incertaine", lignes: aTrancher.filter((l) => l.trace_url && !l.trace_sure) },
     { titre: "Sans trace · Producteurs avec une société", lignes: de("producer").filter((l) => l.societe) },
     { titre: "Sans trace · Producteurs sans société", lignes: de("producer").filter((l) => !l.societe) },
     { titre: "Sans trace · Réalisateurs", lignes: de("director") },
@@ -102,6 +157,8 @@ export default async function ProducteursNonValidesPage() {
                 <th>Société</th>
                 <th>Lieu</th>
                 <th>Inscrit sur WFG 1</th>
+                <th>Email du 31/12</th>
+                <th>Profil</th>
                 <th>Sur internet</th>
                 <th>Bio</th>
                 <th></th>
@@ -110,6 +167,7 @@ export default async function ProducteursNonValidesPage() {
             <tbody>
               {g.lignes.map((l) => {
                 const nom = (l.nom ?? "").trim();
+                const etat = etatDe(l);
                 const recherche = [nom, l.societe].filter(Boolean).map((x) => `"${x}"`).join(" ");
                 return (
                   <tr key={l.profile_id}>
@@ -149,6 +207,16 @@ export default async function ProducteursNonValidesPage() {
                     </td>
                     <td style={{ fontSize: 13, whiteSpace: "nowrap" }}>
                       {l.inscrit_le ? new Date(l.inscrit_le).toLocaleDateString("fr-FR") : ""}
+                    </td>
+                    <td style={{ fontSize: 13, maxWidth: 170, color: etat?.alerte ? "#DA2C25" : undefined }}>
+                      {etat ? etat.libelle : "Suivi indisponible"}
+                    </td>
+                    <td style={{ fontSize: 13, whiteSpace: "nowrap" }}>
+                      <div>Bio : {l.bio_profil ? "oui" : "non"}</div>
+                      <div>Référence : {l.site ? "oui" : "non"}</div>
+                      {l.venu_le && (
+                        <div style={{ fontSize: 12, opacity: 0.75 }}>Venu le {new Date(l.venu_le).toLocaleDateString("fr-FR")}</div>
+                      )}
                     </td>
                     <td style={{ fontSize: 13, maxWidth: 260 }}>
                       {l.trace_url && (
