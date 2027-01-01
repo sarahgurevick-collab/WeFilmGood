@@ -251,7 +251,7 @@ export default async function MesProjetsPage({
   ]);
   // Les décors et lieux ne sont plus des mots-clés (01/01/2027) : l'outil des mots-clés ne les reçoit pas.
   const sesMots = (tousSesMots ?? []).filter((m) => m.theme_auteur !== "lieux");
-  const suggestionsDecors = await propositionsDuProjet(supabase, courant.id, ["propose", "valide"]);
+  const suggestionsDecors = await propositionsDuProjet(supabase, courant.id, ["propose", "valide", "refuse"]);
   const decorsCourant = (sesDecors ?? []).flatMap((d) =>
     d.keyword ? [{ mot: d.keyword.label_fr, motEn: d.keyword.label_en }] : [],
   );

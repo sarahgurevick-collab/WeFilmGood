@@ -9,13 +9,15 @@ import styles from "@/app/lieux/lieux.module.css";
 /**
  * Sous la rubrique « Décors & lieux » (01/01/2027, Sarah) : la pastille
  * « 2 suggestions de décors », une carte par proposition avec « Valider sur
- * ma carte » et « Passer », puis les lieux déjà validés. « L'auteur reste
+ * ma carte » et « Passer », les lieux déjà validés, puis ceux passés pour l'instant,
+ * que l'auteur peut encore valider. « L'auteur reste
  * seul maître de ce qui s'affiche sur sa carte. »
  */
 export default function SuggestionsDecors({ projectId, initiales }: { projectId: string; initiales: Proposition[] }) {
   const [liste, setListe] = useState(initiales);
   const attente = liste.filter((p) => p.statut === "propose");
   const valides = liste.filter((p) => p.statut === "valide");
+  const passes = liste.filter((p) => p.statut === "refuse");
 
   const decider = async (id: string, statut: "valide" | "refuse") => {
     const avant = liste;
@@ -82,6 +84,23 @@ export default function SuggestionsDecors({ projectId, initiales }: { projectId:
                 p,
                 <button type="button" className={styles.boutonDiscret} onClick={() => decider(p.id, "refuse")}>
                   × Retirer
+                </button>,
+              ),
+            )}
+          </ul>
+        </>
+      )}
+      {/* Un lieu passé n'est pas refusé pour de bon (01/01/2027, Sarah : « Il garde cette
+          proposition qu'il a passée. Il peut l'accepter plus tard »). */}
+      {passes.length > 0 && (
+        <>
+          <p className={styles.sousTitre}>Passés pour l&apos;instant</p>
+          <ul className={styles.grille}>
+            {passes.map((p) =>
+              carte(
+                p,
+                <button type="button" className={styles.bouton} onClick={() => decider(p.id, "valide")}>
+                  Valider sur ma carte
                 </button>,
               ),
             )}
