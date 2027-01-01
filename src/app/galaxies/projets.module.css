@@ -589,6 +589,12 @@
   background: color-mix(in srgb, var(--tag) 22%, transparent);
 }
 
+.filtreOptionTexte {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .filtreOptionChoisie {
   font-weight: 700;
 }
