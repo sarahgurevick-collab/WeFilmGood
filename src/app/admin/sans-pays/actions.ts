@@ -38,6 +38,9 @@ export async function poserVillePays(
  * La biographie d'un talent, posée depuis l'onglet « Profils sans pays »
  * (22/12/2026, Sarah : « une colonne Bio que je remplis si elle manque »).
  * N'écrit que si la bio est vide : une bio déjà écrite n'est jamais écrasée.
+ * Elle va dans « biofilmo », le champ que le talent remplit sur son profil et
+ * que sa page publique affiche (01/01/2027, Sarah : « corrige la colonne Bio
+ * de la page sans pays ») ; l'ancien champ « bio » n'était montré nulle part.
  */
 export async function poserBio(
   profileId: string,
@@ -53,9 +56,9 @@ export async function poserBio(
   }
   const { data, error } = await admin
     .from("profiles")
-    .update({ bio: texte })
+    .update({ biofilmo: texte })
     .eq("id", profileId)
-    .or("bio.is.null,bio.eq.")
+    .or("biofilmo.is.null,biofilmo.eq.")
     .select("id");
   if (error) {
     console.error("Profils sans pays : bio non posée", error.message);
