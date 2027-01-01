@@ -13,6 +13,8 @@ import { accesAuxFiches, sexeEtAge } from "@/lib/acces-fiches";
 import type { ReactNode } from "react";
 import { PERSONNAGES_PAR_PAGE, cartesPersonnages, lotDeCartes } from "./lot";
 import { lireFiltresPersonnages, parametresRpcPersonnages, type FiltresPersonnages } from "./filtres-personnages";
+import { lireFiltresTalents, parametresRpcTalents, type ChoixTalents, type FiltresTalents } from "./filtres-talents";
+import { nomDeLangue } from "@/lib/langues";
 
 export type ProjetTrouve = {
   id: string;
@@ -373,13 +375,50 @@ export async function rechercherTalents(
 export async function talentsDeLaGalaxie(
   page: number,
   parPage: number,
+  filtres?: FiltresTalents,
 ): Promise<{ talents: TalentTrouve[]; total: number }> {
   const supabase = await createClient();
   const { data } = await supabase.rpc("galaxie_talents", {
     p_limite: parPage,
     p_decalage: (Math.max(1, page) - 1) * parPage,
+    // Les menus des talents (01/01/2027) ; relus ici, l'appel vient aussi du navigateur.
+    ...parametresRpcTalents(lireFiltresTalents(filtres)),
   });
   return fichesTalents(supabase, (data ?? []) as { id: string; total: number; metiers: string[] }[]);
+}
+
+/**
+ * Les choix des trois menus de l'onglet « Talents » (01/01/2027, Sarah) : seulement
+ * les métiers, pays et langues qu'au moins un talent porte. Les métiers dans
+ * l'ordre du site ; les pays et les langues du plus porté au moins porté.
+ */
+export async function choixDesTalents(): Promise<ChoixTalents> {
+  const supabase = await createClient();
+  const [{ data }, { data: roles }] = await Promise.all([
+    supabase.rpc("galaxie_talents_choix"),
+    supabase.from("roles").select("slug, label_fr, position").order("position"),
+  ]);
+  const lignes = ((data ?? []) as { famille: string; valeur: string; effectif: number }[]).sort(
+    (a, b) => Number(b.effectif) - Number(a.effectif),
+  );
+  const presents = new Set(lignes.filter((l) => l.famille === "metier").map((l) => l.valeur));
+  const pays = new Intl.DisplayNames(["fr"], { type: "region" });
+  const nomDePays = (code: string) => {
+    try {
+      return pays.of(code) ?? code;
+    } catch {
+      return code;
+    }
+  };
+  return {
+    metier: ((roles ?? []) as { slug: string; label_fr: string }[])
+      .filter((r) => presents.has(r.slug))
+      .map((r) => ({ valeur: r.slug, libelle: r.label_fr })),
+    pays: lignes.filter((l) => l.famille === "pays").map((l) => ({ valeur: l.valeur, libelle: nomDePays(l.valeur) })),
+    langue: lignes
+      .filter((l) => l.famille === "langue")
+      .map((l) => ({ valeur: l.valeur, libelle: nomDeLangue(l.valeur) ?? l.valeur })),
+  };
 }
 
 /** Les fiches (nom, photo, métiers, ville) des talents trouvés, dans l'ordre reçu. */

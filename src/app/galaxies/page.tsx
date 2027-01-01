@@ -3,7 +3,7 @@ import Pagination from "@/components/Pagination";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Finder from "@/components/Finder";
-import { categorieDeDepart, peutVoirLeNuage, personnagesDeLaGalaxie, talentsDeLaGalaxie } from "./actions";
+import { categorieDeDepart, choixDesTalents, peutVoirLeNuage, personnagesDeLaGalaxie, talentsDeLaGalaxie } from "./actions";
 import PageShell from "@/components/PageShell";
 import formStyles from "@/components/form.module.css";
 import styles from "./projets.module.css";
@@ -20,6 +20,8 @@ import { adresse, lireFiltres, nombreDeFiltres } from "./filtres";
 import { FORMATS } from "@/app/projet/ChampsFiche";
 import type { Tag } from "./tags";
 import RechercheAvanceePersonnages from "./RechercheAvanceePersonnages";
+import RechercheAvanceeTalents from "./RechercheAvanceeTalents";
+import { AUCUN_TALENT, adresseTalents, lireFiltresTalents, nombreDeFiltresTalents } from "./filtres-talents";
 import { AUCUN_PERSONNAGE, adressePersonnages, lireFiltresPersonnages, nombreDeFiltresPersonnages } from "./filtres-personnages";
 
 export const metadata: Metadata = { title: "Galaxies — WeFilmGood" };
@@ -61,14 +63,18 @@ export default async function ProjetsPage({
     // La recherche avancée des personnages (13/11, Sarah).
     const filtresPersonnages = lireFiltresPersonnages(params);
     const nbFiltresPersonnages = nombreDeFiltresPersonnages(filtresPersonnages);
+    // Les menus des talents (01/01/2027, Sarah).
+    const filtresTalents = lireFiltresTalents(params);
+    const nbFiltresGalaxie = voir === "personnages" ? nbFiltresPersonnages : nombreDeFiltresTalents(filtresTalents);
     const parPage = voir === "personnages" ? PERSONNAGES_PAR_PAGE : GALAXIE_PAR_PAGE;
-    const [{ personnages, total: totalPersonnages }, { talents, total: totalTalents }] = await Promise.all([
+    const [{ personnages, total: totalPersonnages }, { talents, total: totalTalents }, choixTalents] = await Promise.all([
       voir === "personnages"
         ? personnagesDeLaGalaxie(page, parPage, filtresPersonnages)
         : Promise.resolve({ personnages: [], total: 0 }),
       voir === "talents"
-        ? talentsDeLaGalaxie(page, parPage)
+        ? talentsDeLaGalaxie(page, parPage, filtresTalents)
         : Promise.resolve({ talents: [], total: 0 }),
+      voir === "talents" ? choixDesTalents() : Promise.resolve(null),
     ]);
     const totalGalaxie = voir === "personnages" ? totalPersonnages : totalTalents;
     const affiches = voir === "personnages" ? personnages.length : talents.length;
@@ -90,17 +96,21 @@ export default async function ProjetsPage({
               <div className={duo.ligneAvancee}>
                 <RechercheAvanceePersonnages filtres={filtresPersonnages} />
               </div>
+            ) : choixTalents ? (
+              <div className={duo.ligneAvancee}>
+                <RechercheAvanceeTalents filtres={filtresTalents} choix={choixTalents} />
+              </div>
             ) : undefined
           }
         >
-        {voir === "personnages" && affiches === 0 ? (
+        {affiches === 0 && (voir === "personnages" || nbFiltresGalaxie > 0) ? (
           <p className={formStyles.hint}>
-            Aucun personnage ne correspond à ces filtres.{" "}
-            <Link href={adressePersonnages(AUCUN_PERSONNAGE)}>Tout effacer</Link>.
+            {voir === "personnages" ? "Aucun personnage ne correspond à ces filtres." : "Aucun talent ne correspond à ces filtres."}{" "}
+            <Link href={voir === "personnages" ? adressePersonnages(AUCUN_PERSONNAGE) : adresseTalents(AUCUN_TALENT)}>Tout effacer</Link>.
           </p>
         ) : (
         <p className={formStyles.hint}>
-          {`${voir === "personnages" ? "Personnages" : "Talents"} ${((page - 1) * parPage + 1).toLocaleString("fr-FR")} à ${((page - 1) * parPage + affiches).toLocaleString("fr-FR")} sur ${totalGalaxie.toLocaleString("fr-FR")} ${nbFiltresPersonnages > 0 ? "correspondant à tes filtres" : "dans les Galaxies"}.`}
+          {`${voir === "personnages" ? "Personnages" : "Talents"} ${((page - 1) * parPage + 1).toLocaleString("fr-FR")} à ${((page - 1) * parPage + affiches).toLocaleString("fr-FR")} sur ${totalGalaxie.toLocaleString("fr-FR")} ${nbFiltresGalaxie > 0 ? "correspondant à tes filtres" : "dans les Galaxies"}.`}
         </p>
         )}
         {voir === "personnages" ? (
@@ -131,7 +141,7 @@ export default async function ProjetsPage({
           pages={pagesGalaxie}
           total={totalGalaxie}
           parPage={parPage}
-          base={`/galaxies?voir=${voir}`}
+          base={adresseTalents(filtresTalents)}
           libelle="Pages des Galaxies"
         />
         )}
