@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { textesDuProjet } from "@/lib/textes-projet";
 
 /**
  * Les lignes de « Mes projets » qui n'ont pas leur coche, par leur titre
@@ -11,9 +12,9 @@ export async function lignesARemplir(supabase: SupabaseClient, projectId: string
     await Promise.all([
       supabase
         .from("projects")
-        .select("logline, postures, techniques")
+        .select("postures, techniques")
         .eq("id", projectId)
-        .maybeSingle<{ logline: string | null; postures: string[] | null; techniques: string[] | null }>(),
+        .maybeSingle<{ postures: string[] | null; techniques: string[] | null }>(),
       supabase.from("project_files").select("kind").eq("project_id", projectId).returns<{ kind: string }[]>(),
       supabase
         .from("project_keywords")
@@ -45,7 +46,7 @@ export async function lignesARemplir(supabase: SupabaseClient, projectId: string
     (projet?.postures ?? []).length > 0 &&
     (projet?.techniques ?? []).length > 0;
   return [
-    !projet?.logline?.trim() && "Logline",
+    !(await textesDuProjet(supabase, projectId)).logline?.trim() && "Logline",
     !motsComplets && "Mots-clés",
     !(genres.includes("moodboard") && (films ?? 0) >= 3) && "Moodboard & références",
     !((personnages ?? 0) > 0) && "Les personnages",

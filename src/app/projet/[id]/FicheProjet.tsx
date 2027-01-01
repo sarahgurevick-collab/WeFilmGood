@@ -50,6 +50,7 @@ import Explication from "@/components/Explication";
 import PlafondAtteint, { PourquoiLePlafond, type EtatOuvertures } from "./PlafondAtteint";
 import comedyStyles from "./comedypitch.module.css";
 import { lienPdfAuLieuDe } from "@/lib/coffre";
+import { textesDuProjet } from "@/lib/textes-projet";
 
 const FORMATS_LISIBLES: Record<string, string> = {
   long_metrage: "Long métrage",
@@ -136,7 +137,7 @@ export default async function FicheProjet({
   const { data: project } = await supabase
     .from("projects")
     .select(
-      "id, title, ancien_titre, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, progress_stage, language, country, status, bandeau, trailer_url, visible_pour, owner_id, share_code, legacy_id, has_awards, awards_detail, decors_recherche, genre:genres(label_fr)",
+      "id, title, ancien_titre, tagline, format, genre_slug, postures, techniques, budget_range, target_audience, progress_stage, language, country, status, bandeau, trailer_url, visible_pour, owner_id, share_code, legacy_id, has_awards, awards_detail, decors_recherche, genre:genres(label_fr)",
     )
     .eq("id", id)
     .maybeSingle<Project>();
@@ -166,6 +167,9 @@ export default async function FicheProjet({
   if (ouvertureFiche && !ouvertureFiche.ouverte && ouvertureFiche.motif === "plafond") {
     return pourCinecrush ? null : <PlafondAtteint etat={ouvertureFiche} projetId={id} />;
   }
+  // La logline et le synopsis ne se lisent plus en direct dans la table (0532) :
+  // la base les rend ici, pour une fiche ouverte.
+  Object.assign(project, await textesDuProjet(supabase, id));
 
   // Le StoryPitch réservé à certains métiers (27/09) : un porteur adhérent
   // peut le cacher aux autres. La fiche, elle, reste visible de tous.

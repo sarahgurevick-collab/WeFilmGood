@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { textesDuProjet } from "@/lib/textes-projet";
 
 /**
  * La fiche projet se remplit en trois blocs, comme le profil : la fiche
@@ -63,7 +64,7 @@ export async function etatDesBlocs(
   const [{ data: projet }, { data: fichiers }, { count: personnages }] = await Promise.all([
     supabase
       .from("projects")
-      .select("tagline, logline, format, genre_slug, budget_range, target_audience")
+      .select("tagline, format, genre_slug, budget_range, target_audience")
       .eq("id", projectId)
       .maybeSingle(),
     supabase.from("project_files").select("kind").eq("project_id", projectId),
@@ -73,6 +74,8 @@ export async function etatDesBlocs(
       .eq("project_id", projectId),
   ]);
 
+  // La logline ne se lit plus en direct dans la table (0532).
+  const textes = await textesDuProjet(supabase, projectId);
   const genresFichiers = (fichiers ?? []).map((f) => f.kind as string);
   const aVignette = genresFichiers.includes("vignette");
   const aScenario = genresFichiers.includes("scenario");
@@ -84,7 +87,7 @@ export async function etatDesBlocs(
   const court = projet?.format === "court_metrage" || projet?.format === "immersif_360_vr";
   const criteresFiche = [
     !!projet?.tagline?.trim(),
-    !!projet?.logline?.trim(),
+    !!textes.logline?.trim(),
     !!projet?.format,
     !!projet?.genre_slug,
     ...(court ? [] : [!!projet?.budget_range, !!projet?.target_audience]),
@@ -92,7 +95,7 @@ export async function etatDesBlocs(
 
   return {
     fait: {
-      fiche: !!projet?.tagline?.trim() && !!projet?.logline?.trim(),
+      fiche: !!projet?.tagline?.trim() && !!textes.logline?.trim(),
       documents: aVignette,
       personnages: nombrePersonnages > 0,
     },
@@ -140,13 +143,15 @@ export async function chargerProjetAModifier(id: string, cle: Bloc) {
     supabase
       .from("projects")
       .select(
-        "id, owner_id, title, tagline, tagline_proposee, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, has_awards, awards_detail",
+        "id, owner_id, title, tagline, tagline_proposee, format, genre_slug, postures, techniques, budget_range, target_audience, has_awards, awards_detail",
       )
       .eq("id", id)
       .maybeSingle<ProjetAModifier>(),
     supabase.rpc("is_admin"),
   ]);
   if (!projet) notFound();
+  // La logline et le synopsis ne se lisent plus en direct dans la table (0532).
+  Object.assign(projet, await textesDuProjet(supabase, id));
 
   const estAdmin = admin === true;
   if (projet.owner_id !== user.id && !estAdmin) redirect(`/projet/${id}`);

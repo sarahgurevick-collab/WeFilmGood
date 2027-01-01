@@ -29,6 +29,7 @@ import { chargerFiches } from "@/app/projet/[id]/fiches-donnees";
 import type { Etat } from "@/components/EtatDeLecture";
 import formStyles from "@/components/form.module.css";
 import LibelleSelection from "@/app/projet/LibelleSelection";
+import { textesDuProjet } from "@/lib/textes-projet";
 
 const STATUT_LISIBLE: Record<string, string> = {
   brouillon: "Brouillon",
@@ -110,12 +111,14 @@ export default async function MesProjetsPage({
   const { data } = await supabase
     .from("projects")
     .select(
-      "id, title, tagline, logline, synopsis, format, genre_slug, postures, techniques, decors_recherche, budget_range, target_audience, progress_stage, has_awards, awards_detail, status, bandeau, created_at, genre:genres(label_fr), files:project_files(id, kind, storage_path)",
+      "id, title, tagline, format, genre_slug, postures, techniques, decors_recherche, budget_range, target_audience, progress_stage, has_awards, awards_detail, status, bandeau, created_at, genre:genres(label_fr), files:project_files(id, kind, storage_path)",
     )
     .eq("owner_id", auteur)
     .order("created_at", { ascending: false })
     .returns<Projet[]>();
   const tous = data ?? [];
+  // La logline et le synopsis ne se lisent plus en direct dans la table (0532).
+  await Promise.all(tous.map(async (t) => Object.assign(t, await textesDuProjet(supabase, t.id))));
   if (tous.length === 0) redirect("/projet");
   // Plusieurs projets : un sélecteur, et un seul projet affiché à la fois
   // (le plus récent par défaut).
