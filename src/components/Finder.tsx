@@ -14,7 +14,7 @@ import {
   type TalentTrouve,
 } from "@/app/galaxies/actions";
 import { AUCUN, CLES, adresse, type Filtres } from "@/app/galaxies/filtres";
-import { FiltresContexte, type Famille, type Tag } from "@/app/galaxies/tags";
+import { FiltresContexte, type Tag } from "@/app/galaxies/tags";
 import Bandeau from "./Bandeau";
 import LogoComplet from "./LogoComplet";
 import MarqueDejaOuvert from "./MarqueDejaOuvert";
@@ -88,7 +88,7 @@ export default function Finder({
   const contexte = {
     filtres,
     tags,
-    choisir: (famille: Famille, valeur: string | null) => appliquer({ ...filtres, [famille]: valeur }),
+    choisir: (famille: keyof Filtres, valeur: string | null) => appliquer({ ...filtres, [famille]: valeur }),
     effacer: () => appliquer(AUCUN),
   };
   const [requete, setRequete] = useState(requeteInitiale);

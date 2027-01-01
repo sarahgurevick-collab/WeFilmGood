@@ -41,7 +41,8 @@ export function tagCache(t: Tag, f: Filtres) {
 type Contexte = {
   filtres: Filtres;
   tags: Tag[];
-  choisir: (famille: Famille, valeur: string | null) => void;
+  /** Un menu (format, genre) ou un filtre à bouton seul (equipe : « Coproduction »). */
+  choisir: (famille: keyof Filtres, valeur: string | null) => void;
   /** « Tout effacer » : tous les filtres, y compris ceux de l'adresse seule (?bandeau=…). */
   effacer: () => void;
 };

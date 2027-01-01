@@ -39,6 +39,21 @@ export default function RechercheAvancee() {
         />
       ))}
 
+      {/* « Coproduction », le filtre de WFG 1 (01/01/2027, Sarah : « Oui, ajoute-le ») :
+          les projets qui ont déjà un producteur dans leur équipe, hors films tournés
+          ou primés (0088). Un oui/non : un bouton qui s'allume, pas un menu. */}
+      <div className={`${styles.filtreZone} ${styles.tagVert}`}>
+        <button
+          type="button"
+          className={`${styles.filtre} ${styles.filtreSeul} ${filtres.equipe === "producteur" ? styles.filtreChoisi : ""}`}
+          aria-pressed={filtres.equipe === "producteur"}
+          onClick={() => choisir("equipe", filtres.equipe === "producteur" ? null : "producteur")}
+        >
+          Coproduction
+          {filtres.equipe === "producteur" && <span aria-hidden="true">×</span>}
+        </button>
+      </div>
+
       {/* Retirés du panneau le 30/09 (décision de Sarah) : « Signé, tourné
           ou primé », « Équipe déjà en place », « Sélection de la Maison des
           Scénaristes » et « Comédien·ne envisagé·e ». Les filtres existent
