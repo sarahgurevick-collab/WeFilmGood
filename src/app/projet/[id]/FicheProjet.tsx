@@ -24,6 +24,7 @@ import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
 import LibelleSelection, { LignePartenariats, estPartenaire } from "../LibelleSelection";
 import Surligne from "@/components/Surligne";
 import { propositionsDuProjet } from "@/lib/lieux";
+import tambourStyles from "./tambour.module.css";
 import { niveauDuPersonnage } from "@/lib/niveau-personnage";
 import { motsDeRecherche } from "@/app/galaxies/mot-trouve";
 import EtatDeLecture, { type Etat } from "@/components/EtatDeLecture";
@@ -806,6 +807,42 @@ export default async function FicheProjet({
           projetId={project.id}
           personnages={personnagesTambour}
           films={filmsProches}
+          // Les décors sur la page du CinéCrush (02/01/2027, Sarah : « Il suffit d'ajouter
+          // les décors », le CinéFan n'a pas à ouvrir la fiche du projet pour en proposer un).
+          decors={
+            (decorsTambour.length > 0 || lieuxValides.length > 0 || decorsAupres.length > 0 || (user && !isOwner)) && (
+              <div className={tambourStyles.decors} style={{ margin: "0 auto", maxHeight: "none", overflow: "visible" }}>
+                {decorsTambour.length > 0 && (
+                  <ul>
+                    {decorsTambour.map((d) => (
+                      <li key={d}>{d}</li>
+                    ))}
+                  </ul>
+                )}
+                {lieuxValides.length > 0 && (
+                  <div className={tambourStyles.lieux}>
+                    {lieuxValides.map((l) => (
+                      <Link key={l.id} href={`/lieux/${l.id}`} className={tambourStyles.lieu}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {l.photo ? <img src={l.photo} alt="" /> : <span />}
+                        <strong>{l.nom}</strong>
+                        <small>
+                          {l.ville} · {l.badge}
+                        </small>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+                {lieuxValides.length > 0 && <p>Ces décors ont été validés par l&apos;auteur pour le projet.</p>}
+                {decorsAupres.length > 0 && <p>Je cherche des décors auprès de : {decorsAupres.join(" · ")}</p>}
+                {user && !isOwner && (
+                  <Link href={`/lieux?projet=${project.id}`} className={tambourStyles.proposerDecor}>
+                    Proposer un décor
+                  </Link>
+                )}
+              </div>
+            )
+          }
           sousPersonnages={
             (deposerComedyPitch || deposerMusicPitch) && (
               <div className={comedyStyles.depots}>

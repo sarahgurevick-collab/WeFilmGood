@@ -17,12 +17,15 @@ export default function CartesProjet({
   personnages,
   films,
   sousPersonnages,
+  decors,
 }: {
   projetId: string;
   personnages: CartePersonnage[];
   films: CarteFilm[];
   /** Sous les cartes des personnages : les boutons de dépôt (maquette de Sarah, 30/12/2026). */
   sousPersonnages?: ReactNode;
+  /** Les décors du projet et le bouton « Proposer un décor » (02/01/2027, Sarah). */
+  decors?: ReactNode;
 }) {
   return (
     <>
@@ -74,6 +77,12 @@ export default function CartesProjet({
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {decors && (
+        <section className={styles.bloc}>
+          <h3 className={styles.blocTitre}>Décors &amp; lieux</h3>
+          {decors}
         </section>
       )}
     </>
