@@ -46,6 +46,7 @@ const PAGES = [
   { href: "/admin/temoignages", libelle: "Témoignages" },
   { href: "/admin/ateliers", libelle: "Ateliers" },
   { href: "/admin/recherches", libelle: "Recherches" },
+  { href: "/admin/ouvertures", libelle: "Ouvertures de fiches" },
 ];
 
 /**

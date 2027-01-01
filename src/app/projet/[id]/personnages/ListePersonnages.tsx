@@ -1,6 +1,5 @@
 import { ordonnerPersonnagesFixe } from "../ordre-personnages";
 import formStyles from "@/components/form.module.css";
-import { SEUIL_DESCRIPTION } from "@/lib/comedypitch";
 import profilStyles from "@/app/profil/profil.module.css";
 import { chargerProjetAModifier } from "../../blocs";
 import styles from "../../blocs.module.css";
@@ -360,14 +359,8 @@ function FormulairePersonnage({
             placeholder="Qui est-il ? Que veut-il ? Qu'est-ce qui l'en empêche ? Si tu penses à un·e comédien·ne pour ce rôle, nomme-le·la ici (« dans l'esprit de Juliette Binoche ») : les producteurs et directeurs de casting le retrouveront dans les Galaxies."
             defaultValue={personnage?.biography ?? ""}
           />
-          {comedypitch && (
-            // Texte de Sarah (21/12), fautes de frappe corrigées ; elle avait
-            // écrit « videopitch », c'est du ComedyPitch qu'il s'agit.
-            <small className={formStyles.hint}>
-              Rédige une bio pour ton personnage avec un minimum de {SEUIL_DESCRIPTION} caractères pour qu&apos;il puisse être
-              éligible au ComedyPitch.
-            </small>
-          )}
+          {/* La phrase de Sarah du 21/12 (« un minimum de 300 caractères pour qu'il puisse être
+              éligible au ComedyPitch ») est retirée : la barrière n'existe plus (01/01/2027). */}
         </label>
 
         <div className={styles.piedPersonnage}>

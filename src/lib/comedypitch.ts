@@ -83,7 +83,11 @@ export async function projetAccepte(admin: Admin, projet: { id: string; owner_id
 /** Ce personnage se prête-t-il à l'exercice ? */
 export const assezDecrit = (description: string | null | undefined, cinecrush: boolean) => {
   const longueur = (description ?? "").trim().length;
-  return cinecrush ? longueur > 0 : longueur >= SEUIL_DESCRIPTION;
+  // Plus de barrière des 300 caractères (01/01/2027, Sarah : « Si le comédien est séduit
+  // par le personnage, même avec une description insuffisante, c'est parfait ») : il
+  // suffit qu'il y ait quelque chose à jouer. `cinecrush` ne change plus rien.
+  void cinecrush;
+  return longueur > 0;
 };
 
 export type AccesDepot = {
