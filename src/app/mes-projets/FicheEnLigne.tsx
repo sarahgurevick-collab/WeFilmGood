@@ -55,6 +55,7 @@ export default function FicheEnLigne({
   etat,
   motsCles,
   moodboard,
+  decors,
   scenario,
   personnages,
   films,
@@ -73,10 +74,12 @@ export default function FicheEnLigne({
   bandeau: ReactNode;
   /** Les lignes d'état sous le chapeau (statut, lecture d'archive…), rendues par la page. */
   infos: ReactNode;
-  etat: { motsCles: number; motsClesComplets: boolean; scenario: boolean; scenarioEnvoye: boolean; scenarioAEnvoyer: boolean; scenarioEnvoyeLe: string | null; moodboard: number; personnages: number; films: number; storyPitch: boolean; equipe: number };
+  etat: { motsCles: number; motsClesComplets: boolean; scenario: boolean; scenarioEnvoye: boolean; scenarioAEnvoyer: boolean; scenarioEnvoyeLe: string | null; moodboard: number; decors: number; personnages: number; films: number; storyPitch: boolean; equipe: number };
   /** L'outil des mots-clés et le Moodboard, préparés par la page, dans leur ligne. */
   motsCles: ReactNode;
   moodboard: ReactNode;
+  /** La rubrique « Décors & lieux » (01/01/2027), en quatrième position. */
+  decors: ReactNode;
   scenario: ReactNode;
   personnages: ReactNode;
   films: ReactNode;
@@ -519,6 +522,17 @@ export default function FicheEnLigne({
           {moodboard}
           <strong className={s.sousTitre}>Mes références</strong>
           {films}
+        </Ligne>
+        {/* « Décors & lieux », sortis des mots-clés, en quatrième position (01/01/2027, Sarah). */}
+        <Ligne
+          titre="Décors & lieux"
+          resume=""
+          fait={etat.decors > 0}
+          ouverte={ouverte === "decors"}
+          surClic={() => basculer("decors")}
+          large
+        >
+          {decors}
         </Ligne>
         {/* Les personnages avant le scénario (11/12, Sarah : remplis avant de déposer). */}
         <Ligne

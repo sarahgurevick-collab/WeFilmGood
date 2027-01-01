@@ -5,7 +5,7 @@ import styles from "./match.module.css";
 const THEMES: { cle: keyof ThemesMatch; titre: string }[] = [
   { cle: "styles", titre: "Sous-genres & styles" },
   { cle: "sujets", titre: "Sujets & personnages" },
-  { cle: "univers", titre: "Univers & Lieux" },
+  { cle: "univers", titre: "Univers" },
 ];
 
 /**

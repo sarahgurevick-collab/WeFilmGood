@@ -20,7 +20,7 @@ type Ligne = { keyword_id: number; mot: string; correction: string; theme: strin
 const THEMES: Record<string, string> = {
   styles: "Sous-genres & styles",
   sujets: "Sujets & personnages",
-  univers: "Univers & Lieux",
+  univers: "Univers",
 };
 
 export default async function MotsACorrigerPage() {

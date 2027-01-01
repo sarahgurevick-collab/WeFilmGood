@@ -12,6 +12,7 @@ import styles from "./page.module.css";
 import SelecteurProjet from "./SelecteurProjet";
 import FicheEnLigne from "./FicheEnLigne";
 import MotsClesEnLigne from "./MotsClesEnLigne";
+import DecorsLieux from "./DecorsLieux";
 import ScenarioEnLigne from "./ScenarioEnLigne";
 import FilmsProchesEnLigne from "./FilmsProchesEnLigne";
 import StoryPitchEnLigne from "./StoryPitchEnLigne";
@@ -52,6 +53,7 @@ type Projet = {
   genre_slug: string | null;
   synopsis: string | null;
   postures: string[] | null;
+  decors_recherche: string[] | null;
   techniques: string[] | null;
   budget_range: string | null;
   progress_stage: string | null;
@@ -106,7 +108,7 @@ export default async function MesProjetsPage({
   const { data } = await supabase
     .from("projects")
     .select(
-      "id, title, tagline, logline, synopsis, format, genre_slug, postures, techniques, budget_range, target_audience, progress_stage, has_awards, awards_detail, status, bandeau, created_at, genre:genres(label_fr), files:project_files(id, kind, storage_path)",
+      "id, title, tagline, logline, synopsis, format, genre_slug, postures, techniques, decors_recherche, budget_range, target_audience, progress_stage, has_awards, awards_detail, status, bandeau, created_at, genre:genres(label_fr), files:project_files(id, kind, storage_path)",
     )
     .eq("owner_id", auteur)
     .order("created_at", { ascending: false })
@@ -221,13 +223,20 @@ export default async function MesProjetsPage({
         .eq("source", "demande_auteur"),
     ]);
   // Les mots-clés de l'auteur, leurs nuages et le match : l'outil du formulaire, dans sa ligne.
-  const [{ data: sesMots }, { data: nuages }, match, { data: sesDemandes }] = await Promise.all([
+  const [{ data: tousSesMots }, { data: sesDecors }, { data: nuages }, match, { data: sesDemandes }] = await Promise.all([
     supabase
       .from("project_keywords")
       .select("theme_auteur, keyword:keywords(label_fr, label_en)")
       .eq("project_id", courant.id)
       .eq("source", "demande_auteur")
       .returns<{ theme_auteur: string | null; keyword: { label_fr: string; label_en: string | null } | null }[]>(),
+    // La rubrique « Décors & lieux » (01/01/2027) : ses mots, sortis des mots-clés.
+    supabase
+      .from("project_keywords")
+      .select("keyword:keywords(label_fr, label_en)")
+      .eq("project_id", courant.id)
+      .eq("decor", true)
+      .returns<{ keyword: { label_fr: string; label_en: string | null } | null }[]>(),
     supabase.rpc("nuages_mots_cles_fiche"),
     chargerMatch(supabase, courant.id),
     // Les mots demandés, en attente de l'admin (05/12) : dans la barre, d'une autre couleur.
@@ -238,6 +247,11 @@ export default async function MesProjetsPage({
       .order("demande_le")
       .returns<{ label: string; theme: string | null }[]>(),
   ]);
+  // Les décors et lieux ne sont plus des mots-clés (01/01/2027) : l'outil des mots-clés ne les reçoit pas.
+  const sesMots = (tousSesMots ?? []).filter((m) => m.theme_auteur !== "lieux");
+  const decorsCourant = (sesDecors ?? []).flatMap((d) =>
+    d.keyword ? [{ mot: d.keyword.label_fr, motEn: d.keyword.label_en }] : [],
+  );
   // Les photos du Moodboard, dans leur ligne.
   const photos = courant.files.filter((f) => f.kind === "moodboard");
   const urlsPhotos = await signerImages(supabase, photos.map((f) => f.storage_path));
@@ -366,6 +380,7 @@ export default async function MesProjetsPage({
                   })
                 : null,
               moodboard: p.files.filter((f) => f.kind === "moodboard").length,
+              decors: decorsCourant.length,
               personnages: personnagesCourant ?? 0,
               films: filmsCites ?? 0,
               storyPitch: !!(storyPitchEnLigne?.videopitch_fr || storyPitchEnLigne?.videopitch_en),
@@ -386,6 +401,7 @@ export default async function MesProjetsPage({
                 techniques={p.techniques ?? []}
               />
             }
+            decors={<DecorsLieux projectId={p.id} initiaux={decorsCourant} recherche={p.decors_recherche ?? []} />}
             moodboard={
               <>
                 {/* Texte de Sarah du 20/12 (remplace les trois phrases des 22-23/11). */}

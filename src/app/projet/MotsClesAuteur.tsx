@@ -35,7 +35,8 @@ export type MotInitial = { mot: string; theme: string | null; motEn?: string | n
 const THEMES: { cle: CleNuage; titre: string; titreEn: string }[] = [
   { cle: "styles", titre: "Sous-genres & styles", titreEn: "Sub-genres & styles" },
   { cle: "sujets", titre: "Sujets & personnages", titreEn: "Subjects & characters" },
-  { cle: "univers", titre: "Univers & Lieux", titreEn: "Worlds & places" },
+  // « Univers » tout court depuis le 01/01/2027 : les lieux ont leur rubrique, « Décors & lieux ».
+  { cle: "univers", titre: "Univers", titreEn: "Worlds" },
 ];
 
 /**

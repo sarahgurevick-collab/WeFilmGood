@@ -240,6 +240,22 @@ export async function enregistrerMotsCles(projectId: string, mots: string[], the
   return { ok: true };
 }
 
+/**
+ * La rubrique « Décors & lieux » (01/01/2027) : ses mots et ses trois cases, enregistrés à
+ * chaque changement. Ces mots ne comptent pas pour le match : il n'est pas recalculé.
+ */
+export async function enregistrerDecors(projectId: string, mots: string[], recherche: string[]): Promise<Retour> {
+  const { supabase } = await chargerProjetAModifier(projectId, "fiche");
+  const { error } = await supabase.rpc("poser_decors", {
+    p_project: projectId,
+    p_mots: (mots ?? []).map(String).slice(0, 200),
+    p_recherche: (recherche ?? []).map(String).slice(0, 3),
+  });
+  if (error) return { ok: false, message: error.message };
+  revalidatePath(`/projet/${projectId}`);
+  return { ok: true };
+}
+
 /** Retire une photo du Moodboard, sans quitter la page. Jamais une autre sorte de fichier. */
 export async function retirerPhotoMoodboard(projectId: string, fileId: string): Promise<Retour> {
   const { supabase } = await chargerProjetAModifier(projectId, "documents");

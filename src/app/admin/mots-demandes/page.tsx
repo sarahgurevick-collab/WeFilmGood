@@ -28,7 +28,7 @@ type Ligne = {
 const THEMES: Record<string, string> = {
   styles: "Sous-genres & styles",
   sujets: "Sujets & personnages",
-  univers: "Univers & Lieux",
+  univers: "Univers",
 };
 
 export default async function MotsDemandesPage() {

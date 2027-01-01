@@ -66,7 +66,8 @@ export default async function ModifierProjetPage({
             ...projet,
             sous_genres: (sesSousGenres ?? []).map((s) => s.sous_genre_slug),
             mots_cles_auteur: [
-              ...(sesMots ?? []).flatMap((m) => (m.keyword ? [{ mot: m.keyword.label_fr, theme: m.theme_auteur, motEn: m.keyword.label_en }] : [])),
+              // Les décors et lieux ne sont plus des mots-clés (01/01/2027).
+              ...(sesMots ?? []).filter((m) => m.theme_auteur !== "lieux").flatMap((m) => (m.keyword ? [{ mot: m.keyword.label_fr, theme: m.theme_auteur, motEn: m.keyword.label_en }] : [])),
               ...(sesDemandes ?? []).map((d) => ({ mot: d.label, theme: d.theme, enAttente: true })),
             ],
           }}
