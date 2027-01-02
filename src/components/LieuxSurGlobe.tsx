@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import styles from "./LieuxSurGlobe.module.css";
 
 /**
  * Les lieux validés par l'auteur (02/01/2027, Sarah) : à gauche le globe de
  * l'accueil en vue d'ensemble, une épingle rouge par lieu (« Pour la carte une
  * vision d'ensemble est bien ») ; à droite les photos en grand (« ce qui est
- * important ce sont les images sur la droite »). Passer sur une photo grossit
- * son épingle. Un lieu dont la ville n'est pas dans la liste du site
+ * important ce sont les images sur la droite »), en paquet de cartes à faire
+ * glisser ; l'épingle du lieu du dessus est la plus grosse. Un lieu dont la ville n'est pas dans la liste du site
  * n'a pas d'épingle ; sans aucune épingle, pas de globe.
  */
 export type LieuSurGlobe = {
@@ -131,7 +132,41 @@ export default function LieuxSurGlobe({ lieux }: { lieux: LieuSurGlobe[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cle]);
 
-  if (lieux.length === 0) return null;
+  // Le paquet de cartes (02/01/2027, Sarah : « un système de cartes en main que tu fais
+  // glisser », d'après le « Card Deck Carousel » de 21st.dev) : les photos des lieux
+  // en pile ; on jette celle du dessus, elle repasse dessous. Les flèches rondes et
+  // celles du clavier font pareil. Un clic sans glisser ouvre la fiche du lieu.
+  const n = lieux.length;
+  const routeur = useRouter();
+  const [haut, setHaut] = useState(0);
+  const [geste, setGeste] = useState<{ x: number; y: number; r: number; mode: "tire" | "vole" } | null>(null);
+  const pile = useRef<HTMLDivElement>(null);
+  const occupe = useRef(false);
+  const tire = useRef<{ x: number; y: number; bouge: boolean } | null>(null);
+  const dessus = lieux[Math.min(haut, n - 1)];
+
+  // L'épingle du lieu du dessus est la plus grosse.
+  useEffect(() => {
+    survol.current?.(dessus?.id ?? null);
+  }, [dessus?.id, cle]);
+
+  const jeter = (sens: number, deX = 0, deY = 0) => {
+    if (occupe.current || n < 2) return;
+    occupe.current = true;
+    const largeur = pile.current?.offsetWidth ?? 300;
+    setGeste({ x: deX + sens * largeur * 1.25, y: deY - 40, r: sens * 16, mode: "vole" });
+    window.setTimeout(() => {
+      setGeste(null);
+      setHaut((h) => (h + 1) % n);
+      occupe.current = false;
+    }, 420);
+  };
+  const reprendre = () => {
+    if (occupe.current || n < 2) return;
+    setHaut((h) => (h - 1 + n) % n);
+  };
+
+  if (n === 0) return null;
   return (
     <div className={styles.bloc} data-libre>
       {places.length > 0 && (
@@ -139,25 +174,117 @@ export default function LieuxSurGlobe({ lieux }: { lieux: LieuSurGlobe[] }) {
           <canvas ref={toile} aria-label={`Globe : ${places.map((l) => l.ville).join(", ")}`} role="img" />
         </div>
       )}
-      <div className={styles.photos}>
-        {lieux.map((l) => (
-          <Link
-            key={l.id}
-            href={`/lieux/${l.id}`}
-            className={styles.lieu}
-            onPointerEnter={() => survol.current?.(l.id)}
-            onPointerLeave={() => survol.current?.(null)}
-            onFocus={() => survol.current?.(l.id)}
-            onBlur={() => survol.current?.(null)}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {l.photo ? <img src={l.photo} alt="" draggable={false} /> : <span />}
-            <strong>{l.nom}</strong>
+      <div
+        className={styles.paquet}
+        role="region"
+        aria-roledescription="carrousel"
+        aria-label="Les lieux du projet"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") jeter(1);
+          else if (e.key === "ArrowLeft") reprendre();
+          else return;
+          e.preventDefault();
+        }}
+      >
+        <div ref={pile} className={styles.pile}>
+          {lieux.map((l, i) => {
+            const rang = (((i - haut) % n) + n) % n;
+            const d = Math.min(rang, 3);
+            const enMain = rang === 0 && geste;
+            // Une inclinaison fixe par carte, entre -6 et 6 degrés.
+            const penche = ((((i + 1) * 2654435761) >>> 0) / 4294967296) * 12 - 6;
+            return (
+              <div
+                key={l.id}
+                className={styles.carte}
+                data-haut={rang === 0}
+                data-mode={enMain ? geste.mode : undefined}
+                style={{
+                  transform: enMain
+                    ? `translate(${geste.x}px, ${geste.y}px) rotate(${geste.r}deg)`
+                    : `translateY(${-d * 14}px) scale(${1 - d * 0.055}) rotate(${rang === 0 ? 0 : penche.toFixed(2)}deg)`,
+                  zIndex: enMain ? n + 1 : n - rang,
+                  opacity: rang > 3 ? 0 : 1,
+                  filter: rang === 0 ? "none" : `brightness(${1 - d * 0.12})`,
+                }}
+                aria-hidden={rang === 0 ? undefined : true}
+                onPointerDown={
+                  rang === 0
+                    ? (e) => {
+                        if (occupe.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                        tire.current = { x: e.clientX, y: e.clientY, bouge: false };
+                      }
+                    : undefined
+                }
+                onPointerMove={
+                  rang === 0
+                    ? (e) => {
+                        const t = tire.current;
+                        if (!t) return;
+                        const [dx, dy] = [e.clientX - t.x, e.clientY - t.y];
+                        if (Math.abs(dx) > 6) t.bouge = true;
+                        if (t.bouge && n > 1) setGeste({ x: dx, y: dy, r: dx * 0.05, mode: "tire" });
+                      }
+                    : undefined
+                }
+                onPointerUp={
+                  rang === 0
+                    ? (e) => {
+                        const t = tire.current;
+                        tire.current = null;
+                        if (!t) return;
+                        const [dx, dy] = [e.clientX - t.x, e.clientY - t.y];
+                        if (!t.bouge) {
+                          // Un clic sans glisser : la fiche du lieu.
+                          routeur.push(`/lieux/${l.id}`);
+                        } else if (Math.abs(dx) > (pile.current?.offsetWidth ?? 300) * 0.25) {
+                          jeter(dx > 0 ? 1 : -1, dx, dy);
+                        } else {
+                          setGeste(null);
+                        }
+                      }
+                    : undefined
+                }
+                onPointerCancel={() => {
+                  tire.current = null;
+                  setGeste(null);
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {l.photo ? <img src={l.photo} alt={rang === 0 ? l.nom : ""} draggable={false} /> : null}
+              </div>
+            );
+          })}
+        </div>
+        <div className={styles.legende}>
+          {n > 1 && (
+            <button type="button" className={styles.fleche} aria-label="Lieu précédent" onClick={reprendre}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
+            </button>
+          )}
+          <Link href={`/lieux/${dessus.id}`} className={styles.texte} key={dessus.id}>
+            <strong>{dessus.nom}</strong>
             <small>
-              {l.ville} · {l.badge}
+              {dessus.ville} · {dessus.badge}
             </small>
           </Link>
-        ))}
+          {n > 1 && (
+            <>
+              <span className={styles.rang} aria-hidden="true">
+                <b>{String(haut + 1).padStart(2, "0")}</b> / {String(n).padStart(2, "0")}
+              </span>
+              <button type="button" className={styles.fleche} aria-label="Lieu suivant" onClick={() => jeter(1)}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.4" />
+                </svg>
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

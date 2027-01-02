@@ -769,7 +769,9 @@ export default function TambourProjet({
     }
     if (ligne === "Moodboard") return pluriel(moodboard.length, "photo", "photos");
     if (ligne === "Inspirations") return pluriel(inspirations.length, "film", "films");
-    if (ligne === "Décors & lieux") return decors.length + lieux.length > 0 ? pluriel(decors.length + lieux.length, "lieu", "lieux") : "";
+    // Les lieux validés se comptent seuls ; sans lieu, ce sont les décors choisis par l'auteur.
+    if (ligne === "Décors & lieux")
+      return lieux.length > 0 ? pluriel(lieux.length, "lieu", "lieux") : decors.length > 0 ? pluriel(decors.length, "lieu", "lieux") : "";
     if (ligne === "Mes autres projets") return pluriel(autresProjets.length, "projet", "projets");
     return "";
   })();
