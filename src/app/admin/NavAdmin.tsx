@@ -29,6 +29,8 @@ const PAGES = [
   { href: "/admin/projets-sans-image", libelle: "Projets sans image" },
   { href: "/admin/mots-a-corriger", libelle: "Mots à corriger" },
   { href: "/admin/mots-demandes", libelle: "Mots demandés" },
+  // Les types de lieux de Film France à proposer dans « Décors & lieux » (02/01/2027, Sarah).
+  { href: "/admin/decors-film-france", libelle: "Décors Film France" },
   { href: "/admin/portraits", libelle: "Portraits" },
   { href: "/admin/bio-sans-photo", libelle: "Bio sans photo" },
   { href: "/admin/logos", libelle: "Logos" },
