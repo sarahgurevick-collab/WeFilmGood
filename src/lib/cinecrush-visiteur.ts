@@ -6,7 +6,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { filmsCitesReconnus } from "@/lib/affiches-films";
 import { moisDe, moisFini } from "@/lib/cinecrush-mois";
-import { CINECRUSH_OUVERT, IMAGES_STORYPITCH_ESSAI, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
+import { CINECRUSH_OUVERT, IMAGES_STORYPITCH_ESSAI, PREMIER_MOIS_SLATE, PROJET_ESSAI_CINECRUSH } from "@/lib/cinecrush-ouvert";
 import { PROCHAINS_VISIBLES, moisEnAvance } from "@/lib/cinecrush-slate";
 import { cheminDeLaPhoto, lirePhoto } from "@/lib/photo";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -72,7 +72,8 @@ async function ligneDeLaSemaine(): Promise<{ ligne: Ligne; finMs: number } | nul
     .eq("semaine", dimanche)
     .maybeSingle<Ligne>();
   if (!ligne) return null;
-  if (!CINECRUSH_OUVERT && ligne.project_id !== PROJET_ESSAI_CINECRUSH) return null;
+  // Avant le premier vrai mois, la semaine est celle d'un faux projet : elle se montre (02/01/2027).
+  if (!CINECRUSH_OUVERT && ligne.project_id !== PROJET_ESSAI_CINECRUSH && ligne.semaine.slice(0, 7) >= PREMIER_MOIS_SLATE) return null;
   return { ligne, finMs: typeof fin === "string" ? Date.parse(fin) : Date.now() };
 }
 

@@ -203,11 +203,16 @@ export default async function CineCrushPage({
   // Avant le lancement, un membre ne voit que le faux projet (26/12, Sarah :
   // « Même si c'est avec de faux exemples ») : les semaines d'essai programmées
   // avec de vrais projets, dont les auteurs ne savent rien, restent à
-  // l'administration.
+  // l'administration. Les mois d'avant le premier vrai mois n'ont que des
+  // faux projets : chacun s'ouvre à tous pendant sa semaine, comme sur le
+  // tableau (02/01/2027, Sarah : un faux CinéFan « ne peut pas ouvrir le
+  // CinéCrush »).
   const crushs =
     CINECRUSH_OUVERT || estAdmin === true
       ? tousLesCrushs
-      : (tousLesCrushs ?? []).filter((c) => c.project?.id === PROJET_ESSAI_CINECRUSH);
+      : (tousLesCrushs ?? []).filter(
+          (c) => c.project?.id === PROJET_ESSAI_CINECRUSH || c.semaine.slice(0, 7) < PREMIER_MOIS_SLATE,
+        );
   // Le vote avec des projets fictifs, pour l'administration seule.
   if (estAdmin === true && (exemple === "semaine" || exemple === "mois")) {
     return (
