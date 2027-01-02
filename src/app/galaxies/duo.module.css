@@ -102,13 +102,23 @@
   justify-content: center;
 }
 
+/* Les menus alignés à gauche, sous les onglets, le nombre à leur suite après
+   un trait (02/01/2027, maquette de Sarah ; avant : la ligne était centrée). */
 .ligneAvancee {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   gap: 12px 22px;
   margin: 0 0 8px;
+}
+
+@media (min-width: 721px) {
+  .ligneAvancee > .nombre {
+    padding-left: 22px;
+    border-left: 1px solid var(--bordure-forte);
+    line-height: 30px;
+  }
 }
 
 .ligneAvancee details {
