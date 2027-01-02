@@ -8,7 +8,7 @@ import styles from "./NuageDisque.module.css";
 
 /**
  * Le nuage de mots-clés, dans un vrai dessin de nuage — le même que celui du
- * bouton qui l'ouvre (NuageCouleurs) —, avec les mots dans les quatre
+ * ancien bouton du Finder —, avec les mots dans les quatre
  * couleurs de la marque, à la main levée. C'était d'abord un « G » (un G
  * coloré sur une page de recherche faisait penser à Google), puis le disque
  * du logo ; c'est un nuage depuis le 03/10/2026 (le disque est gardé dans
@@ -20,7 +20,7 @@ import styles from "./NuageDisque.module.css";
  */
 
 
-// Le nuage, dessiné sur une grille de 100 × 64 (comme NuageCouleurs) et
+// Le nuage, dessiné sur une grille de 100 × 64 (comme l'ancien bouton du Finder) et
 // agrandi pour que les mots y soient lisibles : une base arrondie (une gélule)
 // et trois bosses.
 const ECHELLE = 14;

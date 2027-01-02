@@ -21,8 +21,6 @@ import LogoComplet from "./LogoComplet";
 import MarqueDejaOuvert from "./MarqueDejaOuvert";
 import PersonnagesCarte from "./PersonnagesCarte";
 import EquipeCarte from "./EquipeCarte";
-import NuageCouleurs from "./NuageCouleurs";
-import NuageDisque from "./NuageDisque";
 import OrbeAttente from "./OrbeAttente";
 import styles from "./Finder.module.css";
 import projetsStyles from "@/app/galaxies/projets.module.css";
@@ -34,8 +32,6 @@ const PAS = 20;
 const MIN = 20;
 const MAX = 200;
 const DEFAUT = 80;
-// En dessous, trop peu de mots pour dessiner le disque : on les liste.
-const G_MINIMUM = 20;
 // Les rangées 2 et 3 : un aperçu d'une ligne.
 const APERCU = 5;
 
@@ -247,11 +243,18 @@ export default function Finder({
     (cle === "projets" ? resultats?.length : cle === "talents" ? talents?.liste.length : personnages?.liste.length) ?? 0;
   const nombreEnTete =
     choisie === "projets" ? total : choisie === "talents" ? (talents?.total ?? 0) : (personnages?.total ?? 0);
-  const effectifMax = Math.max(1, ...(nuage ?? []).map((m) => m.effectif));
-  const tailleDe = (effectif: number) => {
-    const ratio = Math.min(1, effectif / effectifMax);
-    return 13 + Math.round(ratio * 15); // 13px à 28px
+  // Trois graisses d'écriture selon le rang du mot dans la liste affichée :
+  // les plus utilisés (les 8 premiers %), les suivants (jusqu'à 30 %), puis
+  // tous les autres. Le rang suit la fréquence, pas l'ordre de ressemblance.
+  const rangDe = new Map(
+    [...(nuage ?? [])].sort((a, b) => b.effectif - a.effectif).map((m, i) => [m.label, i] as const),
+  );
+  const palierDe = (label: string) => {
+    const part = (rangDe.get(label) ?? 0) / Math.max(1, nuage?.length ?? 1);
+    return part < 0.08 ? styles.motFort : part < 0.3 ? styles.motMoyen : "";
   };
+  // « comédie dramatique » s'écrit « Comédie dramatique ».
+  const affiche = (label: string) => label.charAt(0).toLocaleUpperCase("fr-FR") + label.slice(1);
 
   return (
     <FiltresContexte.Provider value={contexte}>
@@ -312,24 +315,17 @@ export default function Finder({
             aria-label={nuageAffiche ? "Fermer les mots-clés" : "Ouvrir les mots-clés"}
             title={nuageAffiche ? "Fermer les mots-clés" : "Explorer les mots-clés"}
           >
-            <NuageCouleurs className={styles.iconeDisque} />
+            {/* Un nuage au trait, sans couleur (02/01/2027, maquette de Sarah) ;
+                avant : le nuage aux quatre couleurs du site. */}
+            <svg className={styles.iconeDisque} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+            </svg>
           </button>
         )}
       </div>
 
       {nuageAffiche && (
         <div className={styles.nuage}>
-          <button
-            type="button"
-            className={styles.fermerNuage}
-            onClick={() => {
-              setNuageDemande(false);
-            }}
-            aria-label="Fermer les mots-clés"
-            title="Fermer les mots-clés"
-          >
-            ×
-          </button>
           <div className={styles.nuageEntete}>
             <p className={styles.nuageTitre}>
               {requete.trim()
@@ -357,29 +353,33 @@ export default function Finder({
                 +
               </button>
             </div>
+            <button
+              type="button"
+              className={styles.fermerNuage}
+              onClick={() => {
+                setNuageDemande(false);
+              }}
+              aria-label="Fermer les mots-clés"
+              title="Fermer les mots-clés"
+            >
+              ×
+            </button>
           </div>
           {nuageEnCours && !nuage ? (
             <div className={styles.indice}><OrbeAttente taille={100} /></div>
           ) : !nuage || nuage.length === 0 ? (
             <p className={styles.indice}>Aucun mot-clé pour l&apos;instant.</p>
-          ) : nuage.length >= G_MINIMUM ? (
-            <NuageDisque
-              mots={nuage}
-              enAnglais={langue === "en"}
-              onChoisir={(label) => {
-                setRequete(label);
-                setPageRecherche(1);
-                setNuageDemande(false);
-              }}
-            />
           ) : (
+            // Les mots en lignes, dans l'écriture et la couleur du site, rouges au
+            // survol (02/01/2027, maquette de Sarah : le nuage dessiné, manuscrit et
+            // en quatre couleurs, était « trop coloré »). Le nuage dessiné reste
+            // dans le champ des mots-clés de la fiche (NuageDisque).
             <div className={styles.motsCles}>
               {nuage.map((m) => (
                 <button
                   key={m.label}
                   type="button"
-                  className={styles.motCle}
-                  style={{ fontSize: tailleDe(m.effectif) }}
+                  className={`${styles.motCle} ${palierDe(m.label)}`}
                   onClick={() => {
                     setRequete(m.label);
                     setPageRecherche(1);
@@ -387,7 +387,7 @@ export default function Finder({
                   }}
                   title={`${m.effectif} projet${m.effectif > 1 ? "s" : ""}`}
                 >
-                  {(langue === "en" && m.labelEn) || m.label}
+                  {affiche((langue === "en" && m.labelEn) || m.label)}
                 </button>
               ))}
             </div>

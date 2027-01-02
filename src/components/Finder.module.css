@@ -36,71 +36,54 @@
   padding-left: 4px;
 }
 
+/* Le panneau des mots-clés (02/01/2027, maquette de Sarah) : un cadre fin,
+   un en-tête (titre, réglage, croix) séparé des mots par un trait. */
 .nuage {
-  position: relative;
   margin-top: 16px;
-  padding: 20px;
-  border: 1px solid #e5e5e5;
-  border-radius: 12px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 14px;
 }
 
-/* La croix × pour refermer (28/09 ; le rond ⊖ se lisait comme un « moins »
-   près des + et −), le même signe partout sur le site (nuage, contact,
-   réseaux, recherche avancée). Seul moyen de refermer le nuage, le bouton
-   permanent de la barre de recherche ayant été retiré. */
-.fermerNuage {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  background: none;
-  border: none;
-  padding: 0 4px;
-  line-height: 1;
-  font-size: 28px;
-  color: #e2231a;
-  cursor: pointer;
-}
-
-.fermerNuage:hover {
-  opacity: 0.7;
-}
-
-/* Le titre et le réglage +/- sur une même ligne, le rond de fermeture
-   gardant son coin en haut à droite. */
 .nuageEntete {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding-right: 28px;
+  gap: 10px 18px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.nuageTitre {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fg);
 }
 
 .reglage {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
+  gap: 10px;
+  margin-left: auto;
+  font-size: 13px;
   color: var(--dim);
   white-space: nowrap;
 }
 
 .reglage button {
-  width: 24px;
-  height: 24px;
-  border: 1px solid #d5d5d5;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--bordure-forte);
   border-radius: 50%;
   background: none;
-  color: inherit;
-  font-size: 15px;
+  color: var(--fg);
+  font-size: 17px;
   line-height: 1;
   cursor: pointer;
 }
 
 .reglage button:hover:not(:disabled) {
   border-color: var(--fg);
-  color: var(--fg);
 }
 
 .reglage button:disabled {
@@ -108,18 +91,39 @@
   cursor: default;
 }
 
-.nuageTitre {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
+/* La croix × pour refermer, le même signe partout sur le site ; ici dans
+   l'en-tête, à la suite du réglage, et sans couleur. */
+.fermerNuage {
+  background: none;
+  border: none;
+  padding: 0 4px;
+  line-height: 1;
+  font-size: 28px;
   color: var(--dim);
+  cursor: pointer;
 }
 
+.fermerNuage:hover {
+  color: var(--fg);
+}
+
+.nuage > .indice {
+  margin: 0;
+  padding: 24px 20px;
+}
+
+/* Les mots en lignes centrées, dans l'écriture du site : trois graisses
+   selon l'usage, une seule couleur, le rouge au survol. */
 .motsCles {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: baseline;
-  gap: 6px 14px;
+  gap: 12px 30px;
+  padding: 28px 24px 32px;
+  /* Le site écrit ses boutons en majuscules espacées : pas ici. */
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .motCle {
@@ -127,14 +131,49 @@
   border: none;
   cursor: pointer;
   color: var(--fg);
-  font-weight: 700;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
   padding: 2px 4px;
   line-height: 1.3;
+  transition: color 150ms ease;
 }
 
-.motCle:hover {
-  color: #e2231a;
-  text-decoration: underline;
+.motMoyen {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.motFort {
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.motCle:hover,
+.motCle:focus-visible {
+  color: var(--rouge-wfg);
+  outline: none;
+}
+
+@media (max-width: 720px) {
+  .motsCles {
+    gap: 8px 16px;
+    padding: 20px 14px 24px;
+  }
+
+  .motCle {
+    font-size: 15px;
+  }
+
+  .motMoyen {
+    font-size: 16px;
+  }
+
+  .motFort {
+    font-size: 18px;
+  }
 }
 
 .resultats {
@@ -158,25 +197,24 @@
   text-decoration: underline;
 }
 
-/* Le petit G à droite de la recherche : il ouvre le nuage en dessous. */
+/* Le bouton du nuage, à droite de la recherche : un nuage au trait dans un
+   carré arrondi (02/01/2027, maquette de Sarah). Il ouvre les mots-clés en dessous. */
 .iconeG {
   flex: none;
   width: 52px;
   height: 52px;
-  padding: 3px;
-  border: 1px solid transparent;
+  padding: 13px;
+  border: 1px solid var(--bordure-forte);
   border-radius: 12px;
   background: none;
+  color: var(--fg);
   cursor: pointer;
-  transition: transform 150ms ease, border-color 150ms ease;
+  transition: border-color 150ms ease;
 }
 
-.iconeG:hover {
-  transform: scale(1.08);
-}
-
+.iconeG:hover,
 .iconeGOuverte {
-  border-color: var(--bordure-forte);
+  border-color: var(--fg);
 }
 
 .iconeDisque {
@@ -395,7 +433,8 @@
   border: 1px solid #d5d5d5;
   border-radius: 999px;
   padding: 5px;
-  max-width: 560px;
+  /* Le champ prend toute la place jusqu'au bouton du nuage (02/01/2027). */
+  max-width: none;
 }
 
 .champModes:focus-within {
