@@ -31,6 +31,8 @@ const PAGES = [
   { href: "/admin/mots-demandes", libelle: "Mots demandés" },
   // Les types de lieux de Film France à proposer dans « Décors & lieux » (02/01/2027, Sarah).
   { href: "/admin/decors-film-france", libelle: "Décors Film France" },
+  // Les producteurs exécutifs de l'annuaire Film France, à inviter (02/01/2027, Sarah).
+  { href: "/admin/producteurs-film-france", libelle: "Producteurs Film France" },
   { href: "/admin/portraits", libelle: "Portraits" },
   { href: "/admin/bio-sans-photo", libelle: "Bio sans photo" },
   { href: "/admin/logos", libelle: "Logos" },
