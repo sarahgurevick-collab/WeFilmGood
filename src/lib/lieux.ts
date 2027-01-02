@@ -1,3 +1,4 @@
+import { positionDeVille } from "@/lib/villes";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { signerImages } from "@/app/projet/[id]/fichiers";
 import { clientProfils } from "@/lib/supabase/admin";
@@ -12,6 +13,8 @@ export type Lieu = {
   ownerId: string;
   nom: string;
   ville: string;
+  /** Latitude et longitude de la ville, pour l'épingle du globe ; null si la ville n'est pas dans la liste. */
+  position: [number, number] | null;
   description: string | null;
   /** « Partenaire privé », « Région », « CinéFan » ou « Talent ». */
   badge: string;
@@ -55,6 +58,7 @@ export async function habillerLieux(supabase: SupabaseClient, lignes: Ligne[]): 
       ownerId: l.owner_id,
       nom: l.nom,
       ville: l.ville,
+      position: positionDeVille(l.ville),
       description: l.description,
       origine: l.origine,
       badge:

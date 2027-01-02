@@ -1,5 +1,6 @@
 "use server";
 
+import { estUneVilleDeLaListe } from "@/lib/villes";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { IMAGES, retirerImages } from "@/app/projet/[id]/fichiers";
@@ -27,6 +28,8 @@ export async function deposerLieu(formData: FormData) {
   let site = texte(formData, "site_web", 300);
   if (site && !/^https?:\/\//i.test(site)) site = `https://${site}`;
   if (nom.length < 2 || ville.length < 2) redirect(retour(projet, "erreur=champs"));
+  // La ville vient de la liste du site : c'est elle qui place l'épingle sur le globe (02/01/2027).
+  if (!estUneVilleDeLaListe(ville)) redirect(retour(projet, "erreur=ville"));
 
   const fichier = formData.get("photo");
   let photo: string | null = null;

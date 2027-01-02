@@ -25,6 +25,7 @@ import LibelleSelection, { LignePartenariats, estPartenaire } from "../LibelleSe
 import Surligne from "@/components/Surligne";
 import { propositionsDuProjet } from "@/lib/lieux";
 import tambourStyles from "./tambour.module.css";
+import LieuxSurGlobe from "@/components/LieuxSurGlobe";
 import { niveauDuPersonnage } from "@/lib/niveau-personnage";
 import { motsDeRecherche } from "@/app/galaxies/mot-trouve";
 import EtatDeLecture, { type Etat } from "@/components/EtatDeLecture";
@@ -819,20 +820,7 @@ export default async function FicheProjet({
                     ))}
                   </ul>
                 )}
-                {lieuxValides.length > 0 && (
-                  <div className={tambourStyles.lieux}>
-                    {lieuxValides.map((l) => (
-                      <Link key={l.id} href={`/lieux/${l.id}`} className={tambourStyles.lieu}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        {l.photo ? <img src={l.photo} alt="" /> : <span />}
-                        <strong>{l.nom}</strong>
-                        <small>
-                          {l.ville} · {l.badge}
-                        </small>
-                      </Link>
-                    ))}
-                  </div>
-                )}
+                <LieuxSurGlobe lieux={lieuxValides} />
                 {lieuxValides.length > 0 && <p>Ces décors ont été validés par l&apos;auteur pour le projet.</p>}
                 {decorsAupres.length > 0 && <p>Je cherche des décors auprès de : {decorsAupres.join(" · ")}</p>}
                 {user && !isOwner && (

@@ -1,3 +1,4 @@
+import ChampVille from "./ChampVille";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Décors & lieux — WeFilmGood" };
 
 const ERREURS: Record<string, string> = {
   champs: "Il manque le nom du lieu ou sa ville.",
+  ville: "Choisis la ville dans la liste qui s'ouvre sous le champ.",
   photo: "Cette photo n'a pas pu être déposée. Essaie en JPEG ou en PNG.",
   depot: "Le lieu n'a pas pu être enregistré.",
 };
@@ -112,7 +114,7 @@ export default async function LieuxPage({ searchParams }: { searchParams: Promis
         </label>
         <label className={formStyles.field}>
           <span>Ville</span>
-          <input type="text" name="ville" required minLength={2} maxLength={120} />
+          <ChampVille />
         </label>
         <label className={formStyles.field}>
           <span>Quelques mots sur le lieu</span>

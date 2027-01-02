@@ -10,6 +10,7 @@ import Surligne from "@/components/Surligne";
 import VideopitchLecteur from "@/components/VideopitchLecteur";
 import { prendreLaPlace } from "@/app/admin/profils/prise-de-place";
 import BlocComedyPitch from "./BlocComedyPitch";
+import LieuxSurGlobe, { type LieuSurGlobe } from "@/components/LieuxSurGlobe";
 import CurseurPersonnage from "@/components/CurseurPersonnage";
 import { LignesMembre, type MembreEquipe, type PersonnageCadre } from "./CadreEquipe";
 import ContactEnveloppe from "./ContactEnveloppe";
@@ -475,7 +476,7 @@ export default function TambourProjet({
   /** Auprès de qui l'auteur cherche ses décors. */
   decorsAupres?: string[];
   /** Les lieux proposés que l'auteur a validés (« l'auteur doit la valider »). */
-  lieux?: { id: string; nom: string; ville: string; badge: string; origine: string; photo: string | null }[];
+  lieux?: LieuSurGlobe[];
   /** Où proposer un de ses lieux à ce projet ; rien pour l'auteur lui-même. */
   proposerDecor?: string | null;
   autresProjets?: AutreProjet[];
@@ -931,20 +932,7 @@ export default function TambourProjet({
                         ))}
                       </ul>
                     )}
-                    {lieux.length > 0 && (
-                      <div className={styles.lieux}>
-                        {lieux.map((l) => (
-                          <Link key={l.id} href={`/lieux/${l.id}`} className={styles.lieu}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            {l.photo ? <img src={l.photo} alt="" draggable={false} /> : <span />}
-                            <strong>{l.nom}</strong>
-                            <small>
-                              {l.ville} · {l.badge}
-                            </small>
-                          </Link>
-                        ))}
-                      </div>
-                    )}
+                    <LieuxSurGlobe lieux={lieux} />
                     {lieux.length > 0 && <p>Ces décors ont été validés par l&apos;auteur pour le projet.</p>}
                     {decorsAupres.length > 0 && <p>Je cherche des décors auprès de : {decorsAupres.join(" · ")}</p>}
                     {proposerDecor && (
