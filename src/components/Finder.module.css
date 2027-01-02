@@ -60,6 +60,40 @@
   color: var(--fg);
 }
 
+/* « Les plus utilisés | Moins utilisés » : deux boutons dans un même cadre,
+   le choisi sur fond gris. */
+.usage {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--bordure-forte);
+  border-radius: 999px;
+}
+
+.usage button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.usage button:hover {
+  color: var(--fg);
+}
+
+.usage .usageChoisi {
+  background: var(--bordure);
+  color: var(--fg);
+  font-weight: 600;
+}
+
 .reglage {
   display: flex;
   align-items: center;

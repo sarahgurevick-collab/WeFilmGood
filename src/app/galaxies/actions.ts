@@ -250,18 +250,21 @@ async function cartesDesProjets(
 /** Un mot-clé du nuage : le mot français (la clé), son effectif, et son anglais s'il est traduit (08/11). */
 export type MotCle = { label: string; effectif: number; labelEn?: string | null };
 
-/** Sans recherche en cours : les mots-clés les plus utilisés, pour explorer. */
-export async function nuageMotsCles(limite = 80): Promise<MotCle[]> {
+/**
+ * Sans recherche en cours : les mots-clés les plus utilisés, pour explorer —
+ * ou les moins utilisés (02/01/2027, 0536), tirés au sort pour la journée.
+ */
+export async function nuageMotsCles(limite = 80, moins = false): Promise<MotCle[]> {
   const supabase = await createClient();
-  const { data } = await supabase.rpc("nuage_mots_cles", { p_limite: limite });
+  const { data } = await supabase.rpc("nuage_mots_cles", { p_limite: limite, p_moins: moins === true });
   const lignes = (data ?? []) as { label_fr: string; effectif: number; label_en: string | null }[];
   return lignes.map((l) => ({ label: l.label_fr, effectif: l.effectif, labelEn: l.label_en }));
 }
 
 /** Avec une recherche en cours : les mots-clés existants les plus proches de ce qui est tapé. */
-export async function motsClesProches(requete: string, limite = 80): Promise<MotCle[]> {
+export async function motsClesProches(requete: string, limite = 80, moins = false): Promise<MotCle[]> {
   const q = requete.trim();
-  if (!q) return nuageMotsCles(limite);
+  if (!q) return nuageMotsCles(limite, moins);
 
   const supabase = await createClient();
   const { data } = await supabase.rpc("mots_cles_proches", { q, p_limite: limite });

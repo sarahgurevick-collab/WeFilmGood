@@ -134,6 +134,9 @@ export default function Finder({
       return suivant;
     });
   };
+  // « Les plus utilisés » ou « Moins utilisés » (02/01/2027, maquette de Sarah) :
+  // ne vaut que sans mot cherché.
+  const [moins, setMoins] = useState(false);
   const [nuage, setNuage] = useState<MotCle[] | null>(null);
   const [nuageEnCours, setNuageEnCours] = useState(false);
   const minuteurNuage = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -209,7 +212,7 @@ export default function Finder({
 
     setNuageEnCours(true);
     minuteurNuage.current = setTimeout(async () => {
-      const mots = await motsClesProches(requete, combien);
+      const mots = await motsClesProches(requete, combien, moins);
       setNuage(mots);
       setNuageEnCours(false);
     }, 300);
@@ -217,7 +220,7 @@ export default function Finder({
     return () => {
       if (minuteurNuage.current) clearTimeout(minuteurNuage.current);
     };
-  }, [requete, adherent, combien]);
+  }, [requete, adherent, combien, moins]);
 
   // La liste est triée par ressemblance, pas par popularité : la
   // référence de taille doit être le mot le PLUS fréquent de la liste,
@@ -249,7 +252,11 @@ export default function Finder({
   const rangDe = new Map(
     [...(nuage ?? [])].sort((a, b) => b.effectif - a.effectif).map((m, i) => [m.label, i] as const),
   );
+  const effectifs = (nuage ?? []).map((m) => m.effectif);
+  // Tous les mots au même usage (les moins utilisés) : une seule graisse.
+  const memeUsage = Math.min(...effectifs) === Math.max(...effectifs);
   const palierDe = (label: string) => {
+    if (memeUsage) return "";
     const part = (rangDe.get(label) ?? 0) / Math.max(1, nuage?.length ?? 1);
     return part < 0.08 ? styles.motFort : part < 0.3 ? styles.motMoyen : "";
   };
@@ -328,10 +335,18 @@ export default function Finder({
         <div className={styles.nuage}>
           <div className={styles.nuageEntete}>
             <p className={styles.nuageTitre}>
-              {requete.trim()
-                ? <>Mots-clés proches de «&nbsp;{requete}&nbsp;»</>
-                : "Mots-clés les plus utilisés"}
+              {requete.trim() ? <>Mots-clés proches de «&nbsp;{requete}&nbsp;»</> : "Mots-clés"}
             </p>
+            {!requete.trim() && (
+              <div className={styles.usage} role="group" aria-label="Mots-clés">
+                <button type="button" aria-pressed={!moins} className={moins ? "" : styles.usageChoisi} onClick={() => setMoins(false)}>
+                  Les plus utilisés
+                </button>
+                <button type="button" aria-pressed={moins} className={moins ? styles.usageChoisi : ""} onClick={() => setMoins(true)}>
+                  Moins utilisés
+                </button>
+              </div>
+            )}
             <div className={styles.reglage}>
               <button
                 type="button"
